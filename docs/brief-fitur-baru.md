@@ -222,6 +222,25 @@ lalu memperbaiki) belum diuji.
 thinking. Perpustakaan buatan tangan cukup kecil (20–40 benda) untuk kata yang paling sering diketik dan masih gagal,
 terutama naga.
 
+### Putaran 4 (16 Des 2026): AI melihat gambar hasilnya sendiri, lalu memperbaiki
+
+Satu panggilan tambahan: model yang sama diberi gambar hasil putaran 3 (dua sisi) dan diminta memperbaikinya.
+
+| | Satu panggilan | Setelah melihat gambarnya |
+|---|---|---|
+| Jawaban terbaca | 30 dari 30 | 30 dari 30 |
+| Waktu rata-rata / terlama (total) | 8,1 s / 16,0 s | 17,2 s / 30,8 s |
+| Biaya per benda (total) | $0,0073 | $0,0146 |
+| Benda per $10 | sekitar 1.370 | sekitar 685 |
+
+**Mutu (penilaian Claude).** Membaik jelas: roket (warna jadi putih-merah), mercusuar (garis merah-putih), kincir angin
+(baling-baling muncul), gurita, peti harta (emas). Tidak berubah: sekitar separuh benda. Memburuk: piano (tuts putihnya
+hilang). Sepeda, becak dan wayang tetap gagal; naga hanya sedikit lebih jelas. Kira-kira bertambah 2–3 benda yang
+dikenali, dengan waktu dan biaya dua kali lipat.
+
+**Kesimpulan.** Tidak dijadikan langkah wajib: 17 detik terlalu lama untuk hasil sekecil itu. Lebih cocok sebagai
+tombol "Improve it" yang ditekan pengunjung bila hasil pertama kurang, jadi biayanya hanya muncul saat diminta.
+
 Berkas uji ada di folder sementara dan bisa hilang saat komputer dinyalakan ulang.
 
 ## 8. Setelah semua contoh dinilai
