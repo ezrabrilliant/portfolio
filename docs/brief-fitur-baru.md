@@ -1,0 +1,161 @@
+# Brief lanjutan: fitur "situs yang tidak berperilaku seperti situs"
+
+Ditulis 16 Des 2026 sebagai serah terima ke sesi baru. Isinya rancangan saja, belum ada kode yang dibuat.
+Bank ide lengkap (56 ide bernomor) ada di `docs/ideas.md`; nomor di dokumen ini merujuk ke sana.
+
+## 1. Prompt untuk sesi baru (tempel apa adanya)
+
+> Lanjutkan pekerjaan dari sesi sebelumnya di repo ini: portfolio saya, dunia voxel yang bisa dimainkan
+> (ezrabrilliant.com).
+>
+> Baca dulu, berurutan:
+> 1. `docs/brief-fitur-baru.md` — keputusan yang sudah diambil dan rancangan awal tiap fitur.
+> 2. `docs/ideas.md` — bank ide bernomor.
+> 3. `docs/superpowers/specs/2026-10-13-voxel-world-design.md` — arah seni, palet, aturan konten.
+>
+> Tugasmu di sesi ini: buatkan **contoh tiap fitur terpilih sebagai Artifact**, supaya saya dapat gambaran sebelum
+> ada yang dibangun. Satu fitur satu Artifact, mulai dari nomor 23, lalu ikuti urutan di bagian 6 brief.
+> Catatan global saya bilang saya tidak memakai Artifact; **untuk tugas ini saya memang memintanya**.
+>
+> Aturan:
+> - Jangan mengubah kode situs sama sekali. Contoh adalah sketsa interaktif terpisah, bukan implementasi.
+> - Pakai palet, cahaya dan gaya blok situs, supaya contoh terasa seperti bagian dari dunia yang sama.
+> - Setelah tiap Artifact, berhenti dan minta reaksi saya. Catat reaksi itu di bagian 7 brief, lalu commit dan push.
+> - Jangan menanyakan ulang hal di bagian 3 brief (sudah diputuskan). Yang masih terbuka ada di bagian 4.
+> - Jelaskan dalam Bahasa Indonesia, dari sisi pengalaman pengunjung dulu, baru teknisnya.
+
+## 2. Konteks singkat
+
+- **Situsnya.** Kepulauan voxel yang bisa dijelajahi dengan dua cara: Tour (scroll, kamera berpindah pulau ke pulau) dan
+  Play (berjalan sebagai Ezra voxel). Tiap pulau memuat satu project dengan tampilan programnya yang hidup. Sudah live.
+- **Tujuan Ezra.** Bukan melamar ke siapa pun. Situs ini bukti keahlian: siapa pun yang membuka harus merasa "rapi,
+  keren, belum pernah saya alami", lalu ingin menunjukkannya ke orang lain.
+- **Yang Ezra minta.** Fitur baru yang di luar kotak. Ia menolak saran yang hanya merapikan atau menempel ke pulau yang
+  sudah jadi. Temuan perapian tetap dicatat di `docs/ideas.md` bagian D, tapi bukan pekerjaan sesi ini.
+- **Letak kode** (untuk dibaca, bukan diubah): `src/world/engine` (blok, fisika, kamera, audio), `src/world/scene` (dunia
+  3D, pulau, Ezra), `src/world/ui` (HUD, peta, chat), `src/config/portfolio.ts` (isi), `worker/` (Cloudflare Worker).
+
+## 3. Sudah diputuskan
+
+- **Benang merah:** situs yang tidak berperilaku seperti situs. Jendelanya jadi teropong, wajah pengunjung masuk ke
+  dalamnya, kata-kata jadi benda, dan ujungnya ternyata ada di dalam dirinya sendiri.
+- **Fitur terpilih:** 23 (andalan), 13, 1 + 19 (satu paket), 34, 21, dan dua bonus kecil 15 dan 14.
+- **Tiap fitur dirancang dan dibangun sendiri-sendiri**, tidak sekaligus.
+- **Urutan membangun** (nanti, setelah contoh disetujui): 15 dan 14, lalu 13, lalu 23, lalu 1 + 19, terakhir 34. Nomor 21
+  kecil dan bisa diselipkan kapan saja.
+- **Semua tulisan di situs berbahasa Inggris.** Penjelasan ke Ezra berbahasa Indonesia.
+
+Usulan saya yang belum dikonfirmasi Ezra (boleh ia tolak): setiap fitur bersifat pilihan, jadi dunia tetap utuh tanpa
+memberi izin kamera, mikrofon atau sensor; gambar kamera tidak pernah dikirim keluar perangkat; setiap fitur punya
+perilaku untuk pengaturan "kurangi gerak".
+
+## 4. Belum diputuskan (milik Ezra)
+
+1. **AI untuk nomor 23: boleh berbayar dengan batas harian, atau harus gratis total?** Sudah ditanyakan, belum dijawab.
+   Biayanya belum dihitung; hitung dulu sebelum merancang rinci.
+2. **Nomor 23: ciptaan pengunjung hanya terlihat oleh dirinya, atau masuk galeri yang dilihat semua orang?** Galeri
+   butuh penyimpanan dan saringan isi.
+3. **Nomor 1: saat pengunjung bermain sebagai dirinya, Ezra ada di mana?** Usulan saya: Ezra tetap duduk di pulau
+   pertama sebagai tuan rumah yang melambai.
+4. **Nomor 34: isi kamar Ezra.** Barang apa yang ada di mejanya adalah keputusan pribadi Ezra.
+
+## 5. Rancangan awal tiap fitur
+
+Tiap lembar berisi: apa yang dialami pengunjung, di mana letaknya, batasannya, dan apa yang harus terlihat di contoh.
+
+### 23. Sebut apa saja, muncul di dunia (andalan)
+
+- **Yang dialami.** Di sebuah bengkel kecil ada alas kosong dan papan tulis. Pengunjung mengetik "a red dragon" atau
+  "a bakso cart". Blok-blok beterbangan dari udara dan menyusun benda itu selapis demi selapis, dengan bunyi tiap blok.
+  Selesai, Ezra menoleh dan bereaksi. Pengunjung bisa mengelilinginya, memotretnya, lalu mencoba kata lain.
+- **Letak.** Pulau baru, bukan pulau project. Usulan nama: Workshop.
+- **Yang membuatnya terasa milik situs ini.** Benda disusun dari blok dunia yang sama. Mesin dunia sudah punya format
+  denah berlapis (baris teks per lapisan, satu huruf per blok) dan 13 jenis blok berpalet kalem. AI cukup mengisi format
+  itu, jadi hasilnya otomatis segaya dengan pulau lain.
+- **Batasan yang perlu dirancang.** Ukuran maksimum benda (usulan 16 × 16 × 16 blok). Palet sekarang tidak punya merah,
+  kuning, ungu, jadi perlu palet tambahan yang tetap kalem. Saringan permintaan kasar atau merek. Batas harian, dan apa
+  yang terjadi saat batas habis (usulan: bengkel "istirahat" dan menampilkan koleksi benda siap pakai).
+- **Di contoh Artifact.** Kotak ketik, animasi penyusunan blok demi blok, dan tiga sampai empat benda contoh yang sudah
+  disiapkan (tanpa AI sungguhan), supaya Ezra menilai rasa dan temponya.
+
+### 13. Jendela sebagai teropong
+
+- **Yang dialami.** Dunia diam menempel di monitor, dan jendela browser hanyalah bingkai untuk mengintipnya. Geser
+  jendela ke kanan, terlihat bagian dunia di sebelah kanan. Perbesar jendela, terlihat lebih banyak. Buka jendela kedua,
+  dan Ezra bisa berjalan keluar dari tepi jendela pertama lalu muncul di jendela kedua.
+- **Letak.** Mode tersendiri yang dinyalakan dari tombol di layar, karena kamera Tour dan Play bergerak sendiri. Perlu
+  ajakan yang jelas: "Try dragging this window".
+- **Batasan.** Hanya desktop. Hanya antarjendela di browser yang sama. Di HP tombolnya tidak muncul (HP mendapat nomor
+  21 sebagai gantinya).
+- **Di contoh Artifact.** Kemungkinan besar Artifact tidak bisa membaca posisi jendela asli. Kalau begitu, tunjukkan
+  dengan dua "jendela tiruan" yang bisa digeser di dalam halaman, di atas satu dunia besar yang tersembunyi.
+
+### 1 + 19. Bikin voxel dirimu, dan cermin voxel
+
+- **Yang dialami (1).** Di sebuah gubuk lemari, pengunjung memilih warna kulit, model dan warna rambut, baju, celana,
+  sepatu, dan satu aksesori (topi atau kacamata). Karakternya langsung berubah, lalu ia berjalan di dunia sebagai dirinya.
+  Ia bisa mengunduh potret persegi untuk foto profil, dengan tanda kecil ezrabrilliant.com. Pilihannya tersimpan, jadi
+  saat kembali ia masih dirinya.
+- **Yang dialami (19).** Di sebelah lemari ada cermin berdiri. Setelah memberi izin kamera, wajah voxelnya meniru gerak
+  kepala, kedipan, alis dan mulut pengunjung secara langsung. Tanpa izin, cermin tetap menampilkan karakternya yang
+  berdiri santai.
+- **Yang membuatnya masuk akal.** Ezra voxel memang dirakit dari kotak-kotak dengan daftar warna (baju, kulit, rambut,
+  celana, sepatu), jadi mengganti warna itu wajar. Model rambut dan aksesori adalah bentuk baru.
+- **Batasan.** Gambar kamera diproses di perangkat dan tidak dikirim ke mana pun; ini harus tertulis jelas di dekat
+  cermin. Pilihan warna kulit dan rambut harus cukup luas supaya semua orang bisa menemukan dirinya.
+- **Di contoh Artifact.** Perakit karakter yang bisa dicoba penuh, plus tombol unduh potret. Untuk cermin: coba kamera,
+  dan kalau diblokir di Artifact, gantikan dengan kepala yang mengikuti gerak kursor.
+
+### 34. Zoom tanpa akhir
+
+- **Yang dialami.** Di ujung tur, kamera terus mundur. Kepulauan mengecil dan ternyata miniatur di atas meja, di kamar
+  Ezra voxel pada sore hari. Ezra duduk di depan laptop. Di layar laptop itu situs ini sedang berjalan. Kamera masuk ke
+  layar, dan pengunjung kembali di pulau pertama. Putarannya mulus, tanpa potongan.
+- **Letak.** Penutup Tour. Usulan: di Play juga bisa dipicu dengan zoom out melewati batas.
+- **Batasan.** Pekerjaan terbesar di daftar ini. Kamar harus ringan supaya tidak memberatkan HP. Untuk "kurangi gerak":
+  ganti dengan pudar lembut.
+- **Di contoh Artifact.** Sketsa tiga tingkat (pulau, meja, layar) yang berputar mulus, cukup untuk menilai rasanya.
+
+### 21. Miringkan dan goyang HP
+
+- **Yang dialami.** Miringkan HP: bola menggelinding, bunga condong, lentera berayun, awan bergeser. Goyang: gempa
+  kecil, daun rontok, burung terbang, huruf judul berjatuhan lalu tersusun lagi. Balik HP: benda lepas melayang naik ke
+  langit, lalu turun perlahan.
+- **Usulan saya.** Yang bergerak hanya benda lepas. Ezra condong tapi tidak tergelincir, supaya kendali tidak jadi
+  menyebalkan.
+- **Batasan.** Di iPhone sensor gerak butuh satu ketukan izin. Mati saat "kurangi gerak".
+- **Di contoh Artifact.** Sensor mungkin diblokir; sediakan penggeser untuk meniru kemiringan dan tombol "goyang".
+
+### 15. Ezra hidup di tab (bonus)
+
+- **Yang dialami.** Ikon tab (sudah berupa wajah Ezra voxel) berkedip dan melirik ke arah kursor. Saat tab ditinggal,
+  ikonnya tertidur dan judul tab berganti-ganti. Saat kembali, Ezra di dunia berkata berapa lama pengunjung pergi.
+- **Batasan.** Tidak semua browser mau menganimasikan ikon tab; perlu diperiksa per browser.
+- **Di contoh Artifact.** Artifact tidak bisa mengubah ikon tab aslinya. Gambarkan tab browser tiruan di halaman.
+
+### 14. `curl ezrabrilliant.com` (bonus)
+
+- **Yang dialami.** Developer mengetik perintah itu di terminal. Yang muncul bukan kode halaman, melainkan pulau dari
+  huruf berwarna yang tersusun sendiri, Ezra melambai, satu kalimat perkenalan, lalu daftar link.
+- **Catatan teknis untuk perancang.** Saat ini Worker hanya menjawab alamat `/api/*`; halaman utama dilayani langsung
+  sebagai file. Supaya terminal mendapat jawaban khusus, permintaan ke halaman utama harus melewati Worker dulu.
+  Pengunjung browser tidak boleh terpengaruh.
+- **Di contoh Artifact.** Terminal tiruan yang memutar animasinya.
+
+## 6. Urutan contoh Artifact
+
+23, lalu 13, lalu 1 + 19, lalu 34, lalu 21, lalu 15 dan 14 dalam satu Artifact. Andalan didahulukan supaya Ezra cepat
+tahu apakah arah besarnya benar.
+
+Sebelum Artifact pertama, periksa apa yang diizinkan di dalam Artifact (kamera, sensor gerak, posisi jendela). Kalau
+sesuatu diblokir, pakai tiruan seperti yang ditulis di tiap lembar, dan katakan terus terang ke Ezra bagian mana yang
+tiruan.
+
+## 7. Reaksi Ezra per contoh
+
+Diisi di sesi berikutnya: nomor fitur, apa yang ia suka, apa yang harus berubah, lanjut atau buang.
+
+## 8. Setelah semua contoh dinilai
+
+Untuk tiap fitur yang lolos: tulis rancangan penuh di `docs/superpowers/specs/`, minta persetujuan Ezra, baru susun
+rencana pengerjaan. Fitur yang dibuang ditandai di `docs/ideas.md`, tidak dihapus.
