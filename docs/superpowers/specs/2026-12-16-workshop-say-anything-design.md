@@ -68,7 +68,8 @@ become an object in Ezra's world. It should make someone say "I have not seen a 
 ## Design
 
 ### 1. The island
-- Id `workshop`, name "Workshop", kind `hub`, district `web`, radius 6, depth 5: the last link of the web chain, so it
+- Id `workshop`, name "Workshop", kind `hub`, district `web`, radius 7, depth 5 (7 so the plinth and chalkboard fit
+  inside the 78%-of-radius rule the island tests enforce): the last link of the web chain, so it
   is reached by a plank bridge from the last mini and is the final tour stop. It follows the Plaza as the model for an
   island with no project (`islands/Plaza.tsx`, `layouts.ts`, `colliders.ts`, `framing.ts`, `index.ts`, `project.ts`).
 - Props, in island-local coordinates with the front facing +z: a stone **plinth** 6 × 1 × 6 blocks in the middle; a
