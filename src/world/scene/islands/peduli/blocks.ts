@@ -1,17 +1,17 @@
 import { mulberry32 } from "@/world/engine/gen/rng";
 import { PEDULI } from "../layouts";
-import { PALETTE, treeBlocks, type PropBlock } from "../shared/props";
+import { PALETTE, type PropBlock } from "../shared/props";
 
 const SPINES = ["#7a3b34", "#2f4a6b", "#4f6b45", "#8a6a3a", "#5b4a6b", "#a8a296", "#6b3a2e", "#3f5a73"];
 export const BRASS = "#b8975a";
 export const SCALES_Y = 1.26; // the beam's pivot above the grass, on its post
 
 /**
- * Stone floor, four posts, the flat roof, the bookshelf of statute books, the scales' table and post, the plinth, the
- * tree: what PeduliPasal.tsx draws as blocks (layouts.test checks the boards and signs against them).
+ * Stone floor, four posts, the flat roof, the bookshelf of statute books, the scales' table and post, the plinth: what
+ * PeduliPasal.tsx draws as blocks (layouts.test checks the boards and signs against them).
  */
 export function pavilionBlocks(): PropBlock[] {
-  const { pavilion, roof, shelf, scales, phone, tree } = PEDULI;
+  const { pavilion, roof, shelf, scales, phone } = PEDULI;
   const out: PropBlock[] = [];
   for (let x = pavilion.x0; x <= pavilion.x1; x++) for (let z = pavilion.z0; z <= pavilion.z1; z++) {
     out.push({ x, y: 0.06, z, c: PALETTE.stone[1], sy: 0.12 });
@@ -41,7 +41,6 @@ export function pavilionBlocks(): PropBlock[] {
   out.push({ x: scales.x, y: 0.62, z: scales.z, c: BRASS, sx: 0.3, sy: 0.05, sz: 0.2 });
   out.push({ x: scales.x, y: (0.62 + SCALES_Y) / 2, z: scales.z, c: BRASS, sx: 0.06, sy: SCALES_Y - 0.62, sz: 0.06 });
   out.push({ x: phone.x, y: phone.plinth / 2, z: phone.z, c: PALETTE.stone[0], sx: phone.plinthW, sy: phone.plinth, sz: phone.plinthD });
-  out.push(...treeBlocks(tree.x, tree.z, tree.h, tree.seed));
   return out;
 }
 

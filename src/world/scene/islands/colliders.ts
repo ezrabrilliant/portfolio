@@ -2,7 +2,7 @@ import { worldCopy } from "@/config/portfolio";
 import type { IslandPlacement } from "@/world/engine/gen/layout";
 import type { Collider } from "@/world/engine/physics/colliders";
 import {
-  BEE, EZRA, GTID, HERO, MINI_BOARD_SCALE, MINI_SIGN_SCALE, MONOSUKO, ORBIT, PEDULI, PETAK, PLAZA,
+  BEE, EZRA, GTID, HERO, MINI_BOARD_SCALE, MINI_SIGN_SCALE, MONOSUKO, ORBIT, PEDULI, PETAK, PLAZA, WORKSHOP,
   bubbleSlabs, infoPostSlabs, infoSlab, mapSlabs, screenSlab, signSlabs, type Slab,
 } from "./layouts";
 import { shedBlocks } from "./bee/blocks";
@@ -12,6 +12,7 @@ import { stallBlocks as orbitStallBlocks } from "./orbit/blocks";
 import { pavilionBlocks, phoneBody } from "./peduli/blocks";
 import { bananaBlocks, gentongBlocks, jemuranBlocks, postBlocks } from "./petak/blocks";
 import { districtSignBlocks, plazaPropBlocks } from "./plaza/blocks";
+import { benchBlocks, chalkboardBlocks, modelSpace, plinthBlocks, workshopPropBlocks } from "./workshop/blocks";
 import { islandFrame } from "./shared/local";
 import { projectById } from "./shared/project";
 import { treeBlocks, type PropBlock } from "./shared/props";
@@ -168,6 +169,15 @@ function buildPropBoxes(): Record<string, PropBox[]> {
       ...miniInfo("pedulipasal", PEDULI.info),
       ...sign(PEDULI.link, MINI_SIGN_SCALE),
       ...map(PEDULI.map),
+    ],
+    workshop: [
+      ...building(plinthBlocks(), "plinth"),
+      ...building(benchBlocks(), "workbench"),
+      // the world is built once, so a model never becomes a collider of its own: its whole space stops Ezra instead
+      ...slab(modelSpace(), "model space", false),
+      ...blocks(chalkboardBlocks(), "chalkboard"),
+      ...blocks(workshopPropBlocks(), "lectern / lamp"),
+      ...map(WORKSHOP.map),
     ],
   };
 }

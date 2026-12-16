@@ -25,6 +25,7 @@ export const FRAMING: Record<string, { cam: V; target: V; dwell: number }> = {
   "pos-monosuko": { cam: [-3.9, 5.8, 11.2], target: [-0.3, 1.8, -0.6], dwell: 1 },
   "bee-furniture-crm": { cam: [-3.8, 5.8, 11.2], target: [-0.2, 1.8, -0.6], dwell: 1 },
   pedulipasal: { cam: [-3.8, 5.8, 11.4], target: [-0.2, 1.8, -0.4], dwell: 1 },
+  workshop: { cam: [-5.6, 8.4, 16.6], target: [-1.6, 2.8, -0.6], dwell: 1 },
 };
 
 export function tourStopFor(p: IslandPlacement): TourStop {

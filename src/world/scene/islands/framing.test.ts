@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHAIN_DIR, STAR_TOUR, WEB_PLAZA_ID, buildLayout } from "@/world/engine/gen/layout";
+import { CHAIN_DIR, STAR_TOUR, WEB_PLAZA_ID, WORKSHOP_ID, buildLayout } from "@/world/engine/gen/layout";
 import { worldProjects } from "@/config/portfolio";
 import type { TourStop } from "@/world/engine/camera/tourPath";
 import type { Vec3 } from "@/world/engine/types";
@@ -65,9 +65,9 @@ describe("the Web & Apps district continues the tour to the right", () => {
     expect(Math.abs((off * 180) / Math.PI)).toBeLessThan(3);
   });
 
-  it("moves the tour camera right from Ezra Bot to PeduliPasal, never mostly toward the viewer", () => {
+  it("moves the tour camera right from Ezra Bot to the Workshop, never mostly toward the viewer", () => {
     const ids = layout.tourOrder.slice(layout.tourOrder.indexOf("ezra-bot"));
-    expect(ids).toEqual(["ezra-bot", WEB_PLAZA_ID, "pos-monosuko", "bee-furniture-crm", "pedulipasal"]);
+    expect(ids).toEqual(["ezra-bot", WEB_PLAZA_ID, "pos-monosuko", "bee-furniture-crm", "pedulipasal", WORKSHOP_ID]);
     const stop = (id: string) => tourStopFor(layout.islands.find((i) => i.id === id)!);
     for (let i = 0; i + 1 < ids.length; i++) {
       const a = stop(ids[i]), b = stop(ids[i + 1]);

@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { runtime } from "@/world/state/runtime";
 import { useWorld } from "@/world/state/store";
 import { daylight } from "@/world/scene/daylight";
-import { HERO, PEDULI, PETAK, PLAZA } from "@/world/scene/islands/layouts";
+import { HERO, PETAK, PLAZA } from "@/world/scene/islands/layouts";
 import { worldOf } from "@/world/scene/islands/shared/local";
 
 /** Trees that drop a leaf now and then: island, crown centre (island-local, y = crown middle). */
@@ -12,7 +12,6 @@ const LEAF_TREES: { island: string; x: number; z: number; h: number }[] = [
   { island: "hero", ...HERO.tree },
   ...PETAK.trees.map((t) => ({ island: "petak-umpet", ...t })),
   { island: "web-plaza", ...PLAZA.tree },
-  { island: "pedulipasal", ...PEDULI.tree },
 ];
 /** Seconds between leaves from a tree (random in this range). */
 const LEAF_EVERY = [1.6, 3.6] as const;

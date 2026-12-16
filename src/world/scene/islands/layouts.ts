@@ -281,12 +281,14 @@ export const BEE = {
   stand: { x: 2, z: 1 },
 } as const;
 
-// PeduliPasal: one bridge, landing on the west-back (~(-2.4, -1.8)). The pavilion stands at the back right, the phone
-// on its plinth in front of it.
+// PeduliPasal: the bridge from Bee lands on the west-back (~(-2.4, -1.8)), the bridge to the Workshop leaves on the east
+// (~(3, -0.35)), where the island's tree stood until the Workshop came: nowhere else on the island kept it off the
+// phone's screen and the boards in the tour views. The pavilion stands at the back right, the phone on its plinth in
+// front of it.
 export const PEDULI = {
   pavilion: { x0: 0, x1: 2, z0: -2, z1: -1 },
   // the flat roof, centred on the pavilion: a lower slab overhanging the posts (its underside 3.61 up, over Ezra's
-  // mortarboard at a jump's top, ~3.59), a smaller one set into it on top, ending just under the tree's lowest leaves (4.0)
+  // mortarboard at a jump's top, ~3.59), a smaller one set into it on top (its top 3.98 up)
   roof: [
     { y: 3.72, sx: 3.6, sy: 0.22, sz: 2.6 },
     { y: 3.88, sx: 3.0, sy: 0.2, sz: 2.0 },
@@ -300,8 +302,6 @@ export const PEDULI = {
   // props stay under it in the tour view
   phone: { x: 0.75, z: 0.9, w: 1.42, h: 2.9, d: 0.16, plinth: 0.8, plinthW: 1.6, plinthD: 0.9 },
   screen: { x: 0.75, y: 2.25, z: 0.99, w: 1.25, h: 2.708 },
-  // trunk 4 tall: the crown (4–6 up) clears the pavilion roof (3.61–3.98)
-  tree: { x: 3, z: 0, h: 4, seed: 59 },
   // right of the phone, turned to the tour camera: its left end and posts stand 0.3 clear of the plinth (x 1.55), and
   // both tour views show a gap between it and the phone. At (2, 1.1, −0.6) that end and its post sank into the plinth;
   // on the left at (−1, 2) it hid the sign behind it in the tour view, and any spot right of that covered the phone
@@ -313,6 +313,40 @@ export const PEDULI = {
   map: { x: -1.85, z: 1.05, ry: -0.6 },
   stand: { x: 1, z: 2 },
 } as const;
+
+// The Workshop (feature 23): the bridge from PeduliPasal lands on the west (~(−5.2, 0.6)). The plinth fills the middle,
+// the space above it kept for a visitor's model (up to 5.3 blocks across and tall). The island's grass is cut away at the
+// back left (row −5 starts at x −3, row −4 at x −5), so the chalkboard stands beside the plinth's back half, left of it:
+// from the front-left tour camera a model hides whatever stands behind the plinth itself.
+export const WORKSHOP: {
+  plinth: { x0: number; z0: number; w: 6; d: 6; h: 1 };
+  board: { x: number; z: number; ry: number; w: number; h: number; y: number };
+  lectern: { x: number; z: number };
+  bench: { x: number; z: number };
+  lamp: { x: number; z: number };
+  map: { x: number; z: number; ry: number };
+} = {
+  // x0 / z0 are its west and north faces (block centres x0 + 0.5 … x0 + 5.5): centred on the centre column, its stones
+  // sit half a block off the grass grid
+  plinth: { x0: -3, z0: -3, w: 6, d: 6, h: 1 },
+  // the slate face (w × h, centred y up) on two posts at ±(w / 2 − 0.1), turned to the tour camera
+  board: { x: -4.6, z: -3.0, ry: -0.2, w: 2.6, h: 1.5, y: 2.2 },
+  // in front of the plinth on its centre line: Ezra using it faces the plinth, so the Play camera behind him sees the model
+  lectern: { x: 0, z: 4.1 },
+  // front right, clear of the model's space in the tour view
+  bench: { x: 4.1, z: 2.4 },
+  // right of the plinth, behind the bench: at (2.6, 4.4), in front, the tour view stood it over the bench
+  lamp: { x: 4.7, z: 0.2 },
+  // at the bridge head from PeduliPasal, facing the arrivals
+  map: { x: -4.3, z: 2.4, ry: -0.6 },
+};
+
+/** Centre of the plinth's top face in island-local coordinates: where a model's (8, 0, 8) stands. */
+export const WORKSHOP_MODEL_ORIGIN: readonly [number, number, number] = [
+  WORKSHOP.plinth.x0 + WORKSHOP.plinth.w / 2,
+  WORKSHOP.plinth.h,
+  WORKSHOP.plinth.z0 + WORKSHOP.plinth.d / 2,
+];
 
 /** The Bee shed roof's centre line above island-local z (BeeCrm.tsx also stops the left wall's top row under it). */
 export function beeRoofY(z: number): number {
@@ -519,6 +553,8 @@ function buildFootprints(): Record<string, Cell[]> {
   ),
   // the pavilion, shelf, plinth and phone collide as their drawn blocks (colliders.ts building)
   pedulipasal: [],
+  // the plinth and the workbench collide as their drawn blocks, the model's space as one box (colliders.ts)
+  workshop: [],
   };
 }
 

@@ -5,7 +5,8 @@ import { generateIsland } from "@/world/engine/gen/islandGen";
 import { hashString } from "@/world/engine/gen/rng";
 import {
   CHAIN_BRIDGE, CHAIN_DEPTH, CHAIN_DIR, CHAIN_HEIGHTS, DISTRICT_HUBS, HUB_DEPTH, HUB_RADIUS, MINI_RADIUS, STAR_ANCHORS,
-  STAR_TOUR, WEB_PLAZA_ID, buildLayout, chooseCrossing, edgeAnchor, webChain, type IslandPlacement, type WorldLayout,
+  STAR_TOUR, WEB_PLAZA_ID, WORKSHOP_DEPTH, WORKSHOP_ID, WORKSHOP_RADIUS, buildLayout, chooseCrossing, edgeAnchor, webChain,
+  type IslandPlacement, type WorldLayout,
 } from "@/world/engine/gen/layout";
 
 function place(id: string, district: IslandPlacement["district"], y: number, x = 0): IslandPlacement {
@@ -96,27 +97,37 @@ describe("buildLayout", () => {
     expect(ezra.origin.y - hub.origin.y).toBe(6);
   });
 
-  it("emits no plaza and keeps the star tour when there are no web projects", () => {
+  it("emits no plaza, no Workshop and keeps the star tour when there are no web projects", () => {
     const l = buildLayout(worldProjects.filter((p) => p.district !== "web"));
     expect(l.islands.some((i) => i.kind === "hub")).toBe(false);
+    expect(l.islands.some((i) => i.id === WORKSHOP_ID)).toBe(false);
     expect(l.tourOrder).toEqual([...STAR_TOUR]);
   });
 
-  it("derives the tour order: the stars, the plaza, then the web minis in config order", () => {
+  it("derives the tour order: the stars, the plaza, the web minis in config order, then the Workshop", () => {
     expect(STAR_TOUR).toEqual(["hero", "gtid", "petak-umpet", "orbit-store", "ezra-bot"]);
-    expect(layout.tourOrder).toEqual([...STAR_TOUR, WEB_PLAZA_ID, ...WEB_MINIS]);
+    expect(layout.tourOrder).toEqual([...STAR_TOUR, WEB_PLAZA_ID, ...WEB_MINIS, WORKSHOP_ID]);
     const minis = worldProjects.filter((p) => p.tier === "mini");
     const flipped = buildLayout([...worldProjects.filter((p) => p.tier === "star"), ...[...minis].reverse()]);
-    expect(flipped.tourOrder).toEqual([...STAR_TOUR, WEB_PLAZA_ID, ...[...WEB_MINIS].reverse()]);
+    expect(flipped.tourOrder).toEqual([...STAR_TOUR, WEB_PLAZA_ID, ...[...WEB_MINIS].reverse(), WORKSHOP_ID]);
   });
 
-  it("places the web district at the pinned origins (Parts B and C build on these)", () => {
+  it("ends the web chain with the Workshop: a radius-7 hub of the web district, one bridge past the last mini", () => {
+    expect([WORKSHOP_ID, WORKSHOP_RADIUS, WORKSHOP_DEPTH]).toEqual(["workshop", 7, 5]);
+    const ws = byId(layout, WORKSHOP_ID);
+    expect(ws).toMatchObject({ kind: "hub", district: "web", radius: WORKSHOP_RADIUS, depth: WORKSHOP_DEPTH, seed: hashString(WORKSHOP_ID) });
+    expect(layout.tourOrder.at(-1)).toBe(WORKSHOP_ID);
+    expect(layout.crossings.at(-1)).toMatchObject({ from: "pedulipasal", to: WORKSHOP_ID, kind: "bridge" });
+  });
+
+  it("places the web district at the pinned origins (Parts B and C build on these, the Workshop's props too)", () => {
     expect(WEB_MINIS.map((id) => byId(layout, id).origin)).toEqual([
       { x: 134, y: 9, z: 0 },
       { x: 147, y: 10, z: -3 },
       { x: 158, y: 9, z: 5 },
     ]);
     for (const id of WEB_MINIS) expect(byId(layout, id)).toMatchObject({ kind: "mini", district: "web", radius: MINI_RADIUS });
+    expect(byId(layout, WORKSHOP_ID).origin).toEqual({ x: 175, y: 9, z: 3 });
   });
 
   it("links consecutive islands with the crossing the rules pick: minecart to the plaza, bridges along the chain", () => {
@@ -129,6 +140,7 @@ describe("buildLayout", () => {
       "web-plaza>pos-monosuko:bridge",
       "pos-monosuko>bee-furniture-crm:bridge",
       "bee-furniture-crm>pedulipasal:bridge",
+      "pedulipasal>workshop:bridge",
     ]);
     const first = layout.crossings[0];
     expect(first.a.y).toBe(STAR_ANCHORS.hero.origin.y + 1);
@@ -147,8 +159,9 @@ describe("buildLayout", () => {
       const chain = l.tourOrder.slice(l.tourOrder.indexOf(WEB_PLAZA_ID) + 1).map((id) => byId(l, id));
       const links = [hub, ...chain].slice(1).map((b, i) => [[hub, ...chain][i], b] as const);
 
-      it("chains every web mini", () => {
-        expect(chain.length).toBe(name === "shipped" ? 3 : 6);
+      it("chains every web mini, then the Workshop", () => {
+        expect(chain.length).toBe(name === "shipped" ? 4 : 7);
+        expect(chain.at(-1)?.id).toBe(WORKSHOP_ID);
       });
 
       it("keeps each bridge 6–9 blocks long between the edge anchors", () => {
@@ -188,8 +201,11 @@ describe("buildLayout", () => {
         chain.forEach((m, i) => {
           const depth = (m.origin.x - hub.origin.x) * FWD.x + (m.origin.z - hub.origin.z) * FWD.z;
           expect(Math.sign(depth), m.id).toBe(i % 2 === 0 ? -1 : 1);
-          // whole columns, and moving a bridge end onto grass, shift an island up to ~2 blocks off its nominal depth
-          expect(Math.abs(Math.abs(depth) - CHAIN_DEPTH), m.id).toBeLessThan(name === "shipped" ? 1 : 2);
+          // whole columns, and moving a bridge end onto grass, shift an island up to ~2 blocks off its nominal depth; the
+          // Workshop up to ~3 in the longer chain: at radius 7 its centre has only a 0.5-block band of distances from the
+          // island before it (the clearance, 16.75, to the longest bridge, 17.25), so far fewer whole columns qualify
+          const drift = name === "shipped" ? 1 : m.id === WORKSHOP_ID ? 3 : 2;
+          expect(Math.abs(Math.abs(depth) - CHAIN_DEPTH), m.id).toBeLessThan(drift);
         });
       });
 
@@ -250,6 +266,6 @@ describe("buildLayout", () => {
         expect(flat(other, m)).toBeGreaterThanOrEqual((other.radius + m.radius) * 1.25 + 3);
       }
     }
-    expect(l.tourOrder).toEqual([...STAR_TOUR, WEB_PLAZA_ID, ...WEB_MINIS, "gamma", "zeta"]);
+    expect(l.tourOrder).toEqual([...STAR_TOUR, WEB_PLAZA_ID, ...WEB_MINIS, "gamma", "zeta", WORKSHOP_ID]);
   });
 });

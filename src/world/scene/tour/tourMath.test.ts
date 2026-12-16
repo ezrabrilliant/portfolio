@@ -72,7 +72,7 @@ describe("stable scroll measure from the page", () => {
     vi.resetModules();
     const t = await import("./tourMath");
     expect(t.refreshScrollMeasure()).toBe(false);
-    expect(t.scrollMeasure()).toEqual({ trackPx: 12600, viewportH: 1000 }); // 9 tour stops × 140 vh
+    expect(t.scrollMeasure()).toEqual({ trackPx: 14000, viewportH: 1000 }); // 10 tour stops × 140 vh
   });
 });
 
@@ -89,7 +89,7 @@ describe("tourVia", () => {
       expect(c).toBeDefined();
       expect(via[i], `${from} → ${to}`).toHaveLength(district(from) === "web" ? 0 : expected[c!.kind]);
     });
-    expect(via.map((v) => v.length)).toEqual([1, 1, 4, 3, 4, 0, 0, 0]);
+    expect(via.map((v) => v.length)).toEqual([1, 1, 4, 3, 4, 0, 0, 0, 0]);
   });
   it("keeps via cameras above the crossing they follow", () => {
     const via = tourVia(layout);

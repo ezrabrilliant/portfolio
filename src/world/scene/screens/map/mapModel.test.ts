@@ -26,6 +26,8 @@ describe("map model", () => {
   it("has every island of the layout, in tour order, named like the rest of the world", () => {
     expect(model.islands.map((i) => i.id)).toEqual(layout.tourOrder);
     for (const i of model.islands) expect(i.name).toBe(islandTitle(i.id));
+    // the tour's last stop, past the Web & Apps minis
+    expect(model.islands.at(-1)).toMatchObject({ id: "workshop", name: "Workshop" });
   });
 
   it("reads like the tour: each next stop further right, and further from the tour camera means higher up", () => {

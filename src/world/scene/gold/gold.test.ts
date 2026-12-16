@@ -24,9 +24,13 @@ const built = buildWorld(
 describe("gold blocks", () => {
   const golds = goldInWorld(layout.islands);
 
-  it("hides one on every island", () => {
+  it("hides one on every tour island but the Workshop", () => {
     expect(golds).toHaveLength(GOLD_TOTAL);
     expect(new Set(golds.map((g) => g.id)).size).toBe(GOLD_TOTAL);
+    // the Workshop, added after the gold hunt shipped, has none: the total stays nine, so nobody who found them all
+    // loses the crown (spec: the Workshop, Claude's call 9)
+    expect(GOLD_TOTAL).toBe(9);
+    expect(golds.map((g) => g.id).sort()).toEqual(layout.tourOrder.filter((id) => id !== "workshop").sort());
   });
 
   it("can be reached: somewhere close by, Ezra stands with it in reach", () => {

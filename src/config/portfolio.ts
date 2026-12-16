@@ -497,6 +497,8 @@ export const worldCopy = {
   location: "Surabaya, Indonesia",
   /** Name of the Web & Apps district (its plaza island, minecart sign and map label). */
   webDistrict: "Web & Apps",
+  /** Name of the island where a visitor's words are built (its map label). */
+  workshop: "Workshop",
 };
 
 export const worldProjects: WorldProject[] = [

@@ -52,7 +52,8 @@ const PHONE_MAT = new THREE.MeshStandardMaterial({ color: "#1b1c20", roughness: 
 
 /**
  * PeduliPasal (spec §4): a reading pavilion with a shelf of statute books and the scales of justice, a giant phone on a
- * stone plinth whose screen is the app's chat, a tree, the board and the "Get the APK" sign.
+ * stone plinth whose screen is the app's chat, the board and the "Get the APK" sign. Its tree made way for the bridge to
+ * the Workshop (layouts.ts PEDULI).
  */
 export function PeduliPasalIsland({ placement }: { placement: IslandPlacement }) {
   const blocks = useMemo(pavilionBlocks, []);

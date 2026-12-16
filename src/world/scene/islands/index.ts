@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { WEB_PLAZA_ID, type IslandPlacement } from "@/world/engine/gen/layout";
+import { WEB_PLAZA_ID, WORKSHOP_ID, type IslandPlacement } from "@/world/engine/gen/layout";
 import type { IslandModule } from "./types";
 import { FOOTPRINTS } from "./layouts";
 import { tourStopFor } from "./framing";
@@ -13,6 +13,7 @@ import { PlazaIsland } from "./Plaza";
 import { PosMonosukoIsland } from "./PosMonosuko";
 import { BeeCrmIsland } from "./BeeCrm";
 import { PeduliPasalIsland } from "./PeduliPasal";
+import { WorkshopIsland } from "./Workshop";
 
 /** Every island shares one tour framing (framing.ts) and stamps its FOOTPRINTS cells as barrier collision. */
 const island = (id: string, Component: FC<{ placement: IslandPlacement }>): IslandModule => ({
@@ -22,7 +23,7 @@ const island = (id: string, Component: FC<{ placement: IslandPlacement }>): Isla
   stamp: (grid, p) => stampCells(grid, p, FOOTPRINTS[id]),
 });
 
-/** The island registry: the hero, the four stars, the Web & Apps plaza and its three minis. */
+/** The island registry: the hero, the four stars, the Web & Apps plaza, its three minis and the Workshop. */
 export const ISLANDS: Record<string, IslandModule> = {
   hero: island("hero", HeroIsland),
   gtid: island("gtid", GtidIsland),
@@ -33,4 +34,5 @@ export const ISLANDS: Record<string, IslandModule> = {
   "pos-monosuko": island("pos-monosuko", PosMonosukoIsland),
   "bee-furniture-crm": island("bee-furniture-crm", BeeCrmIsland),
   pedulipasal: island("pedulipasal", PeduliPasalIsland),
+  [WORKSHOP_ID]: island(WORKSHOP_ID, WorkshopIsland),
 };

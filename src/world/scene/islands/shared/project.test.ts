@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { islandTitle, projectById } from "./project";
 
 describe("islandTitle", () => {
-  it("names the hero, the Web & Apps plaza and every project island", () => {
+  it("names the hero, the Web & Apps plaza, the Workshop and every project island", () => {
     expect(islandTitle("hero")).toBe("Ezra Brilliant");
     expect(islandTitle("web-plaza")).toBe("Web & Apps");
+    expect(islandTitle("workshop")).toBe("Workshop");
     expect(islandTitle("orbit-store")).toBe("Orbit Store");
     expect(islandTitle("ezra-bot")).toBe("Ezra Bot");
     expect(islandTitle("pos-monosuko")).toBe("POS Monosuko");

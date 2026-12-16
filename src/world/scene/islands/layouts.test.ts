@@ -16,8 +16,8 @@ import type { Ride } from "@/world/state/runtime";
 import {
   BEE, BODY_ROWS, EZRA, FOOTPRINTS, GTID, HERO, INFO_HALF_SPAN, JUMP_RISE, MAP_BOARD, MAP_HALF_SPAN,
   MINI_ANCHOR_CLEARANCE, MINI_BOARD_SCALE, MINI_SIGN_SCALE, MODEL_OVER, MODEL_REACH, MONOSUKO, ORBIT, PEDULI, PETAK, PLAZA, SLIVER,
-  MAP_POST, beeRoofPlanks, bubbleSlabs, crownSlabs, footprintOf, infoPostSlabs, infoSlab, mapSlabs, reaches, screenSlab, signSlabs,
-  slabCells,
+  MAP_POST, WORKSHOP, beeRoofPlanks, bubbleSlabs, crownSlabs, footprintOf, infoPostSlabs, infoSlab, mapSlabs, reaches, screenSlab,
+  signSlabs, slabCells,
   type Slab,
 } from "./layouts";
 import { TOUR_FOV, portraitStop, tourStopFor } from "./framing";
@@ -26,6 +26,7 @@ import { awningParts } from "./monosuko/awning";
 import { stallBlocks } from "./monosuko/blocks";
 import { pavilionBlocks, phoneBody } from "./peduli/blocks";
 import { plazaPropBlocks } from "./plaza/blocks";
+import { LECTERN, benchBlocks, chalkboardBlocks, modelSpace, plinthBlocks, workshopPropBlocks } from "./workshop/blocks";
 import { INFO_BOARD, SCREEN_BEZEL, SIGNPOST, SIGNPOST_FACE, infoBoardTop } from "./shared/boardGeometry";
 import { islandFrame, type Cell } from "./shared/local";
 import { PROP_BOXES } from "./colliders";
@@ -44,7 +45,7 @@ const grassOf = (id: string) => {
   const p = byId[id];
   return new Set(generateIsland({ radius: p.radius, depth: p.depth, seed: p.seed }).cells.filter((c) => c.y === 0).map((c) => `${c.x},${c.z}`));
 };
-const WEB = ["web-plaza", "pos-monosuko", "bee-furniture-crm", "pedulipasal"];
+const WEB = ["web-plaza", "pos-monosuko", "bee-furniture-crm", "pedulipasal", "workshop"];
 /** The islands whose overhead visuals layouts.test checks against Ezra's jump (Part C's district and Ezra Bot). */
 const OVERHEAD_ISLANDS = [...WEB, "ezra-bot"];
 /** PosMonosuko.tsx's badge disc depth. */
@@ -212,6 +213,8 @@ describe("island prop footprints", () => {
   it("keep a walkway on the Web & Apps islands: bridge head to bridge head, and to the screen", () => {
     const stands: Record<string, { x: number; z: number } | undefined> = {
       "pos-monosuko": MONOSUKO.stand, "bee-furniture-crm": BEE.stand, pedulipasal: PEDULI.stand,
+      // the Workshop: the cell in front of the lectern, where Ezra uses it facing the plinth
+      workshop: { x: Math.round(WORKSHOP.lectern.x), z: Math.round(WORKSHOP.lectern.z) + 1 },
     };
     for (const id of WEB) {
       const grass = grassOf(id);
@@ -256,6 +259,7 @@ describe("board and sign collision", () => {
     { id: "ezra-bot", what: "screen", at: s, half: s.w / 2 - 0.25, ry: s.ry, top: s.y + s.h / 2 - 0.2 + (s.h + 0.14) / 2 }, // EzraBot.tsx SCREEN_GEO
     { id: "ezra-bot", what: "info board", at: EZRA.info, half: INFO_HALF_SPAN, ry: EZRA.info.ry, top: infoTop(EZRA.info.title, stats("ezra-bot")) },
     { id: "web-plaza", what: "district sign", at: PLAZA.sign, half: PLAZA.sign.w / 2 - 0.1, ry: PLAZA.sign.ry, top: PLAZA.sign.y + PLAZA.sign.h / 2 },
+    { id: "workshop", what: "chalkboard", at: WORKSHOP.board, half: WORKSHOP.board.w / 2 - 0.1, ry: WORKSHOP.board.ry, top: WORKSHOP.board.y + WORKSHOP.board.h / 2 },
     ...([
       ["pos-monosuko", MONOSUKO.info],
       ["bee-furniture-crm", BEE.info],
@@ -264,6 +268,7 @@ describe("board and sign collision", () => {
     ...([
       ["hero", HERO.map], ["gtid", GTID.map], ["petak-umpet", PETAK.map], ["orbit-store", ORBIT.map], ["ezra-bot", EZRA.map],
       ["web-plaza", PLAZA.map], ["pos-monosuko", MONOSUKO.map], ["bee-furniture-crm", BEE.map], ["pedulipasal", PEDULI.map],
+      ["workshop", WORKSHOP.map],
     ] as const).map(([id, m]) => ({ id, what: "map board", at: m, half: MAP_HALF_SPAN, ry: m.ry, top: mapTop })),
   ];
   const solidOf = (id: string) => {
@@ -342,8 +347,9 @@ const ROBOT_BOXES: Box[] = [
 ];
 /**
  * The solid props each island draws, as boxes: on the Web & Apps islands every block bar the floors (the stall and
- * counter, the shed walls and bench, the plinth, shelf and pavilion posts, the trees and lamps) and the phone's body; the
- * trees and the robot on the star islands. Boards and signs may neither stand in them nor hide behind them.
+ * counter, the shed walls and bench, the plinth, shelf and pavilion posts, the trees and lamps) and the phone's body; on
+ * the Workshop also the model's space above the plinth (a model stands there); the trees and the robot on the star
+ * islands. Boards and signs may neither stand in them nor hide behind them.
  */
 const SOLIDS: Record<string, { what: string; box: Box }[]> = {
   hero: treeSolids(HERO.tree),
@@ -353,6 +359,12 @@ const SOLIDS: Record<string, { what: string; box: Box }[]> = {
   "pos-monosuko": solidBlocks("stall", stallBlocks()),
   "bee-furniture-crm": solidBlocks("shed", shedBlocks()),
   pedulipasal: [...solidBlocks("pavilion", pavilionBlocks()), { what: "phone", box: phoneBody() }],
+  workshop: [
+    ...solidBlocks("plinth", plinthBlocks()),
+    ...solidBlocks("workbench", benchBlocks()),
+    ...solidBlocks("workshop prop", workshopPropBlocks()),
+    { what: "model space", box: modelSpace() },
+  ],
 };
 const turnOf = (b: Box) => new THREE.Quaternion().setFromEuler(new THREE.Euler(b.rx ?? 0, b.ry ?? 0, b.rz ?? 0));
 /** A box (or a board's slab) as an oriented box, grown `grow` on every side. */
@@ -396,11 +408,17 @@ function districtSign(): Slab {
   return { x: g.x, y: g.y, z: g.z, sx: g.w, sy: g.h, sz: 0, ry: g.ry };
 }
 
+/** The Workshop's chalkboard: its slate face (WORKSHOP.board). */
+function chalkboard(): Slab {
+  const b = WORKSHOP.board;
+  return { x: b.x, y: b.y, z: b.z, sx: b.w, sy: b.h, sz: 0, ry: b.ry };
+}
+
 /*
  * What Ezra walks or jumps into. His model stands MODEL_TOP tall (his hair, or the mortarboard he wears from the 2026
  * moment on), up to MODEL_OVER above his 1.8 collision box, and a jump lifts him up to JUMP_RISE more. Wherever he can
  * stand, on the grass or on a barrier column he steps onto, his model must not stand in a visual, and in a jump it must
- * not rise into one: a barrier row has to stop the box low enough. The visuals are every board and signpost on all nine
+ * not rise into one: a barrier row has to stop the box low enough. The visuals are every board and signpost on all ten
  * islands as drawn (panels, bezels, sign faces and posts, end to end), and on the Web & Apps islands and Ezra Bot also
  * everything that hangs overhead.
  */
@@ -467,6 +485,11 @@ describe("what Ezra could walk or jump into, on every island", () => {
     "pos-monosuko": mini("pos-monosuko", MONOSUKO),
     "bee-furniture-crm": mini("bee-furniture-crm", BEE),
     pedulipasal: mini("pedulipasal", PEDULI),
+    // Workshop.tsx: the chalkboard as drawn (posts, frame, face and chalk tray) and the map board
+    workshop: [
+      ...chalkboardBlocks().map((b) => ({ what: "chalkboard", slab: { ...b, sx: b.sx ?? 1, sy: b.sy ?? 1, sz: b.sz ?? 1 } })),
+      ...mapSlabs(WORKSHOP.map).map((slab) => ({ what: "map board", slab })),
+    ],
   };
   /** What hangs over the Web & Apps islands and Ezra Bot. */
   const OVERHEAD: Record<string, Visual[]> = {
@@ -482,10 +505,7 @@ describe("what Ezra could walk or jump into, on every island", () => {
       ...beeRoofPlanks().map((slab) => ({ what: "shed roof", slab })),
       { what: "screen", slab: screenSlab(BEE.screen) },
     ],
-    pedulipasal: [
-      ...PEDULI.roof.map((r) => ({ what: "pavilion roof", slab: { ...r, x: (pv.x0 + pv.x1) / 2, z: (pv.z0 + pv.z1) / 2 } })),
-      ...crownSlabs(PEDULI.tree).map((slab) => ({ what: "tree crown", slab })),
-    ],
+    pedulipasal: PEDULI.roof.map((r) => ({ what: "pavilion roof", slab: { ...r, x: (pv.x0 + pv.x1) / 2, z: (pv.z0 + pv.z1) / 2 } })),
     "ezra-bot": [
       ...bubbleSlabs().map((slab) => ({ what: "chat bubbles", slab })),
       // EzraBot.tsx ROBOT: legs and torso up to 1.82, the head from 2.34 to its antenna ball (3.94), its face plates proud
@@ -785,6 +805,15 @@ describe("Web & Apps tour views", () => {
       "map board": mapBox("web-plaza", stop, PLAZA.map),
     };
   };
+  /** The Workshop's chalkboard (its slate face, WORKSHOP.board) and its map board from the Workshop's tour stop. */
+  const workshopBoxes = (): Record<"chalkboard" | "map board", Box> => {
+    const stop = tourStopFor(byId.workshop);
+    const b = WORKSHOP.board;
+    return {
+      chalkboard: projectBox(stop, panel("workshop", b, b.w, b.ry, b.y - b.h / 2, b.y + b.h / 2)),
+      "map board": mapBox("workshop", stop, WORKSHOP.map),
+    };
+  };
 
   /** The 8 world corners of an island-local box (centre, size, tilt rx about x as PropBlocks draws it). */
   const boxCorners = (id: string, b: { x: number; y: number; z: number; sx: number; sy: number; sz: number; rx?: number }): Vec3[] => {
@@ -843,11 +872,15 @@ describe("Web & Apps tour views", () => {
   });
 
   it("keep each Web & Apps board and sign in view: none mostly hidden behind another or behind the screen", () => {
-    const views: [string, Record<string, Box>][] = [["web-plaza", plazaBoxes()], ...minis.map(([id, L]): [string, Record<string, Box>] => [id, miniBoxes(id, L)])];
+    const views: [string, Record<string, Box>][] = [
+      ["web-plaza", plazaBoxes()],
+      ...minis.map(([id, L]): [string, Record<string, Box>] => [id, miniBoxes(id, L)]),
+      ["workshop", workshopBoxes()],
+    ];
     for (const [id, boxes] of views) {
       for (const [what, box] of Object.entries(boxes)) {
         if (what === "screen") continue;
-        if (what === "map board" || what === "district sign") expect(reach(box), `${id} ${what} inside the frame`).toBeLessThan(0.98);
+        if (what === "map board" || what === "district sign" || what === "chalkboard") expect(reach(box), `${id} ${what} inside the frame`).toBeLessThan(0.98);
         for (const [other, b] of Object.entries(boxes)) {
           if (other === what || b.depth >= box.depth) continue;
           expect(overlap(b, box), `${id}: the ${other} hides the ${what}`).toBeLessThan(what === "link sign" ? 0.3 : 0.25);
@@ -864,12 +897,13 @@ describe("Web & Apps tour views", () => {
  * The star islands' link signs, kept inside the island with their whole face, must not cover what the stop shows either
  * (the Web & Apps signs have their own rule above).
  */
-describe("map boards in the tour views and their closeups (all nine islands)", () => {
+describe("map boards in the tour views and their closeups (all ten islands)", () => {
   type Pt = { x: number; y: number };
   type Quad = Vec3[];
   const MAPS: Record<string, Spot> = {
     hero: HERO.map, gtid: GTID.map, "petak-umpet": PETAK.map, "orbit-store": ORBIT.map, "ezra-bot": EZRA.map,
     "web-plaza": PLAZA.map, "pos-monosuko": MONOSUKO.map, "bee-furniture-crm": BEE.map, pedulipasal: PEDULI.map,
+    workshop: WORKSHOP.map,
   };
   /** The share of an item's area (in the view) a map board in front of it may cover: a sliver along an edge. */
   const MAP_COVER = 0.01;
@@ -936,6 +970,11 @@ describe("map boards in the tour views and their closeups (all nine islands)", (
       case "pos-monosuko": return mini(MONOSUKO);
       case "bee-furniture-crm": return mini(BEE);
       case "pedulipasal": return mini(PEDULI);
+      // the board the words go on, and the lectern a visitor clicks to build
+      case "workshop": return [
+        { what: "chalkboard", quad: slabQuad(id, chalkboard()) },
+        { what: "lectern", quad: upright(id, WORKSHOP.lectern, 0, LECTERN.w, 0, LECTERN.top) },
+      ];
       default: throw new Error(`no items for ${id}`);
     }
   };
@@ -1154,6 +1193,7 @@ describe("map boards in the tour views and their closeups (all nine islands)", (
       case "pos-monosuko": return mini(MONOSUKO);
       case "bee-furniture-crm": return mini(BEE);
       case "pedulipasal": return mini(PEDULI);
+      case "workshop": return [{ quad: slabQuad(id, chalkboard()), columns: spanColumns(WORKSHOP.board, WORKSHOP.board.w / 2 - 0.1, WORKSHOP.board.ry) }];
       default: throw new Error(`no panels for ${id}`);
     }
   };

@@ -39,6 +39,14 @@ export const DISTRICT_HUBS: Record<District, { origin: Vec3i; radius: number }> 
   web: { origin: { x: 120, y: 8, z: -6 }, radius: HUB_RADIUS },
 };
 
+/**
+ * The Workshop (feature 23): an island with no project where a visitor's words are built on a plinth, the last link of
+ * the web chain and the tour's last stop. Radius 7 so its 6 × 6 plinth, chalkboard and workbench stay inside 78% of it.
+ */
+export const WORKSHOP_ID = "workshop";
+export const WORKSHOP_RADIUS = 7;
+export const WORKSHOP_DEPTH = 5;
+
 export const MINI_RADIUS = 4;
 export const MINI_DEPTH = 4;
 const GOLDEN_ANGLE = 2.39996;
@@ -192,17 +200,22 @@ export function buildLayout(projects: readonly WorldProject[]): WorldLayout {
     islands.push({ id: p.id, kind: "star", district: p.district, origin: { ...anchor.origin }, radius: anchor.radius, depth: anchor.depth, seed: hashString(p.id) });
   }
 
-  // the Web & Apps plaza, then its minis chained from it in config order
+  // the Web & Apps plaza, then its minis chained from it in config order, and the Workshop one bridge past the last
   const placedIds = new Set(islands.map((i) => i.id));
   const webMinis = projects.filter((p) => p.district === "web" && !placedIds.has(p.id));
   let hub: IslandPlacement | null = null;
+  let workshop: IslandPlacement | null = null;
   if (projects.some((p) => p.district === "web")) {
     hub = { id: WEB_PLAZA_ID, kind: "hub", district: "web", origin: { ...DISTRICT_HUBS.web.origin }, radius: HUB_RADIUS, depth: HUB_DEPTH, seed: hashString(WEB_PLAZA_ID) };
     islands.push(hub);
-    const origins = webChain(hub, webMinis.map(() => MINI_RADIUS), islands, webMinis.map((p) => hashString(p.id)));
+    const radii = [...webMinis.map(() => MINI_RADIUS), WORKSHOP_RADIUS];
+    const seeds = [...webMinis.map((p) => hashString(p.id)), hashString(WORKSHOP_ID)];
+    const origins = webChain(hub, radii, islands, seeds);
     webMinis.forEach((p, i) => {
       islands.push({ id: p.id, kind: "mini", district: "web", origin: origins[i], radius: MINI_RADIUS, depth: MINI_DEPTH, seed: hashString(p.id) });
     });
+    workshop = { id: WORKSHOP_ID, kind: "hub", district: "web", origin: origins[webMinis.length], radius: WORKSHOP_RADIUS, depth: WORKSHOP_DEPTH, seed: hashString(WORKSHOP_ID) };
+    islands.push(workshop);
   }
 
   // minis of the other districts: golden-angle satellites around their district hub (not on the tour)
@@ -221,6 +234,7 @@ export function buildLayout(projects: readonly WorldProject[]): WorldLayout {
   const tourOrder = [
     ...STAR_TOUR.filter((id) => byId.has(id)),
     ...(hub ? [hub.id, ...webMinis.map((p) => p.id)] : []),
+    ...(workshop ? [workshop.id] : []),
   ];
   const crossings: Crossing[] = [];
   for (let i = 0; i + 1 < tourOrder.length; i++) {
