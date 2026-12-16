@@ -3,6 +3,10 @@ import cors from "cors";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import { registerGtidRoutes } from "./server/gtidProxy.js";
+import { registerBuildRoutes } from "./server/buildProxy.js";
+
+// The Workshop's Gemini key (GEMINI_API_KEY) lives in .env.local, never in the repo. Without the file the Workshop rests.
+try { process.loadEnvFile(".env.local") } catch {}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -84,6 +88,12 @@ app.get("/api/github", async (req, res) => {
 
 // GTID live prices + mods for the portfolio's GTID island (cached proxy of gtid.pro)
 registerGtidRoutes(app);
+
+// The Workshop: GET /api/build, POST /api/build and /api/build/improve, over an in-memory ledger. The limit lets an
+// Improve it request (its picture is at most 400,000 characters) through; a body over it, or one that is not JSON,
+// answers a JSON 400, as on the Worker.
+app.use("/api/build", express.json({ limit: "600kb" }));
+registerBuildRoutes(app);
 
 // Unknown API routes answer a JSON 404, not the SPA's index.html
 app.use("/api", (_req, res) => {

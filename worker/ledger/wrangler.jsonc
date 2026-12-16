@@ -1,0 +1,22 @@
+// The Workshop's ledger, its own Worker: one SQLite-backed Durable Object, BuildLedger (index.js), that counts every build
+// and holds the site's AI spend under its caps. It is separate from the site's Worker (../../wrangler.jsonc) because
+// Cloudflare does not generate per-version preview URLs for a Worker that implements a Durable Object, and the site keeps
+// those on; the site binds to this class with script_name. Deploy it once, before the site: `npm run deploy:ledger`.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "portfolio-ledger",
+  "main": "index.js",
+  // the same date as the site's Worker
+  "compatibility_date": "2026-10-06",
+  // no public surface: only the site's Worker reaches the ledger, through its binding
+  "workers_dev": false,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "BUILD_LEDGER", "class_name": "BuildLedger" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BuildLedger"] }],
+  // The limits belong to this Worker, because the ledger is what enforces them. Unset, it uses its defaults: 6 builds per
+  // visitor per day, 25 a day for everyone, $0.80 a month. Each must be a plain number; anything else falls back to the
+  // default. To change them, uncomment and deploy this Worker again (`npm run deploy:ledger`).
+  // "vars": { "BUILD_PER_VISITOR_DAY": "6", "BUILD_PER_DAY": "25", "BUILD_MONTH_USD": "0.80" }
+}

@@ -13,6 +13,7 @@
 
 import { buildRequest, costUsd, improveRequest, MODEL } from "./buildPrompt.js";
 import { cleanRecipe } from "./buildRecipe.js";
+import { createLedger, memoryStorage, visitorId } from "./buildLedger.js";
 
 const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const DAY_MS = 86_400_000;
@@ -175,4 +176,27 @@ export function createBuildProxy({ key, ledger, fetchImpl = globalThis.fetch, ti
   }
 
   return { handle, status };
+}
+
+/**
+ * The Workshop's three routes on the Express development server (server.js), over an in-memory ledger with the default
+ * limits, which starts afresh with the process. server.js parses /api/build bodies with express.json first; a body it
+ * refuses (not JSON, or over its limit) reaches the error handler here and is answered as the Worker answers it, a JSON 400.
+ * @param {{ get: Function, post: Function, use: Function }} app
+ * @param {{ key?: string }} [options] The key defaults to GEMINI_API_KEY, which server.js loads from .env.local.
+ */
+export function registerBuildRoutes(app, { key = process.env.GEMINI_API_KEY } = {}) {
+  const proxy = createBuildProxy({ key, ledger: createLedger({ storage: memoryStorage() }) });
+  const visitor = (req) => visitorId(req.ip ?? "unknown", new Date().toISOString().slice(0, 10));
+  const send = (res, { status, body }) => res.set("Cache-Control", "no-store").status(status).json(body);
+
+  app.get("/api/build", async (req, res) => send(res, await proxy.status(await visitor(req))));
+  app.post("/api/build", async (req, res) => send(res, await proxy.handle("build", req.body, await visitor(req))));
+  app.post("/api/build/improve", async (req, res) => send(res, await proxy.handle("improve", req.body, await visitor(req))));
+  // Express knows an error handler by its four parameters, so `_next` stays. The body parser's errors carry a 4xx status;
+  // anything else would be our own fault, never shown as more than "failed".
+  app.use("/api/build", (err, _req, res, _next) => {
+    const refused = err?.status >= 400 && err.status < 500;
+    send(res, refused ? { status: 400, body: { error: "bad-request" } } : { status: 502, body: { error: "failed" } });
+  });
 }

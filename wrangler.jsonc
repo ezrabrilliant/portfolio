@@ -23,5 +23,13 @@
     "not_found_handling": "single-page-application",
     // /api/* reaches the script even though the SPA fallback would otherwise answer it with the page
     "run_worker_first": ["/api/*"]
+  },
+  // The Workshop's budget ledger (/api/build). It is a Durable Object, but not this Worker's: Cloudflare does not generate
+  // per-version preview URLs for a Worker that implements a Durable Object, and this one keeps them on (above). So the
+  // class lives in its own Worker, portfolio-ledger (worker/ledger/wrangler.jsonc, `npm run deploy:ledger`, deployed
+  // first), and this binding reaches it with script_name. Its migration is declared there; a Worker that only binds needs
+  // none. The key is the secret GEMINI_API_KEY (`wrangler secret put`), never in this file.
+  "durable_objects": {
+    "bindings": [{ "name": "BUILD_LEDGER", "class_name": "BuildLedger", "script_name": "portfolio-ledger" }]
   }
 }

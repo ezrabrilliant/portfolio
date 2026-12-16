@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
-import { createBuildProxy } from "./buildProxy.js";
+import express from "express";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createBuildProxy, registerBuildRoutes } from "./buildProxy.js";
 
 const KEY = "test-key";
 const LEAK = "UPSTREAM-SECRET-TEXT"; // planted in upstream answers to prove none of it reaches a visitor
@@ -405,5 +406,96 @@ describe("build proxy: status", () => {
   it("is closed for the workshop when the ledger throws", async () => {
     const { proxy } = setup({ ledger: fakeLedger({ peek: async () => { throw new Error(KEY); } }) });
     expect(await proxy.status("visitor-1")).toEqual({ status: 200, body: { open: false, scope: "workshop", until: MIDNIGHT } });
+  });
+});
+
+describe("registerBuildRoutes (the development server)", () => {
+  // The test's own requests go out on the real fetch. Google is the stubbed global, which registerBuildRoutes reads once,
+  // when it makes its proxy, so each test stubs it before starting the server.
+  const realFetch = globalThis.fetch;
+  let server;
+
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    if (server) {
+      server.closeAllConnections();
+      await new Promise((resolve) => server.close(resolve));
+      server = undefined;
+    }
+  });
+
+  /** An Express app wired as server.js wires it, on a free local port. Answers a function that calls it. */
+  async function start(...options) {
+    const app = express();
+    app.use("/api/build", express.json({ limit: "600kb" }));
+    registerBuildRoutes(app, ...options);
+    app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
+    server = await new Promise((resolve) => {
+      const s = app.listen(0, "127.0.0.1", () => resolve(s));
+    });
+    const base = `http://127.0.0.1:${server.address().port}`;
+    return (path, { method = "POST", body } = {}) => realFetch(`${base}${path}`, { method, headers: { "content-type": "application/json" }, body });
+  }
+  const answer = async (res) => ({ status: res.status, type: res.headers.get("content-type"), body: await res.json() });
+  const asking = (prompt) => ({ body: JSON.stringify({ prompt }) });
+
+  it("with no key: closed for the workshop, and builds rest without calling Google", async () => {
+    const google = vi.fn();
+    vi.stubGlobal("fetch", google);
+    const call = await start({ key: "" });
+    expect(await answer(await call("/api/build", { method: "GET" }))).toMatchObject({ status: 200, body: { open: false, scope: "workshop", until: expect.any(String) } });
+    expect(await answer(await call("/api/build", asking("a red dragon")))).toMatchObject({ status: 429, body: { error: "resting", scope: "workshop" } });
+    expect(google).not.toHaveBeenCalled();
+  });
+
+  it("with a key: open with 6 left, builds once over the in-memory ledger, then makes the same visitor wait", async () => {
+    const google = vi.fn(async () => reply(gemini()));
+    vi.stubGlobal("fetch", google);
+    const call = await start({ key: KEY });
+    expect(await answer(await call("/api/build", { method: "GET" }))).toMatchObject({ status: 200, body: { open: true, left: 6 } });
+    const built = await call("/api/build", asking("a red dragon"));
+    expect(built.headers.get("cache-control")).toBe("no-store");
+    expect(await answer(built)).toMatchObject({ status: 200, body: { recipe: RECIPE, left: 5 } });
+    expect(await answer(await call("/api/build", asking("a red dragon")))).toMatchObject({ status: 429, body: { error: "resting", scope: "you" } });
+    expect(google).toHaveBeenCalledTimes(1);
+    expect(google.mock.calls[0][1].headers["x-goog-api-key"]).toBe(KEY);
+  });
+
+  it("reads the key from process.env.GEMINI_API_KEY by default", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "key-from-env");
+    const google = vi.fn(async () => reply(gemini()));
+    vi.stubGlobal("fetch", google);
+    const call = await start();
+    expect((await call("/api/build", asking("a red dragon"))).status).toBe(200);
+    expect(google.mock.calls[0][1].headers["x-goog-api-key"]).toBe("key-from-env");
+  });
+
+  it("sends POST /api/build/improve to the improve build", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => reply(gemini())));
+    const call = await start({ key: KEY });
+    expect(await answer(await call("/api/build/improve", asking("a cat")))).toMatchObject({ status: 400, body: { error: "bad-request" } });
+    const body = JSON.stringify({ prompt: "a cat", recipe: RECIPE, picture: PNG });
+    expect(await answer(await call("/api/build/improve", { body }))).toMatchObject({ status: 200, body: { recipe: RECIPE, left: 5 } });
+  });
+
+  it("answers a malformed or oversized body with a JSON 400, not Express's HTML page, counting and calling nothing", async () => {
+    const google = vi.fn();
+    vi.stubGlobal("fetch", google);
+    const call = await start({ key: KEY });
+    const bodies = { malformed: "{ not json", "not an object": '"a red dragon"', "over 600 kB": JSON.stringify({ prompt: "a cat", pad: "x".repeat(700_000) }) };
+    for (const [name, body] of Object.entries(bodies)) {
+      expect(await answer(await call("/api/build", { body })), name).toEqual({ status: 400, type: expect.stringContaining("application/json"), body: { error: "bad-request" } });
+    }
+    expect(google).not.toHaveBeenCalled();
+    expect((await answer(await call("/api/build", { method: "GET" }))).body).toEqual({ open: true, left: 6 });
+  });
+
+  it("leaves any other method on these paths to the /api 404", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    const call = await start({ key: KEY });
+    for (const [method, path] of [["PUT", "/api/build"], ["DELETE", "/api/build"], ["GET", "/api/build/improve"]]) {
+      expect(await answer(await call(path, { method, body: method === "GET" ? undefined : "{}" })), `${method} ${path}`).toMatchObject({ status: 404, body: { error: "Not found" } });
+    }
   });
 });
