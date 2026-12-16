@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview 1+19 — Make a voxel you, and the mirror</title>
+<meta name="claude:search" content="An interactive preview of a voxel wardrobe hut on a small floating island: pick skin tone, hair style and colour, shirt, trousers, shoes and a cap or glasses, and a blocky character changes on the spot, walks a lap and can be saved as a square portrait. Beside the hut stands a mirror whose reflection copies head turns, blinks, brows and mouth from the camera on the device, or follows the cursor when no camera is allowed. Like a game character creator, in muted late-afternoon colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Schibsted+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#13212b;--paper:#f4f3ef;--line:rgba(19,33,43,.18);--soft:rgba(19,33,43,.74)}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#cbdce4;color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab;outline:none}
+#stage.drag{cursor:grabbing}
+#stage.aim{cursor:crosshair}
+#stage.still{cursor:default}
+#stage canvas{display:block}
+#stage:focus-visible{box-shadow:inset 0 0 0 3px var(--ink)}
+.boot{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);margin:0;font-weight:600;color:var(--soft);text-align:center;padding:0 16px}
+.top{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 12px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));pointer-events:none}
+.top>*{pointer-events:auto}
+.place{flex:1 1 200px}
+.place{flex:0 1 auto;background:rgba(244,243,239,.92);border:1px solid var(--line);border-radius:14px;padding:8px 14px 9px}
+h1{margin:0;font:700 clamp(28px,3.6vw,40px)/1.05 "Pixelify Sans",ui-monospace,monospace;color:var(--ink)}
+.place p{margin:4px 0 0;font-size:15px;line-height:1.35;color:var(--soft);max-width:32ch}
+.tag{margin-left:auto;font-weight:700;font-size:13px;line-height:1;background:var(--ink);color:var(--paper);padding:7px 10px;border-radius:6px;white-space:nowrap}
+.panel{position:fixed;left:0;right:0;bottom:0;max-height:52%;overflow:auto;overscroll-behavior:contain;background:rgba(244,243,239,.97);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:14px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-shadow:0 -8px 28px rgba(13,20,24,.12)}
+@media (min-width:880px) and (min-aspect-ratio:1/1){
+  .panel{left:auto;top:58px;right:max(16px,env(safe-area-inset-right));bottom:auto;width:452px;max-height:calc(100% - 74px);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 10px 32px rgba(13,20,24,.16)}
+}
+fieldset{border:0;margin:0 0 10px;padding:0}
+legend{padding:0;margin:0 0 5px;font-weight:700;font-size:15px;line-height:1.25}
+legend span{font-weight:500;color:var(--soft);margin-left:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0;border:0}
+.sw{display:flex;flex-wrap:wrap;gap:3px}
+.sw label{display:grid;place-items:center;width:38px;height:40px;border-radius:11px;cursor:pointer}
+.sw label i{width:29px;height:29px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(19,33,43,.22)}
+.sw label:hover{background:rgba(19,33,43,.07)}
+.sw input:checked+label{box-shadow:inset 0 0 0 2px var(--ink);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips label{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;border-radius:20px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.chips label:hover{border-color:rgba(19,33,43,.4)}
+.chips input:checked+label{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sw input:focus-visible+label,.chips input:focus-visible+label{outline:2px solid var(--ink);outline-offset:2px}
+.pair{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:10px}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:4px}
+/* in the bottom sheet the buttons stay in reach while the options scroll */
+.panel .acts{position:sticky;z-index:1;bottom:calc(-1 * max(14px,env(safe-area-inset-bottom)));background:rgb(244,243,239);padding:8px 0 max(14px,env(safe-area-inset-bottom));margin-top:0;box-shadow:0 -12px 12px -12px rgba(13,20,24,.25)}
+@media (min-width:880px) and (min-aspect-ratio:1/1){.panel .acts{position:static;background:none;padding:0;margin-top:4px;box-shadow:none}}
+.btn{min-height:44px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;font-weight:700;font-size:15px;padding:0 12px;line-height:1.15}
+.btn:hover{background:#fff}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:#22384a}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.link:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.note{display:flex;align-items:center;gap:10px;margin:10px 0 0;min-height:22px;font-size:14px;line-height:1.35;color:var(--soft)}
+.note img{width:48px;height:48px;border-radius:8px;box-shadow:0 0 0 1px var(--line);flex:none}
+.priv{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-weight:700;font-size:16px;line-height:1.3}
+.priv svg{flex:none;width:18px;height:18px;margin-top:1px}
+.mstat{margin:0 0 8px;font-size:15px;line-height:1.35;color:var(--soft)}
+.prog{height:6px;border-radius:3px;background:rgba(19,33,43,.12);overflow:hidden;margin:-2px 0 10px}
+.prog i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.pill{display:flex;gap:8px;align-items:center;margin:0 0 6px;padding:8px 12px;border-radius:10px;background:#fff;border:1px dashed rgba(19,33,43,.45);font-weight:700;font-size:15px;line-height:1.3}
+.pill svg{flex:none;width:18px;height:18px}
+.why{margin:0 0 8px;font-size:14px;color:var(--soft)}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row3 .btn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.keys{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--soft)}
+.link{border:0;background:none;padding:10px 0 0;min-height:44px;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.liverow{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+#cam{width:96px;height:72px;object-fit:cover;border-radius:10px;transform:scaleX(-1);background:#2a2c30;flex:none}
+.meters{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:center;margin:0;font-size:13px;line-height:1.2}
+.meters dt{color:var(--soft)}
+.meters dd{margin:0;height:8px;border-radius:4px;background:rgba(19,33,43,.12);overflow:hidden}
+.meters dd i{display:block;height:100%;width:0;background:#5b8790}
+.turn{grid-column:1/-1;color:var(--soft);font-variant-numeric:tabular-nums}
+.mfoot{display:flex;gap:8px;margin-top:10px}
+.mfoot .btn{flex:1}
+.say{position:fixed;left:0;top:0;transform:translate(-50%,-100%);background:#fff;color:var(--ink);font-weight:600;font-size:15px;line-height:1.25;padding:8px 12px;border-radius:10px;box-shadow:0 4px 16px rgba(13,20,24,.18);pointer-events:none;white-space:nowrap;margin-top:-10px}
+.say::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+.shot{position:fixed;inset:0;display:grid;place-items:center;background:rgba(19,33,43,.45);padding:16px}
+.shot .card{background:var(--paper);border-radius:16px;padding:16px;width:min(440px,100%);box-shadow:0 12px 40px rgba(13,20,24,.3)}
+.shot h2{margin:0 0 10px;font-size:20px;line-height:1.2}
+.shot img{display:block;width:100%;height:auto;border-radius:10px}
+.shot p{margin:10px 0;font-size:15px;color:var(--soft)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="stage" tabindex="0" role="img" aria-label="A small voxel island with a wardrobe hut, a standing mirror and your voxel character. Drag or use the arrow keys to turn the character."></div>
+<p id="boot" class="boot">Loading the island…</p>
+
+<header class="top">
+  <div class="place">
+    <h1 id="h1">Wardrobe</h1>
+    <p id="sub">Make a voxel you. Drag to turn around.</p>
+  </div>
+  <span class="tag">Preview · not the real site</span>
+</header>
+
+<form id="wp" class="panel" autocomplete="off" aria-label="Wardrobe">
+  <fieldset><legend>Skin <span id="n-skin"></span></legend><div class="sw" id="o-skin"></div></fieldset>
+  <fieldset><legend>Hair <span id="n-style"></span></legend><div class="chips" id="o-style"></div></fieldset>
+  <fieldset><legend><b id="l-hair">Hair colour</b> <span id="n-hair"></span></legend><div class="sw" id="o-hair"></div></fieldset>
+  <fieldset><legend>Shirt <span id="n-shirt"></span></legend><div class="sw" id="o-shirt"></div></fieldset>
+  <div class="pair">
+    <fieldset><legend>Trousers <span id="n-legs"></span></legend><div class="sw" id="o-legs"></div></fieldset>
+    <fieldset><legend>Shoes <span id="n-shoes"></span></legend><div class="sw" id="o-shoes"></div></fieldset>
+  </div>
+  <fieldset><legend>Extra</legend><div class="chips" id="o-acc"></div></fieldset>
+  <div class="acts">
+    <button type="button" id="rand" class="btn">Surprise me</button>
+    <button type="button" id="walk" class="btn">Take a walk</button>
+    <button type="button" id="snap" class="btn">Download portrait</button>
+    <button type="button" id="mirror" class="btn primary">Look in the mirror</button>
+  </div>
+  <p id="note" class="note" aria-live="polite"></p>
+</form>
+
+<section id="mp" class="panel" aria-label="Mirror" hidden>
+  <p class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Your camera picture never leaves this device.</p>
+  <p id="mstat" class="mstat" aria-live="polite"></p>
+  <div id="prog" class="prog" hidden><i></i></div>
+  <div id="fb" hidden>
+    <p class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg><span id="fbl">Camera not available here: move your cursor instead</span></p>
+    <p id="why" class="why"></p>
+    <div class="row3">
+      <button type="button" id="b-blink" class="btn">Blink</button>
+      <button type="button" id="b-aah" class="btn" aria-pressed="false">Say aah</button>
+      <button type="button" id="b-brow" class="btn" aria-pressed="false">Raise brows</button>
+    </div>
+    <p class="keys">Or click the mirror to blink, hold Space to open the mouth, hold B to raise the brows.</p>
+  </div>
+  <div id="live" hidden>
+    <div class="liverow">
+      <video id="cam" muted playsinline aria-label="Your camera, shown only on this screen"></video>
+      <dl class="meters">
+        <dt>Blink</dt><dd><i id="m-blink"></i></dd>
+        <dt>Brows</dt><dd><i id="m-brow"></i></dd>
+        <dt>Mouth</dt><dd><i id="m-mouth"></i></dd>
+        <dt class="turn" id="m-turn">Turn 0° · Nod 0° · Tilt 0°</dt>
+      </dl>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button type="button" id="cambtn" class="btn" hidden>Try the camera again</button>
+    <button type="button" id="back" class="btn">Back to wardrobe</button>
+  </div>
+</section>
+
+<div id="say" class="say" hidden></div>
+
+<div id="shot" class="shot" role="dialog" aria-modal="true" aria-labelledby="shot-h" hidden>
+  <div class="card">
+    <h2 id="shot-h">Your portrait</h2>
+    <img id="shot-img" alt="Your voxel portrait, 1024 by 1024 pixels">
+    <p>Saving files is switched off on this page. Right-click or long-press the picture to save it.</p>
+    <button type="button" id="shot-x" class="btn">Close</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js"></script>
+<script>
+(function main() {
+'use strict';
+const $ = (s) => document.querySelector(s);
+const boot = $('#boot');
+if (!window.THREE) { boot.textContent = 'The 3D library did not load. Check the connection, then reload.'; return; }
+const T3 = window.THREE;
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+};
+const RMQ = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = RMQ.matches;
+if (RMQ.addEventListener) RMQ.addEventListener('change', (e) => { reduced = e.matches; });
+const inArtifact = !!(window.claude && typeof window.claude.use === 'function');
+let dlNs = null;
+if (inArtifact) { try { window.claude.use('downloads').then((ns) => { dlNs = ns; }).catch(() => {}); } catch (e) { /* no capability */ } }
+
+/* ---------- the wardrobe: every option, muted and matte ---------- */
+const SKIN = ['#f3dccb', '#ecc9ae', '#e0b593', '#d09676', '#c08560', '#a86e4b', '#8d5a3c', '#714630', '#573625', '#3d271b'];
+const HAIR = [['Black', '#1e1b19'], ['Dark brown', '#3a281e'], ['Brown', '#5e3f2b'], ['Auburn', '#7e3d2a'], ['Copper', '#a8613a'], ['Blonde', '#c9a66b'], ['Grey', '#8f8a83'], ['White', '#d9d4ca']];
+const SCARF = [['Charcoal', '#2e3336'], ['Cream', '#e2d5b5'], ['Rose', '#c48b84'], ['Terracotta', '#b5674b'], ['Wine', '#7f3a33'], ['Sage', '#8a9a6e'], ['Teal', '#5b8790'], ['Slate', '#4f5d72']];
+const SHIRT = [['Charcoal', '#2e3336'], ['Off-white', '#e7e2d8'], ['Sage', '#8a9a6e'], ['Terracotta', '#b5674b'], ['Slate blue', '#4f5d72'], ['Mustard', '#c9a24a'], ['Teal', '#5b8790'], ['Wine', '#7f3a33']];
+const LEGS = [['Denim', '#4b5a6e'], ['Black', '#2a2c30'], ['Khaki', '#a8946e'], ['Olive', '#5e6248'], ['Stone', '#9d978d']];
+const SHOES = [['Off-white', '#e7e2d8', '#b3ab9e'], ['Black', '#2a2c30', '#d9d3c7'], ['Brown', '#6b4f37', '#3a2b1f'], ['Rust', '#a85d43', '#e7e2d8']];
+const STYLES = [['short', 'Short'], ['long', 'Long'], ['curly', 'Curly'], ['tied', 'Tied back'], ['bald', 'Bald'], ['hijab', 'Hijab']];
+const ACCS = [['none', 'None'], ['cap', 'Cap'], ['glasses', 'Glasses']];
+const EYE = '#1b1816';
+const EZRA_LOOK = { skin: 3, style: 'short', hair: 0, scarf: 0, shirt: 0, legs: 0, shoes: 0, acc: 'none' };
+
+function randomLook() {
+  const r = (n) => Math.floor(Math.random() * n);
+  return { skin: r(SKIN.length), style: STYLES[r(STYLES.length)][0], hair: r(HAIR.length), scarf: r(SCARF.length), shirt: r(SHIRT.length), legs: r(LEGS.length), shoes: r(SHOES.length), acc: ['none', 'none', 'cap', 'glasses'][r(4)] };
+}
+function validLook(l) {
+  if (!l || typeof l !== 'object') return null;
+  const n = (v, max) => Number.isInteger(v) && v >= 0 && v < max;
+  if (!n(l.skin, SKIN.length) || !n(l.hair, HAIR.length) || !n(l.scarf, SCARF.length) || !n(l.shirt, SHIRT.length) || !n(l.legs, LEGS.length) || !n(l.shoes, SHOES.length)) return null;
+  if (!STYLES.some((s) => s[0] === l.style) || !ACCS.some((a) => a[0] === l.acc)) return null;
+  return { skin: l.skin, style: l.style, hair: l.hair, scarf: l.scarf, shirt: l.shirt, legs: l.legs, shoes: l.shoes, acc: l.acc };
+}
+const hot = window.claude && window.claude.hot;
+let look = validLook(hot && hot.data && hot.data.look) || validLook(store.get('p119-look', null)) || randomLook();
+
+/* ---------- colour helpers ---------- */
+const cCache = new Map();
+const col = (hex) => { let c = cCache.get(hex); if (!c) { c = new T3.Color(hex); cCache.set(hex, c); } return c; };
+function mixS(a, b, t) { // mix two hex colours in sRGB, the way the site's hand-picked fade tones were made
+  const p = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  let s = '#';
+  for (let i = 0; i < 3; i++) s += Math.round(p(a, i) + (p(b, i) - p(a, i)) * t).toString(16).padStart(2, '0');
+  return s;
+}
+const hash3 = (x, y, z) => {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245);
+  return (h ^ (h >>> 16)) >>> 0;
+};
+const PAL = {
+  grass: ['#8ea769', '#86a062', '#97ae73', '#7f995d'], earth: ['#94714f', '#8a6849', '#9d7a57'],
+  stone: ['#b5afa5', '#a9a399', '#bfb9af', '#a19b91'], plank: ['#b98f62', '#ad8458', '#b48a5d'], wood: ['#6b4f37'],
+  roof: ['#b5674b', '#a85d43', '#bb6f52'], leaf: ['#6e8e57', '#7a9862', '#66854f', '#82a068'], crate: ['#a87f55', '#9c744c', '#b08659'],
+};
+const shade = (k, x, y, z) => { const a = PAL[k]; return a[hash3(x, y, z) % a.length]; };
+const rng = (seed) => () => {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+/* ---------- renderer, camera, sky (the same world as the other previews) ---------- */
+const stage = $('#stage');
+let renderer;
+try { renderer = new T3.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
+if (!renderer) { boot.textContent = 'This preview needs WebGL, which this browser has turned off.'; return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.toneMapping = T3.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T3.PCFShadowMap;
+stage.appendChild(renderer.domElement);
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  const p = document.createElement('p'); p.className = 'boot'; p.textContent = 'The 3D view stopped. Reload the page to continue.';
+  document.body.appendChild(p);
+});
+const scene = new T3.Scene();
+const camera = new T3.PerspectiveCamera(35, 1, 0.1, 600);
+camera.rotation.order = 'YXZ';
+const SKY_TOP = '#86acd0', SKY_MID = '#b6cfe0', HORIZON = '#d9e2e3';
+{
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+  const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, SKY_TOP); gr.addColorStop(0.55, SKY_MID); gr.addColorStop(1, HORIZON);
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  const tex = new T3.CanvasTexture(c); tex.colorSpace = T3.SRGBColorSpace;
+  scene.background = tex;
+}
+function untone(hex) {
+  const c = new T3.Color(hex); const k = renderer.toneMappingExposure / 0.6;
+  const fit = (v) => (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.432951) + 0.238081);
+  const inv = (target) => { let lo = 0, hi = 4; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (fit(m * k) < target) lo = m; else hi = m; } return lo; };
+  return new T3.Color(inv(c.r), inv(c.g), inv(c.b));
+}
+scene.fog = new T3.Fog(untone(HORIZON), 40, 140);
+const hemi = new T3.HemisphereLight('#e2e1db', '#a08c6d', 1.2);
+scene.add(hemi);
+const sun = new T3.DirectionalLight('#ffc994', 2.9);
+sun.position.set(-26, 30, 18);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 90 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+
+/* ---------- blocks ---------- */
+function roundedBox(r) {
+  const g = new T3.BoxGeometry(1, 1, 1, 3, 3, 3);
+  const p = g.attributes.position, n = g.attributes.normal, h = 0.5 - r;
+  const v = new T3.Vector3(), c = new T3.Vector3(), d = new T3.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    if (Math.abs(v.x) < 0.49) v.x = Math.sign(v.x) * h;
+    if (Math.abs(v.y) < 0.49) v.y = Math.sign(v.y) * h;
+    if (Math.abs(v.z) < 0.49) v.z = Math.sign(v.z) * h;
+    c.set(clamp(v.x, -h, h), clamp(v.y, -h, h), clamp(v.z, -h, h));
+    d.subVectors(v, c); const len = d.length();
+    if (len > 1e-6) { d.divideScalar(len); v.copy(c).addScaledVector(d, r); n.setXYZ(i, d.x, d.y, d.z); }
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  return g;
+}
+const BLOCK = roundedBox(0.08);
+const matte = (opts) => new T3.MeshStandardMaterial(Object.assign({ color: 0xffffff, roughness: 0.92, metalness: 0 }, opts || {}));
+const M4 = new T3.Matrix4(), P = new T3.Vector3(), Q = new T3.Quaternion(), SC = new T3.Vector3(), UP = new T3.Vector3(0, 1, 0);
+function instanced(cells, mat, cast) {
+  const m = new T3.InstancedMesh(BLOCK, mat || matte(), cells.length);
+  cells.forEach((c, i) => {
+    // [x, y, z, hex, s] or [x, y, z, hex, sx, sy, sz, rotY]
+    const sx = c[4] || 1, sy = c.length > 5 ? c[5] : sx, sz = c.length > 6 ? c[6] : sx;
+    Q.setFromAxisAngle(UP, c[7] || 0); P.set(c[0], c[1], c[2]); SC.set(sx, sy, sz);
+    M4.compose(P, Q, SC); m.setMatrixAt(i, M4); m.setColorAt(i, col(c[3]));
+  });
+  m.castShadow = cast !== false; m.receiveShadow = true;
+  return m;
+}
+
+/* ---------- the island: lawn, a wardrobe hut, a tree ---------- */
+const STAND = new T3.Vector3(0.1, 0, 1.3);
+const MIRROR_POS = new T3.Vector3(2.5, 0, -0.4), MIRROR_YAW = -0.55;
+const MN = new T3.Vector3(Math.sin(MIRROR_YAW), 0, Math.cos(MIRROR_YAW));
+const MIRROR_SPOT = MIRROR_POS.clone().addScaledVector(MN, 0.8);
+const HOST = new T3.Vector3(-2.0, 0, 0.1);
+const land = [];
+const put = (x, y, z, k) => land.push([x, y, z, shade(k, Math.round(x * 3), Math.round(y * 3), Math.round(z * 3))]);
+const PATH = new Set(['0,2', '0,3', '1,4', '1,5', '0,6', '1,1', '-1,0', '0,0', '-1,-1']);
+function floatingIsland(ox, oy, oz, base, wob, seed, path) {
+  for (let x = -Math.ceil(base + 2); x <= base + 2; x++) {
+    for (let z = -Math.ceil(base + 2); z <= base + 2; z++) {
+      const d = Math.hypot(x, z), a = Math.atan2(z, x);
+      const R = base + wob * (0.8 * Math.sin(3 * a + 0.6 + seed) + 0.45 * Math.sin(5 * a + 2.2 + seed) + 0.25 * Math.sin(8 * a + 1));
+      if (d > R) continue;
+      const depth = Math.min(7, Math.floor(1.2 + (R - d) * 0.95 + (hash3(x, seed * 7, z) % 100) / 100 * 1.4));
+      for (let k = 0; k <= depth; k++) {
+        const kind = k === 0 ? (path && path.has(x + ',' + z) ? 'stone' : 'grass') : k <= 2 ? 'earth' : 'stone';
+        put(ox + x, oy - 0.5 - k, oz + z, kind);
+      }
+    }
+  }
+}
+floatingIsland(0, 0, -0.5, 6.6, 0.55, 2, PATH);
+// the hut: plank walls on wood posts, open at the front, a stepped roof
+const HZ = -1; // the hut's depth offset
+for (let y = 0; y < 3; y++) {
+  for (let x = -3; x <= 1; x++) put(x, y + 0.5, -4 + HZ, (x === -3 || x === 1) ? 'wood' : 'plank');
+  for (const x of [-3, 1]) { put(x, y + 0.5, -3 + HZ, 'plank'); put(x, y + 0.5, -2 + HZ, 'wood'); }
+}
+for (let x = -2; x <= 0; x++) put(x, 2.5, -2 + HZ, 'wood');
+for (let x = -4; x <= 2; x++) {
+  for (let z = -5; z <= -1; z++) put(x, 3.5, z + HZ, 'roof');
+  for (let z = -4; z <= -2; z++) put(x, 4.5, z + HZ, 'roof');
+}
+// a tree behind the mirror, a crate by the hut
+for (let y = 0; y < 3; y++) put(4.5, 0.5 + y, -3.5, 'wood');
+for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) for (let y = 0; y < 2; y++) {
+  if (y === 1 && Math.abs(x) + Math.abs(z) === 2) continue;
+  put(4.5 + x, 3.5 + y, -3.5 + z, 'leaf');
+}
+put(4.5, 5.5, -3.5, 'leaf');
+put(2.2, 0.5, -3.6, 'crate');
+// far islands in the haze
+floatingIsland(10, -4, -58, 4.2, 0.8, 3);
+floatingIsland(46, 2, -26, 3.2, 0.7, 5);
+floatingIsland(-34, -7, -64, 5, 0.9, 9);
+floatingIsland(-40, -3, 10, 3.6, 0.7, 11);
+scene.add(instanced(land, matte()));
+
+// inside the hut: a floor, a rail of shirts in the wardrobe's colours, folded stacks
+{
+  const bits = [[-1, 0.05, -2.75 + HZ, '#ad8458', 2.96, 0.1, 1.5]];
+  bits.push([-1, 2.12, -3.05 + HZ, '#3b3d42', 2.9, 0.06, 0.06]);
+  SHIRT.forEach((s, i) => {
+    const x = -2.2 + i * 0.34;
+    bits.push([x, 1.62, -3.05 + HZ, s[1], 0.3, 0.62, 0.12, (hash3(i, 1, 2) % 100 - 50) / 400]);
+    bits.push([x, 2.0, -3.05 + HZ, '#3b3d42', 0.24, 0.03, 0.03]);
+  });
+  [['#4b5a6e', 0], ['#a8946e', 1], ['#e7e2d8', 2], ['#5e6248', 3]].forEach(([c, k]) => bits.push([-3.95, 1.1 + k * 0.1, -1.7, c, 0.46, 0.09, 0.34, 0.08 * (k % 2 ? 1 : -1)]));
+  bits.push([-3.95, 0.5, -1.7, '#a87f55', 0.7, 1, 0.6]);
+  scene.add(instanced(bits, matte()));
+}
+// the sign over the door
+const signCanvas = document.createElement('canvas'); signCanvas.width = 512; signCanvas.height = 112;
+const signTex = new T3.CanvasTexture(signCanvas); signTex.colorSpace = T3.SRGBColorSpace;
+function drawSign() {
+  const g = signCanvas.getContext('2d');
+  g.fillStyle = '#4f3a28'; g.fillRect(0, 0, 512, 112);
+  g.fillStyle = '#f4f3ef'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '700 64px "Pixelify Sans", ui-monospace, monospace';
+  g.fillText('Wardrobe', 256, 60);
+  signTex.needsUpdate = true;
+}
+drawSign();
+if (document.fonts && document.fonts.load) document.fonts.load('700 64px "Pixelify Sans"').then(drawSign).catch(() => {});
+{
+  const s = new T3.Mesh(new T3.PlaneGeometry(2.5, 0.55), new T3.MeshStandardMaterial({ map: signTex, roughness: 1 }));
+  s.position.set(-1, 2.5, -1.485 + HZ); scene.add(s);
+}
+// flowers
+{
+  const r = rng(4), fl = [];
+  const tones = ['#e8e2d2', '#c98a6e', '#d6ad4a'];
+  for (let i = 0; i < 26; i++) {
+    const a = r() * TAU, d = 2.6 + r() * 3.6, x = Math.cos(a) * d, z = Math.sin(a) * d - 0.5;
+    if ((z < -2.4 && x < 1.8) || Math.hypot(x + 3.95, z + 1.7) < 0.8) continue;
+    if (Math.hypot(x - MIRROR_SPOT.x, z - MIRROR_SPOT.z) < 1.5 || Math.hypot(x - HOST.x, z - HOST.z) < 0.9 || Math.hypot(x - STAND.x, z - STAND.z) < 1.2 || d > 5.8) continue;
+    fl.push([x, 0.09, z, tones[i % tones.length], 0.18]);
+  }
+  scene.add(instanced(fl, matte(), false));
+}
+// cloud sea
+const clouds = new T3.Group();
+{
+  const r = rng(7), cells = [];
+  const tints = ['#f7f8f6', '#f1f4f4', '#eaf0f2'];
+  const box = (x, y, z, sx, sy, sz, t) => cells.push({ x, y, z, sx, sy, sz, t });
+  for (let i = 0; i < 120; i++) {
+    const a = r() * TAU, d = 16 + Math.sqrt(r()) * 110;
+    const cx = Math.cos(a) * d, cz = Math.sin(a) * d, base = -24 + Math.round((r() - 0.5) * 4) / 2;
+    const sx = 10 + Math.round(r() * 10), sz = 8 + Math.round(r() * 6), sy = 1 + Math.round(r());
+    box(cx, base + sy / 2, cz, sx, sy, sz, tints[Math.floor(r() * 3)]);
+    const puffs = 2 + Math.floor(r() * 3);
+    for (let k = 0; k < puffs; k++) {
+      const px = 4 + Math.round(r() * 6), pz = 4 + Math.round(r() * 5), py = 2 + Math.round(r() * 2);
+      box(cx + (r() - 0.5) * sx * 0.8, base + py / 2 + (r() < 0.5 ? 0 : 1), cz + (r() - 0.5) * sz * 0.8, px, py, pz, tints[Math.floor(r() * 3)]);
+    }
+  }
+  const mat = new T3.MeshStandardMaterial({ color: new T3.Color(0.72, 0.74, 0.76), roughness: 1, metalness: 0, emissive: '#dce6ee', emissiveIntensity: 0.78 });
+  const m = new T3.InstancedMesh(new T3.BoxGeometry(1, 1, 1), mat, cells.length);
+  cells.forEach((c, i) => { M4.makeScale(c.sx, c.sy, c.sz).setPosition(c.x, c.y, c.z); m.setMatrixAt(i, M4); m.setColorAt(i, col(c.t)); });
+  clouds.add(m);
+  scene.add(clouds);
+}
+
+/* ---------- the voxel body: Ezra's rig and measurements, any colours ---------- */
+// from src/world/engine/physics/ezraModel.ts (EZRA_FIT, EZRA_HEAD) and src/world/scene/ezra/anim.ts (LEG)
+const F = {
+  torso: { halfW: 0.28, halfD: 0.16, bottom: 0.75, top: 1.33 }, hips: { halfW: 0.25, halfD: 0.15, bottom: 0.56, top: 0.76 },
+  shoulder: { x: 0.37, y: 1.28 }, arm: { halfW: 0.09, halfD: 0.1, top: 0.02, sleeve: 0.2, skin: { halfW: 0.075, halfD: 0.08, top: 0.19 }, hand: 0.55 },
+  thigh: { half: 0.11, top: 0.02, bottom: 0.39 }, shoe: 0.12,
+};
+const LEG = { hipY: 0.62, hipX: 0.12, knee: 0.28, shin: 0.34 };
+const HEAD_PIVOT = 1.36;
+const SHOE_TOP = -(LEG.shin - F.shoe);
+const slab = (hw, hd, bottom, top, c, z) => [2 * hw, top - bottom, 2 * hd, 0, (top + bottom) / 2, z || 0, c];
+
+const geoCache = new Map();
+function rboxGeo(w, h, d, r) {
+  r = Math.max(0, Math.min(r, Math.min(w, h, d) / 2 - 1e-4));
+  const key = w + ',' + h + ',' + d + ',' + r;
+  let g = geoCache.get(key); if (g) return g;
+  g = new T3.BoxGeometry(w, h, d, 3, 3, 3);
+  const p = g.attributes.position, n = g.attributes.normal;
+  const hx = w / 2, hy = h / 2, hz = d / 2, ix = hx - r, iy = hy - r, iz = hz - r;
+  const v = new T3.Vector3(), c = new T3.Vector3(), dd = new T3.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    if (Math.abs(v.x) < hx - 1e-6) v.x = Math.sign(v.x) * ix;
+    if (Math.abs(v.y) < hy - 1e-6) v.y = Math.sign(v.y) * iy;
+    if (Math.abs(v.z) < hz - 1e-6) v.z = Math.sign(v.z) * iz;
+    if (r > 0) {
+      c.set(clamp(v.x, -ix, ix), clamp(v.y, -iy, iy), clamp(v.z, -iz, iz));
+      dd.subVectors(v, c); const len = dd.length();
+      if (len > 1e-7) { dd.divideScalar(len); v.copy(c).addScaledVector(dd, r); n.setXYZ(i, dd.x, dd.y, dd.z); }
+    }
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  geoCache.set(key, g);
+  return g;
+}
+/** Boxes [w, h, d, x, y, z, colour, radius?] baked into one vertex-coloured geometry: one draw call per rig part. */
+function bake(boxes) {
+  let nv = 0, ni = 0;
+  const gs = boxes.map((b) => { const g = rboxGeo(b[0], b[1], b[2], b[7] != null ? b[7] : 0.035); nv += g.attributes.position.count; ni += g.index.count; return g; });
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), cl = new Float32Array(nv * 3), idx = new Uint32Array(ni);
+  let vo = 0, io = 0;
+  boxes.forEach((b, k) => {
+    const g = gs[k], gp = g.attributes.position.array, gn = g.attributes.normal.array, gi = g.index.array, C = col(b[6]), cnt = g.attributes.position.count;
+    for (let i = 0; i < cnt; i++) {
+      const o = (vo + i) * 3;
+      pos[o] = gp[i * 3] + b[3]; pos[o + 1] = gp[i * 3 + 1] + b[4]; pos[o + 2] = gp[i * 3 + 2] + b[5];
+      nor[o] = gn[i * 3]; nor[o + 1] = gn[i * 3 + 1]; nor[o + 2] = gn[i * 3 + 2];
+      cl[o] = C.r; cl[o + 1] = C.g; cl[o + 2] = C.b;
+    }
+    for (let i = 0; i < gi.length; i++) idx[io + i] = gi[i] + vo;
+    vo += cnt; io += gi.length;
+  });
+  const g = new T3.BufferGeometry();
+  g.setAttribute('position', new T3.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new T3.BufferAttribute(nor, 3));
+  g.setAttribute('color', new T3.BufferAttribute(cl, 3));
+  g.setIndex(new T3.BufferAttribute(idx, 1));
+  g.computeBoundingSphere();
+  return g;
+}
+
+/* hair styles, in head space: the head is 0.5 wide, 0.46 tall and 0.46 deep, its base at the pivot, facing +z */
+function hairFor(L, cap) {
+  const skin = SKIN[L.skin], hair = HAIR[L.hair][1];
+  const out = [];
+  let capAt = { y: 0.4, w: 0.58, d: 0.54 };
+  const add = (...b) => out.push(...b);
+  switch (L.style) {
+    case 'short': { // Ezra's own cut (scene/ezra/geometry.ts): clipper fade at the sides, messy volume on top
+      const fade = mixS(hair, skin, 0.22), nape = mixS(hair, skin, 0.38);
+      add([0.53, 0.25, 0.03, 0, 0.335, -0.238, fade, 0.01], [0.53, 0.14, 0.03, 0, 0.15, -0.238, nape, 0.01]);
+      for (const s of [1, -1]) {
+        add([0.03, 0.17, 0.4, s * 0.258, 0.375, -0.03, fade, 0.01], [0.03, 0.08, 0.17, s * 0.258, 0.25, -0.155, fade, 0.01],
+          [0.03, 0.14, 0.17, s * 0.258, 0.15, -0.155, nape, 0.01], [0.03, 0.07, 0.05, s * 0.258, 0.27, 0.105, fade, 0.01]);
+      }
+      add([0.54, 0.06, 0.05, 0, 0.445, 0.23, hair, 0.012], [0.15, 0.08, 0.05, 0.185, 0.4, 0.228, hair, 0.012], [0.05, 0.12, 0.12, 0.248, 0.43, 0.18, hair, 0.012]);
+      if (!cap) add([0.54, 0.12, 0.49, 0, 0.5, 0.005, hair, 0.012], [0.26, 0.11, 0.24, -0.12, 0.595, 0.12, hair, 0.012], [0.2, 0.08, 0.18, 0.11, 0.575, 0.15, hair, 0.012],
+        [0.3, 0.06, 0.2, 0, 0.57, -0.1, hair, 0.012], [0.06, 0.08, 0.14, -0.265, 0.55, 0.13, hair, 0.012]);
+      break;
+    }
+    case 'long': {
+      if (!cap) add([0.56, 0.1, 0.52, 0, 0.5, -0.01, hair, 0.015]);
+      add([0.56, 0.8, 0.07, 0, 0.09, -0.262, hair, 0.015]);
+      for (const s of [1, -1]) add([0.065, 0.62, 0.42, s * 0.278, 0.165, -0.05, hair, 0.015], [0.06, 0.4, 0.08, s * 0.256, 0.2, 0.19, hair, 0.012]);
+      add([0.4, 0.07, 0.05, -0.06, 0.42, 0.236, hair, 0.012], [0.16, 0.05, 0.05, 0.17, 0.437, 0.233, hair, 0.012]);
+      capAt = { y: 0.42, w: 0.62, d: 0.58 };
+      break;
+    }
+    case 'curly': {
+      const dk = mixS(hair, '#000000', 0.14), lt = mixS(hair, '#ffffff', 0.08);
+      add([0.78, 0.46, 0.72, 0, 0.56, -0.05, hair, 0.08]);
+      for (const s of [1, -1]) add([0.1, 0.28, 0.52, s * 0.3, 0.24, -0.08, hair, 0.04]);
+      add([0.6, 0.32, 0.1, 0, 0.22, -0.27, hair, 0.04]);
+      const bump = (w, h, d, x, y, z, k) => out.push([w, h, d, x, y, z, k % 3 === 0 ? dk : k % 3 === 1 ? lt : hair, 0.035]);
+      let k = 0;
+      if (!cap) for (let ix = -2; ix <= 2; ix++) for (let iz = -2; iz <= 2; iz++) { k++; if (hash3(ix, 7, iz) % 10 < 6) bump(0.15, 0.08, 0.15, ix * 0.14, 0.8, -0.05 + iz * 0.14, k); }
+      for (const s of [1, -1]) for (let iy = 0; iy < 3; iy++) for (let iz = -2; iz <= 2; iz++) { k++; if (hash3(s, iy, iz) % 10 < 6) bump(0.07, 0.14, 0.14, s * 0.4, 0.42 + iy * 0.13, -0.05 + iz * 0.14, k); }
+      for (let ix = -2; ix <= 2; ix++) for (let iy = 0; iy < 2; iy++) { k++; if (hash3(ix, iy, 3) % 10 < 6) bump(0.14, 0.14, 0.07, ix * 0.14, 0.55 + iy * 0.14, 0.32, k); }
+      for (let ix = -2; ix <= 2; ix++) for (let iy = 0; iy < 3; iy++) { k++; if (hash3(ix, iy, 9) % 10 < 6) bump(0.14, 0.14, 0.07, ix * 0.14, 0.4 + iy * 0.14, -0.42, k); }
+      capAt = { y: 0.62, w: 0.82, d: 0.76 };
+      break;
+    }
+    case 'tied': {
+      if (!cap) add([0.54, 0.11, 0.5, 0, 0.5, -0.005, hair, 0.015]);
+      add([0.54, 0.32, 0.035, 0, 0.3, -0.24, hair, 0.01], [0.54, 0.05, 0.04, 0, 0.44, 0.232, hair, 0.01]);
+      for (const s of [1, -1]) add([0.035, 0.2, 0.42, s * 0.26, 0.37, -0.02, hair, 0.01]);
+      const tie = mixS(hair, '#000000', 0.35);
+      if (!cap) add([0.24, 0.22, 0.22, 0, 0.6, -0.21, hair, 0.06], [0.13, 0.04, 0.13, 0, 0.5, -0.21, tie, 0.01]);
+      else add([0.1, 0.06, 0.07, 0, 0.36, -0.27, tie, 0.01], [0.13, 0.32, 0.1, 0, 0.18, -0.3, hair, 0.04]);
+      capAt = { y: 0.42, w: 0.6, d: 0.56 };
+      break;
+    }
+    case 'bald': capAt = { y: 0.38, w: 0.56, d: 0.52 }; break;
+    case 'hijab': { // a soft shell over the top, sides and back; the face stays open from the brows to the chin
+      const s = SCARF[L.scarf][1], fold = mixS(s, '#000000', 0.1);
+      if (!cap) add([0.62, 0.15, 0.58, 0, 0.52, -0.03, s, 0.07]);
+      for (const k of [1, -1]) add([0.085, 0.64, 0.58, k * 0.292, 0.2, -0.03, s, 0.04]);
+      add([0.62, 0.7, 0.09, 0, 0.19, -0.29, s, 0.04], [0.5, 0.09, 0.03, 0, 0.415, 0.236, fold, 0.012], [0.58, 0.13, 0.52, 0, -0.05, -0.02, s, 0.05]);
+      capAt = { y: 0.45, w: 0.66, d: 0.62 };
+      break;
+    }
+  }
+  return { boxes: out, capAt };
+}
+function capBoxes(at, c) {
+  const h = 0.19;
+  return [[at.w, h, at.d, 0, at.y + h / 2, -0.01, c, 0.05], [at.w * 0.86, 0.035, 0.22, 0, at.y + 0.02, at.d / 2 + 0.09, c, 0.015], [0.07, 0.03, 0.07, 0, at.y + h + 0.012, -0.01, mixS(c, '#000000', 0.25), 0.01]];
+}
+function glassesBoxes() {
+  const f = '#2a2c30', out = [];
+  for (const s of [1, -1]) {
+    const x = s * 0.11;
+    out.push([0.17, 0.022, 0.02, x, 0.252, 0.252, f, 0.006], [0.17, 0.022, 0.02, x, 0.128, 0.252, f, 0.006],
+      [0.022, 0.14, 0.02, x + 0.074, 0.19, 0.252, f, 0.006], [0.022, 0.14, 0.02, x - 0.074, 0.19, 0.252, f, 0.006],
+      [0.02, 0.02, 0.3, s * 0.272, 0.235, 0.1, f, 0.006]);
+  }
+  out.push([0.05, 0.02, 0.02, 0, 0.21, 0.252, f, 0.006]);
+  return out;
+}
+
+function makeRig(mat, catchlight) {
+  const root = new T3.Group(), body = new T3.Group(); root.add(body);
+  const mesh = (parent, shadow) => { const m = new T3.Mesh(new T3.BufferGeometry(), mat); m.castShadow = shadow !== false; m.receiveShadow = true; parent.add(m); return m; };
+  const torso = mesh(body);
+  const hips = [], knees = [], thighs = [], shins = [], arms = [], armM = [];
+  for (const s of [1, -1]) {
+    const hip = new T3.Group(); hip.position.set(s * LEG.hipX, LEG.hipY, 0); body.add(hip);
+    const knee = new T3.Group(); knee.position.set(0, -LEG.knee, 0); hip.add(knee);
+    hips.push(hip); knees.push(knee); thighs.push(mesh(hip)); shins.push(mesh(knee));
+    const a = new T3.Group(); a.position.set(s * F.shoulder.x, F.shoulder.y, 0); body.add(a);
+    arms.push(a); armM.push(mesh(a));
+  }
+  const head = new T3.Group(); head.position.set(0, HEAD_PIVOT, 0); head.rotation.order = 'YXZ'; body.add(head);
+  const skull = mesh(head);
+  const eyes = [1, -1].map((s) => { const m = mesh(head, false); m.position.set(s * 0.11, 0.19, 0.235); return m; });
+  const brows = [1, -1].map((s) => { const m = mesh(head, false); m.position.set(s * 0.11, 0.275, 0.235); return m; });
+  const mouth = mesh(head, false); mouth.position.set(0, 0.075, 0.234);
+  const rig = { root, body, torso, hips, knees, thighs, shins, arms, armM, head, skull, eyes, brows, mouth, look: null, catchlight: !!catchlight,
+    a: { walk: 0, phase: 0, blinkAt: -1, nextBlink: 1 + Math.random() * 2, eyeL: 1, eyeR: 1, browL: 0, browR: 0, frownL: 0, frownR: 0, mouth: 0, yaw: 0, pitch: 0, roll: 0, pop: -1, spinAt: -1 } };
+  return rig;
+}
+function setGeo(m, boxes) { if (m.geometry) m.geometry.dispose(); m.geometry = bake(boxes); }
+function dress(rig, L) {
+  rig.look = Object.assign({}, L);
+  const skin = SKIN[L.skin], hair = HAIR[L.hair][1], shirt = SHIRT[L.shirt][1], legs = LEGS[L.legs][1], sh = SHOES[L.shoes];
+  const tb = [slab(F.hips.halfW, F.hips.halfD, F.hips.bottom, F.hips.top, legs), slab(F.torso.halfW, F.torso.halfD, F.torso.bottom, F.torso.top, shirt), [0.2, 0.08, 0.2, 0, 1.35, 0, skin]];
+  if (L.style === 'hijab') {
+    const s = SCARF[L.scarf][1];
+    tb.push([0.66, 0.16, 0.42, 0, 1.33, 0, s, 0.06], [0.48, 0.2, 0.05, 0, 1.18, 0.17, s, 0.025], [0.56, 0.32, 0.05, 0, 1.16, -0.18, s, 0.02]);
+  }
+  setGeo(rig.torso, tb);
+  for (let i = 0; i < 2; i++) {
+    setGeo(rig.thighs[i], [slab(F.thigh.half, F.thigh.half, -F.thigh.bottom, F.thigh.top, legs)]);
+    setGeo(rig.shins[i], [slab(F.thigh.half, F.thigh.half, SHOE_TOP - 0.02, F.thigh.top, legs), slab(0.12, 0.15, SHOE_TOP - 0.09, SHOE_TOP, sh[1], 0.04), slab(0.125, 0.155, -LEG.shin, -LEG.shin + 0.035, sh[2], 0.04)]);
+    setGeo(rig.armM[i], [slab(F.arm.halfW, F.arm.halfD, -F.arm.sleeve, F.arm.top, shirt), slab(F.arm.skin.halfW, F.arm.skin.halfD, -F.arm.hand, -F.arm.skin.top, skin)]);
+  }
+  const cap = L.acc === 'cap';
+  const H = hairFor(L, cap);
+  const hb = [[0.5, 0.46, 0.46, 0, 0.23, 0, skin]];
+  if (L.style !== 'hijab') for (const s of [1, -1]) hb.push([0.05, 0.11, 0.09, s * 0.265, 0.2, -0.01, skin]);
+  hb.push(...H.boxes);
+  if (cap) hb.push(...capBoxes(H.capAt, legs === '#2a2c30' ? '#4f5d72' : legs));
+  if (L.acc === 'glasses') hb.push(...glassesBoxes());
+  setGeo(rig.skull, hb);
+  const brow = mixS(L.style === 'hijab' ? '#3a281e' : hair, '#1e1b19', 0.35);
+  // a small light in each eye (outer, upper corner) keeps the eyes readable on the darkest skin tones too
+  for (let i = 0; i < 2; i++) {
+    const eye = [[0.065, 0.085, 0.02, 0, 0, 0, EYE, 0.008]];
+    if (rig.catchlight) eye.push([0.022, 0.022, 0.008, (i ? -1 : 1) * 0.014, 0.02, 0.012, '#eeeae2', 0.003]);
+    setGeo(rig.eyes[i], eye); setGeo(rig.brows[i], [[0.11, 0.03, 0.02, 0, 0, 0, brow, 0.008]]);
+  }
+  setGeo(rig.mouth, [[0.13, 0.08, 0.02, 0, 0, 0, '#3b2320', 0.008]]);
+}
+
+/* ---------- pose: Ezra's idle and walk (scene/ezra/anim.ts), plus a face ---------- */
+function animate(rig, t, dt, face) {
+  const a = rig.a;
+  const k = (rate) => (reduced ? 1 : 1 - Math.exp(-dt * rate));
+  const s = Math.sin(a.phase) * 0.6 * a.walk;
+  const idle = reduced ? 0 : (1 - a.walk);
+  rig.hips[0].rotation.x = s; rig.hips[1].rotation.x = -s;
+  rig.knees[0].rotation.x = 0.35 * a.walk * Math.max(0, Math.sin(a.phase + 1.2));
+  rig.knees[1].rotation.x = 0.35 * a.walk * Math.max(0, Math.sin(a.phase + 1.2 + Math.PI));
+  rig.arms[0].rotation.x = -s * 0.8 + 0.04 * Math.sin(t * 1.6) * idle;
+  rig.arms[1].rotation.x = s * 0.8 - 0.04 * Math.sin(t * 1.6) * idle;
+  let by = Math.abs(Math.sin(a.phase)) * 0.04 * a.walk + 0.015 * Math.sin(t * 2) * idle;
+  // a little squash when the clothes change, a hop and a turn for "Surprise me"
+  let sy = 1;
+  if (a.pop > 0 && !reduced) { const p = (t - a.pop) / 0.35; if (p < 1) sy = 1 - 0.06 * Math.sin(p * Math.PI) * (1 - p); else a.pop = -1; }
+  if (a.spinAt > 0) {
+    const p = (t - a.spinAt) / 0.75;
+    if (p < 1 && !reduced) { rig.body.rotation.y = TAU * ease(p); by += 0.28 * Math.sin(p * Math.PI); } else { a.spinAt = -1; rig.body.rotation.y = 0; }
+  }
+  rig.body.position.y = by; rig.body.scale.set(1 + (1 - sy) * 0.5, sy, 1 + (1 - sy) * 0.5);
+  // head
+  const kh = k(face.fast ? 18 : 7);
+  a.yaw += (face.yaw - a.yaw) * kh; a.pitch += (face.pitch - a.pitch) * kh; a.roll += (face.roll - a.roll) * kh;
+  rig.head.rotation.set(a.pitch, a.yaw, a.roll);
+  // eyes: either the tracked blink or a blink every few seconds
+  let bl = face.blinkL, br = face.blinkR;
+  if (face.autoBlink) {
+    if (t > a.nextBlink) { a.blinkAt = t; a.nextBlink = t + 2.4 + Math.random() * 3.2; }
+    if (a.blinkAt > 0) { const p = (t - a.blinkAt) / 0.16; const b = p < 1 ? Math.sin(p * Math.PI) : 0; bl = Math.max(bl, b); br = Math.max(br, b); }
+  }
+  a.eyeL += ((1 - bl) - a.eyeL) * k(30); a.eyeR += ((1 - br) - a.eyeR) * k(30);
+  rig.eyes[0].scale.y = Math.max(0.12, a.eyeL); rig.eyes[1].scale.y = Math.max(0.12, a.eyeR);
+  a.browL += (face.browL - a.browL) * k(16); a.browR += (face.browR - a.browR) * k(16);
+  a.frownL += (face.frownL - a.frownL) * k(16); a.frownR += (face.frownR - a.frownR) * k(16);
+  rig.brows[0].position.y = 0.275 + 0.038 * a.browL - 0.016 * a.frownL; rig.brows[0].rotation.z = 0.28 * a.frownL - 0.1 * a.browL;
+  rig.brows[1].position.y = 0.275 + 0.038 * a.browR - 0.016 * a.frownR; rig.brows[1].rotation.z = -0.28 * a.frownR + 0.1 * a.browR;
+  a.mouth += (face.mouth - a.mouth) * k(20);
+  rig.mouth.visible = a.mouth > 0.04; rig.mouth.scale.set(0.75 + 0.25 * a.mouth, Math.max(0.01, a.mouth), 1);
+}
+const blankFace = () => ({ yaw: 0, pitch: 0, roll: 0, blinkL: 0, blinkR: 0, browL: 0, browR: 0, frownL: 0, frownR: 0, mouth: 0, autoBlink: true, fast: false });
+
+/* ---------- the visitor's avatar, and Ezra as the host ---------- */
+const avMat = new T3.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, transparent: true });
+const ezMat = new T3.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
+const av = makeRig(avMat, true);
+dress(av, look);
+scene.add(av.root);
+const ez = makeRig(ezMat);
+dress(ez, EZRA_LOOK);
+ez.root.position.copy(HOST);
+scene.add(ez.root);
+
+/* ---------- the mirror: a framed glass that renders the world from the reflected camera ---------- */
+const GW = 1.0, GH = 1.9, GY = 1.42;
+const rt = new T3.WebGLRenderTarget(512, 512, { samples: 4, type: T3.HalfFloatType });
+const mirrorMat = new T3.ShaderMaterial({
+  uniforms: { tDiffuse: { value: rt.texture }, textureMatrix: { value: new T3.Matrix4() }, tint: { value: new T3.Color('#eef3f3') } },
+  vertexShader: 'uniform mat4 textureMatrix; varying vec4 vUv; varying vec2 vQ;\nvoid main(){ vUv = textureMatrix * vec4(position, 1.0); vQ = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: [
+    'uniform sampler2D tDiffuse; uniform vec3 tint; varying vec4 vUv; varying vec2 vQ;',
+    'void main(){',
+    '  vec3 c = texture2DProj(tDiffuse, vUv).rgb * tint;',
+    '  vec2 e = min(vQ, 1.0 - vQ); c *= mix(0.84, 1.0, smoothstep(0.0, 0.05, min(e.x, e.y * 0.55)));',
+    '  float s = abs(vQ.x + vQ.y * 0.45 - 1.05); c += vec3(0.035) * (1.0 - smoothstep(0.02, 0.09, s));',
+    '  gl_FragColor = vec4(c, 1.0);',
+    '  #include <tonemapping_fragment>',
+    '  #include <colorspace_fragment>',
+    '}',
+  ].join('\n'),
+});
+const mirror = new T3.Group();
+mirror.position.copy(MIRROR_POS); mirror.rotation.y = MIRROR_YAW;
+scene.add(mirror);
+const glass = new T3.Mesh(new T3.PlaneGeometry(GW, GH), mirrorMat);
+glass.position.set(0, GY, 0);
+mirror.add(glass);
+{
+  const w = '#6b4f37', p = '#b98f62', fr = [];
+  fr.push([-(GW / 2 + 0.06), GY, 0, w, 0.12, GH + 0.24, 0.13], [GW / 2 + 0.06, GY, 0, w, 0.12, GH + 0.24, 0.13]);
+  fr.push([0, GY + GH / 2 + 0.06, 0, w, GW + 0.24, 0.12, 0.13], [0, GY - GH / 2 - 0.06, 0, w, GW + 0.24, 0.12, 0.13]);
+  fr.push([0, GY, -0.08, p, GW + 0.1, GH + 0.1, 0.05]);
+  for (const s of [-1, 1]) {
+    fr.push([s * 0.74, 1.2, -0.02, w, 0.1, 2.4, 0.1], [s * 0.74, 0.04, -0.02, w, 0.12, 0.08, 0.72], [s * 0.66, GY + 0.1, 0, '#3b3d42', 0.12, 0.08, 0.08]);
+  }
+  fr.push([0, GY + GH / 2 + 0.17, 0, w, 0.24, 0.1, 0.1]);
+  mirror.add(instanced(fr, matte()));
+  // the glass throws a little of the sky back onto whoever stands in front of it, so a face turned away from the
+  // sun still reads in the reflection
+  const bounce = new T3.SpotLight('#ffe6cc', 1.9, 4.2, 0.95, 1, 0);
+  bounce.position.set(0, 1.7, 0.25); bounce.target.position.set(0, 1.45, 1.4);
+  mirror.add(bounce, bounce.target);
+}
+{
+  const plane = new T3.Plane(), normal = new T3.Vector3(), wp = new T3.Vector3(), cp = new T3.Vector3(), rot = new T3.Matrix4();
+  const lookAtP = new T3.Vector3(), clip = new T3.Vector4(), view = new T3.Vector3(), target = new T3.Vector3(), q = new T3.Vector4();
+  const vcam = new T3.PerspectiveCamera();
+  const tm = mirrorMat.uniforms.textureMatrix.value;
+  glass.onBeforeRender = function (r, sc, cam) {
+    wp.setFromMatrixPosition(glass.matrixWorld); cp.setFromMatrixPosition(cam.matrixWorld);
+    rot.extractRotation(glass.matrixWorld); normal.set(0, 0, 1).applyMatrix4(rot);
+    view.subVectors(wp, cp);
+    if (view.dot(normal) > 0) return;
+    view.reflect(normal).negate().add(wp);
+    rot.extractRotation(cam.matrixWorld);
+    lookAtP.set(0, 0, -1).applyMatrix4(rot).add(cp);
+    target.subVectors(wp, lookAtP).reflect(normal).negate().add(wp);
+    vcam.position.copy(view); vcam.up.set(0, 1, 0).applyMatrix4(rot).reflect(normal); vcam.lookAt(target);
+    vcam.far = cam.far; vcam.updateMatrixWorld(); vcam.projectionMatrix.copy(cam.projectionMatrix);
+    tm.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+    tm.multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse).multiply(glass.matrixWorld);
+    plane.setFromNormalAndCoplanarPoint(normal, wp).applyMatrix4(vcam.matrixWorldInverse);
+    clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+    const pm = vcam.projectionMatrix.elements;
+    q.x = (Math.sign(clip.x) + pm[8]) / pm[0]; q.y = (Math.sign(clip.y) + pm[9]) / pm[5]; q.z = -1; q.w = (1 + pm[10]) / pm[14];
+    clip.multiplyScalar(2 / clip.dot(q));
+    pm[2] = clip.x; pm[6] = clip.y; pm[10] = clip.z + 1; pm[14] = clip.w;
+    // the visitor is always in the mirror, also while the camera stands where they stand
+    const wasVisible = av.root.visible, op = avMat.opacity;
+    av.root.visible = true; avMat.opacity = 1;
+    glass.visible = false;
+    const prevRT = r.getRenderTarget(), prevAuto = r.shadowMap.autoUpdate;
+    r.shadowMap.autoUpdate = false;
+    r.setRenderTarget(rt); r.state.buffers.depth.setMask(true);
+    if (r.autoClear === false) r.clear();
+    r.render(sc, vcam);
+    r.shadowMap.autoUpdate = prevAuto; r.setRenderTarget(prevRT);
+    if (cam.viewport !== undefined) r.state.viewport(cam.viewport);
+    glass.visible = true; av.root.visible = wasVisible; avMat.opacity = op;
+  };
+}
+
+/* ---------- camera views ---------- */
+const v3 = (x, y, z) => new T3.Vector3(x, y, z);
+const orbit = (tgt, yaw, pitch, dist) => v3(tgt.x + Math.sin(yaw) * Math.cos(pitch) * dist, tgt.y + Math.sin(pitch) * dist, tgt.z + Math.cos(yaw) * Math.cos(pitch) * dist);
+const boxPts = (cx, cz, hw, y0, y1, out) => { for (const dx of [-hw, hw]) for (const dz of [-hw, hw]) for (const y of [y0, y1]) out.push(v3(cx + dx, y, cz + dz)); return out; };
+const LAP = new T3.CatmullRomCurve3([STAND.clone(), v3(1.6, 0, 2.3), v3(2.3, 0, 3.6), v3(0.8, 0, 4.7), v3(-1.3, 0, 4.4), v3(-2.5, 0, 3.1), v3(-1.5, 0, 1.8)], true, 'centripetal');
+const mirrorLocal = (x, y, z) => mirror.localToWorld(v3(x, y, z));
+mirror.updateMatrixWorld(true);
+const VIEWS = {};
+{
+  const tw = v3(0.4, 1.1, -0.6);
+  const pts = boxPts(STAND.x, STAND.z, 0.6, 0, 2.45, []);
+  for (const x of [-0.85, 0.85]) for (const y of [0, 2.75]) pts.push(mirrorLocal(x, y, 0));
+  boxPts(HOST.x, HOST.z, 0.4, 0, 2.2, pts);
+  pts.push(v3(-2.5, 3.1, -2.5), v3(0.5, 3.1, -2.5));
+  // on a narrow screen: the visitor and Ezra, and whatever else fits around them
+  const ptsN = boxPts(STAND.x, STAND.z, 0.9, -0.1, 2.6, []);
+  boxPts(HOST.x, HOST.z, 0.3, 0, 2.2, ptsN);
+  VIEWS.wardrobe = { pos: orbit(tw, -0.28, 0.27, 16), tgt: tw, fov: 35, pts, ptsN };
+  const tk = v3(0.2, 0.8, 1.9), pk = [];
+  for (let i = 0; i < 24; i++) { const p = LAP.getPoint(i / 24); pk.push(v3(p.x, 0, p.z), v3(p.x, 2.4, p.z)); }
+  pk.push(mirrorLocal(0, 2.7, 0), v3(-1, 3.6, -2.5));
+  VIEWS.walk = { pos: orbit(tk, -0.3, 0.42, 18), tgt: tk, fov: 35, pts: pk };
+  const mp = [];
+  for (const x of [-0.64, 0.64]) for (const y of [1.2, 2.5]) mp.push(mirrorLocal(x, y, 0.06));
+  VIEWS.mirror = { pos: mirrorLocal(0, 1.62, 0.8 + 1.6), tgt: mirrorLocal(0, 1.62, 0), fov: 30, pts: mp };
+}
+const fitted = {};
+const fv = new T3.Vector3();
+function bounds(pts, w, h) {
+  const b = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+  for (const p of pts) {
+    fv.copy(p).project(camera);
+    const x = (fv.x + 1) / 2 * w, y = (1 - fv.y) / 2 * h;
+    b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y);
+  }
+  return b;
+}
+function fitView(V, w, h, A) {
+  const pts = V.ptsN && (A.x1 - A.x0) < (A.y1 - A.y0) * 1.25 ? V.ptsN : V.pts;
+  camera.position.copy(V.pos); camera.lookAt(V.tgt); camera.fov = V.fov; camera.zoom = 1; camera.aspect = w / h;
+  camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  let b = bounds(pts, w, h);
+  const s = Math.min((A.x1 - A.x0) * 0.94 / (b.x1 - b.x0), (A.y1 - A.y0) * 0.94 / (b.y1 - b.y0));
+  camera.zoom = s; camera.updateProjectionMatrix();
+  b = bounds(pts, w, h);
+  return { zoom: s, ox: (b.x0 + b.x1) / 2 - (A.x0 + A.x1) / 2, oy: (b.y0 + b.y1) / 2 - (A.y0 + A.y1) / 2 };
+}
+const camNow = { pos: new T3.Vector3(), tgt: new T3.Vector3(), fov: 35, zoom: 1, ox: 0, oy: 0 };
+const camFrom = { pos: new T3.Vector3(), tgt: new T3.Vector3(), fov: 35, zoom: 1, ox: 0, oy: 0 };
+let camTo = 'wardrobe', camT0 = -1, camDur = 1.2;
+function flyTo(key, dur) {
+  camFrom.pos.copy(camNow.pos); camFrom.tgt.copy(camNow.tgt);
+  camFrom.fov = camNow.fov; camFrom.zoom = camNow.zoom; camFrom.ox = camNow.ox; camFrom.oy = camNow.oy;
+  camTo = key; camDur = dur || 1.2; camT0 = reduced ? -1 : performance.now() / 1000;
+}
+const topBar = $('.top'), wp = $('#wp'), mp = $('#mp');
+function layout() {
+  const w = window.innerWidth, h = window.innerHeight, pr = renderer.getPixelRatio();
+  renderer.setSize(w, h);
+  rt.setSize(Math.max(64, Math.round(w * pr * 0.8)), Math.max(64, Math.round(h * pr * 0.8)));
+  const panel = mp.hidden ? wp : mp;
+  const r = panel.getBoundingClientRect();
+  let topH = 0; for (const el of topBar.children) topH = Math.max(topH, el.getBoundingClientRect().bottom);
+  const side = r.left > w * 0.45;
+  const A = side ? { x0: 8, x1: r.left - 8, y0: topH + 6, y1: h - 10 } : { x0: 8, x1: w - 8, y0: topH + 6, y1: r.top - 6 };
+  if (A.y1 - A.y0 < 120) A.y1 = A.y0 + 120;
+  for (const k in VIEWS) fitted[k] = fitView(VIEWS[k], w, h, A);
+  camera.aspect = w / h;
+}
+window.addEventListener('resize', layout);
+if (window.ResizeObserver) { const ro = new ResizeObserver(layout); ro.observe(wp); ro.observe(mp); ro.observe(topBar); }
+layout();
+{
+  const V = VIEWS.wardrobe, f = fitted.wardrobe;
+  camNow.pos.copy(V.pos); camNow.tgt.copy(V.tgt); camNow.fov = V.fov; camNow.zoom = f.zoom; camNow.ox = f.ox; camNow.oy = f.oy;
+}
+function stepCamera(now) {
+  const V = VIEWS[camTo], f = fitted[camTo];
+  let p = 1;
+  if (camT0 > 0) { p = clamp((now - camT0) / camDur, 0, 1); if (p >= 1) camT0 = -1; }
+  const e = ease(p);
+  camNow.pos.lerpVectors(camFrom.pos, V.pos, e); camNow.tgt.lerpVectors(camFrom.tgt, V.tgt, e);
+  camNow.fov = camFrom.fov + (V.fov - camFrom.fov) * e; camNow.zoom = camFrom.zoom + (f.zoom - camFrom.zoom) * e;
+  camNow.ox = camFrom.ox + (f.ox - camFrom.ox) * e; camNow.oy = camFrom.oy + (f.oy - camFrom.oy) * e;
+  if (p >= 1) { camFrom.pos.copy(V.pos); camFrom.tgt.copy(V.tgt); camFrom.fov = V.fov; camFrom.zoom = f.zoom; camFrom.ox = f.ox; camFrom.oy = f.oy; }
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.position.copy(camNow.pos); camera.lookAt(camNow.tgt);
+  camera.fov = camNow.fov; camera.zoom = camNow.zoom; camera.aspect = w / h;
+  camera.setViewOffset(w, h, camNow.ox, camNow.oy, w, h); camera.updateProjectionMatrix();
+  return p;
+}
+
+/* ---------- moving the avatar ---------- */
+let mode = 'wardrobe';
+const avs = { pos: STAND.clone(), yaw: 0, spin: 0, spinV: 0, go: null };
+const faceYawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+const STAND_YAW = faceYawTo(STAND, VIEWS.wardrobe.pos) - 0.12;
+const MIRROR_FACE = Math.atan2(-MN.x, -MN.z);
+avs.yaw = STAND_YAW;
+// Ezra stands half turned to the visitor, half to you
+{ const a = faceYawTo(HOST, STAND), c = faceYawTo(HOST, VIEWS.wardrobe.pos); ez.root.rotation.y = a + wrap(c - a) * 0.55; }
+function walkAlong(curve, endYaw, speed, done) {
+  if (reduced && curve !== LAP) { const p = curve.getPoint(1); avs.pos.set(p.x, 0, p.z); avs.yaw = endYaw; done && done(); return; }
+  avs.go = { curve, len: curve.getLength(), s: 0, speed: speed || 1.7, endYaw, done, turn: -1 };
+}
+function line(a, b) { return new T3.LineCurve3(a.clone(), b.clone()); }
+function stepWalk(dt, t) {
+  const g = avs.go, a = av.a;
+  if (!g) { a.walk += (0 - a.walk) * (1 - Math.exp(-dt * 10)); return; }
+  if (g.s < g.len) {
+    g.s = Math.min(g.len, g.s + g.speed * dt);
+    const u = g.s / g.len, p = g.curve.getPointAt(u), tg = g.curve.getTangentAt(Math.min(u, 0.999));
+    avs.pos.set(p.x, 0, p.z);
+    const want = Math.atan2(tg.x, tg.z);
+    avs.yaw += wrap(want - avs.yaw) * (1 - Math.exp(-dt * 10));
+    a.walk += (1 - a.walk) * (1 - Math.exp(-dt * 8));
+    a.phase += dt * g.speed / 0.27;
+  } else {
+    a.walk += (0 - a.walk) * (1 - Math.exp(-dt * 10));
+    const d = wrap(g.endYaw - avs.yaw);
+    avs.yaw += d * (1 - Math.exp(-dt * 9));
+    if (Math.abs(d) < 0.02) { avs.yaw = g.endYaw; avs.go = null; if (g.done) g.done(); }
+  }
+}
+
+/* ---------- the panel ---------- */
+const radios = (name, list, sw) => list.map((it, i) => {
+  const id = 'r-' + name + '-' + i, label = Array.isArray(it) ? it[1] : 'Skin tone ' + (i + 1) + ' of ' + list.length + (i === 0 ? ', lightest' : i === list.length - 1 ? ', darkest' : '');
+  const val = Array.isArray(it) && (name === 'style' || name === 'acc') ? it[0] : String(i);
+  const colour = Array.isArray(it) ? it[1] : it;
+  return '<input class="sr" type="radio" name="' + name + '" id="' + id + '" value="' + val + '">' +
+    (sw ? '<label for="' + id + '" title="' + (Array.isArray(it) ? it[0] : label) + '"><i style="--c:' + (Array.isArray(it) ? (name === 'shoes' ? it[1] : colour) : colour) + '"></i><span class="sr">' + (Array.isArray(it) ? it[0] : label) + '</span></label>'
+      : '<label for="' + id + '">' + label + '</label>');
+}).join('');
+$('#o-skin').innerHTML = radios('skin', SKIN, true);
+$('#o-style').innerHTML = radios('style', STYLES, false);
+$('#o-shirt').innerHTML = radios('shirt', SHIRT.map((s) => [s[0], s[1]]), true);
+$('#o-legs').innerHTML = radios('legs', LEGS.map((s) => [s[0], s[1]]), true);
+$('#o-shoes').innerHTML = radios('shoes', SHOES.map((s) => [s[0], s[1]]), true);
+$('#o-acc').innerHTML = radios('acc', ACCS, false);
+let hairSet = '';
+function syncPanel() {
+  const hij = look.style === 'hijab';
+  const want = hij ? 'scarf' : 'hair';
+  if (hairSet !== want) { $('#o-hair').innerHTML = radios(want, (hij ? SCARF : HAIR).map((s) => [s[0], s[1]]), true); hairSet = want; }
+  $('#l-hair').textContent = hij ? 'Scarf colour' : look.style === 'bald' ? 'Brow colour' : 'Hair colour';
+  const check = (name, v) => { const el = wp.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (el) el.checked = true; };
+  check('skin', look.skin); check('style', look.style); check(want, hij ? look.scarf : look.hair); check('shirt', look.shirt);
+  check('legs', look.legs); check('shoes', look.shoes); check('acc', look.acc);
+  $('#n-skin').textContent = 'tone ' + (look.skin + 1) + ' of ' + SKIN.length;
+  $('#n-style').textContent = STYLES.find((s) => s[0] === look.style)[1];
+  $('#n-hair').textContent = hij ? SCARF[look.scarf][0] : HAIR[look.hair][0];
+  $('#n-shirt').textContent = SHIRT[look.shirt][0]; $('#n-legs').textContent = LEGS[look.legs][0]; $('#n-shoes').textContent = SHOES[look.shoes][0];
+}
+const note = $('#note');
+function setNote(text, img) {
+  note.textContent = '';
+  if (img) { const im = document.createElement('img'); im.src = img; im.alt = ''; note.appendChild(im); }
+  const s = document.createElement('span'); s.textContent = text; note.appendChild(s);
+}
+function remember() {
+  const ok = store.set('p119-look', look);
+  setNote(ok ? 'Remembered on this device for your next visit.' : '');
+}
+let ezWatchUntil = 0;
+function apply(l, quiet) {
+  look = l; dress(av, look); syncPanel();
+  if (!quiet) { av.a.pop = performance.now() / 1000; remember(); ezWatchUntil = performance.now() + 2600; }
+}
+wp.addEventListener('change', (e) => {
+  const el = e.target; if (!el || el.type !== 'radio') return;
+  const n = el.name, v = el.value, l = Object.assign({}, look);
+  if (n === 'style' || n === 'acc') l[n] = v; else l[n] = Number(v);
+  apply(l);
+});
+wp.addEventListener('submit', (e) => e.preventDefault());
+syncPanel();
+if (validLook(store.get('p119-look', null))) setNote('Welcome back: your look was remembered on this device.');
+
+/* ---------- Ezra's lines ---------- */
+const say = $('#say');
+let sayUntil = 0;
+const LINES = ['That suits you.', 'Bold. I like it.', 'Looking sharp.', 'Nice pick.', 'Now that is a look.'];
+function ezraSays(text) { say.textContent = text; say.hidden = false; sayUntil = performance.now() + 2600; }
+
+$('#rand').addEventListener('click', () => {
+  let l; do { l = randomLook(); } while (JSON.stringify(l) === JSON.stringify(look));
+  apply(l); av.a.spinAt = performance.now() / 1000;
+  ezraSays(LINES[Math.floor(Math.random() * LINES.length)]);
+});
+const walkBtn = $('#walk');
+walkBtn.addEventListener('click', () => {
+  if (mode !== 'wardrobe' || avs.go) return;
+  mode = 'walk'; walkBtn.disabled = true; avs.spin = 0; avs.spinV = 0;
+  flyTo('walk', 1.0);
+  walkAlong(LAP, STAND_YAW, 1.7, () => { mode = 'wardrobe'; walkBtn.disabled = false; flyTo('wardrobe', 1.0); });
+});
+
+/* ---------- the portrait ---------- */
+let pr = null;
+function portraitKit() {
+  if (pr) return pr;
+  const canvas = document.createElement('canvas');
+  const r = new T3.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1); r.setSize(1024, 1024, false);
+  r.toneMapping = T3.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.setClearColor(0x000000, 0);
+  const sc = new T3.Scene();
+  sc.add(new T3.HemisphereLight('#e2e1db', '#a08c6d', 1.35));
+  const key = new T3.DirectionalLight('#ffd2a6', 2.5); key.position.set(-2.5, 3.4, 4); sc.add(key);
+  const rim = new T3.DirectionalLight('#d6e4f2', 1.1); rim.position.set(3, 2.5, -3); sc.add(rim);
+  const rig = makeRig(new T3.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), true);
+  sc.add(rig.root);
+  pr = { r, canvas, sc, rig, cam: new T3.PerspectiveCamera(20, 1, 0.1, 50) };
+  return pr;
+}
+function portraitCanvas() {
+  const K = portraitKit();
+  dress(K.rig, look);
+  K.rig.root.rotation.y = 0.32; K.rig.head.rotation.set(-0.03, -0.18, 0.02); K.rig.mouth.visible = false;
+  K.rig.root.updateMatrixWorld(true);
+  const box = new T3.Box3().setFromObject(K.rig.head);
+  const top = box.max.y + 0.16, bottom = 0.84;
+  const cy = (top + bottom) / 2, half = (top - bottom) / 2;
+  const dist = half / Math.tan(T3.MathUtils.degToRad(10)) + 0.3;
+  K.cam.position.set(0.1, cy + 0.1, dist); K.cam.lookAt(0, cy, 0); K.cam.updateMatrixWorld();
+  K.r.render(K.sc, K.cam);
+  const out = document.createElement('canvas'); out.width = out.height = 1024;
+  const g = out.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 1024);
+  gr.addColorStop(0, SKY_TOP); gr.addColorStop(0.6, SKY_MID); gr.addColorStop(1, HORIZON);
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
+  const r = rng(5);
+  for (let i = 0; i < 9; i++) {
+    const x = r() * 1100 - 60, y = 640 + r() * 300, w = 160 + r() * 220, h = 50 + r() * 50;
+    g.fillStyle = 'rgba(247,248,246,' + (0.55 + r() * 0.3).toFixed(2) + ')';
+    g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, 14); else g.rect(x, y, w, h); g.fill();
+  }
+  g.drawImage(K.canvas, 0, 0);
+  g.font = '600 30px "Schibsted Grotesk", system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+  g.fillStyle = 'rgba(244,243,239,0.82)';
+  const tw = g.measureText('ezrabrilliant.com').width;
+  if (g.roundRect) { g.beginPath(); g.roundRect(1024 - 40 - tw - 18, 1024 - 40 - 42, tw + 36, 54, 12); g.fill(); }
+  g.fillStyle = 'rgba(19,33,43,0.78)';
+  g.fillText('ezrabrilliant.com', 1024 - 40, 1024 - 40 - 6);
+  return out;
+}
+const snapBtn = $('#snap');
+const shot = $('#shot');
+$('#shot-x').addEventListener('click', () => { shot.hidden = true; snapBtn.focus(); });
+shot.addEventListener('keydown', (e) => { if (e.key === 'Escape') { shot.hidden = true; snapBtn.focus(); } });
+let lastPortraitURL = null;
+snapBtn.addEventListener('click', async () => {
+  snapBtn.disabled = true;
+  try {
+    const c = portraitCanvas();
+    const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+    if (!blob) throw new Error('no image');
+    if (lastPortraitURL) URL.revokeObjectURL(lastPortraitURL);
+    const url = lastPortraitURL = URL.createObjectURL(blob);
+    const name = 'my-voxel-portrait.png';
+    if (inArtifact) {
+      if (dlNs) {
+        try { await dlNs.save({ filename: name, data: blob }); setNote('Saved ' + name + ', 1024 × 1024.', url); }
+        catch (e) {
+          if (e && e.code === 'declined') setNote('Not saved.', url);
+          else { $('#shot-img').src = url; shot.hidden = false; $('#shot-x').focus(); }
+        }
+      } else { $('#shot-img').src = url; shot.hidden = false; $('#shot-x').focus(); }
+    } else {
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setNote('Downloaded ' + name + ', 1024 × 1024.', url);
+    }
+  } catch (e) { setNote('The portrait could not be made in this browser.'); }
+  snapBtn.disabled = false;
+});
+
+/* ---------- the mirror: camera and face tracker, or the cursor ---------- */
+const MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const video = $('#cam'), mstat = $('#mstat'), prog = $('#prog'), fb = $('#fb'), live = $('#live'), camBtn = $('#cambtn');
+const mir = { state: 'off', stream: null, tracker: null, lastVT: -1, lastTs: 0, seen: -1e9, has: false, base: {}, f: blankFace(), stats: { frames: 0, faces: 0, ms: 0 } };
+mir.f.autoBlink = false; mir.f.fast = true;
+const WHY = {
+  policy: 'This page is not allowed to use a camera.',
+  noapi: 'This browser does not offer a camera to this page.',
+  denied: 'Camera access was not allowed.',
+  nocam: 'No camera was found.',
+  busy: 'The camera is in use by another app.',
+  tracker: 'The face tracker could not load on this page. It downloads about 13 MB the first time.',
+  off: '',
+};
+function status(t) { mstat.textContent = t; }
+function policyBlocked() {
+  const fp = document.permissionsPolicy || document.featurePolicy;
+  try { return !!(fp && typeof fp.allowsFeature === 'function' && !fp.allowsFeature('camera')); } catch (e) { return false; }
+}
+function stopStream() {
+  if (mir.stream) { mir.stream.getTracks().forEach((t) => t.stop()); mir.stream = null; }
+  video.srcObject = null; mir.has = false;
+}
+function fallback(why) {
+  stopStream();
+  mir.state = 'fallback'; prog.hidden = true; live.hidden = true; fb.hidden = false;
+  $('#fbl').textContent = why === 'off' ? 'Camera is off: move your cursor instead' : 'Camera not available here: move your cursor instead';
+  $('#why').textContent = WHY[why] || ''; $('#why').hidden = !WHY[why];
+  status('');
+  mstat.hidden = true;
+  camBtn.hidden = why === 'policy' || why === 'noapi';
+  camBtn.textContent = why === 'off' ? 'Turn the camera on' : 'Try the camera again';
+  stage.className = 'aim';
+  layout();
+}
+async function fetchBytes(url, onp) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const total = Number(r.headers.get('content-length')) || 0;
+  if (!r.body || !r.body.getReader) return new Uint8Array(await r.arrayBuffer());
+  const rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const x = await rd.read(); if (x.done) break; parts.push(x.value); got += x.value.length; onp(got, total); }
+  const out = new Uint8Array(got); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+async function loadTracker() {
+  const mb = (n) => (n / 1048576).toFixed(1);
+  prog.hidden = false; prog.firstElementChild.style.width = '0%';
+  const vision = import(MP_URL + '/vision_bundle.mjs');
+  const bytes = await fetchBytes(MODEL_URL, (got, total) => {
+    status('Loading the face tracker: ' + mb(got) + (total ? ' of ' + mb(total) : '') + ' MB, only the first time.');
+    if (total) prog.firstElementChild.style.width = Math.round(got / total * 100) + '%';
+  });
+  status('Starting the face tracker…');
+  const V = await vision;
+  const files = await V.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
+  const tr = await V.FaceLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetBuffer: bytes, delegate: 'CPU' }, runningMode: 'VIDEO', numFaces: 1,
+    outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true,
+  });
+  prog.hidden = true;
+  return tr;
+}
+async function cameraOn() {
+  if (mir.state === 'asking' || mir.state === 'loading' || mir.state === 'live') return;
+  fb.hidden = true; live.hidden = true; camBtn.hidden = true; mstat.hidden = false; stage.className = 'aim';
+  const md = navigator.mediaDevices;
+  if (policyBlocked()) return fallback('policy');
+  if (!window.isSecureContext || !md || !md.getUserMedia) return fallback('noapi');
+  mir.state = 'asking'; status('Asking for the camera. Your browser shows the question.');
+  layout();
+  let stream;
+  try { stream = await md.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); }
+  catch (e) {
+    const n = e && e.name;
+    if (mode !== 'mirror') return;
+    return fallback(n === 'NotFoundError' || n === 'OverconstrainedError' ? 'nocam' : n === 'NotReadableError' ? 'busy' : policyBlocked() ? 'policy' : 'denied');
+  }
+  if (mode !== 'mirror') { stream.getTracks().forEach((t) => t.stop()); mir.state = 'off'; return; }
+  mir.stream = stream; video.srcObject = stream;
+  try { await video.play(); } catch (e) { /* plays once frames arrive */ }
+  mir.state = 'loading';
+  if (!mir.tracker) {
+    status('Loading the face tracker…');
+    try { mir.tracker = await loadTracker(); } catch (e) { console.warn('face tracker', e); return fallback('tracker'); }
+  }
+  if (!mir.stream) return;
+  mir.state = 'live'; mir.base = {}; live.hidden = false; prog.hidden = true;
+  status('Looking for your face…');
+  camBtn.hidden = false; camBtn.textContent = 'Turn the camera off';
+  stage.className = 'still';
+  layout();
+}
+camBtn.addEventListener('click', () => {
+  if (mir.state === 'live' || mir.state === 'loading' || mir.state === 'asking') { mir.state = 'off'; fallback('off'); }
+  else { mir.state = 'off'; cameraOn(); }
+});
+const EU = new T3.Euler(), MQ = new T3.Quaternion(), MV = new T3.Vector3(), MS = new T3.Vector3();
+function trackStep(now) {
+  if (mir.state !== 'live' || !mir.tracker || video.readyState < 2) return;
+  if (video.currentTime === mir.lastVT) return;
+  mir.lastVT = video.currentTime;
+  const ts = Math.max(now, mir.lastTs + 1); mir.lastTs = ts;
+  let res;
+  const t0 = performance.now();
+  try { res = mir.tracker.detectForVideo(video, ts); } catch (e) { console.warn(e); return; }
+  mir.stats.ms = performance.now() - t0; mir.stats.frames++;
+  const bs = res && res.faceBlendshapes && res.faceBlendshapes[0];
+  const mt = res && res.facialTransformationMatrixes && res.facialTransformationMatrixes[0];
+  if (!bs || !mt) {
+    if (now - mir.seen > 700 && mir.has) { mir.has = false; status('Looking for your face. Face the camera, in good light.'); }
+    return;
+  }
+  if (!mir.has) status('Your reflection is copying your face.');
+  mir.stats.faces++; mir.seen = now; mir.has = true;
+  const S = {}; for (const c of bs.categories) S[c.categoryName] = c.score;
+  M4.fromArray(mt.data); M4.decompose(MV, MQ, MS); EU.setFromQuaternion(MQ, 'YXZ');
+  // the tracker's space: x to the image's right (the visitor's left), y up, z toward the camera. The avatar faces the
+  // mirror the way the visitor faces the screen, so the angles carry over as they are, and the mirror flips them
+  const f = mir.f;
+  f.yaw = clamp(EU.y, -0.9, 0.9); f.pitch = clamp(EU.x, -0.55, 0.55); f.roll = clamp(EU.z, -0.5, 0.5);
+  f.blinkL = smooth(0.3, 0.62, S.eyeBlinkLeft || 0); f.blinkR = smooth(0.3, 0.62, S.eyeBlinkRight || 0);
+  // brows sit differently on every face: measure them against this face's own resting level, which follows the
+  // lowest recent value at once and creeps up slowly
+  const dts = Math.min(0.5, (now - (mir.lastNow || now)) / 1000); mir.lastNow = now;
+  const rel = (k, v) => { const b = mir.base; if (b[k] == null || v < b[k]) b[k] = v; else b[k] += (v - b[k]) * Math.min(1, dts * 0.12); return v - b[k]; };
+  f.browL = smooth(0.06, 0.35, rel('upL', Math.max(S.browInnerUp || 0, S.browOuterUpLeft || 0)));
+  f.browR = smooth(0.06, 0.35, rel('upR', Math.max(S.browInnerUp || 0, S.browOuterUpRight || 0)));
+  f.frownL = smooth(0.1, 0.35, rel('downL', S.browDownLeft || 0)); f.frownR = smooth(0.1, 0.35, rel('downR', S.browDownRight || 0));
+  f.mouth = smooth(0.05, 0.5, S.jawOpen || 0);
+  const lm = res.faceLandmarks && res.faceLandmarks[0];
+  mir.stats.raw = { yaw: EU.y, pitch: EU.x, roll: EU.z, blinkL: S.eyeBlinkLeft, blinkR: S.eyeBlinkRight, browInnerUp: S.browInnerUp, jawOpen: S.jawOpen, browDown: ((S.browDownLeft || 0) + (S.browDownRight || 0)) / 2,
+    nose: lm ? lm[1].x - (lm[234].x + lm[454].x) / 2 : null, eyeTilt: lm ? lm[263].y - lm[33].y : null };
+}
+let meterAt = 0;
+function meters(now) {
+  if (now - meterAt < 120 || live.hidden) return; meterAt = now;
+  const f = mir.f, pct = (v) => Math.round(clamp(v, 0, 1) * 100) + '%';
+  $('#m-blink').style.width = pct((f.blinkL + f.blinkR) / 2); $('#m-brow').style.width = pct((f.browL + f.browR) / 2); $('#m-mouth').style.width = pct(f.mouth);
+  const d = (r) => Math.round(r * 180 / Math.PI);
+  $('#m-turn').textContent = mir.has ? 'Turn ' + d(f.yaw) + '° · Nod ' + d(f.pitch) + '° · Tilt ' + d(f.roll) + '°' : 'No face in view';
+}
+
+// fallback controls: the head follows the cursor or finger, a click blinks, Space or a button opens the mouth
+const ptr = { x: 0, y: 0, at: -1e9, aah: false, brow: false, blinkAt: -1 };
+const ray = new T3.Raycaster(), ndc = new T3.Vector2(), lookPt = new T3.Vector3(), hit = new T3.Vector3();
+const mirrorPlane = new T3.Plane().setFromNormalAndCoplanarPoint(MN, MIRROR_POS);
+// only a pointer over the world steers the head; over the panel it lets go
+window.addEventListener('pointermove', (e) => {
+  if (stage.contains(e.target)) { ptr.x = e.clientX; ptr.y = e.clientY; ptr.at = performance.now(); } else ptr.at = -1e9;
+});
+function hold(btn, key) {
+  const on = () => { ptr[key] = true; btn.setAttribute('aria-pressed', 'true'); };
+  const off = () => { ptr[key] = false; btn.setAttribute('aria-pressed', 'false'); };
+  btn.addEventListener('pointerdown', (e) => { e.preventDefault(); on(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => btn.addEventListener(t, off));
+  btn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); on(); } });
+  btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') off(); });
+  btn.addEventListener('click', (e) => e.preventDefault());
+}
+hold($('#b-aah'), 'aah'); hold($('#b-brow'), 'brow');
+$('#b-blink').addEventListener('click', () => { ptr.blinkAt = performance.now() / 1000; });
+window.addEventListener('keydown', (e) => {
+  if (mode !== 'mirror' || mir.state === 'live' || e.repeat) return;
+  const tg = e.target && e.target.tagName;
+  if (tg === 'BUTTON' || tg === 'INPUT') return;
+  if (e.key === ' ') { ptr.aah = true; e.preventDefault(); } else if (e.key === 'b' || e.key === 'B') ptr.brow = true;
+});
+window.addEventListener('keyup', (e) => { if (e.key === ' ') ptr.aah = false; else if (e.key === 'b' || e.key === 'B') ptr.brow = false; });
+
+/* ---------- going to the mirror and back ---------- */
+const h1 = $('#h1'), sub = $('#sub');
+$('#mirror').addEventListener('click', () => {
+  if (mode !== 'wardrobe') return;
+  mode = 'mirror';
+  wp.hidden = true; mp.hidden = false; say.hidden = true;
+  h1.textContent = 'Mirror'; sub.textContent = 'Your reflection copies your face.';
+  avs.spin = 0; avs.spinV = 0;
+  layout();
+  flyTo('mirror', 1.5);
+  walkAlong(line(avs.pos, MIRROR_SPOT), MIRROR_FACE, 1.9);
+  mir.state = 'off'; mstat.hidden = false;
+  cameraOn();
+  $('#back').focus({ preventScroll: true });
+});
+$('#back').addEventListener('click', () => {
+  if (mode !== 'mirror') return;
+  stopStream(); mir.state = 'off';
+  mode = 'leaving';
+  mp.hidden = true; wp.hidden = false; fb.hidden = true; live.hidden = true; stage.className = '';
+  h1.textContent = 'Wardrobe'; sub.textContent = 'Make a voxel you. Drag to turn around.';
+  layout();
+  flyTo('wardrobe', 1.3);
+  walkAlong(line(avs.pos, STAND), STAND_YAW, 1.9, () => { mode = 'wardrobe'; });
+  $('#mirror').focus({ preventScroll: true });
+});
+
+/* ---------- dragging turns the avatar ---------- */
+let drag = null;
+stage.addEventListener('pointerdown', (e) => {
+  stage.setPointerCapture(e.pointerId);
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), moved: false, lt: e.timeStamp };
+  if (mode === 'wardrobe') { stage.classList.add('drag'); avs.spinV = 0; }
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x; drag.x = e.clientX; drag.y = e.clientY;
+  if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.moved = true;
+  if (mode === 'wardrobe') {
+    avs.spin += dx * 0.012;
+    const dt = Math.max(8, e.timeStamp - drag.lt); drag.lt = e.timeStamp;
+    avs.spinV = avs.spinV * 0.5 + (dx * 0.012 / dt) * 1000 * 0.5;
+  }
+});
+const endDrag = (e) => {
+  if (!drag || drag.id !== e.pointerId) return;
+  if (!drag.moved && performance.now() - drag.t < 400 && mode === 'mirror' && mir.state !== 'live') ptr.blinkAt = performance.now() / 1000;
+  if (performance.now() - drag.lt > 80) avs.spinV = 0;
+  drag = null; stage.classList.remove('drag');
+};
+stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+stage.addEventListener('keydown', (e) => {
+  if (mode !== 'wardrobe') return;
+  if (e.key === 'ArrowLeft') avs.spin -= 0.3; else if (e.key === 'ArrowRight') avs.spin += 0.3; else return;
+  e.preventDefault();
+});
+
+/* ---------- per frame ---------- */
+const headW = new T3.Vector3(), tmpV = new T3.Vector3();
+function lookAngles(rig, target, out) {
+  rig.root.localToWorld(tmpV.set(0, HEAD_PIVOT + 0.2, 0));
+  const dx = target.x - tmpV.x, dz = target.z - tmpV.z, dy = target.y - tmpV.y;
+  out.yaw = clamp(wrap(Math.atan2(dx, dz) - rig.root.rotation.y - rig.body.rotation.y), -1.0, 1.0);
+  out.pitch = clamp(-Math.atan2(dy, Math.hypot(dx, dz)), -0.55, 0.45);
+  out.roll = 0;
+  return out;
+}
+const avFace = blankFace(), ezFace = blankFace();
+let last = performance.now(), started = false, fade = 1, frames = 0;
+const fps0 = { n: 0, t: performance.now() };
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000; frames++;
+  const camP = stepCamera(t);
+  scene.fog.near = 30; scene.fog.far = 150;
+  if (!reduced) clouds.position.x = Math.sin(t * 0.03) * 6;
+  // the visitor
+  stepWalk(dt, t);
+  if (mode === 'wardrobe' && !drag) {
+    if (!reduced && Math.abs(avs.spinV) > 0.01) { avs.spin += avs.spinV * dt; avs.spinV *= Math.exp(-dt * 3.5); }
+  } else if (mode !== 'wardrobe') { avs.spin += wrap(0 - avs.spin) * (1 - Math.exp(-dt * 6)); avs.spinV = 0; }
+  av.root.position.copy(avs.pos); av.root.rotation.y = avs.yaw + avs.spin;
+  av.root.updateMatrixWorld(true);
+  // in the mirror the camera stands where the visitor stands: fade their body out as it arrives, in as it leaves
+  const wantFade = mode === 'mirror' ? (camT0 < 0 || camP > 0.55 ? 0 : 1) : 1;
+  fade = reduced ? wantFade : fade + (wantFade - fade) * (1 - Math.exp(-dt * 9));
+  if (mode === 'mirror' && camP >= 1) fade = 0;
+  avMat.opacity = fade; av.root.visible = fade > 0.02;
+  // the visitor's face
+  Object.assign(avFace, blankFace());
+  trackStep(now);
+  if (mode === 'mirror' && mir.state === 'live' && mir.has) {
+    Object.assign(avFace, mir.f);
+  } else if (mode === 'mirror') {
+    if (now - ptr.at < 6000) {
+      ndc.set(ptr.x / window.innerWidth * 2 - 1, -(ptr.y / window.innerHeight) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      if (ray.ray.intersectPlane(mirrorPlane, hit)) { lookAngles(av, hit, avFace); avFace.yaw = clamp(avFace.yaw, -0.75, 0.75); }
+    }
+    if (ptr.blinkAt > 0) { const p = (t - ptr.blinkAt) / 0.18; const b = p < 1 ? Math.sin(p * Math.PI) : 0; avFace.blinkL = avFace.blinkR = b; }
+    avFace.mouth = ptr.aah ? 1 : 0; avFace.browL = avFace.browR = ptr.brow ? 1 : 0;
+  } else if (mode === 'wardrobe' && now - ptr.at < 4000 && !drag) {
+    ndc.set(ptr.x / window.innerWidth * 2 - 1, -(ptr.y / window.innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    av.root.localToWorld(lookPt.set(0, HEAD_PIVOT + 0.2, 0));
+    tmpV.copy(camera.position).sub(lookPt).normalize();
+    const pl = new T3.Plane().setFromNormalAndCoplanarPoint(tmpV, lookPt.clone().addScaledVector(tmpV, 3));
+    if (ray.ray.intersectPlane(pl, hit)) { lookAngles(av, hit, avFace); avFace.yaw *= 0.7; avFace.pitch *= 0.7; }
+  }
+  animate(av, t, dt, avFace);
+  // Ezra looks at you, and turns to the visitor when their look changes or they move
+  if (mode === 'mirror') lookAngles(ez, glass.getWorldPosition(lookPt), ezFace);
+  else if (mode === 'wardrobe' && now > ezWatchUntil) lookAngles(ez, camera.position, ezFace);
+  else lookAngles(ez, av.root.localToWorld(lookPt.set(0, 1.7, 0)), ezFace);
+  animate(ez, t, dt, ezFace);
+  meters(now);
+  renderer.render(scene, camera);
+  if (!say.hidden) {
+    if (now > sayUntil || mode !== 'wardrobe') say.hidden = true;
+    else {
+      ez.root.localToWorld(headW.set(0, 2.25, 0)); headW.project(camera);
+      const half = say.offsetWidth / 2 + 8;
+      say.style.left = clamp((headW.x + 1) / 2 * window.innerWidth, half, window.innerWidth - half).toFixed(1) + 'px';
+      say.style.top = ((1 - headW.y) / 2 * window.innerHeight).toFixed(1) + 'px';
+    }
+  }
+  if (!started) { started = true; boot.remove(); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+if (hot && typeof hot.snapshot === 'function') { try { hot.snapshot(() => ({ look })); } catch (e) { /* not offered */ } }
+
+// a handle for checking the preview in a headless browser
+window.preview119 = {
+  look: () => Object.assign({}, look), set: (l) => { const v = validLook(l); if (v) apply(v, true); return !!v; },
+  mode: () => mode, mir: () => ({ state: mir.state, has: mir.has, stats: mir.stats, f: Object.assign({}, mir.f), why: $('#why').textContent }),
+  spin: (a) => { avs.spin = a; avs.spinV = 0; }, ptr, reduced: () => reduced, inArtifact,
+  portrait: () => portraitCanvas().toDataURL('image/png'),
+  settled: () => !avs.go && camT0 < 0,
+  fps: () => { const n = frames, t = performance.now(); const r = (n - fps0.n) / ((t - fps0.t) / 1000); fps0.n = n; fps0.t = t; return Math.round(r * 10) / 10; },
+};
+})();
+</script>
+</body>
+</html>

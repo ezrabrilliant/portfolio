@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview 13 — The window is a telescope</title>
+<meta name="claude:search" content="An interactive preview of a voxel archipelago seen through browser windows: the world stays fixed to the screen and each window shows only its own part of it, like a telescope. Drag the window to look around, make it bigger to see more, and open a second window to watch a small voxel character walk out of one and into the other. Inside a frame it simulates the idea with two draggable pretend windows over one hidden world. Muted greens, pale stone and a sea of blocky clouds, like a multi-window screen-space experiment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Schibsted+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#13212b;--paper:#f4f3ef;--line:rgba(19,33,43,.18);--soft:rgba(19,33,43,.74);--desk:#e2e0d9;--mon:#17222a;--haze:#c7d7e0;--accent:#d6ad4a}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--desk);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+html[data-mode=real] body{background:var(--haze)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;font-weight:700;text-underline-offset:3px}
+[hidden]{display:none!important}
+.boot{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);margin:0;font-weight:600;color:var(--soft);text-align:center;padding:0 16px;z-index:9}
+h1{margin:0;font:700 clamp(30px,3.4vw,38px)/1.05 "Pixelify Sans",ui-monospace,monospace;color:var(--ink)}
+.pill{display:inline-block;font-weight:700;font-size:13px;line-height:1;padding:6px 9px;border-radius:6px;background:var(--ink);color:var(--paper);margin:0 0 8px}
+.tag{font-weight:700;font-size:13px;line-height:1;background:rgba(244,243,239,.94);color:var(--ink);padding:7px 10px;border-radius:6px;border:1px solid var(--line);white-space:nowrap}
+.lead{margin:6px 0 0;font-weight:700;font-size:17px;line-height:1.3}
+.why{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--soft);max-width:62ch}
+.go{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--paper);font-weight:700;font-size:15px}
+.go:hover{background:#22384a}
+.go:focus-visible,.link:focus-visible,.win:focus-visible,.x:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.link{background:none;border:0;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+/* markers: where Ezra is when he is not in this view */
+.mk{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;padding:6px 11px 6px 8px;border-radius:16px;background:rgba(244,243,239,.95);color:var(--ink);font-weight:700;font-size:13px;line-height:1.1;box-shadow:0 3px 12px rgba(13,20,24,.22);pointer-events:none;white-space:nowrap;z-index:2}
+.mk svg{width:16px;height:16px;flex:none}
+
+/* ---------- real mode: the browser window is the frame ---------- */
+#real{position:fixed;inset:0}
+#real .view{position:absolute;inset:0;overflow:hidden}
+#real canvas{display:block;width:100%;height:100%}
+.card{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));width:min(410px,calc(100% - 28px));background:rgba(244,243,239,.95);border:1px solid var(--line);border-radius:14px;padding:12px 14px 10px;box-shadow:0 10px 30px rgba(13,20,24,.16);z-index:3}
+.card h1{font-size:clamp(24px,2.4vw,28px)}
+.card .pill{margin-bottom:6px}
+.card .lead{margin-top:6px;font-size:16px}
+.card .row{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:8px}
+.count{margin:0;font-size:14px;font-weight:600;color:var(--soft)}
+.card .why{margin-top:4px}
+.card .why a{display:inline-block;padding:6px 0 2px}
+.x{position:absolute;right:4px;top:2px;width:44px;height:40px;border:0;background:none;border-radius:10px;font-size:22px;line-height:1;color:var(--soft)}
+.x:hover{background:rgba(19,33,43,.07)}
+.show{position:fixed;left:14px;top:14px;z-index:3;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:rgba(244,243,239,.95);font-weight:700;font-size:14px}
+.corner{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:3}
+html[data-mode=real] .corner{top:auto;right:auto;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom))}
+.map{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:3;background:rgba(244,243,239,.95);border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;box-shadow:0 10px 30px rgba(13,20,24,.14)}
+.map p{margin:0 0 6px;font-size:13px;font-weight:700;line-height:1.2}
+.map svg{display:block;width:150px;height:auto;border-radius:6px}
+@media (max-width:640px),(max-height:460px){.map{display:none}}
+
+/* ---------- simulated mode: a pretend screen with two pretend windows ---------- */
+#sim{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 16px}
+.top .tag{position:static;grid-column:2;grid-row:1}
+.top>div{grid-column:1}
+.top .lead{margin-top:10px}
+@media (max-width:600px){
+  .top{grid-template-columns:minmax(0,1fr)}
+  .top .tag{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}
+}
+@media (min-width:960px){
+  .top{grid-template-columns:auto minmax(0,1fr) auto;align-items:end;column-gap:28px}
+  .top .tag{grid-column:3;align-self:start}
+  .top>div+div{grid-column:2;grid-row:1}
+  .top .lead{margin-top:0}
+}
+.monitor{position:relative;overflow:hidden;border-radius:14px;background:radial-gradient(120% 90% at 50% 40%,#1f2c35 0%,var(--mon) 70%);box-shadow:inset 0 0 0 5px #0d151b,0 12px 30px rgba(13,20,24,.22);touch-action:none}
+.monitor>p{position:absolute;left:16px;bottom:12px;margin:0;color:rgba(244,243,239,.45);font-size:13px;font-weight:600;pointer-events:none}
+.win{position:absolute;left:0;top:0;border-radius:10px;overflow:hidden;background:#0f171d;box-shadow:0 16px 36px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.win.drag{cursor:grabbing}
+.win.front{box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 0 1.5px rgba(244,243,239,.55)}
+.bar{position:absolute;left:0;right:0;top:0;height:32px;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--paper);font-weight:700;font-size:13px;line-height:1}
+.bar i{width:9px;height:9px;border-radius:50%;background:rgba(19,33,43,.22)}
+.bar span{margin-left:6px}
+.win .body{position:absolute;left:0;right:0;top:32px;bottom:0;overflow:hidden;background:var(--haze)}
+.win canvas{display:block;width:100%;height:100%}
+.grip{position:absolute;right:0;bottom:0;width:44px;height:44px;cursor:nwse-resize;z-index:3}
+.grip::after{content:"";position:absolute;right:5px;bottom:5px;width:20px;height:20px;border-radius:5px;background:rgba(244,243,239,.92) linear-gradient(135deg,transparent 0 52%,rgba(19,33,43,.6) 52% 59%,transparent 59% 70%,rgba(19,33,43,.6) 70% 77%,transparent 77%);box-shadow:0 1px 4px rgba(13,20,24,.25)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<p id="boot" class="boot">Loading the islands…</p>
+
+<div id="real" hidden>
+  <div class="view" id="rview" role="img" aria-label="A voxel archipelago fixed to your screen. This window shows only the part of it that sits behind the window."></div>
+  <section class="card" id="card" aria-labelledby="rt">
+    <p class="pill">Real mode</p>
+    <h1 id="rt">The window is a telescope</h1>
+    <p class="lead" id="rlead">Drag this window around your screen.</p>
+    <div class="row">
+      <button type="button" class="go" id="open2">Open a second window</button>
+      <p class="count" id="count" aria-live="polite">Only this window</p>
+    </div>
+    <p class="why" id="rnote" hidden></p>
+    <p class="why"><a href="#simulated" id="tosim">Simulated version</a></p>
+    <button type="button" class="x" id="hide" aria-label="Hide this panel">×</button>
+  </section>
+  <button type="button" class="show" id="showcard" hidden>Show the panel</button>
+  <div class="map" id="map" aria-hidden="true"><p>Your screen</p><svg id="mapsvg"></svg></div>
+</div>
+
+<div id="sim" hidden>
+  <header class="top" id="stop">
+    <div>
+      <p class="pill">Simulated mode</p>
+      <h1>The window is a telescope</h1>
+    </div>
+    <div>
+      <p class="lead">Drag the two windows.</p>
+      <p class="why" id="swhy"></p>
+    </div>
+  </header>
+  <div class="monitor" id="monitor">
+    <p>Your screen (pretend). The world behind it is hidden.</p>
+  </div>
+</div>
+
+<span class="tag corner" id="tag">Preview · not the real site</span>
+
+<template id="wintpl">
+  <div class="win" tabindex="0" role="group">
+    <div class="bar"><i></i><i></i><i></i><span></span></div>
+    <div class="body"></div>
+    <div class="grip" aria-hidden="true"></div>
+  </div>
+</template>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js"></script>
+<script>
+(function main() {
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const boot = $('#boot');
+if (!window.THREE) { boot.textContent = 'The 3D library did not load. Check the connection, then reload.'; return; }
+const T3 = window.THREE;
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const smooth = (u) => u * u * (3 - 2 * u);
+const RMQ = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = RMQ.matches;
+
+/* ---------- which mode can run here ---------- */
+const hash = location.hash.slice(1);
+let framed = false;
+try { framed = window.self !== window.top; } catch (e) { framed = true; }
+const touchOnly = matchMedia('(hover: none) and (pointer: coarse)').matches;
+const knowsPos = typeof window.screenX === 'number' && window.outerWidth > 0 && window.screen && screen.width > 0;
+let MODE = 'real', WHY = '';
+if (hash === 'simulated') { MODE = 'sim'; WHY = 'forced'; }
+else if (framed) { MODE = 'sim'; WHY = 'framed'; }
+else if (!knowsPos) { MODE = 'sim'; WHY = 'nopos'; }
+else if (touchOnly && hash !== 'real') { MODE = 'sim'; WHY = 'touch'; }
+document.documentElement.dataset.mode = MODE;
+if (!framed) addEventListener('hashchange', () => location.reload());
+
+/* ---------- palette: the site's blocks ---------- */
+const PAL = {
+  grass: ['#8ea769', '#86a062', '#97ae73', '#7f995d'], earth: ['#94714f', '#8a6849', '#9d7a57'],
+  stone: ['#b5afa5', '#a9a399', '#bfb9af', '#a19b91'], plank: ['#b98f62', '#ad8458'], wood: ['#6b4f37'],
+  roof: ['#b5674b', '#a85d43', '#bb6f52'], leaf: ['#6e8e57', '#7a9862', '#66854f', '#82a068'],
+  crate: ['#a87f55', '#9c744c', '#b08659'], white: ['#f4f3ef', '#ecebe5'], iron: ['#3b3d42', '#45474c'],
+  path: ['#c2b9a6', '#b8af9b', '#cbc3b1'], pane: ['#7f9fb4'],
+};
+const cCache = new Map();
+const col = (hex) => { let c = cCache.get(hex); if (!c) { c = new T3.Color(hex); cCache.set(hex, c); } return c; };
+const hash3 = (x, y, z) => {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245);
+  return (h ^ (h >>> 16)) >>> 0;
+};
+const shade = (k, x, y, z) => { const a = PAL[k]; return a[hash3(x, y, z) % a.length]; };
+const rng = (seed) => () => {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+/* ---------- scene and light (shared by every view) ---------- */
+const EXPOSURE = 1.05, HAZE = '#c7d7e0';
+function untone(hex) {
+  // fog is tone mapped, the clear colour is not: find the fog colour that comes out of ACES as the haze colour
+  const c = new T3.Color(hex); const k = EXPOSURE / 0.6;
+  const fit = (v) => (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.432951) + 0.238081);
+  const inv = (target) => { let lo = 0, hi = 4; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (fit(m * k) < target) lo = m; else hi = m; } return lo; };
+  return new T3.Color(inv(c.r), inv(c.g), inv(c.b));
+}
+const scene = new T3.Scene();
+scene.fog = new T3.Fog(untone(HAZE), 120, 300);
+const YAW = -0.32, PITCH = 0.66, FOV = 30;
+const CENTRE = new T3.Vector3(1.5, 0, 0.5);
+scene.add(new T3.HemisphereLight('#e2e1db', '#a08c6d', 1.2));
+const sun = new T3.DirectionalLight('#ffc994', 2.9);
+{
+  const R = new T3.Vector3(Math.cos(YAW), 0, -Math.sin(YAW)), F = new T3.Vector3(-Math.sin(YAW), 0, -Math.cos(YAW));
+  const dir = R.multiplyScalar(-14).add(F.multiplyScalar(-6)).add(new T3.Vector3(0, 11, 0)).normalize();
+  sun.position.copy(CENTRE).addScaledVector(dir, 90); sun.target.position.copy(CENTRE);
+}
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 20, far: 180 });
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04;
+scene.add(sun, sun.target);
+
+/* the block: a unit box with softened edges, like the site's RoundedBoxGeometry */
+function roundedBox(r) {
+  const g = new T3.BoxGeometry(1, 1, 1, 3, 3, 3);
+  const p = g.attributes.position, n = g.attributes.normal, h = 0.5 - r;
+  const v = new T3.Vector3(), c = new T3.Vector3(), d = new T3.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    if (Math.abs(v.x) < 0.49) v.x = Math.sign(v.x) * h;
+    if (Math.abs(v.y) < 0.49) v.y = Math.sign(v.y) * h;
+    if (Math.abs(v.z) < 0.49) v.z = Math.sign(v.z) * h;
+    c.set(clamp(v.x, -h, h), clamp(v.y, -h, h), clamp(v.z, -h, h));
+    d.subVectors(v, c); const len = d.length();
+    if (len > 1e-6) { d.divideScalar(len); v.copy(c).addScaledVector(d, r); n.setXYZ(i, d.x, d.y, d.z); }
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  return g;
+}
+const BLOCK = roundedBox(0.08);
+const matte = (o) => new T3.MeshStandardMaterial(Object.assign({ color: 0xffffff, roughness: 0.92, metalness: 0 }, o || {}));
+const M4 = new T3.Matrix4(), PV = new T3.Vector3(), QV = new T3.Quaternion(), SV = new T3.Vector3(), EU = new T3.Euler(0, 0, 0, 'YZX');
+
+/* ---------- the archipelago: a ring of islands joined by plank bridges, Ezra walks the ring ---------- */
+const ISL = [
+  { k: 'home', x: -20, y: 0, z: 3, r: 6.6, wob: 0.5, seed: 1 },
+  { k: 'grove', x: -6, y: 2, z: -8, r: 5.4, wob: 0.6, seed: 2 },
+  { k: 'mill', x: 10, y: 1, z: -9, r: 5.4, wob: 0.6, seed: 3 },
+  { k: 'light', x: 23, y: -1, z: 3, r: 5.0, wob: 0.4, seed: 4 },
+  { k: 'camp', x: 4, y: 0, z: 11, r: 5.4, wob: 0.6, seed: 5 },
+  { k: 'stop', x: -8, y: 0, z: 9, r: 2.6, wob: 0.3, seed: 6 },
+];
+const DECOR = [
+  { k: 'low', x: 3, y: -8, z: 1, r: 3.2, wob: 0.5, seed: 7 },
+  { k: 'farL', x: -37, y: -9, z: -28, r: 4.2, wob: 0.8, seed: 8 },
+  { k: 'farR', x: 38, y: -7, z: -26, r: 3.6, wob: 0.7, seed: 9 },
+  { k: 'farC', x: 5, y: -14, z: -40, r: 5, wob: 0.9, seed: 10 },
+  { k: 'rockL', x: -35, y: -4, z: 18, r: 2.5, wob: 0.4, seed: 11 },
+  { k: 'rockR', x: 35, y: -3, z: 18, r: 2.7, wob: 0.4, seed: 12 },
+];
+const byKey = Object.fromEntries(ISL.concat(DECOR).map((i) => [i.k, i]));
+const rimR = (I, a) => I.r + I.wob * (0.8 * Math.sin(3 * a + 0.6 + I.seed) + 0.45 * Math.sin(5 * a + 2.2 + I.seed) + 0.25 * Math.sin(8 * a + 1));
+const DECK = 0.16;
+
+// bridges and the walking path
+const N = ISL.length;
+const bridges = ISL.map((A, i) => {
+  const B = ISL[(i + 1) % N];
+  const ang = Math.atan2(B.z - A.z, B.x - A.x), ux = Math.cos(ang), uz = Math.sin(ang);
+  const ra = rimR(A, ang) - 0.8, rb = rimR(B, ang + Math.PI) - 0.8;
+  const a = { x: A.x + ux * ra, z: A.z + uz * ra, y: A.y }, b = { x: B.x - ux * rb, z: B.z - uz * rb, y: B.y };
+  const len = Math.hypot(b.x - a.x, b.z - a.z);
+  return { A, B, ang, ux, uz, a, b, len, sag: Math.min(0.5, 0.035 * len) };
+});
+const deckY = (br, s) => lerp(br.a.y, br.b.y, s) - br.sag * Math.sin(Math.PI * s);
+const camDir = { x: Math.sin(YAW), z: Math.cos(YAW) };
+const stops = ISL.map((I, i) => {
+  const E = bridges[(i - 1 + N) % N].b, X = bridges[i].a;
+  const ui = { x: E.x - I.x, z: E.z - I.z }, uo = { x: X.x - I.x, z: X.z - I.z };
+  const li = Math.hypot(ui.x, ui.z), lo = Math.hypot(uo.x, uo.z);
+  let mx = ui.x / li + uo.x / lo, mz = ui.z / li + uo.z / lo; const ml = Math.hypot(mx, mz);
+  if (ml < 0.35) { mx = -uo.z / lo; mz = uo.x / lo; } else { mx /= ml; mz /= ml; }
+  const S = { x: I.x + mx * 0.26 * I.r, z: I.z + mz * 0.26 * I.r, y: I.y };
+  return { I, E, X, S };
+});
+// 2D segments of the walk, to keep things off the path
+const SEGS = [];
+stops.forEach((s, i) => { SEGS.push([s.E, s.S], [s.S, s.X]); SEGS.push([bridges[i].a, bridges[i].b]); });
+function distToPath(x, z) {
+  let best = 1e9;
+  for (const [p, q] of SEGS) {
+    const dx = q.x - p.x, dz = q.z - p.z, L = dx * dx + dz * dz;
+    const u = L > 0 ? clamp(((x - p.x) * dx + (z - p.z) * dz) / L, 0, 1) : 0;
+    best = Math.min(best, Math.hypot(x - p.x - dx * u, z - p.z - dz * u));
+  }
+  return best;
+}
+
+// Ezra's timeline: walk the ring, pause at each island's stop and look at you
+const SPEED = 2.1;
+const pts = [];
+stops.forEach((s, i) => {
+  pts.push({ x: s.S.x, y: s.S.y, z: s.S.z, wait: i === 0 ? 2.6 : 1.8, k: s.I.k });
+  const br = bridges[i], n = Math.max(2, Math.ceil(br.len / 0.8));
+  for (let j = 0; j <= n; j++) { const u = j / n; pts.push({ x: lerp(br.a.x, br.b.x, u), y: deckY(br, u) + DECK, z: lerp(br.a.z, br.b.z, u), bridge: i }); }
+});
+const segs = [];
+let LOOP_T = 0, LOOP_D = 0;
+for (let i = 0; i < pts.length; i++) {
+  const p = pts[i], q = pts[(i + 1) % pts.length];
+  if (p.wait) { segs.push({ wait: true, p, t0: LOOP_T, t1: LOOP_T + p.wait, d0: LOOP_D }); LOOP_T += p.wait; }
+  const len = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z);
+  segs.push({ wait: false, p, q, len, t0: LOOP_T, t1: LOOP_T + len / SPEED, d0: LOOP_D, h: Math.atan2(q.x - p.x, q.z - p.z) });
+  LOOP_T += len / SPEED; LOOP_D += len;
+}
+segs.forEach((s, i) => {
+  if (s.wait) { s.hin = segs[(i - 1 + segs.length) % segs.length].h; s.hout = segs[(i + 1) % segs.length].h; return; }
+  let a = i; while (!segs[(a - 1 + segs.length) % segs.length].wait && a > i - segs.length) a--;
+  let b = i; while (!segs[(b + 1) % segs.length].wait && b < i + segs.length) b++;
+  s.run0 = segs[(a + segs.length) % segs.length].t0; s.run1 = segs[(b + segs.length) % segs.length].t1;
+});
+function segAt(t) {
+  const tt = ((t % LOOP_T) + LOOP_T) % LOOP_T;
+  let lo = 0, hi = segs.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (segs[m].t0 <= tt) lo = m; else hi = m - 1; }
+  return [segs[lo], tt];
+}
+function posAt(t, out) {
+  const [s, tt] = segAt(t);
+  if (s.wait) return out.set(s.p.x, s.p.y, s.p.z);
+  const u = clamp((tt - s.t0) / (s.t1 - s.t0), 0, 1);
+  return out.set(lerp(s.p.x, s.q.x, u), lerp(s.p.y, s.q.y, u), lerp(s.p.z, s.q.z, u));
+}
+const _a = new T3.Vector3(), _b = new T3.Vector3();
+const camPos = new T3.Vector3();
+function ezraAt(t, out) {
+  const [s, tt] = segAt(t);
+  posAt(t, out.p);
+  if (s.wait) {
+    const u = (tt - s.t0) / (s.t1 - s.t0);
+    const hc = Math.atan2(camPos.x - s.p.x, camPos.z - s.p.z);
+    out.h = u < 0.5 ? s.hin + wrap(hc - s.hin) * smooth(clamp(u / 0.4, 0, 1)) : hc + wrap(s.hout - hc) * smooth(clamp((u - 0.6) / 0.4, 0, 1));
+    out.phase = 0; out.amp = 0;
+  } else {
+    posAt(t - 0.3, _a); posAt(t + 0.3, _b);
+    out.h = Math.hypot(_b.x - _a.x, _b.z - _a.z) > 0.05 ? Math.atan2(_b.x - _a.x, _b.z - _a.z) : s.h;
+    const u = (tt - s.t0) / (s.t1 - s.t0);
+    out.phase = (s.d0 + s.len * u) * (Math.PI / 0.72);
+    const r0 = tt - s.run0, r1 = s.run1 - tt;
+    out.amp = clamp(Math.min(r0 < 0 ? r0 + LOOP_T : r0, r1 < 0 ? r1 + LOOP_T : r1) / 0.3, 0, 1);
+  }
+  return out;
+}
+
+/* ---------- blocks on a grid, with hidden ones culled ---------- */
+const cells = new Map();
+const ck = (x, y, z) => x + ',' + Math.round(y * 2) + ',' + z;
+const put = (x, y, z, k) => cells.set(ck(x, y, z), [x, y, z, k]);
+const has = (x, y, z) => cells.has(ck(x, y, z));
+const FIT = [];
+function island(I, onPath, fit) {
+  const reach = Math.ceil(I.r + I.wob + 1);
+  for (let x = -reach; x <= reach; x++) for (let z = -reach; z <= reach; z++) {
+    const d = Math.hypot(x, z), a = Math.atan2(z, x), R = rimR(I, a);
+    if (d > R) continue;
+    const depth = Math.min(7, Math.floor(1.2 + (R - d) * 0.95 + (hash3(x, I.seed * 7, z) % 100) / 100 * 1.4));
+    const gx = I.x + x, gz = I.z + z;
+    for (let k = 0; k <= depth; k++) {
+      const kind = k === 0 ? (onPath && distToPath(gx, gz) < 0.8 ? 'path' : 'grass') : k <= 2 ? 'earth' : 'stone';
+      put(gx, I.y - 0.5 - k, gz, kind);
+    }
+  }
+  for (let i = 0; i < 12 && fit; i++) {
+    const a = (i / 12) * TAU, R = rimR(I, a);
+    FIT.push(new T3.Vector3(I.x + Math.cos(a) * R, I.y, I.z + Math.sin(a) * R), new T3.Vector3(I.x + Math.cos(a) * R * 0.5, I.y - 5, I.z + Math.sin(a) * R * 0.5));
+  }
+}
+ISL.forEach((I) => island(I, true, true));
+island(byKey.low, false, true); // the low island counts for framing, the far decor does not
+DECOR.slice(1).forEach((I) => island(I, false, false));
+
+// props: anything that is not on the grid (planks, rails, flowers), drawn as one instanced mesh
+const props = [];
+const prop = (x, y, z, sx, sy, sz, hex, ry, rz) => props.push([x, y, z, sx, sy, sz, hex, ry || 0, rz || 0]);
+const top = (I) => I.y + 0.5;
+const taken = new Set();
+const reserve = (s, fx, fz) => { for (let x = -1; x <= fx; x++) for (let z = -1; z <= fz; z++) taken.add((s.x + x) + ',' + (s.z + z)); };
+const free = (I, gx, gz, clear, rim) => {
+  const d = Math.hypot(gx - I.x, gz - I.z), R = rimR(I, Math.atan2(gz - I.z, gx - I.x));
+  return d < R - (rim || 1.1) && distToPath(gx, gz) >= clear && !taken.has(gx + ',' + gz) && !has(gx, top(I), gz);
+};
+// pick a spot for a building of footprint fx * fz: clear of the path, and as far back from the camera as it can be;
+// if nothing fits, accept a little less room
+function spot(I, fx, fz, clear) {
+  for (const [c, rim] of [[clear, 1.1], [clear - 0.3, 0.8], [clear - 0.5, 0.6]]) {
+    let best = null, bestScore = 1e9;
+    for (let gx = Math.round(I.x - I.r); gx <= I.x + I.r; gx++) for (let gz = Math.round(I.z - I.r); gz <= I.z + I.r; gz++) {
+      let ok = true;
+      for (let x = 0; x < fx && ok; x++) for (let z = 0; z < fz && ok; z++) if (!free(I, gx + x, gz + z, c, rim)) ok = false;
+      if (!ok) continue;
+      const cx = gx + (fx - 1) / 2 - I.x, cz = gz + (fz - 1) / 2 - I.z;
+      const score = cx * camDir.x + cz * camDir.z + Math.hypot(cx, cz) * 0.35;
+      if (score < bestScore) { bestScore = score; best = { x: gx, z: gz }; }
+    }
+    if (best) { reserve(best, fx, fz); return best; }
+  }
+  return null;
+}
+function tree(I, gx, gz, h, big) {
+  const y0 = top(I);
+  for (let k = 0; k < h; k++) put(gx, y0 + k, gz, 'wood');
+  const r = big ? 2 : 1;
+  for (let x = -r; x <= r; x++) for (let z = -r; z <= r; z++) {
+    if (big && Math.abs(x) === 2 && Math.abs(z) === 2) continue;
+    put(gx + x, y0 + h - 1, gz + z, 'leaf');
+    if (Math.abs(x) + Math.abs(z) < (big ? 3 : 2)) put(gx + x, y0 + h, gz + z, 'leaf');
+  }
+  put(gx, y0 + h + 1, gz, 'leaf');
+  if (big) put(gx + 1, y0 + h + 1, gz, 'leaf');
+  reserve({ x: gx - r, z: gz - r }, 2 * r + 1, 2 * r + 1);
+}
+function crate(I, gx, gz, h) { for (let k = 0; k < (h || 1); k++) put(gx, top(I) + k, gz, 'crate'); }
+
+const BUILT = {};
+// home: a small cottage and a tree
+{
+  const I = byKey.home, s = spot(I, 5, 4, 1.5);
+  BUILT.cottage = !!s;
+  if (s) {
+    const y0 = top(I);
+    for (let x = 0; x < 5; x++) for (let z = 0; z < 4; z++) {
+      const edgeX = x === 0 || x === 4, edgeZ = z === 0 || z === 3;
+      if (!edgeX && !edgeZ) continue;
+      for (let h = 0; h < 3; h++) {
+        let k = h === 0 ? 'stone' : 'plank';
+        if (edgeX && edgeZ) k = 'wood';
+        if (z === 3 && x === 2 && h < 2) k = 'wood';
+        if (h === 1 && ((z === 3 && (x === 1 || x === 3)) || (edgeX && z === 1))) k = 'pane';
+        put(s.x + x, y0 + h, s.z + z, k);
+      }
+    }
+    for (let x = -1; x <= 5; x++) {
+      put(s.x + x, y0 + 3, s.z - 1, 'roof'); put(s.x + x, y0 + 3, s.z + 4, 'roof');
+      put(s.x + x, y0 + 4, s.z, 'roof'); put(s.x + x, y0 + 4, s.z + 3, 'roof');
+      put(s.x + x, y0 + 5, s.z + 1, 'roof'); put(s.x + x, y0 + 5, s.z + 2, 'roof');
+    }
+    for (const x of [0, 4]) { for (let z = 0; z < 4; z++) put(s.x + x, y0 + 3, s.z + z, 'plank'); put(s.x + x, y0 + 4, s.z + 1, 'plank'); put(s.x + x, y0 + 4, s.z + 2, 'plank'); }
+    for (let h = 4; h < 7; h++) put(s.x + 3, y0 + h, s.z, 'stone');
+    FIT.push(new T3.Vector3(s.x + 2, y0 + 6, s.z + 1));
+  }
+  const t = spot(I, 1, 1, 2.2); if (t && !has(t.x, top(I), t.z)) tree(I, t.x, t.z, 3, false);
+}
+// grove: a few trees of different heights
+{
+  const I = byKey.grove, r = rng(22); let n = 0;
+  for (let i = 0; i < 60 && n < 4; i++) {
+    const gx = Math.round(I.x + (r() - 0.5) * I.r * 1.6), gz = Math.round(I.z + (r() - 0.5) * I.r * 1.6);
+    if (!free(I, gx, gz, n === 0 ? 2.6 : 2.0)) continue;
+    let near = false; for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) if (has(gx + x, top(I) + 2, gz + z)) near = true;
+    if (near) continue;
+    tree(I, gx, gz, n === 0 ? 4 : 3, n === 0); n++;
+  }
+}
+// mill: a stone windmill with turning sails
+const sails = new T3.Group();
+{
+  const I = byKey.mill, s = spot(I, 3, 3, 1.6);
+  BUILT.mill = !!s;
+  if (s) {
+    const y0 = top(I);
+    for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) for (let h = 0; h < 6; h++) {
+      if (x === 1 && z === 1 && h < 5) continue;
+      put(s.x + x, y0 + h, s.z + z, h === 3 ? 'plank' : 'stone');
+    }
+    for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) put(s.x + x, y0 + 6, s.z + z, 'roof');
+    put(s.x + 1, y0 + 7, s.z + 1, 'roof');
+    const cx = s.x + 1, cz = s.z + 1;
+    sails.position.set(cx + camDir.x * 1.75, y0 + 4.6, cz + camDir.z * 1.75);
+    sails.rotation.y = Math.atan2(camDir.x, camDir.z);
+    const wood = matte({ color: '#6b4f37' }), cloth = matte({ color: '#ecebe5', roughness: 1 });
+    const hub = new T3.Mesh(BLOCK, wood); hub.scale.set(0.42, 0.42, 0.42); hub.castShadow = true; sails.add(hub);
+    for (let k = 0; k < 4; k++) {
+      const arm = new T3.Group(); arm.rotation.z = k * Math.PI / 2; sails.add(arm);
+      const spar = new T3.Mesh(BLOCK, wood); spar.scale.set(0.16, 3.4, 0.12); spar.position.set(0, 1.85, 0); spar.castShadow = true; arm.add(spar);
+      const sail = new T3.Mesh(BLOCK, cloth); sail.scale.set(0.82, 2.5, 0.06); sail.position.set(0.5, 2.15, -0.02); sail.castShadow = true; sail.receiveShadow = true; arm.add(sail);
+    }
+    scene.add(sails);
+    FIT.push(new T3.Vector3(cx, y0 + 8.5, cz));
+  }
+  const c = spot(I, 1, 1, 1.6); if (c) crate(I, c.x, c.z, 1);
+}
+// lighthouse: banded tower, a lamp that breathes
+const lamp = new T3.Mesh(BLOCK, matte({ color: '#f6e3b4', emissive: '#ffd27a', emissiveIntensity: 1.1, roughness: 0.6 }));
+{
+  const I = byKey.light, s = spot(I, 3, 3, 1.5);
+  BUILT.lighthouse = !!s;
+  if (s) {
+    const y0 = top(I);
+    for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) {
+      for (let h = 0; h < 7; h++) { if (x === 1 && z === 1) continue; put(s.x + x, y0 + h, s.z + z, h === 2 || h === 5 ? 'roof' : 'white'); }
+      if ((x === 0 || x === 2) && (z === 0 || z === 2)) put(s.x + x, y0 + 7, s.z + z, 'iron');
+      put(s.x + x, y0 + 8, s.z + z, 'iron');
+    }
+    put(s.x + 1, y0 + 9, s.z + 1, 'iron');
+    lamp.position.set(s.x + 1, y0 + 7, s.z + 1); lamp.scale.set(1.2, 0.9, 1.2);
+    scene.add(lamp);
+    FIT.push(new T3.Vector3(s.x + 1, y0 + 9.5, s.z + 1));
+  }
+}
+// camp: crop rows, crates, a campfire
+const ember = new T3.Mesh(BLOCK, matte({ color: '#d9824e', emissive: '#e0763a', emissiveIntensity: 0.9 }));
+{
+  const I = byKey.camp, y0 = top(I);
+  const f = spot(I, 4, 3, 1.4);
+  if (f) for (let x = 0; x < 4; x++) for (const z of [0, 2]) {
+    put(f.x + x, I.y - 0.5, f.z + z, 'earth');
+    prop(f.x + x, I.y + 0.14, f.z + z, 0.34, 0.3, 0.34, shade('leaf', f.x + x, 1, f.z + z));
+  }
+  const c = spot(I, 2, 1, 1.4); if (c) { crate(I, c.x, c.z, 2); crate(I, c.x + 1, c.z, 1); }
+  const r = rng(51); let fire = null;
+  for (let i = 0; i < 80 && !fire; i++) {
+    const gx = Math.round(I.x + (r() - 0.5) * I.r * 1.4), gz = Math.round(I.z + (r() - 0.5) * I.r * 1.4);
+    if (free(I, gx, gz, 1.5) && !has(gx, y0, gz) && !has(gx + 1, y0, gz) && !has(gx - 1, y0, gz)) fire = { x: gx, z: gz };
+  }
+  if (fire) {
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; prop(fire.x + Math.cos(a) * 0.55, I.y + 0.11, fire.z + Math.sin(a) * 0.55, 0.3, 0.22, 0.3, shade('stone', i, 0, 0), a); }
+    prop(fire.x, I.y + 0.12, fire.z, 0.9, 0.14, 0.16, '#6b4f37', 0.6); prop(fire.x, I.y + 0.2, fire.z, 0.9, 0.14, 0.16, '#5e4430', -0.7);
+    ember.position.set(fire.x, I.y + 0.36, fire.z); ember.scale.set(0.34, 0.34, 0.34); scene.add(ember);
+  }
+}
+// the small stop: a signpost
+{
+  const I = byKey.stop, s = spot(I, 1, 1, 1.3);
+  if (s) { put(s.x, top(I), s.z, 'wood'); put(s.x, top(I) + 1, s.z, 'wood'); prop(s.x + 0.1, top(I) + 1.2, s.z, 1.3, 0.42, 0.1, '#b98f62', 0.4); }
+}
+// decor islands: the low one in the middle of the ring, two far ones, two corner rocks
+{ const I = byKey.low; tree(I, I.x - 1, I.z, 3, false); crate(I, I.x + 1, I.z + 1, 1); }
+{ const I = byKey.farL; tree(I, I.x, I.z - 1, 4, true); }
+{ const I = byKey.farR; tree(I, I.x + 1, I.z, 3, false); tree(I, I.x - 2, I.z + 1, 3, false); }
+{ const I = byKey.farC; tree(I, I.x - 2, I.z, 3, false); for (let h = 0; h < 4; h++) put(I.x + 2, top(I) + h, I.z, h === 3 ? 'roof' : 'stone'); }
+{ const I = byKey.rockL; crate(I, I.x, I.z, 1); }
+{ const I = byKey.rockR; tree(I, I.x, I.z, 3, false); }
+
+// bridges: planks across, posts and rails along
+bridges.forEach((br, bi) => {
+  const n = Math.max(3, Math.round(br.len / 0.62));
+  for (let j = 0; j <= n; j++) {
+    const s = j / n, x = lerp(br.a.x, br.b.x, s), z = lerp(br.a.z, br.b.z, s), y = deckY(br, s) + DECK / 2;
+    const slope = ((br.b.y - br.a.y) - br.sag * Math.PI * Math.cos(Math.PI * s)) / br.len;
+    prop(x, y, z, 0.5, DECK, 2.1, shade('plank', j, bi, 0), -br.ang, Math.atan(slope));
+  }
+  const m = Math.max(2, Math.round(br.len / 2.6)), posts = [];
+  for (let j = 0; j <= m; j++) {
+    const s = j / m, x = lerp(br.a.x, br.b.x, s), z = lerp(br.a.z, br.b.z, s), y = deckY(br, s);
+    for (const side of [-1, 1]) {
+      const px = x - br.uz * 1.05 * side, pz = z + br.ux * 1.05 * side;
+      prop(px, y + 0.5, pz, 0.16, 0.95, 0.16, '#6b4f37', -br.ang);
+      posts.push([px, y + 0.92, pz, side, j]);
+    }
+  }
+  for (const side of [-1, 1]) {
+    const ps = posts.filter((p) => p[3] === side);
+    for (let j = 0; j < ps.length - 1; j++) {
+      const p = ps[j], q = ps[j + 1], L = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+      prop((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - 0.05, (p[2] + q[2]) / 2, L, 0.07, 0.07, '#7a5a3e', -br.ang, Math.atan2(q[1] - p[1], Math.hypot(q[0] - p[0], q[2] - p[2])));
+    }
+  }
+});
+// flowers, scattered off the path
+{
+  const r = rng(4), tones = ['#e8e2d2', '#c98a6e', '#d6ad4a', '#e8e2d2'];
+  ISL.concat([byKey.low]).forEach((I, ii) => {
+    const n = Math.round(I.r * 2.2);
+    for (let i = 0; i < n * 3 && n > 0; i++) {
+      const a = r() * TAU, d = r() * (I.r - 1), x = I.x + Math.cos(a) * d, z = I.z + Math.sin(a) * d;
+      if (distToPath(x, z) < 1.1 || has(Math.round(x), top(I), Math.round(z)) || taken.has(Math.round(x) + ',' + Math.round(z))) continue;
+      prop(x, I.y + 0.09, z, 0.18, 0.18, 0.18, tones[(i + ii) % tones.length]);
+    }
+  });
+}
+
+// meshes
+const land = [];
+for (const [x, y, z, k] of cells.values()) {
+  if (has(x + 1, y, z) && has(x - 1, y, z) && has(x, y + 1, z) && has(x, y - 1, z) && has(x, y, z + 1) && has(x, y, z - 1)) continue;
+  land.push([x, y, z, shade(k, x, Math.round(y * 2), z)]);
+}
+{
+  const m = new T3.InstancedMesh(BLOCK, matte(), land.length);
+  land.forEach((c, i) => { M4.makeTranslation(c[0], c[1], c[2]); m.setMatrixAt(i, M4); m.setColorAt(i, col(c[3])); });
+  m.castShadow = m.receiveShadow = true; scene.add(m);
+  const p = new T3.InstancedMesh(BLOCK, matte(), props.length);
+  props.forEach((c, i) => {
+    EU.set(0, c[7], c[8], 'YZX'); QV.setFromEuler(EU);
+    M4.compose(PV.set(c[0], c[1], c[2]), QV, SV.set(c[3], c[4], c[5])); p.setMatrixAt(i, M4); p.setColorAt(i, col(c[6]));
+  });
+  p.castShadow = p.receiveShadow = true; scene.add(p);
+}
+// cloud sea far below
+const clouds = new T3.Group();
+{
+  const r = rng(7), cl = [];
+  const tints = ['#f7f8f6', '#f1f4f4', '#eaf0f2'];
+  for (let i = 0; i < 150; i++) {
+    const a = r() * TAU, d = Math.sqrt(r()) * 140;
+    const cx = CENTRE.x + Math.cos(a) * d * 1.15, cz = CENTRE.z - 20 + Math.sin(a) * d, base = -26 + Math.round((r() - 0.5) * 4) / 2;
+    const sx = 10 + Math.round(r() * 10), sz = 8 + Math.round(r() * 6), sy = 1 + Math.round(r());
+    cl.push([cx, base + sy / 2, cz, sx, sy, sz, tints[Math.floor(r() * 3)]]);
+    const puffs = 2 + Math.floor(r() * 3);
+    for (let k = 0; k < puffs; k++) {
+      const px = 4 + Math.round(r() * 6), pz = 4 + Math.round(r() * 5), py = 2 + Math.round(r() * 2);
+      cl.push([cx + (r() - 0.5) * sx * 0.8, base + py / 2 + (r() < 0.5 ? 0 : 1), cz + (r() - 0.5) * sz * 0.8, px, py, pz, tints[Math.floor(r() * 3)]]);
+    }
+  }
+  const mat = new T3.MeshStandardMaterial({ color: new T3.Color(0.72, 0.74, 0.76), roughness: 1, metalness: 0, emissive: '#dce6ee', emissiveIntensity: 0.78 });
+  const m = new T3.InstancedMesh(new T3.BoxGeometry(1, 1, 1), mat, cl.length);
+  cl.forEach((c, i) => { M4.makeScale(c[3], c[4], c[5]).setPosition(c[0], c[1], c[2]); m.setMatrixAt(i, M4); m.setColorAt(i, col(c[6])); });
+  clouds.add(m); scene.add(clouds);
+}
+
+/* ---------- Ezra ---------- */
+function makeEzra() {
+  const C = { jeans: '#4b5a6e', shirt: '#2e3336', skin: '#d09676', hair: '#1e1b19', fade: '#463830', shoe: '#e7e2d8' };
+  const mats = {}; const M = (c) => mats[c] || (mats[c] = matte({ color: c, roughness: 0.85 }));
+  const box = (parent, w, h, d, x, y, z, c) => { const m = new T3.Mesh(BLOCK, M(c)); m.scale.set(w, h, d); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const root = new T3.Group(), body = new T3.Group(); root.add(body);
+  const legs = [];
+  for (const s of [-1, 1]) {
+    const L = new T3.Group(); L.position.set(s * 0.13, 0.86, 0); body.add(L);
+    box(L, 0.22, 0.76, 0.24, 0, -0.36, 0, C.jeans); box(L, 0.25, 0.14, 0.34, 0, -0.79, 0.04, C.shoe);
+    legs.push(L);
+  }
+  box(body, 0.5, 0.24, 0.27, 0, 0.96, 0, C.jeans);
+  box(body, 0.53, 0.56, 0.29, 0, 1.33, 0, C.shirt);
+  box(body, 0.2, 0.08, 0.2, 0, 1.62, 0, C.skin);
+  const arms = [];
+  for (const s of [-1, 1]) {
+    const a = new T3.Group(); a.position.set(s * 0.355, 1.56, 0); body.add(a);
+    box(a, 0.17, 0.25, 0.21, 0, -0.1, 0, C.shirt); box(a, 0.13, 0.46, 0.15, 0, -0.42, 0, C.skin);
+    arms.push(a);
+  }
+  const head = new T3.Group(); head.position.set(0, 1.64, 0); body.add(head);
+  box(head, 0.5, 0.46, 0.46, 0, 0.23, 0, C.skin);
+  box(head, 0.54, 0.13, 0.5, 0, 0.445, -0.01, C.hair);
+  box(head, 0.54, 0.3, 0.07, 0, 0.3, -0.24, C.fade);
+  for (const s of [-1, 1]) {
+    box(head, 0.05, 0.19, 0.4, s * 0.262, 0.37, -0.04, C.fade);
+    box(head, 0.065, 0.085, 0.02, s * 0.11, 0.2, 0.236, C.hair);
+    box(head, 0.11, 0.03, 0.02, s * 0.11, 0.285, 0.236, C.hair);
+  }
+  scene.add(root);
+  return { root, body, head, arms, legs };
+}
+const ez = makeEzra();
+const EZ = { p: new T3.Vector3(), h: 0, phase: 0, amp: 0 };
+const restStop = MODE === 'real' ? stops[0] : stops[1];
+function poseEzra(t) {
+  if (reduced) {
+    EZ.p.set(restStop.S.x, restStop.S.y, restStop.S.z);
+    EZ.h = Math.atan2(camPos.x - EZ.p.x, camPos.z - EZ.p.z); EZ.phase = 0; EZ.amp = 0;
+  } else ezraAt(t, EZ);
+  ez.root.position.copy(EZ.p); ez.root.rotation.y = EZ.h;
+  const sw = Math.sin(EZ.phase) * EZ.amp;
+  ez.legs[0].rotation.x = sw * 0.55; ez.legs[1].rotation.x = -sw * 0.55;
+  ez.arms[0].rotation.x = -sw * 0.5; ez.arms[1].rotation.x = sw * 0.5;
+  ez.body.position.y = Math.abs(Math.cos(EZ.phase)) * 0.04 * EZ.amp;
+}
+
+/* ---------- the camera: one fixed camera for the whole screen; every view renders its own rectangle of it ---------- */
+const camFull = new T3.PerspectiveCamera(FOV, 16 / 9, 1, 700);
+const camView = new T3.PerspectiveCamera(FOV, 16 / 9, 1, 700);
+const mon = { x: 0, y: 0, w: 0, h: 0, sx: 0, sy: 0, yaw: YAW, key: '' };
+const fv = new T3.Vector3();
+function placeCam(c, dist, yaw) {
+  const cp = Math.cos(PITCH);
+  c.position.set(CENTRE.x + Math.sin(yaw) * cp * dist, CENTRE.y + Math.sin(PITCH) * dist, CENTRE.z + Math.cos(yaw) * cp * dist);
+  c.lookAt(CENTRE); c.updateMatrixWorld();
+}
+function bbox(dist) {
+  placeCam(camFull, dist, mon.yaw);
+  const b = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+  for (const p of FIT) {
+    fv.copy(p).project(camFull);
+    const x = (fv.x + 1) / 2 * mon.w, y = (1 - fv.y) / 2 * mon.h;
+    b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y);
+  }
+  return b;
+}
+// fit the ring of islands to the screen, with a margin of open sky and cloud around it
+function fitMonitor(w, h) {
+  mon.w = w; mon.h = h;
+  mon.yaw = w / h < 0.9 ? YAW + Math.PI / 2 : YAW;
+  camFull.fov = FOV; camFull.aspect = w / h; camFull.clearViewOffset(); camFull.updateProjectionMatrix();
+  let lo = 10, hi = 600;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2, b = bbox(mid);
+    if (b.x1 - b.x0 <= w * 0.9 && b.y1 - b.y0 <= h * 0.9) hi = mid; else lo = mid;
+  }
+  const b = bbox(hi);
+  mon.sx = (b.x0 + b.x1) / 2 - w / 2; mon.sy = (b.y0 + b.y1) / 2 - h / 2;
+  mon.dist = hi;
+  camPos.copy(camFull.position);
+  camView.fov = FOV; camView.near = camFull.near; camView.far = camFull.far;
+  camView.position.copy(camFull.position); camView.quaternion.copy(camFull.quaternion); camView.updateMatrixWorld();
+  scene.fog.near = hi + 6; scene.fog.far = hi + 150;
+  onFit();
+}
+// world point -> screen (monitor) point
+function toMon(v, out) {
+  fv.copy(v).project(camFull);
+  out.x = (fv.x + 1) / 2 * mon.w - mon.sx; out.y = (1 - fv.y) / 2 * mon.h - mon.sy;
+  return out;
+}
+
+/* ---------- views: a renderer per window, each showing its own rectangle of the screen ---------- */
+const views = [];
+let glFailed = false;
+function makeView(container, label) {
+  let renderer;
+  try { renderer = new T3.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
+  if (!renderer) { glFailed = true; return null; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MODE === 'sim' ? 1.5 : 1.75));
+  renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = EXPOSURE;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFShadowMap;
+  renderer.setClearColor(HAZE);
+  container.appendChild(renderer.domElement);
+  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); boot.hidden = false; boot.textContent = 'The 3D view stopped. Reload the page to continue.'; document.body.appendChild(boot); });
+  const mk = document.createElement('div'); mk.className = 'mk'; mk.hidden = true;
+  mk.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
+  container.appendChild(mk);
+  const v = { container, renderer, mk, mkText: mk.querySelector('span'), mkArrow: mk.querySelector('svg'), label, rect: { x: 0, y: 0, w: 1, h: 1 }, cw: 0, ch: 0, ezIn: false, mkKey: '' };
+  views.push(v);
+  return v;
+}
+function draw(v) {
+  const r = v.rect, cw = Math.max(1, Math.round(v.cssW)), ch = Math.max(1, Math.round(v.cssH));
+  if (cw !== v.cw || ch !== v.ch) { v.renderer.setSize(cw, ch, false); v.cw = cw; v.ch = ch; }
+  camView.setViewOffset(mon.w, mon.h, r.x + mon.sx, r.y + mon.sy, r.w, r.h);
+  v.renderer.render(scene, camView);
+}
+// the marker: when Ezra is outside this view, a small tag at the edge points to him
+const ezM = { x: 0, y: 0 }, ezHead = new T3.Vector3();
+function marker(v, others, avoidRects) {
+  const r = v.rect, pad = 10;
+  const inside = ezM.x > r.x - pad && ezM.x < r.x + r.w + pad && ezM.y > r.y - pad && ezM.y < r.y + r.h + pad;
+  v.ezIn = inside;
+  if (inside) { if (!v.mk.hidden) v.mk.hidden = true; return; }
+  const other = others.find((o) => ezM.x > o.x && ezM.x < o.x + o.w && ezM.y > o.y && ezM.y < o.y + o.h);
+  const text = other ? (MODE === 'real' ? 'Ezra is in your other window' : 'Ezra is in the other window') : 'Ezra';
+  if (v.mkKey !== text) { v.mkText.textContent = text; v.mkKey = text; }
+  if (v.mk.hidden) v.mk.hidden = false;
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2, dx = ezM.x - cx, dy = ezM.y - cy;
+  const mw = v.mk.offsetWidth || 80, mh = v.mk.offsetHeight || 28, m = 12;
+  const hx = r.w / 2 - mw / 2 - m, hy = r.h / 2 - mh / 2 - m;
+  const k = Math.min(hx / Math.max(1e-3, Math.abs(dx)), hy / Math.max(1e-3, Math.abs(dy)));
+  const lx = r.w / 2 + dx * k - mw / 2, ly = r.h / 2 + dy * k - mh / 2;
+  const px = clamp(lx, m, r.w - mw - m);
+  let py = clamp(ly, m, r.h - mh - m);
+  for (const b of avoidRects || []) {
+    if (px < b.right + 6 && px + mw > b.left - 6 && py < b.bottom + 6 && py + mh > b.top - 6) {
+      const below = b.bottom + 8, above = b.top - mh - 8;
+      if (below + mh <= r.h - m && (above < m || Math.abs(below - py) <= Math.abs(above - py))) py = below; else if (above >= m) py = above;
+    }
+  }
+  v.mk.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)';
+  v.mkArrow.style.transform = 'rotate(' + Math.atan2(dy, dx).toFixed(3) + 'rad)';
+}
+
+/* ---------- time: a shared clock, so every window puts Ezra in the same place ---------- */
+const now = () => (performance.timeOrigin || Date.now() - performance.now()) + performance.now();
+let simStart = 0, simT0 = 0;
+const worldTime = () => MODE === 'real' ? now() / 1000 : simT0 + (performance.now() - simStart) / 1000;
+
+let onFit = () => {};
+let tick = () => {};
+
+/* ================= REAL MODE ================= */
+function startReal() {
+  $('#real').hidden = false;
+  const v = makeView($('#rview'), 'This window');
+  if (!v) return;
+  const ME = Math.random().toString(36).slice(2, 9);
+  const peers = new Map();
+  const rx = { bc: 0, ls: 0 };
+  let bc = null;
+  try { bc = new BroadcastChannel('p13-telescope'); bc.onmessage = (e) => receive(e.data, 'bc'); } catch (e) { bc = null; }
+  addEventListener('storage', (e) => { if (e.key === 'p13-telescope' && e.newValue) { try { receive(JSON.parse(e.newValue), 'ls'); } catch (err) { /* ignore */ } } });
+  function send(msg) {
+    msg.id = ME; msg.at = Date.now();
+    if (bc) { try { bc.postMessage(msg); return; } catch (e) { /* fall through */ } }
+    try { localStorage.setItem('p13-telescope', JSON.stringify(msg)); } catch (e) { /* storage blocked */ }
+  }
+  function receive(m, via) {
+    if (!m || m.id === ME) return;
+    rx[via]++;
+    if (m.type === 'bye' || m.hidden) { peers.delete(m.id); syncCount(); return; }
+    const isNew = !peers.has(m.id);
+    peers.set(m.id, { rect: m.rect, seen: performance.now() });
+    if (isNew) { syncCount(); sendRect(true); }
+  }
+  // the window's content area on the screen, in screen pixels (assumes 100% page zoom)
+  const target = { x: 0, y: 0, w: 1, h: 1 }, shown = { x: 0, y: 0, w: 1, h: 1, ok: false };
+  function measure() {
+    const border = clamp((outerWidth - innerWidth) / 2, 0, 10);
+    const bar = clamp(outerHeight - innerHeight - border, 0, 140);
+    const sl = screen.availLeft || 0, st = screen.availTop || 0;
+    const key = sl + ',' + st + ',' + screen.width + 'x' + screen.height;
+    if (key !== mon.key) { mon.key = key; mon.x = sl; mon.y = st; fitMonitor(screen.width, screen.height); }
+    target.x = screenX + border - mon.x; target.y = screenY + bar - mon.y; target.w = innerWidth; target.h = innerHeight;
+  }
+  let lastSent = 0, lastKey = '';
+  function sendRect(force) {
+    const t = performance.now(), k = Math.round(target.x) + ',' + Math.round(target.y) + ',' + target.w + ',' + target.h;
+    if (!force && (k === lastKey ? t - lastSent < 1000 : t - lastSent < 40)) return;
+    lastKey = k; lastSent = t;
+    send({ type: 'rect', rect: { x: target.x, y: target.y, w: target.w, h: target.h }, hidden: document.hidden });
+  }
+  addEventListener('pagehide', () => send({ type: 'bye' }));
+  document.addEventListener('visibilitychange', () => sendRect(true));
+
+  // a second window, placed beside this one; the new window also places itself, in case the browser ignores the position
+  const open2 = $('#open2'), note = $('#rnote');
+  open2.addEventListener('click', () => {
+    const sl = screen.availLeft || 0, sw = screen.availWidth, ow = outerWidth, oh = outerHeight;
+    let left = screenX + ow, w = innerWidth;
+    if (left + ow > sl + sw + 8) left = screenX - ow;
+    let squeezed = false;
+    if (left < sl - 8) { left = sl + Math.round(sw / 2); w = Math.round(sw / 2) - 20; squeezed = true; }
+    const place = { left, top: screenY, ow: squeezed ? Math.round(sw / 2) : ow, oh, at: Date.now() };
+    try { localStorage.setItem('p13-place', JSON.stringify(place)); } catch (e) { /* fine */ }
+    const url = location.href.split('#')[0] + '#real';
+    const win = window.open(url, 'p13-' + Date.now().toString(36), 'popup=yes,left=' + left + ',top=' + screenY + ',width=' + w + ',height=' + innerHeight);
+    noteText = !win ? 'The browser blocked the new window. Allow pop-ups for this page, then try again.'
+      : squeezed ? 'No room beside this window, so the new one sits on the right half. Make this one narrower, then line them up.'
+      : 'Keep the two windows side by side and wait for Ezra to walk across.';
+    syncNote();
+  });
+  // the second window keeps its panel folded, so it shows only the world
+  const second = /^p13-/.test(window.name);
+  if (second) {
+    $('#card').hidden = true; $('#showcard').hidden = false;
+    try {
+      const p = JSON.parse(localStorage.getItem('p13-place') || 'null');
+      if (p && Date.now() - p.at < 15000) { window.resizeTo(p.ow, p.oh); window.moveTo(p.left, p.top); }
+    } catch (e) { /* a normal tab cannot move itself: fine */ }
+  }
+  let noteText = '';
+  function syncNote() {
+    const t = [noteText, reduced ? 'Reduced motion is on, so Ezra stands still and the view does not ease.' : ''].filter(Boolean).join(' ');
+    note.textContent = t; note.hidden = !t;
+  }
+
+  const count = $('#count');
+  let lastCount = -1;
+  function syncCount() {
+    const n = peers.size + 1;
+    if (n === lastCount) return; lastCount = n;
+    count.textContent = n === 1 ? 'Only this window' : n + ' windows, one world';
+  }
+  $('#hide').addEventListener('click', () => { $('#card').hidden = true; $('#showcard').hidden = false; $('#showcard').focus(); });
+  $('#showcard').addEventListener('click', () => { $('#card').hidden = false; $('#showcard').hidden = true; });
+  syncNote();
+  syncReduced = syncNote;
+  // markers stay clear of the panel and the map
+  const avoid = () => ['#card', '#showcard', '#map', '#tag'].map((s) => $(s)).filter((e) => !e.hidden && e.offsetParent !== null).map((e) => e.getBoundingClientRect());
+
+  // "your screen" map: the screen, the islands, every window, Ezra
+  const svg = $('#mapsvg'), NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  let mapMe = null, mapEz = null, mapPeers = null;
+  onFit = () => {
+    svg.setAttribute('viewBox', '0 0 ' + mon.w + ' ' + mon.h);
+    svg.textContent = '';
+    svg.appendChild(el('rect', { x: 0, y: 0, width: mon.w, height: mon.h, fill: '#17222a' }));
+    const o = {}, unit = mon.w / 90;
+    for (const I of ISL.concat(DECOR)) {
+      toMon(new T3.Vector3(I.x, I.y, I.z), o);
+      svg.appendChild(el('ellipse', { cx: o.x, cy: o.y, rx: I.r * unit, ry: I.r * unit * 0.62, fill: I.k.startsWith('far') || I.k.startsWith('rock') ? '#4d5e4a' : '#86a062' }));
+    }
+    mapPeers = el('g', {}); svg.appendChild(mapPeers);
+    mapMe = el('rect', { fill: 'rgba(244,243,239,.22)', stroke: '#f4f3ef', 'stroke-width': mon.w / 160 }); svg.appendChild(mapMe);
+    mapEz = el('circle', { r: mon.w / 110, fill: '#d6ad4a', stroke: '#13212b', 'stroke-width': mon.w / 400 }); svg.appendChild(mapEz);
+  };
+  let mapPeerKey = '';
+  function drawMap() {
+    if (!mapMe) return;
+    mapMe.setAttribute('x', shown.x); mapMe.setAttribute('y', shown.y); mapMe.setAttribute('width', shown.w); mapMe.setAttribute('height', shown.h);
+    mapEz.setAttribute('cx', ezM.x); mapEz.setAttribute('cy', ezM.y);
+    const list = [...peers.values()].map((p) => p.rect);
+    const k = list.map((r) => Math.round(r.x) + ',' + Math.round(r.y) + ',' + r.w + ',' + r.h).join(';');
+    if (k !== mapPeerKey) {
+      mapPeerKey = k; mapPeers.textContent = '';
+      for (const r of list) mapPeers.appendChild(el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, fill: 'none', stroke: 'rgba(244,243,239,.75)', 'stroke-width': mon.w / 220, 'stroke-dasharray': (mon.w / 70) + ' ' + (mon.w / 140) }));
+    }
+  }
+
+  const lead = $('#rlead');
+  let lastLead = '';
+  measure();
+  shown.x = target.x; shown.y = target.y; shown.w = target.w; shown.h = target.h;
+  let last = performance.now();
+  tick = (t) => {
+    const dt = Math.min(0.1, (t - last) / 1000); last = t;
+    measure();
+    // a very short ease smooths the jumps of a window being dragged; none with reduced motion
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 30);
+    shown.x += (target.x - shown.x) * k; shown.y += (target.y - shown.y) * k;
+    if (Math.abs(target.x - shown.x) < 0.05) shown.x = target.x;
+    if (Math.abs(target.y - shown.y) < 0.05) shown.y = target.y;
+    shown.w = target.w; shown.h = target.h;
+    v.rect = shown; v.cssW = innerWidth; v.cssH = innerHeight;
+    sendRect(false);
+    for (const [id, p] of peers) if (performance.now() - p.seen > 2600) { peers.delete(id); syncCount(); }
+    const big = target.w > mon.w * 0.9 && target.h > mon.h * 0.8;
+    const want = big ? 'Make this window smaller, then drag it around your screen.' : 'Drag this window around your screen.';
+    if (want !== lastLead) { lead.textContent = want; lastLead = want; }
+    draw(v);
+    marker(v, [...peers.values()].map((p) => p.rect), avoid());
+    drawMap();
+  };
+  syncCount();
+  window.p13.state = () => ({ mode: MODE, mon: { ...mon }, rect: { ...shown }, target: { ...target }, ezra: { ...ezM, inThis: v.ezIn }, marker: v.mk.hidden ? null : v.mkKey, peers: [...peers.values()].map((p) => p.rect), rx: { ...rx }, transport: bc ? 'BroadcastChannel' : 'localStorage', count: count.textContent, t: worldTime() });
+}
+
+/* ================= SIMULATED MODE ================= */
+function startSim() {
+  $('#sim').hidden = false;
+  $('#stop').appendChild($('#tag'));
+  const why = {
+    framed: 'This page sits inside a frame, so it cannot see where its window is. Two pretend windows stand in, over one hidden world.',
+    touch: 'A touch screen has no browser windows to drag, so two pretend windows stand in, over one hidden world.',
+    nopos: 'This browser does not say where its window is, so two pretend windows stand in, over one hidden world.',
+    forced: 'Two pretend windows over one hidden world.',
+  }[WHY] || '';
+  const swhy = $('#swhy');
+  function syncReducedSim() {
+    swhy.textContent = why + (reduced ? ' Reduced motion is on, so Ezra stands still.' : ' Pull a corner to make a window bigger.');
+    if (WHY === 'forced') { const a = document.createElement('a'); a.href = '#real'; a.textContent = 'Back to real mode'; swhy.append(' ', a); }
+  }
+  syncReducedSim();
+  syncReduced = syncReducedSim;
+
+  const monitor = $('#monitor'), BAR = 32, tpl = $('#wintpl');
+  const W = [];
+  for (let i = 0; i < 2; i++) {
+    const node = tpl.content.firstElementChild.cloneNode(true);
+    node.querySelector('span').textContent = 'Window ' + (i + 1);
+    node.setAttribute('aria-label', 'Window ' + (i + 1) + '. Drag it, or use the arrow keys to move it and Shift with the arrow keys to resize it.');
+    monitor.appendChild(node);
+    const v = makeView(node.querySelector('.body'), 'Window ' + (i + 1));
+    if (!v) return;
+    W.push({ node, v, x: 0, y: 0, w: 300, h: 220 });
+  }
+  let front = 1;
+  function order() { W.forEach((w, i) => { w.node.style.zIndex = i === front ? 3 : 2; w.node.classList.toggle('front', i === front); }); }
+  function apply(w) {
+    w.node.style.transform = 'translate(' + Math.round(w.x) + 'px,' + Math.round(w.y) + 'px)';
+    w.node.style.width = Math.round(w.w) + 'px'; w.node.style.height = Math.round(w.h) + 'px';
+  }
+  function limit(w) {
+    w.w = clamp(w.w, Math.min(180, mon.w), mon.w); w.h = clamp(w.h, Math.min(BAR + 110, mon.h), mon.h);
+    w.x = clamp(w.x, -w.w + 90, mon.w - 90); w.y = clamp(w.y, 0, mon.h - BAR - 8);
+  }
+  // first layout: the two windows meet on the bridge Ezra is about to cross
+  function placeFirst() {
+    const g = stops[1], br = bridges[1], A = {}, B = {}, Mi = {};
+    toMon(new T3.Vector3(g.S.x, g.S.y + 1, g.S.z), A); toMon(new T3.Vector3(stops[2].S.x, stops[2].S.y + 1, stops[2].S.z), B);
+    toMon(new T3.Vector3((br.a.x + br.b.x) / 2, deckY(br, 0.5) + 1, (br.a.z + br.b.z) / 2), Mi);
+    const gap = 14, horiz = Math.abs(B.x - A.x) >= Math.abs(B.y - A.y);
+    if (horiz) {
+      const w = clamp(mon.w * 0.34, 180, 460), h = clamp(mon.h * 0.7, BAR + 140, 440);
+      const ltr = B.x > A.x;
+      W[0].x = ltr ? Mi.x - gap / 2 - w : Mi.x + gap / 2; W[1].x = ltr ? Mi.x + gap / 2 : Mi.x - gap / 2 - w;
+      W[0].y = Mi.y - (h - BAR) * 0.4 - BAR - 8; W[1].y = Mi.y - (h - BAR) * 0.4 - BAR + 12;
+      W.forEach((o) => { o.w = w; o.h = h; });
+    } else {
+      // stacked: keep the pair together and on the screen, with the seam as close to the bridge as that allows
+      const w = clamp(mon.w * 0.8, 180, 460), h = clamp(mon.h * 0.42, BAR + 120, 360);
+      const ttb = B.y > A.y, top0 = clamp(Mi.y - gap / 2 - h, 8, mon.h - 2 * h - gap - 8);
+      W[ttb ? 0 : 1].y = top0; W[ttb ? 1 : 0].y = top0 + h + gap;
+      W[0].x = (mon.w - w) / 2 - 10; W[1].x = (mon.w - w) / 2 + 10;
+      W.forEach((o) => { o.w = w; o.h = h; });
+    }
+    W.forEach((o) => { o.x = clamp(o.x, 8, mon.w - o.w - 8); o.y = clamp(o.y, 8, mon.h - o.h - 8); limit(o); apply(o); });
+  }
+  let placed = false, prevW = 0, prevH = 0;
+  function measureMonitor() {
+    const r = monitor.getBoundingClientRect();
+    const w = Math.round(r.width), h = Math.round(r.height);
+    if (w === prevW && h === prevH) return;
+    if (placed && prevW > 0) W.forEach((o) => { o.x *= w / prevW; o.y *= h / prevH; o.w *= w / prevW; o.h *= h / prevH; });
+    prevW = w; prevH = h;
+    fitMonitor(w, h);
+    if (!placed) { placeFirst(); placed = true; } else W.forEach((o) => { limit(o); apply(o); });
+  }
+  measureMonitor();
+  addEventListener('resize', measureMonitor);
+  if (window.ResizeObserver) { const monitorObserver = new ResizeObserver(measureMonitor); monitorObserver.observe(monitor); }
+  order();
+
+  // dragging and resizing, mouse, pen or touch
+  W.forEach((o, i) => {
+    let drag = null;
+    o.node.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (drag) return;
+      front = i; order();
+      drag = { id: e.pointerId, size: !!e.target.closest('.grip'), x0: e.clientX, y0: e.clientY, s: { x: o.x, y: o.y, w: o.w, h: o.h } };
+      try { o.node.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
+      o.node.classList.add('drag');
+      e.preventDefault();
+    });
+    o.node.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (drag.size) { o.w = drag.s.w + dx; o.h = drag.s.h + dy; } else { o.x = drag.s.x + dx; o.y = drag.s.y + dy; }
+      limit(o); apply(o);
+    });
+    const end = (e) => { if (drag && e.pointerId === drag.id) { drag = null; o.node.classList.remove('drag'); } };
+    o.node.addEventListener('pointerup', end); o.node.addEventListener('pointercancel', end);
+    o.node.addEventListener('focus', () => { front = i; order(); });
+    o.node.addEventListener('keydown', (e) => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      if (e.shiftKey) { o.w += d[0] * 24; o.h += d[1] * 24; } else { o.x += d[0] * 24; o.y += d[1] * 24; }
+      limit(o); apply(o);
+    });
+  });
+
+  // Ezra starts at the end of his pause on the grove, about to cross into window 2
+  simT0 = segs.find((s) => s.wait && s.p.k === 'grove').t1 - 1.2;
+  simStart = performance.now();
+  tick = () => {
+    measureMonitor();
+    const rects = W.map((o) => ({ x: o.x, y: o.y + BAR, w: o.w, h: o.h - BAR }));
+    W.forEach((o, i) => { o.v.rect = rects[i]; o.v.cssW = o.w; o.v.cssH = o.h - BAR; draw(o.v); });
+    W.forEach((o, i) => marker(o.v, rects.filter((r, j) => j !== i)));
+  };
+  window.p13.state = () => ({ mode: MODE, why: WHY, mon: { ...mon }, windows: W.map((o) => ({ x: o.x, y: o.y, w: o.w, h: o.h })), ezra: { ...ezM, inWindow: W.map((o) => o.v.ezIn) }, markers: W.map((o) => o.v.mk.hidden ? null : o.v.mkKey), t: worldTime() });
+  window.p13.move = (i, x, y, w, h) => { const o = W[i]; Object.assign(o, { x, y }, w ? { w, h } : {}); limit(o); apply(o); };
+}
+
+/* ---------- start ---------- */
+let syncReduced = () => {};
+if (RMQ.addEventListener) RMQ.addEventListener('change', (e) => { reduced = e.matches; syncReduced(); });
+// handles for checking the preview in a headless browser
+const probe = { p: new T3.Vector3(), h: 0, phase: 0, amp: 0 };
+window.p13 = {
+  mode: MODE, loop: LOOP_T, built: BUILT,
+  ezraMonAt(dt) { ezraAt(worldTime() + dt, probe); const o = {}; return toMon(probe.p.clone().setY(probe.p.y + 1.1), o); },
+  // seconds until Ezra is next on the middle of the grove-to-mill bridge, and where that is on the screen
+  nextCross() {
+    const br = bridges[1], mx = (br.a.x + br.b.x) / 2, mz = (br.a.z + br.b.z) / 2;
+    let best = 1e9, bt = 0;
+    for (let dt = 0; dt < LOOP_T; dt += 0.05) { ezraAt(worldTime() + dt, probe); const d = Math.hypot(probe.p.x - mx, probe.p.z - mz); if (d < best) { best = d; bt = dt; } }
+    return Object.assign({ dt: bt }, toMon(new T3.Vector3(mx, deckY(br, 0.5) + 1.1, mz), {}));
+  },
+};
+if (MODE === 'real') startReal(); else startSim();
+if (glFailed || !views.length) { boot.textContent = 'This preview needs WebGL, which this browser has turned off.'; return; }
+
+let started = false;
+function frame(t) {
+  const wt = worldTime();
+  poseEzra(wt);
+  if (!reduced) {
+    clouds.position.x = Math.sin(wt * 0.03) * 6;
+    sails.rotation.z = -wt * 0.55;
+    lamp.material.emissiveIntensity = 0.85 + 0.45 * Math.sin(wt * 1.6);
+    ember.material.emissiveIntensity = 0.8 + 0.25 * Math.sin(wt * 9.1) * Math.sin(wt * 5.3);
+  }
+  ezHead.copy(EZ.p); ezHead.y += 1.1;
+  toMon(ezHead, ezM);
+  tick(t);
+  if (!started) { started = true; boot.remove(); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

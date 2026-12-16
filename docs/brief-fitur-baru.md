@@ -162,6 +162,21 @@ tiruan.
 
 Diisi di sesi berikutnya: nomor fitur, apa yang ia suka, apa yang harus berubah, lanjut atau buang.
 
+**Keenam contoh sudah jadi (16 Des 2026) dan disimpan di `docs/previews/`.** Buka file `index.html`-nya langsung di
+Chrome (butuh internet untuk three.js dan font). Ezra belum mencoba satu pun; reaksinya masih kosong.
+
+| Nomor | File | Yang nyata | Yang belum terbukti | Keputusan yang menunggu Ezra |
+|---|---|---|---|---|
+| 23 | `docs/previews/23/index.html` | Animasi penyusunan, empat benda buatan tangan | AI belum tersambung di contoh ini | Galeri pribadi atau umum; kata yang masih gagal |
+| 13 | `docs/previews/13/index.html` | Dua jendela sungguhan menampilkan satu dunia (hanya bila dibuka sebagai file, bukan di Artifact) | Seret dengan mouse fisik, Edge/Firefox, dua monitor, zoom selain 100% | Ukuran dunia, Ezra keluar jendela atau tidak, celah antarjendela |
+| 1 + 19 | `docs/previews/1-19/index.html` | Pembuat avatar, unduh potret, ingat tampilan, pelacak wajah di dalam browser (unduhan 13 MB) | Wajah sungguhan (uji memakai foto diam), kedip/alis/mulut, kelancaran | Apakah cermin kamera sepadan dengan 13 MB; Ezra di mana; isi potret |
+| 34 | `docs/previews/34/index.html` | Putaran dunia → meja → kamar → layar → dunia tanpa potongan (selisih gambar 0,75 dari 255) | Kelancaran di HP, iPhone | Isi kamar, pemicu, tempo, pose Ezra |
+| 21 | `docs/previews/21/index.html` | Fisika miring/goyang/balik lewat kendali di layar; sensor tiruan Chrome | HP sungguhan sama sekali (butuh alamat https sendiri) | Uji di HP, simpan "balik" atau tidak, celah pagar |
+| 15 + 14 | `docs/previews/15-14/index.html` | Ikon tab asli berkedip/tidur bila dibuka sebagai file; aliran teks ANSI untuk terminal | Tampilan di tab asli, Safari/Firefox, terminal sungguhan | `curl` tanpa `-L` kini hanya mendapat "301" dari Cloudflare; email di daftar link; Windows lama |
+
+Catatan nomor 14: `curl ezrabrilliant.com` (tanpa https) saat ini dijawab Cloudflare dengan pengalihan 301 sebelum
+kode situs tersentuh, jadi perintahnya harus `curl -L ezrabrilliant.com` atau aturan pengalihannya diubah.
+
 ## 9. Hasil uji AI untuk nomor 23 (16 Des 2026)
 
 Contoh Artifact nomor 23 (tanpa AI, empat benda buatan tangan): https://claude.ai/artifact/RD8xa3xVe5iQuRADd1R7pq

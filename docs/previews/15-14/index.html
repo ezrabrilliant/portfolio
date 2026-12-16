@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview 15+14 — Ezra lives in the tab, and curl</title>
+<meta name="claude:search" content="An interactive preview of two small ideas for a voxel portfolio site. A pixel-art face in a mock browser tab blinks, glances toward the cursor and falls asleep when you leave the tab, then says how long you were gone. A mock terminal plays curl drawing a floating voxel island in coloured block characters with a small figure waving, then a short intro and links. Soft sky colours, chunky pixels, a dark terminal window; like an animated favicon demo or ANSI art.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Schibsted+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#13212b;--paper:#f4f3ef;--line:rgba(19,33,43,.18);--soft:rgba(19,33,43,.74);--card:rgba(244,243,239,.96)}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{background:#d9e2e3}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;background:linear-gradient(180deg,#86acd0 0,#b6cfe0 480px,#d9e2e3 980px) no-repeat,#d9e2e3}
+button{font:inherit;color:inherit;cursor:pointer}
+code{font:600 .92em/1.3 ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;background:rgba(19,33,43,.08);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:pre}
+.wrap{max-width:1180px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left))}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 16px}
+.place{flex:1 1 300px}
+h1{margin:0;font:700 clamp(30px,4.2vw,44px)/1.05 "Pixelify Sans",ui-monospace,monospace}
+.place p{margin:6px 0 0;font-size:15px;line-height:1.4;color:var(--soft);max-width:60ch}
+.tag{font-weight:700;font-size:13px;line-height:1;background:var(--ink);color:var(--paper);padding:7px 10px;border-radius:6px;white-space:nowrap}
+.seg{display:flex;width:max-content;max-width:100%;padding:3px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:16px 0 14px}
+.seg button{border:0;background:transparent;min-height:44px;padding:0 16px;border-radius:9px;font-weight:700;font-size:15px;white-space:nowrap}
+.seg button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+h2{margin:0 0 10px;font-size:17px;line-height:1.25;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 32px rgba(13,20,24,.12)}
+.note{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--soft)}
+.note b{color:var(--ink)}
+.go{min-height:48px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--paper);font-weight:700;font-size:16px}
+.again{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;font-weight:700;font-size:15px;white-space:nowrap}
+.again[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:15px}
+.go:disabled,.chip:disabled,.again:disabled{opacity:.42;cursor:default}
+.chip:hover:not(:disabled),.again:hover:not(:disabled){border-color:rgba(19,33,43,.45)}
+.go:focus-visible,.chip:focus-visible,.again:focus-visible,.seg button:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px;box-shadow:inset 0 0 0 2px var(--paper)}
+.count{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.row+.row{margin-top:10px}
+.ffl{font-size:14px;font-weight:600;color:var(--soft)}
+
+/* part A */
+.pa{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.pa{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+.side{display:grid;gap:16px}
+.browser{border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 14px 40px rgba(13,20,24,.22);border:1px solid rgba(19,33,43,.22)}
+.strip{display:flex;align-items:flex-end;gap:4px;background:#dee1e6;padding:8px 8px 0;height:42px}
+.btab{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px 0 12px;font:12px/1 "Segoe UI",system-ui,-apple-system,sans-serif;color:#45494d;flex:0 1 240px;border-radius:9px 9px 0 0}
+.btab.on{background:#fff;color:#1f1f1f}
+.btab canvas{width:16px;height:16px;image-rendering:pixelated;image-rendering:crisp-edges;flex:none}
+.btab .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btab .x{flex:none;width:16px;text-align:center;color:#5f6368;font-size:15px}
+.globe{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid #80868b}
+.plus{flex:none;align-self:center;margin:0 0 0 4px;color:#5f6368;font:20px/1 system-ui,sans-serif}
+@media (max-width:520px){.btab.off{display:none}}
+.bar{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-bottom:1px solid #e3e6ea}
+.nav{display:flex;gap:6px;color:#5f6368}
+.nav svg{width:18px;height:18px}
+.url{flex:1;display:flex;align-items:center;gap:8px;height:28px;border-radius:14px;background:#eef1f4;padding:0 12px;font:13px/1 "Segoe UI",system-ui,sans-serif;color:#1f1f1f;white-space:nowrap;overflow:hidden}
+.url svg{width:13px;height:13px;flex:none;color:#5f6368}
+.view{position:relative;aspect-ratio:16/9.5;min-height:230px;background:#b6cfe0;overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.say{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:#fff;color:var(--ink);font-weight:600;font-size:15px;line-height:1.25;padding:8px 12px;border-radius:10px;box-shadow:0 4px 16px rgba(13,20,24,.18);pointer-events:none;width:max-content;max-width:min(250px,76%);text-align:center}
+.say::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+.close{display:flex;gap:16px;align-items:flex-start}
+.big{width:128px;height:128px;flex:none;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px;border:1px solid var(--line);background:repeating-conic-gradient(#e6eaec 0 25%,#f7f8f8 0 50%) 0 0/16px 16px}
+.desc{flex:1}
+.state{margin:0;font-size:15px;line-height:1.35}
+.state b{display:block;font:700 24px/1.1 "Pixelify Sans",ui-monospace,monospace;margin-bottom:2px}
+.ttl{margin:10px 0 0;font-size:13px;line-height:1.35;color:var(--soft)}
+.ttl q{display:block;font-size:15px;font-weight:600;color:var(--ink);quotes:none}
+.sw{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.sw span{display:grid;place-items:center;width:34px;height:26px;border-radius:6px;border:1px solid var(--line)}
+.sw .lt{background:#fff}.sw .dk{background:#35363a}
+.sw canvas{width:16px;height:16px;image-rendering:pixelated;image-rendering:crisp-edges}
+.sw small{font-size:13px;color:var(--soft)}
+.real{padding:10px 12px;border-radius:10px;background:rgba(19,33,43,.06);color:var(--ink)}
+.real.live{background:#e4edd9}
+
+/* part B */
+.pb{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1000px){.pb{grid-template-columns:minmax(0,1fr) 330px;align-items:start}}
+.term{background:#1b2227;border-radius:12px;overflow:hidden;box-shadow:0 14px 40px rgba(13,20,24,.3);border:1px solid rgba(0,0,0,.45)}
+.tbar{display:flex;align-items:center;gap:12px;height:34px;padding:0 12px;background:#2b3339;color:#aab3b9;font:12.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif}
+.dots{display:flex;gap:7px;flex:none}
+.dots i{width:11px;height:11px;border-radius:50%;background:#b5674b}
+.dots i:nth-child(2){background:#d6ad4a}.dots i:nth-child(3){background:#8ea769}
+.tname{flex:1;text-align:center;padding-right:45px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbody{padding:10px 8px 12px;display:flex;justify-content:flex-start;overflow:hidden}
+.tbody canvas{display:block}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.also{margin:14px 0 0;font-size:14px;line-height:1.5}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;font-size:15px;min-height:32px;display:flex;align-items:center}
+details p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="place">
+    <h1>In the tab, and in the terminal</h1>
+    <p>Two small ideas for a site that doesn't behave like a site: Ezra lives in your browser tab, and the site answers <code>curl</code> with a picture.</p>
+  </div>
+  <span class="tag">Preview · not the real site</span>
+</header>
+
+<div class="seg" role="tablist" aria-label="Which idea">
+  <button type="button" role="tab" id="t-a" aria-controls="p-a" data-h="in-the-tab" aria-selected="true">#15 In the tab</button>
+  <button type="button" role="tab" id="t-b" aria-controls="p-b" data-h="curl" aria-selected="false" tabindex="-1">#14 curl</button>
+</div>
+
+<section id="p-a" class="pa" role="tabpanel" aria-labelledby="t-a">
+  <div class="browser" role="group" aria-label="A mock browser window showing the site">
+    <div class="strip">
+      <div class="btab on"><canvas id="fav" width="16" height="16" aria-hidden="true"></canvas><span class="t" id="mtitle">Ezra Brilliant | Portfolio</span><span class="x" aria-hidden="true">×</span></div>
+      <div class="btab off" aria-hidden="true"><span class="globe"></span><span class="t">New Tab</span><span class="x">×</span></div>
+      <span class="plus" aria-hidden="true">+</span>
+    </div>
+    <div class="bar">
+      <span class="nav" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".45"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+      </span>
+      <span class="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>ezrabrilliant.com</span>
+    </div>
+    <div class="view" id="view">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div id="say" class="say" role="status" hidden></div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <h2>Try it</h2>
+      <div class="row">
+        <button type="button" id="away" class="go" aria-pressed="false">Pretend I left the tab</button>
+        <span id="awayT" class="count">Here now</span>
+      </div>
+      <div class="row">
+        <span class="ffl">Stay away longer:</span>
+        <button type="button" class="chip ff" data-ms="60000" disabled>+1 min</button>
+        <button type="button" class="chip ff" data-ms="3600000" disabled>+1 hour</button>
+      </div>
+      <p class="note">Or leave for real: switch to another browser tab for a few seconds, then come back.</p>
+      <p id="real" class="note real"></p>
+      <p id="rm" class="note" hidden><b>Reduced motion is on.</b> No blinking or glancing; the icon still changes between awake and asleep, because that is information, not motion.</p>
+    </div>
+    <div class="card">
+      <h2>The tab icon, up close</h2>
+      <div class="close">
+        <canvas id="big" class="big" width="128" height="128" aria-hidden="true"></canvas>
+        <div class="desc">
+          <p class="state" aria-live="polite"><b id="sname">Awake</b><span id="sdesc">looking at you</span></p>
+          <p class="ttl">Tab title<q id="stitle">Ezra Brilliant | Portfolio</q></p>
+          <div class="sw" aria-hidden="true"><span class="lt"><canvas width="16" height="16"></canvas></span><span class="dk"><canvas width="16" height="16"></canvas></span><small>actual size</small></div>
+        </div>
+      </div>
+      <p class="note">16 × 16 pixels, redrawn on a small canvas only when the face changes. His eyes follow your cursor across the left, middle and right of the window, and he blinks every 3 to 7 seconds.</p>
+    </div>
+  </div>
+</section>
+
+<section id="p-b" class="pb" role="tabpanel" aria-labelledby="t-b" hidden>
+  <div class="term">
+    <div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="tname" class="tname">Terminal</span></div>
+    <div class="tbody" id="tbody"><canvas id="tcv" role="img" aria-label="A terminal: typing curl ezrabrilliant.com draws a small floating island in coloured blocks, Ezra waves, then a short intro and links appear. The text is repeated below for screen readers."></canvas></div>
+  </div>
+  <pre id="tsr" class="sr"></pre>
+  <div class="card">
+    <h2>A visit from a terminal</h2>
+    <p class="note" style="margin-top:0">What a developer would see after typing the command. It is played from a real stream of text and colour codes, through a small terminal built into this page.</p>
+    <div class="btns">
+      <button type="button" id="replay" class="go">Replay</button>
+      <button type="button" id="skip" class="again">Skip to end</button>
+      <button type="button" id="plain" class="again" aria-pressed="false">Plain (no colour)</button>
+      <button type="button" id="copy" class="again">Copy command</button>
+    </div>
+    <p id="plainNote" class="note" hidden><b>Plain:</b> no colours, no escape codes, no animation. The site can't see whether curl prints to a screen or into a file, so this version would need its own address, for example <code>curl ezrabrilliant.com/plain</code>.</p>
+    <p class="also"><b>Also works:</b> <code>curl -L ezrabrilliant.com</code>, which follows the site's redirect to https first. A browser at ezrabrilliant.com gets the normal site, unchanged.</p>
+    <details>
+      <summary>How this would work on the real site</summary>
+      <p>Today the site's Worker, the small program at Cloudflare in front of the site, only answers addresses that start with /api/; the home page is sent as a plain file without the Worker looking at it. For this, requests for the home page would go through the Worker first. It would check the request's User-Agent, the line where a tool says what it is (curl says "curl/8…"), and only for terminal tools send this text version. Browsers would get exactly what they get today.</p>
+    </details>
+  </div>
+</section>
+</div>
+
+<script>
+{
+'use strict';
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const RMQ = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = RMQ.matches;
+const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const REAL = !FRAMED;
+const hash3 = (x, y, z) => {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245);
+  return (h ^ (h >>> 16)) >>> 0;
+};
+const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const mix = (h, t, to) => { const a = hexRgb(h), b = to ? hexRgb(to) : [0, 0, 0]; return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')'; };
+
+/* =====================================================================================
+   Part A — #15 Ezra lives in the tab
+   ===================================================================================== */
+
+// the favicon, 16 x 16, from public/favicon.svg (64 units) divided by four: hair, fade, skin; eyes and brows are drawn per state
+const FACE = [
+  '...HHHHH........',
+  '..HHHHHHHHHHH...',
+  '.HHHHHHHHHHHH...',
+  '.HHHHHHHHHHHHH..',
+  '..HHHHHHHHHHHH..',
+  '..HHHHHHHHHHHH..',
+  '..FSSSSSSSHHHH..',
+  '..FSSSSSSSSSSF..',
+  '..FSSSSSSSSSSF..',
+  '..SSSSSSSSSSSS..',
+  '..SSSSSSSSSSSS..',
+  '..SSSSSSSSSSSS..',
+  '...SSSSSSSSSS...',
+  '...SSSSSSSSSS...',
+  '...SSSSSSSSSS...',
+  '................',
+];
+const FC = { H: '#1e1b19', F: '#463830', S: '#d09676', Z: '#5f8fc0' };
+const NORMAL_TITLE = 'Ezra Brilliant | Portfolio';
+const AWAY_TITLES = ['Ezra is waiting…', 'still here', 'the clouds moved a bit', 'Ezra dozed off'];
+const DIRS = { '-1:-1': 'up and left', '0:-1': 'up', '1:-1': 'up and right', '-1:0': 'left', '1:0': 'right', '-1:1': 'down and left', '0:1': 'down', '1:1': 'down and right' };
+
+const fav = $('#fav'), fctx = fav.getContext('2d');
+const big = $('#big'), bctx = big.getContext('2d');
+const swat = [...document.querySelectorAll('.sw canvas')].map((c) => c.getContext('2d'));
+const mtitle = $('#mtitle'), stitle = $('#stitle'), sname = $('#sname'), sdesc = $('#sdesc');
+const awayBtn = $('#away'), awayT = $('#awayT'), ffBtns = [...document.querySelectorAll('.ff')];
+const realNote = $('#real'), rmNote = $('#rm'), sayEl = $('#say');
+
+const st = { lookX: 0, lookY: 0, lastMove: -1e9, blinking: false, away: false, awayBy: '', awaySince: 0, wakeEnd: 0, backAt: -1e9, hopAt: -1e9, lastAwayMs: null, sayUntil: 0 };
+
+function spec(now) {
+  if (st.away) {
+    const dt = Date.now() - st.awaySince;
+    if (!reduced && dt < 1600) return { mode: 'drowsy', eyes: 'half' };
+    return { mode: 'asleep', eyes: 'closed', z: reduced ? 2 : 1 + (Math.floor(dt / 1000) % 2) };
+  }
+  if (now < st.wakeEnd) return { mode: 'waking', eyes: 'wide', brow: -1 };
+  if (st.blinking) return { mode: 'blinking', eyes: 'closed' };
+  const dx = reduced ? 0 : st.lookX, dy = reduced ? 0 : st.lookY;
+  if (dx || dy) return { mode: 'glancing', eyes: 'open', dx, dy, brow: dy < 0 ? -1 : 0 };
+  return { mode: 'awake', eyes: 'open' };
+}
+const keyOf = (s) => [s.mode, s.eyes, s.dx || 0, s.dy || 0, s.brow || 0, s.z || 0].join(':');
+
+function drawFace(g, s) {
+  g.clearRect(0, 0, 16, 16);
+  const px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+  FACE.forEach((row, y) => { for (let x = 0; x < 16; x++) if (row[x] !== '.') px(x, y, FC[row[x]]); });
+  const D = FC.H, dx = s.dx || 0, dy = s.dy || 0;
+  for (const x of [4, 5, 6, 9, 10, 11]) px(x, 8 + (s.brow || 0), D);
+  const ex = [5 + dx, 10 + dx];
+  if (s.eyes === 'open') ex.forEach((x) => { px(x, 10 + dy, D); px(x, 11 + dy, D); });
+  else if (s.eyes === 'wide') ex.forEach((x) => { px(x, 9, D); px(x, 10, D); px(x, 11, D); });
+  else if (s.eyes === 'half') ex.forEach((x) => px(x, 11, D));
+  else for (const x of [4, 5, 6, 9, 10, 11]) px(x, 11, D);
+  if (s.z === 1) [[12, 3], [13, 3], [14, 3], [13, 4], [12, 5], [13, 5], [14, 5]].forEach(([x, y]) => px(x, y, FC.Z));
+  if (s.z === 2) [[12, 0], [13, 0], [14, 0], [15, 0], [14, 1], [13, 2], [12, 3], [13, 3], [14, 3], [15, 3]].forEach(([x, y]) => px(x, y, FC.Z));
+}
+function describe(s) {
+  switch (s.mode) {
+    case 'glancing': return ['Glancing', 'toward your cursor, ' + DIRS[s.dx + ':' + s.dy]];
+    case 'blinking': return ['Blinking', 'every 3 to 7 seconds'];
+    case 'drowsy': return ['Falling asleep', 'you just left the tab'];
+    case 'asleep': return ['Asleep', 'until you come back'];
+    case 'waking': return ['Waking up', 'you came back'];
+    default: return ['Awake', reduced ? 'still, because reduced motion is on' : 'looking at you'];
+  }
+}
+function titleNow(now) {
+  if (st.away) return AWAY_TITLES[Math.floor((Date.now() - st.awaySince) / 3000) % AWAY_TITLES.length];
+  if (now - st.backAt < 2500) return 'oh, you’re back';
+  return NORMAL_TITLE;
+}
+const fmt = (ms) => {
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, r = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0');
+};
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+function backLine(ms) {
+  const s = Math.round(ms / 1000);
+  if (s < 3) return 'That was quick.';
+  if (s < 60) return 'You were gone ' + plural(s, 'second') + '. I counted.';
+  const m = Math.floor(s / 60);
+  if (m < 15) return 'You were gone ' + plural(m, 'minute') + (m < 5 && s % 60 ? ' and ' + plural(s % 60, 'second') : '') + '. I watched the clouds.';
+  const h = Math.floor(m / 60);
+  return 'You were gone ' + (h ? plural(h, 'hour') + (m % 60 ? ' and ' + plural(m % 60, 'minute') : '') : plural(m, 'minute')) + '. Long enough that I napped.';
+}
+
+// the real tab: only outside a frame, and only when the face or the title changes (at most four times a second)
+const realLog = [];
+const r32 = document.createElement('canvas'); r32.width = r32.height = 32;
+const r32g = r32.getContext('2d');
+let realTimer = 0, realLast = -1e9;
+function pushReal() {
+  if (!REAL || realTimer) return;
+  realTimer = setTimeout(flushReal, Math.max(0, realLast + 250 - performance.now()));
+}
+function flushReal() {
+  realTimer = 0; realLast = performance.now();
+  r32g.imageSmoothingEnabled = false; r32g.clearRect(0, 0, 32, 32); r32g.drawImage(fav, 0, 0, 32, 32);
+  const href = r32.toDataURL('image/png');
+  document.querySelectorAll('link[rel~="icon"]').forEach((l) => l.remove());
+  const link = document.createElement('link');
+  link.rel = 'icon'; link.type = 'image/png'; link.setAttribute('sizes', '32x32'); link.href = href;
+  document.head.appendChild(link);
+  realLog.push({ at: Date.now(), face: lastKey, title: document.title, bytes: href.length, tail: href.slice(-18) });
+  syncRealNote();
+}
+function syncRealNote() {
+  if (REAL) {
+    realNote.classList.add('live');
+    realNote.innerHTML = '<b>Your real tab icon is animating now — look up at this browser tab.</b> It changes only when the face changes: ' + plural(realLog.length, 'update') + ' so far.';
+  } else {
+    realNote.innerHTML = '<b>Inside this frame the real tab can\'t be changed, so watch the mock tab.</b> Open this page as a file on your computer to see your real tab do it.';
+  }
+}
+
+let lastKey = '', lastTitle = '', lastSpec = { mode: 'awake', eyes: 'open' };
+function render() {
+  const now = performance.now();
+  if ((st.lookX || st.lookY) && now - st.lastMove > 2500) { st.lookX = 0; st.lookY = 0; }
+  const s = spec(now), k = keyOf(s);
+  lastSpec = s;
+  if (k !== lastKey) {
+    lastKey = k;
+    drawFace(fctx, s);
+    bctx.imageSmoothingEnabled = false; bctx.clearRect(0, 0, 128, 128); bctx.drawImage(fav, 0, 0, 128, 128);
+    swat.forEach((g) => { g.clearRect(0, 0, 16, 16); g.drawImage(fav, 0, 0); });
+    const [n, d] = describe(s); sname.textContent = n; sdesc.textContent = d;
+    pushReal();
+  }
+  const t = titleNow(now);
+  if (t !== lastTitle) { lastTitle = t; mtitle.textContent = t; stitle.textContent = t; if (REAL) { document.title = t; pushReal(); } }
+  awayT.textContent = st.away ? 'Away ' + fmt(Date.now() - st.awaySince) : st.lastAwayMs != null ? 'Back after ' + fmt(st.lastAwayMs) : 'Here now';
+  if (st.sayUntil && Date.now() > st.sayUntil) hideSay();
+  if (reduced || !paVisible()) drawScene(now);
+}
+
+function lookAt(x, y) {
+  if (reduced || st.away) return;
+  const w = innerWidth, h = innerHeight;
+  st.lookX = x < w / 3 ? -1 : x > (2 * w) / 3 ? 1 : 0;
+  st.lookY = y < h * 0.2 ? -1 : y > h * 0.72 ? 1 : 0;
+  st.lastMove = performance.now();
+  render();
+}
+addEventListener('pointermove', (e) => lookAt(e.clientX, e.clientY), { passive: true });
+addEventListener('pointerdown', (e) => lookAt(e.clientX, e.clientY), { passive: true });
+
+let blinkT = 0;
+function scheduleBlink(ms) { clearTimeout(blinkT); blinkT = setTimeout(doBlink, ms != null ? ms : 3000 + Math.random() * 4000); }
+function doBlink(force) {
+  if (force === true || (!reduced && !st.away && !document.hidden && performance.now() >= st.wakeEnd)) {
+    st.blinking = true; render();
+    setTimeout(() => { st.blinking = false; render(); }, 160);
+  }
+  scheduleBlink();
+}
+
+function say(text, ms) { sayEl.textContent = text; sayEl.hidden = false; st.sayUntil = Date.now() + ms; placeSay(); }
+function hideSay() { sayEl.hidden = true; st.sayUntil = 0; }
+function leave(by) {
+  if (st.away) return;
+  Object.assign(st, { away: true, awayBy: by, awaySince: Date.now(), blinking: false, lookX: 0, lookY: 0 });
+  hideSay(); syncAway(); render();
+}
+function back() {
+  if (!st.away) return;
+  const ms = Date.now() - st.awaySince, now = performance.now();
+  Object.assign(st, { away: false, awayBy: '', lastAwayMs: ms, backAt: now });
+  if (!reduced) { st.wakeEnd = now + 1100; st.hopAt = now; scheduleBlink(1250); }
+  say(backLine(ms), 9000);
+  syncAway(); render();
+}
+function syncAway() {
+  awayBtn.setAttribute('aria-pressed', String(st.away));
+  awayBtn.textContent = st.away ? 'Come back to the tab' : 'Pretend I left the tab';
+  ffBtns.forEach((b) => { b.disabled = !st.away; });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) leave('real');
+  else if (st.away && st.awayBy === 'real') back();
+  kick();
+});
+awayBtn.addEventListener('click', () => (st.away ? back() : leave('pretend')));
+ffBtns.forEach((b) => b.addEventListener('click', () => { if (st.away) { st.awaySince -= Number(b.dataset.ms); render(); } }));
+
+/* ---------- the page inside the mock browser: Ezra on a small island ---------- */
+const view = $('#view'), scv = $('#scene'), sg = scv.getContext('2d');
+let VW = 0, VH = 0, VD = 1, S = 30, OX = 0, OY = 0;
+const PAL = {
+  grass: ['#8ea769', '#86a062', '#97ae73', '#7f995d'], earth: ['#94714f', '#8a6849', '#9d7a57'],
+  stone: ['#b5afa5', '#a9a399', '#bfb9af', '#a19b91'], wood: ['#6b4f37'],
+  leaf: ['#6e8e57', '#7a9862', '#66854f', '#82a068'],
+};
+function voxels(rx, rz, depthK, seed, extras) {
+  const m = new Map(), vk = (x, y, z) => x + ',' + y + ',' + z;
+  const put = (x, y, z, k) => { const c = PAL[k][hash3(x + 40 + seed, y + 40, z + 40) % PAL[k].length]; m.set(vk(x, y, z), { x, y, z, top: c, front: mix(c, 0.17) }); };
+  const zc = (rz * 2 - 1) / 2;
+  for (let x = -Math.ceil(rx); x <= Math.ceil(rx); x++) for (let z = 0; z < rz * 2; z++) {
+    const d = Math.hypot(x / rx, (z - zc) / rz);
+    if (d > 1) continue;
+    put(x, -1, z, 'grass');
+    const depth = clamp(Math.round(1 + (1 - d) * depthK + ((hash3(x, seed, z) % 100) / 100 - 0.5) * 1.2), 1, 6);
+    for (let k = 1; k <= depth; k++) put(x, -1 - k, z, k <= 2 ? 'earth' : 'stone');
+  }
+  if (extras) extras(put);
+  const list = [...m.values()].sort((a, b) => b.z - a.z || a.y - b.y || a.x - b.x);
+  for (const v of list) { v.f = !m.has(vk(v.x, v.y, v.z - 1)); v.t = !m.has(vk(v.x, v.y + 1, v.z)); }
+  return list;
+}
+const ISLAND = voxels(5.6, 2.05, 3.3, 1, (put) => {
+  for (let y = 0; y < 2; y++) put(-3, y, 2, 'wood');
+  for (let x = -5; x <= -1; x++) for (let z = 1; z <= 3; z++) { if ((x === -5 || x === -1) && z !== 2) continue; put(x, 2, z, 'leaf'); }
+  for (let x = -4; x <= -2; x++) for (let z = 1; z <= 3; z++) put(x, 3, z, 'leaf');
+  put(-3, 4, 2, 'leaf');
+});
+const FAR = voxels(3.2, 1.2, 3, 7);
+const FLOWERS = [[-1.1, 0.5, '#e8e2d2'], [3.4, 0.8, '#c98a6e'], [-4.6, 1.7, '#d6ad4a'], [4.3, 2.4, '#e8e2d2'], [0.2, 2.7, '#c98a6e'], [-1.9, 1.3, '#d6ad4a'], [2.7, 3.2, '#d6ad4a']];
+const CLOUDS = [{ x: 0.08, y: 0.2, s: 1, v: 0.006 }, { x: 0.62, y: 0.12, s: 0.75, v: 0.004 }, { x: 0.36, y: 0.38, s: 0.55, v: 0.005 }];
+const EZC = { jeans: '#4b5a6e', shirt: '#2e3336', skin: '#d09676', hair: '#1e1b19', fade: '#463830', shoe: '#e7e2d8' };
+const EZX = 1.7, EZZ = 1.5;
+// Ezra's boxes: [w, h, d, x, y, z, colour] from scene/ezra/geometry.ts (feet at y 0, facing the viewer)
+const EZ_BODY = [
+  [0.22, 0.76, 0.24, -0.13, 0.5, 0, 'jeans'], [0.22, 0.76, 0.24, 0.13, 0.5, 0, 'jeans'],
+  [0.25, 0.14, 0.34, -0.13, 0.07, 0.04, 'shoe'], [0.25, 0.14, 0.34, 0.13, 0.07, 0.04, 'shoe'],
+  [0.5, 0.24, 0.27, 0, 0.96, 0, 'jeans'], [0.53, 0.56, 0.29, 0, 1.33, 0, 'shirt'], [0.2, 0.08, 0.2, 0, 1.62, 0, 'skin'],
+];
+const EZ_HEAD = [
+  [0.54, 0.3, 0.07, 0, 0.3, -0.24, 'fade'], [0.5, 0.46, 0.46, 0, 0.23, 0, 'skin'],
+  [0.05, 0.11, 0.09, 0.265, 0.2, -0.01, 'skin'], [0.05, 0.11, 0.09, -0.265, 0.2, -0.01, 'skin'],
+  [0.03, 0.17, 0.4, 0.258, 0.375, -0.03, 'fade'], [0.03, 0.17, 0.4, -0.258, 0.375, -0.03, 'fade'],
+  [0.54, 0.12, 0.49, 0, 0.5, 0.005, 'hair'], [0.54, 0.06, 0.05, 0, 0.445, 0.23, 'hair'], [0.15, 0.08, 0.05, 0.185, 0.4, 0.228, 'hair'],
+  [0.26, 0.1, 0.24, -0.12, 0.6, 0.12, 'hair'], [0.2, 0.08, 0.18, 0.11, 0.575, 0.15, 'hair'], [0.3, 0.06, 0.2, 0, 0.57, -0.1, 'hair'],
+];
+
+const PX = (x) => OX + x * S, PY = (y, z) => OY - y * S - z * S * 0.5;
+const snap = (v) => Math.round(v * VD) / VD;
+function rect(x0, y0, x1, y1, c) {
+  const a = snap(Math.min(x0, x1)), b = snap(Math.min(y0, y1)), w = snap(Math.max(x0, x1)) - a, h = snap(Math.max(y0, y1)) - b;
+  if (w <= 0 || h <= 0) return;
+  sg.fillStyle = c; sg.fillRect(a, b, w, h);
+}
+function drawVox(list, ox, oy, s, fog) {
+  const X = (x) => ox + x * s, Y = (y, z) => oy - y * s - z * s * 0.5;
+  for (const v of list) {
+    const x0 = X(v.x), x1 = X(v.x + 1);
+    if (v.f) {
+      rect(x0, Y(v.y + 1, v.z), x1, Y(v.y, v.z), fog ? mix(v.top, fog, '#cddbe3') : v.front);
+      if (!fog) rect(x0, Y(v.y, v.z) - Math.max(1, s * 0.04), x1, Y(v.y, v.z), 'rgba(19,33,43,.10)');
+    }
+    if (v.t) {
+      rect(x0, Y(v.y + 1, v.z + 1), x1, Y(v.y + 1, v.z), fog ? mix(v.top, fog * 0.92, '#d6e1e6') : v.top);
+      if (!fog) rect(x0, Y(v.y + 1, v.z) - Math.max(1, s * 0.035), x1, Y(v.y + 1, v.z), 'rgba(255,255,255,.16)');
+    }
+  }
+}
+function cloud(cx, cy, s, a) {
+  sg.globalAlpha = a;
+  rect(cx - 1.7 * s, cy - 0.5 * s, cx + 1.7 * s, cy, '#f5f7f6');
+  rect(cx - 1.0 * s, cy - 0.95 * s, cx + 1.1 * s, cy - 0.5 * s, '#f8f9f8');
+  rect(cx - 0.3 * s, cy - 1.3 * s, cx + 0.5 * s, cy - 0.95 * s, '#fafbfa');
+  rect(cx - 1.7 * s, cy, cx + 1.7 * s, cy + 0.14 * s, '#dfe7ec');
+  sg.globalAlpha = 1;
+}
+function sceneLayout() {
+  const r = view.getBoundingClientRect();
+  if (!r.width) return;
+  VD = Math.min(2, window.devicePixelRatio || 1); VW = r.width; VH = r.height;
+  scv.width = Math.round(VW * VD); scv.height = Math.round(VH * VD);
+  // fit the island, the tree and Ezra, leaving room above for his speech bubble
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const v of ISLAND) { x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x + 1); y0 = Math.min(y0, -(v.y + 1) - (v.z + 1) * 0.5); y1 = Math.max(y1, -v.y - v.z * 0.5); }
+  S = Math.min((VW * 0.74) / (x1 - x0), (VH * 0.72) / (y1 - y0));
+  OX = VW / 2 - ((x0 + x1) / 2) * S;
+  OY = VH * 0.58 - ((y0 + y1) / 2) * S;
+  drawScene(performance.now());
+}
+function ezBox(b, ox, oy) {
+  const [w, h, d, cx, cy, cz, k] = b, c = EZC[k];
+  const x0 = PX(EZX + ox + cx - w / 2), x1 = PX(EZX + ox + cx + w / 2);
+  const zf = EZZ - (cz + d / 2), yb = oy + cy - h / 2, yt = oy + cy + h / 2;
+  rect(x0, PY(yt, zf + d), x1, PY(yt, zf), mix(c, 0.1, '#ffffff'));
+  rect(x0, PY(yt, zf), x1, PY(yb, zf), c);
+}
+function ezArm(side, angle, oy) {
+  sg.save();
+  sg.translate(PX(EZX + side * 0.355), PY(oy + 1.56, EZZ - 0.105));
+  sg.rotate(-side * angle);
+  sg.fillStyle = EZC.skin; sg.fillRect(-0.065 * S, 0.19 * S, 0.13 * S, 0.46 * S);
+  sg.fillStyle = EZC.shirt; sg.fillRect(-0.085 * S, -0.025 * S, 0.17 * S, 0.25 * S);
+  sg.restore();
+}
+const byDepth = (a, c) => (EZZ - (c[5] + c[2] / 2)) - (EZZ - (a[5] + a[2] / 2));
+const EZ_BODY_SORTED = EZ_BODY.slice().sort(byDepth), EZ_HEAD_SORTED = EZ_HEAD.slice().sort(byDepth);
+function drawEzra(now, s) {
+  const t = now / 1000;
+  let oy = 0, wave = 0;
+  if (!reduced) {
+    const hp = (now - st.hopAt) / 450;
+    if (hp >= 0 && hp < 1) oy = 0.28 * Math.sin(hp * Math.PI);
+    const wp = (now - st.hopAt) / 1900;
+    if (wp >= 0 && wp < 1) wave = Math.min(1, wp * 6, (1 - wp) * 6);
+  }
+  ezArm(1, 0.06, oy);
+  ezArm(-1, wave ? wave * (2.45 + 0.32 * Math.sin(t * 11)) : 0.06, oy);
+  for (const b of EZ_BODY_SORTED) ezBox(b, 0, oy);
+  const hb = oy + 1.64 + (st.away ? -0.035 : 0);
+  for (const b of EZ_HEAD_SORTED) ezBox(b, 0, hb);
+  // face: brows and eyes, in the same states as the tab icon
+  const zf = EZZ - 0.246, H = EZC.hair;
+  for (const side of [-1, 1]) {
+    const ex = EZX + side * 0.11, by = hb + 0.285 + (s.brow ? 0.035 : 0);
+    rect(PX(ex - 0.055), PY(by + 0.016, zf), PX(ex + 0.055), PY(by - 0.016, zf), H);
+    let w = 0.07, h = 0.09, cy = hb + 0.19, cx = ex;
+    if (s.eyes === 'closed') { w = 0.1; h = 0.024; cy = hb + 0.165; }
+    else if (s.eyes === 'half') { h = 0.034; cy = hb + 0.17; }
+    else if (s.eyes === 'wide') { h = 0.12; cy = hb + 0.2; }
+    else { cx += (s.dx || 0) * 0.035; cy -= (s.dy || 0) * 0.028; }
+    rect(PX(cx - w / 2), PY(cy + h / 2, zf), PX(cx + w / 2), PY(cy - h / 2, zf), H);
+  }
+  // sleeping: small z's drift up from his head
+  if (st.away) {
+    sg.fillStyle = '#13212b';
+    for (let i = 0; i < 3; i++) {
+      const p = reduced ? [0.15, 0.55, 0.9][i] : (t * 0.45 + i / 3) % 1;
+      sg.globalAlpha = reduced ? 0.75 : Math.sin(p * Math.PI) * 0.85;
+      sg.font = '700 ' + Math.round(S * (0.24 + p * 0.2)) + 'px "Pixelify Sans", ui-monospace, monospace';
+      sg.fillText('z', PX(EZX + 0.3 + p * 0.55), PY(hb + 0.75 + p * 0.75, EZZ));
+    }
+    sg.globalAlpha = 1;
+  }
+  return hb;
+}
+let headY = 0;
+function drawScene(now) {
+  if (!VW) return;
+  const g = sg;
+  g.setTransform(VD, 0, 0, VD, 0, 0);
+  const gr = g.createLinearGradient(0, 0, 0, VH);
+  gr.addColorStop(0, '#86acd0'); gr.addColorStop(0.58, '#b6cfe0'); gr.addColorStop(1, '#d9e2e3');
+  g.fillStyle = gr; g.fillRect(0, 0, VW, VH);
+  const t = reduced ? 0 : now / 1000;
+  for (const c of CLOUDS) { const x = ((((c.x + t * c.v) % 1.4) + 1.4) % 1.4) - 0.2; cloud(x * VW, c.y * VH + S, c.s * S, 0.9); }
+  drawVox(FAR, VW * 0.86, VH * 0.3, S * 0.28, 0.55);
+  // the cloud sea below
+  for (let i = 0; i < 14; i++) {
+    const w = VW / 9, x = ((i * VW) / 9 + ((t * 6) % (VW / 9))) - w, hh = S * (0.5 + (hash3(i, 3, 5) % 60) / 100);
+    rect(x, VH - hh, x + w * 1.05, VH, i % 2 ? '#f1f4f4' : '#eaf0f2');
+    rect(x, VH - hh, x + w * 1.05, VH - hh + Math.max(1, S * 0.08), '#fafbfa');
+  }
+  drawVox(ISLAND, OX, OY, S, 0);
+  for (const [x, z, c] of FLOWERS) {
+    const q = 0.2;
+    rect(PX(x), PY(q, z + q), PX(x + q), PY(q, z), mix(c, 0.08, '#ffffff'));
+    rect(PX(x), PY(q, z), PX(x + q), PY(0, z), mix(c, 0.15));
+  }
+  const hb = drawEzra(now, lastSpec);
+  headY = PY(hb + 0.62, EZZ);
+  placeSay();
+}
+function placeSay() {
+  if (sayEl.hidden || !VW) return;
+  const half = sayEl.offsetWidth / 2 + 8;
+  sayEl.style.left = clamp(PX(EZX), half, VW - half).toFixed(1) + 'px';
+  sayEl.style.top = Math.max(sayEl.offsetHeight + 8, headY - 12).toFixed(1) + 'px';
+}
+const paVisible = () => !$('#p-a').hidden && !document.hidden;
+let raf = 0;
+function frame(now) { raf = 0; drawScene(now); if (!reduced && paVisible()) raf = requestAnimationFrame(frame); }
+function kick() { if (!raf && !reduced && paVisible()) raf = requestAnimationFrame(frame); }
+new ResizeObserver(sceneLayout).observe(view);
+
+/* =====================================================================================
+   Part B — #14 curl ezrabrilliant.com
+   The generator below uses no DOM: it returns the response as frames ({ wait, data }) of plain text with ANSI
+   escape codes, so the same code could stream from the Worker with a short sleep before each frame.
+   ===================================================================================== */
+const CURL = (() => {
+  const E = '\x1b[';
+  // the site's colours, each with the xterm 256-colour index it is sent as (256 colours work in nearly every terminal)
+  const COL = {
+    s0: ['#86acd0', 110], s1: ['#b6cfe0', 152], c0: ['#f4f6f4', 255], c1: ['#d5dee4', 188],
+    g0: ['#8ea769', 107], g1: ['#97ae73', 143], g3: ['#6f8b52', 65],
+    e0: ['#9d7a57', 137], e1: ['#8a6849', 95], r0: ['#b5afa5', 145], r1: ['#a19b91', 247], r2: ['#8f8a82', 245],
+    w0: ['#6b4f37', 94], l0: ['#6e8e57', 65], l1: ['#82a068', 107],
+    f0: ['#e8e2d2', 230], f1: ['#c98a6e', 173], f2: ['#d6ad4a', 179], fa: ['#a9c4b4', 108], fb: ['#a7bccb', 109],
+    H: ['#1e1b19', 234], F: ['#463830', 238], S: ['#d09676', 173], T: ['#2e3336', 236], J: ['#4b5a6e', 60], W: ['#e7e2d8', 254],
+    dim: ['#8a8f93', 245],
+  };
+  const W = 60, H = 42, ROWS = H / 2, EX = 31, EY = 6;
+  const blank = () => Array.from({ length: H }, () => Array(W).fill(null));
+  const hash = (a, b) => { let h = Math.imul(a + 7, 374761393) ^ Math.imul(b + 3, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
+
+  // the backdrop: sky, two small clouds, a far island and the cloud sea
+  const back = blank();
+  // one sky colour, then a pale haze with a blocky edge just above the cloud sea
+  const HAZE = [3, 1, 2, 0, 2, 3, 1, 2, 0, 1, 3, 2, 1, 0, 2];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) back[y][x] = y >= 31 + HAZE[x >> 2] ? 's1' : 's0';
+  const spans = (list) => list.forEach(([y, x0, x1, k]) => { for (let x = x0; x <= x1; x++) back[y][x] = k; });
+  spans([[3, 4, 8, 'c0'], [4, 2, 11, 'c0'], [5, 2, 11, 'c0'], [6, 3, 10, 'c1']]);
+  spans([[12, 47, 51, 'c0'], [13, 44, 56, 'c0'], [14, 45, 55, 'c1']]);
+  spans([[5, 49, 55, 'fa'], [6, 49, 55, 'fb'], [7, 50, 54, 'fb'], [8, 51, 53, 'fb'], [9, 52, 52, 'fb']]);
+  const TOPS = [2, 1, 2, 0, 1, 2, 1, 1, 2, 2, 0, 1, 2, 1, 0];
+  for (let x = 0; x < W; x++) { const top = 37 + TOPS[x >> 2]; for (let y = top; y < H; y++) back[y][x] = y >= top + 2 ? 'c1' : 'c0'; }
+  for (const [x, y] of [[0, 0], [1, 0], [0, 1], [W - 1, 0], [W - 2, 0], [W - 1, 1], [0, H - 1], [1, H - 1], [0, H - 2], [W - 1, H - 1], [W - 2, H - 1], [W - 1, H - 2]]) back[y][x] = null;
+
+  // the island, as blocks that pop in one by one: 4 pixels wide, 4 tall on the front faces and 2 tall on the
+  // (foreshortened) grass top, so it reads as voxels seen from a little above
+  const TONES = { gt: ['g0', 'g0', 'g1', 'g0'], gf: ['g3'], e: ['e0', 'e0', 'e0', 'e1'], ed: ['e1', 'e1', 'e1', 'e0'], r: ['r0', 'r1'], rt: ['r1', 'r2'], lf: ['l0', 'l0', 'l1'], ld: ['l0'], lt: ['l1', 'l1', 'g1'] };
+  const blocks = [];
+  function row(y0, h, x0, x1, mat, layer) {
+    const xs = [];
+    for (let bx = x0; bx <= x1; bx += 4) xs.push(bx);
+    const mid = (x0 + x1 - 3) / 2;
+    xs.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid) || a - b);
+    for (const bx of xs) {
+      const T = TONES[mat], k = T[hash(bx, layer) % T.length], cells = [];
+      for (let y = y0; y < y0 + h; y++) for (let x = bx; x < Math.min(bx + 4, x1 + 1); x++) cells.push([x, y, k]);
+      blocks.push(cells);
+    }
+  }
+  row(35, 2, 26, 33, 'rt', 0);
+  row(32, 3, 20, 39, 'r', 1);
+  row(29, 3, 16, 43, 'ed', 2);
+  row(25, 4, 12, 47, 'e', 3);
+  row(21, 4, 10, 49, 'gf', 4);
+  row(19, 2, 10, 49, 'gt', 5);
+  row(17, 2, 12, 47, 'gt', 6);
+  row(15, 2, 14, 45, 'gt', 7);
+  const ISLAND_BLOCKS = blocks.length;
+  blocks.push([[16, 20, 'f0'], [24, 17, 'f2'], [43, 20, 'f1'], [40, 16, 'f0'], [21, 19, 'f1'], [45, 18, 'f2'], [27, 15, 'f0']]);
+  const trunk = []; for (let y = 11; y <= 16; y++) for (let x = 18; x <= 19; x++) trunk.push([x, y, 'w0']);
+  blocks.push(trunk);
+  row(8, 3, 12, 27, 'ld', 10);
+  row(5, 3, 12, 27, 'lf', 11);
+  row(3, 2, 13, 26, 'lt', 12);
+  row(1, 2, 16, 23, 'lf', 13);
+  row(0, 1, 16, 23, 'lt', 14);
+
+  // Ezra, 7 x 13 pixels, from the same colours as the 3D model; then his waving arm in three positions
+  const EZRA = [
+    '.HHHH..',
+    'HHHHHHH',
+    'HHHHHHH',
+    'FSSSSSF',
+    'SSHSHSS',
+    '.SSSSS.',
+    'TTTTTTT',
+    'STTTTTS',
+    'STTTTTS',
+    '.JJJJJ.',
+    '.JJ.JJ.',
+    '.JJ.JJ.',
+    '.WW.WW.',
+  ];
+  const sprite = (arm) => {
+    const out = [];
+    EZRA.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] !== '.' && !(arm && x === 0 && (y === 7 || y === 8))) out.push([x, y, r[x]]); });
+    if (arm) arm.forEach(([x, y]) => out.push([x, y, 'S']));
+    return out;
+  };
+  const POSE = {
+    idle: sprite(null),
+    up: sprite([[-1, 5], [-1, 4], [-1, 3]]),
+    mid: sprite([[-1, 5], [-2, 4], [-2, 3]]),
+    out: sprite([[-1, 5], [-2, 4], [-3, 3]]),
+  };
+  const HI = { row: 4, x: 41, text: 'hi!' };
+
+  function compose(v) {
+    const g = blank();
+    for (let y = 0; y < Math.min(H, v.sky * 2); y++) for (let x = 0; x < W; x++) g[y][x] = back[y][x];
+    for (let i = 0; i < v.blocks; i++) for (const [x, y, k] of blocks[i]) g[y][x] = k;
+    if (v.pose) for (const [dx, dy, k] of POSE[v.pose]) { const x = EX + dx, y = v.ezY + dy; if (y >= 0 && y < H) g[y][x] = k; }
+    return g;
+  }
+  const code = (k, bg, depth) => {
+    const [hex, n] = COL[k];
+    if (depth === 24) { const [r, gg, b] = hexRgb(hex); return (bg ? '48;2;' : '38;2;') + r + ';' + gg + ';' + b; }
+    return (bg ? '48;5;' : '38;5;') + n;
+  };
+  // one text row = two pixel rows: '▀' in the top pixel's colour over the bottom pixel's colour
+  function rowAnsi(g, r, hi, depth) {
+    let out = '  ', fg = null, bg = null;
+    for (let x = 0; x < W; x++) {
+      const top = g[2 * r][x], bot = g[2 * r + 1][x];
+      let ch, f = fg, b;
+      if (hi && hi.row === r && x >= hi.x && x < hi.x + hi.text.length) { ch = hi.text[x - hi.x]; f = 'H'; b = top || bot; }
+      else if (!top && !bot) { ch = ' '; b = null; }
+      else if (top && top === bot) { ch = ' '; b = top; }
+      else if (top && bot) { ch = '▀'; f = top; b = bot; }
+      else if (top) { ch = '▀'; f = top; b = null; }
+      else { ch = '▄'; f = bot; b = null; }
+      const p = [];
+      if (f !== fg) p.push(f ? code(f, false, depth) : '39');
+      if (b !== bg) p.push(b ? code(b, true, depth) : '49');
+      if (p.length) out += E + p.join(';') + 'm';
+      fg = f; bg = b; out += ch;
+    }
+    return out.replace(/ +$/, (m) => (bg ? m : '')) + E + '0m';
+  }
+
+  const NAME = 'Ezra Brilliant', PLACE = 'Surabaya, Indonesia';
+  const LINE = 'I build bots, games and web tools that people use every day.';
+  const LINKS = [['github', 'https://github.com/ezrabrilliant'], ['linkedin', 'https://linkedin.com/in/ezrabrilliant'], ['instagram', 'https://instagram.com/ezrabrilliant'], ['gtid', 'https://gtid.pro'], ['web', 'https://ezrabrilliant.com']];
+
+  function stream(opts) {
+    const depth = (opts && opts.depth) || 256;
+    const frames = [];
+    let carry = 0;
+    const push = (wait, data, tag) => { frames.push({ wait: wait + carry, data, tag }); carry = 0; };
+    const shown = Array(ROWS).fill('');
+    const v = { sky: 0, blocks: 0, pose: null, ezY: EY, hi: false };
+    // redraw only the rows that changed: go up to each, clear it, write it, then come back down below the picture.
+    // Every frame ends with a newline, so a line-buffered terminal shows it at once.
+    const update = (wait, tag) => {
+      const g = compose(v), rows = [];
+      for (let r = 0; r < ROWS; r++) { const s = rowAnsi(g, r, v.hi ? HI : null, depth); if (s !== shown[r]) { shown[r] = s; rows.push(r); } }
+      if (!rows.length) { carry += wait; return; }
+      let data = E + (ROWS - rows[0]) + 'A', at = rows[0];
+      for (const r of rows) { data += '\n'.repeat(r - at) + '\r' + E + '0m' + E + '2K' + shown[r]; at = r; }
+      push(wait, data + '\n'.repeat(ROWS - at), tag);
+    };
+    push(0, E + '?25l' + '\n' + '\n'.repeat(ROWS), 'start'); // hide the cursor, a blank line, then room for the picture
+    for (let r = 2; r <= ROWS + 1; r += 2) { v.sky = Math.min(ROWS, r); update(40, 'sky'); }
+    for (let i = 2; i <= ISLAND_BLOCKS + 1; i += 2) { v.blocks = Math.min(ISLAND_BLOCKS, i); update(45, 'island'); }
+    for (let i = ISLAND_BLOCKS + 1; i <= blocks.length; i++) { v.blocks = i; update(i === ISLAND_BLOCKS + 1 ? 120 : 70, 'tree'); }
+    v.pose = 'idle'; v.ezY = EY - 4; update(160, 'ezra');
+    v.ezY = EY - 1; update(60, 'ezra');
+    v.ezY = EY; update(60, 'ezra');
+    v.hi = true;
+    const WAVE = ['up', 'mid', 'out', 'mid'];
+    for (let i = 0; i < 13; i++) { v.pose = WAVE[i % 4]; update(i ? 170 : 300, 'wave:' + WAVE[i % 4]); }
+    const D = (s) => E + code('dim', false, depth) + 'm' + s + E + '39m';
+    const lines = ['', '  ' + E + '1m' + NAME + E + '22m' + D(' · ' + PLACE), '  ' + LINE, ''];
+    for (const [k, url] of LINKS) lines.push('  ' + D(k.padEnd(11)) + url + (k === 'web' ? D('  ← open it in a browser') : ''));
+    lines.push('');
+    lines.forEach((l, i) => push(i ? 70 : 380, l + '\n', 'text'));
+    push(0, E + '?25h', 'end');
+    return frames;
+  }
+
+  // the plain version: the same picture in ASCII, no escape codes at all
+  const PLAIN_ART = [
+    '                  .@@@@.',
+    '     .---.     .@@@@@@@@@@.',
+    '  .-(     )-.  @@@@@@@@@@@@@        .###.',
+    "  '---------'  '@@@@@@@@@@@'     \\  |o o|   hi!           .--.",
+    "                    |  |          \\_|===|\\             .-(    )-.",
+    "                    |  |             | |               '--------'",
+    '               _____|__|_____________|_|____________',
+    "             /,',',',',',',',',',',',',',',',',',',',\\",
+    "            /,',',',',',',',',',',',',',',',',',',',',',\\",
+    '           |"""""""""""""""""""""""""""""""""""""""""""|',
+    '            \\#########################################/',
+    '              \\#####################################/',
+    '                 \\###############################/',
+    '                     \\:::::::::::::::::::::::/',
+    '                          \\:::::::::::::/',
+    '                             \\:::::::/',
+    '  ~~~~~ ~~~~~~~~~~~ ~~~~~~~~~~~ ~~~~~~~~~ ~~~~~~~~~~~~~ ~~~~~~',
+  ];
+  function plain() {
+    const L = ['', ...PLAIN_ART.map((l) => ('  ' + l).replace(/\s+$/, '')), '', '  ' + NAME + ' - ' + PLACE, '  ' + LINE, ''];
+    for (const [k, url] of LINKS) L.push('  ' + k.padEnd(11) + url + (k === 'web' ? '  (open it in a browser)' : ''));
+    L.push('');
+    return L.join('\n') + '\n';
+  }
+  return { stream, plain, W, ROWS, COL };
+})();
+
+/* ---------- a small terminal: an ANSI interpreter and a canvas that draws its cells ---------- */
+const BASE16 = ['#2b3339', '#c47a6a', '#8ea769', '#d6ad4a', '#6f93b6', '#a98bb4', '#6fa3a0', '#cfd3cc', '#5c666d', '#d9907f', '#a5bd82', '#e3c26a', '#8fb0cf', '#c0a3c9', '#8cbcb8', '#f4f3ef'];
+const LV = [0, 95, 135, 175, 215, 255];
+function x256(n) {
+  n = clamp(n | 0, 0, 255);
+  if (n < 16) return BASE16[n];
+  if (n < 232) { n -= 16; return 'rgb(' + LV[Math.floor(n / 36)] + ',' + LV[Math.floor(n / 6) % 6] + ',' + LV[n % 6] + ')'; }
+  const v = 8 + (n - 232) * 10; return 'rgb(' + v + ',' + v + ',' + v + ')';
+}
+class Term {
+  constructor(cols) { this.cols = cols; this.reset(); }
+  reset() { this.L = [[]]; this.x = 0; this.y = 0; this.cur = true; this.a = { fg: null, bg: null, b: false, d: false }; this.st = 0; this.buf = ''; }
+  line(y) { while (this.L.length <= y) this.L.push([]); return this.L[y]; }
+  write(s) {
+    for (const ch of s) {
+      if (this.st === 1) { if (ch === '[') { this.st = 2; this.buf = ''; } else this.st = 0; continue; }
+      if (this.st === 2) { const c = ch.charCodeAt(0); if (c >= 0x40 && c <= 0x7e) { this.csi(this.buf, ch); this.st = 0; } else this.buf += ch; continue; }
+      if (ch === '\x1b') { this.st = 1; continue; }
+      if (ch === '\n') { this.y++; this.x = 0; this.line(this.y); continue; } // a tty turns LF into CR LF
+      if (ch === '\r') { this.x = 0; continue; }
+      if (ch === '\b') { this.x = Math.max(0, this.x - 1); continue; }
+      if (ch < ' ') continue;
+      if (this.x >= this.cols) { this.y++; this.x = 0; }
+      this.line(this.y)[this.x++] = { ch, fg: this.a.fg, bg: this.a.bg, b: this.a.b, d: this.a.d };
+    }
+  }
+  csi(p, f) {
+    const priv = p[0] === '?', v = (priv ? p.slice(1) : p).split(';').map((s) => (s === '' ? NaN : Number(s)));
+    const n = Number.isNaN(v[0]) ? 1 : Math.max(1, v[0]);
+    if (f === 'A') this.y = Math.max(0, this.y - n);
+    else if (f === 'B') { this.y += n; this.line(this.y); }
+    else if (f === 'C') this.x = Math.min(this.cols - 1, this.x + n);
+    else if (f === 'D') this.x = Math.max(0, this.x - n);
+    else if (f === 'G') this.x = Math.min(this.cols - 1, n - 1);
+    else if (f === 'H' || f === 'f') { this.y = (v[0] || 1) - 1; this.x = (v[1] || 1) - 1; this.line(this.y); }
+    else if (f === 'K') { const m = v[0] || 0, ln = this.line(this.y); if (m === 2) ln.length = 0; else if (m === 0) ln.length = Math.min(ln.length, this.x); else for (let i = 0; i <= this.x; i++) ln[i] = undefined; }
+    else if (f === 'J' && v[0] === 2) { this.L = [[]]; this.x = this.y = 0; }
+    else if (f === 'm') this.sgr(v);
+    else if ((f === 'h' || f === 'l') && priv && v[0] === 25) this.cur = f === 'h';
+  }
+  sgr(v) {
+    const a = this.a;
+    for (let i = 0; i < v.length; i++) {
+      const c = Number.isNaN(v[i]) ? 0 : v[i];
+      if (c === 0) { a.fg = a.bg = null; a.b = a.d = false; }
+      else if (c === 1) a.b = true; else if (c === 2) a.d = true; else if (c === 22) a.b = a.d = false;
+      else if (c >= 30 && c <= 37) a.fg = x256(c - 30); else if (c >= 90 && c <= 97) a.fg = x256(c - 82);
+      else if (c >= 40 && c <= 47) a.bg = x256(c - 40); else if (c >= 100 && c <= 107) a.bg = x256(c - 92);
+      else if (c === 39) a.fg = null; else if (c === 49) a.bg = null;
+      else if (c === 38 || c === 48) {
+        let col = null;
+        if (v[i + 1] === 5) { col = x256(v[i + 2]); i += 2; } else if (v[i + 1] === 2) { col = 'rgb(' + v[i + 2] + ',' + v[i + 3] + ',' + v[i + 4] + ')'; i += 4; }
+        if (c === 38) a.fg = col; else a.bg = col;
+      }
+    }
+  }
+  text() { return this.L.map((ln) => Array.from({ length: ln.length }, (_, i) => (ln[i] ? ln[i].ch : ' ')).join('').replace(/\s+$/, '')); }
+}
+
+const tcv = $('#tcv'), tg = tcv.getContext('2d'), tbody = $('#tbody'), tname = $('#tname');
+const MONO = 'ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace';
+const TBG = '#1b2227', TFG = '#d8dcd6';
+const PROMPT = '\x1b[38;5;108m~\x1b[0m $ ';
+const CMD = { color: 'curl ezrabrilliant.com', plain: 'curl ezrabrilliant.com/plain' };
+let cols = 0, rows = 30, cwd = 16, chd = 32, fpx = 14, glyphW = 8, tdpr = 1, cursorOn = true;
+const term = new Term(80);
+let script = [], si = 0, t0 = 0, ptimer = 0, mode = 'color', played = false, playing = false;
+
+function buildScript(m) {
+  const out = []; let at = 0;
+  const add = (wait, data) => { at += wait; out.push({ at, data }); };
+  add(0, PROMPT);
+  at += 450;
+  const cmd = CMD[m];
+  for (let i = 0; i < cmd.length; i++) add(48 + (hash3(i, 9, 4) % 50), cmd[i]);
+  add(420, '\n');
+  if (m === 'plain') add(320, CURL.plain());
+  else CURL.stream().forEach((f, i) => { add((i ? 0 : 320) + f.wait, f.data); out[out.length - 1].tag = f.tag; });
+  add(160, PROMPT);
+  return out;
+}
+function measureRows(c) {
+  let n = 0;
+  for (const m of ['color', 'plain']) { const t = new Term(c); buildScript(m).forEach((f) => t.write(f.data)); n = Math.max(n, t.L.length); }
+  return n;
+}
+function termLayout() {
+  const avail = tbody.clientWidth - 16;
+  if (avail <= 0) return;
+  const nc = avail >= 560 ? 80 : 64;
+  if (nc !== cols) { cols = nc; term.cols = cols; rows = measureRows(cols); tname.textContent = 'Terminal — ' + cols + ' columns'; }
+  tdpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  const fitH = Math.max(6, (innerHeight - 170) / (rows * 2));
+  const css = Math.min(avail / cols, 9, fitH);
+  cwd = Math.max(3, Math.floor(css * tdpr)); chd = cwd * 2;
+  tcv.width = cwd * cols; tcv.height = chd * rows;
+  tcv.style.width = (cwd * cols) / tdpr + 'px'; tcv.style.height = (chd * rows) / tdpr + 'px';
+  tg.font = '100px ' + MONO;
+  const adv = tg.measureText('M').width / 100;
+  fpx = Math.max(6, Math.floor(Math.min(cwd / adv, chd * 0.8)));
+  tg.font = fpx + 'px ' + MONO; glyphW = tg.measureText('M').width;
+  paint();
+}
+function paint() {
+  const g = tg;
+  g.fillStyle = TBG; g.fillRect(0, 0, tcv.width, tcv.height);
+  const top = Math.max(0, term.L.length - rows), base = Math.round(chd * 0.72);
+  let font = '';
+  for (let r = 0; r < rows; r++) {
+    const ln = term.L[top + r]; if (!ln) continue;
+    const y = r * chd;
+    for (let c = 0; c < Math.min(cols, ln.length); c++) {
+      const k = ln[c]; if (!k) continue;
+      const x = c * cwd, fg = k.fg || TFG;
+      if (k.bg) { g.fillStyle = k.bg; g.fillRect(x, y, cwd, chd); }
+      if (k.ch === ' ') continue;
+      g.fillStyle = fg;
+      if (k.ch === '▀') { g.fillRect(x, y, cwd, chd / 2); continue; }
+      if (k.ch === '▄') { g.fillRect(x, y + chd / 2, cwd, chd / 2); continue; }
+      if (k.ch === '█') { g.fillRect(x, y, cwd, chd); continue; }
+      const f = (k.b ? '700 ' : '') + fpx + 'px ' + MONO;
+      if (f !== font) { g.font = f; font = f; }
+      g.globalAlpha = k.d ? 0.62 : 1;
+      g.fillText(k.ch, x + (cwd - glyphW) / 2, y + base);
+      g.globalAlpha = 1;
+    }
+  }
+  if (term.cur && (cursorOn || reduced || playing)) {
+    const r = term.y - top;
+    if (r >= 0 && r < rows) { g.fillStyle = 'rgba(216,220,214,.82)'; g.fillRect(term.x * cwd, r * chd + Math.round(chd * 0.12), cwd, Math.round(chd * 0.76)); }
+  }
+}
+function play(m) {
+  if (m) mode = m;
+  clearTimeout(ptimer); term.reset();
+  script = buildScript(mode); si = 0; played = true; playing = true; t0 = performance.now();
+  $('#skip').disabled = false;
+  $('#tsr').textContent = CURL.plain();
+  if (reduced) { skipToEnd(); return; }
+  pump();
+}
+function pump() {
+  const el = performance.now() - t0; let wrote = false;
+  while (si < script.length && script[si].at <= el) { term.write(script[si++].data); wrote = true; }
+  if (wrote) paint();
+  if (si < script.length) ptimer = setTimeout(pump, Math.max(0, script[si].at - (performance.now() - t0)));
+  else finish();
+}
+function skipToEnd() { clearTimeout(ptimer); while (si < script.length) term.write(script[si++].data); finish(); paint(); }
+function finish() { playing = false; $('#skip').disabled = true; }
+// for checking: draw exactly what the terminal shows at a given moment of a run, then stop
+function seek(ms, m) { clearTimeout(ptimer); term.reset(); mode = m || 'color'; script = buildScript(mode); si = 0; while (si < script.length && script[si].at <= ms) term.write(script[si++].data); playing = si < script.length; paint(); }
+
+$('#replay').addEventListener('click', () => play());
+$('#skip').addEventListener('click', skipToEnd);
+$('#plain').addEventListener('click', (e) => {
+  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', String(on));
+  $('#plainNote').hidden = !on;
+  play(on ? 'plain' : 'color');
+});
+$('#copy').addEventListener('click', async (e) => {
+  const b = e.currentTarget, text = 'curl ezrabrilliant.com';
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (err) {
+    try { const i = document.createElement('textarea'); i.value = text; i.style.position = 'fixed'; i.style.opacity = '0'; document.body.appendChild(i); i.select(); ok = document.execCommand('copy'); i.remove(); } catch (e2) { ok = false; }
+  }
+  b.textContent = ok ? 'Copied' : 'Copy blocked: ' + text;
+  setTimeout(() => { b.textContent = 'Copy command'; }, 2200);
+});
+setInterval(() => { cursorOn = !cursorOn; if (!playing && !$('#p-b').hidden && !reduced) paint(); }, 530);
+new ResizeObserver(() => { if (!$('#p-b').hidden) termLayout(); }).observe(tbody);
+
+/* ---------- tabs, reduced motion, start ---------- */
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function show(which) {
+  tabs.forEach((t) => {
+    const on = t.dataset.h === which;
+    t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  if (which === 'curl') { termLayout(); if (!played) play('color'); } else { sceneLayout(); kick(); }
+}
+const route = () => show(location.hash === '#curl' ? 'curl' : 'in-the-tab');
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => { if (location.hash !== '#' + t.dataset.h) location.hash = t.dataset.h; else route(); });
+  t.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    n.focus(); n.click();
+  });
+});
+addEventListener('hashchange', route);
+function syncReduced() {
+  rmNote.hidden = !reduced;
+  lastKey = ''; render(); kick();
+  if (reduced && playing) skipToEnd();
+}
+if (RMQ.addEventListener) RMQ.addEventListener('change', (e) => { reduced = e.matches; syncReduced(); });
+
+syncRealNote(); syncAway(); syncReduced();
+setInterval(render, 200);
+scheduleBlink(2500);
+route();
+say('Hi. Leave this tab for a bit; I’ll keep count.', 14000);
+if (document.fonts && document.fonts.load) document.fonts.load('700 20px "Pixelify Sans"').then(() => drawScene(performance.now())).catch(() => {});
+
+// a handle for checking the preview in a headless browser
+window.preview1514 = {
+  framed: FRAMED, real: REAL, realLog,
+  state: () => ({ face: lastKey, mode: lastSpec.mode, title: lastTitle, away: st.away, awayBy: st.awayBy, reduced, bubble: sayEl.hidden ? '' : sayEl.textContent, docTitle: document.title }),
+  blink: (ms) => { st.blinking = true; render(); setTimeout(() => { st.blinking = false; render(); }, ms || 160); },
+  leave: () => leave('pretend'), back, addAway: (ms) => { st.awaySince -= ms; render(); },
+  favPixels: () => Array.from(fctx.getImageData(0, 0, 16, 16).data),
+  hide: () => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); },
+  unhide: () => { delete document.hidden; delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')); },
+  curl: { stream: (o) => CURL.stream(o), plain: () => CURL.plain(), rows: CURL.ROWS, width: CURL.W },
+  term: { play, skip: skipToEnd, seek, text: () => term.text(), cols: () => cols, rows: () => rows, playing: () => playing, cell: () => ({ cssW: cwd / tdpr, cssH: chd / tdpr, fontCss: fpx / tdpr }),
+    times: (m) => buildScript(m || 'color').map((f) => ({ at: f.at, tag: f.tag || '' })) },
+};
+}
+</script>
+</body>
+</html>

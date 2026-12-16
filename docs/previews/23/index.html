@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview 23 — Say anything, it appears</title>
+<meta name="claude:search" content="An interactive preview of a voxel workshop on a small floating island: type a thing or tap a suggestion, and small matte blocks fly in from the sky and assemble it layer by layer on a stone pedestal, each landing with a soft pop. The prepared models are a red dragon, a meatball street-food cart, a cat and a small rocket; drag to look around. Muted late-afternoon colours over a sea of blocky clouds, like a voxel builder or a block-by-block construction animation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Schibsted+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#13212b;--paper:#f4f3ef;--line:rgba(19,33,43,.18);--soft:rgba(19,33,43,.74)}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#cbdce4;color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab;outline:none}
+#stage.drag{cursor:grabbing}
+#stage canvas{display:block}
+#stage:focus-visible{box-shadow:inset 0 0 0 3px var(--ink)}
+.boot{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);margin:0;font-weight:600;color:var(--soft);text-align:center;padding:0 16px}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));pointer-events:none}
+.top>*{pointer-events:auto}
+.top{flex-wrap:wrap}
+.place{flex:1 1 170px}
+.tools{margin-left:auto}
+h1{margin:0;font:700 clamp(32px,4.2vw,44px)/1.05 "Pixelify Sans",ui-monospace,monospace;color:var(--ink)}
+.place p{margin:6px 0 0;font-size:15px;line-height:1.35;color:var(--soft);max-width:28ch}
+.tools{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.tag{font-weight:700;font-size:13px;line-height:1;background:var(--ink);color:var(--paper);padding:7px 10px;border-radius:6px;white-space:nowrap}
+.row2{display:flex;gap:8px;align-items:center}
+.seg{display:flex;align-items:center;padding:2px;border-radius:12px;background:rgba(244,243,239,.94);border:1px solid var(--line)}
+.seg span{font-size:13px;font-weight:600;color:var(--soft);padding:0 6px 0 8px;white-space:nowrap}
+.seg button{border:0;background:transparent;min-height:40px;padding:0 10px;border-radius:9px;font-weight:700;font-size:14px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(244,243,239,.94);padding:0}
+.icon svg{width:20px;height:20px}
+.icon .off{display:none}
+.icon[aria-pressed=false] .on{display:none}
+.icon[aria-pressed=false] .off{display:inline}
+.panel{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(600px,calc(100% - 32px));margin:0;background:rgba(244,243,239,.96);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 32px rgba(13,20,24,.16)}
+@media (min-width:880px) and (min-aspect-ratio:23/20){.panel{left:max(16px,env(safe-area-inset-left));transform:none;width:400px}}
+.panel label{display:block;font-weight:700;font-size:17px;line-height:1.2;margin:0 0 10px}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;min-height:48px;font-size:16px;font-weight:500;padding:0 14px;border-radius:10px;border:1px solid rgba(19,33,43,.3);background:#fff}
+.ask input::placeholder{color:rgba(19,33,43,.45)}
+.go{min-height:48px;padding:0 20px;border-radius:10px;border:0;background:var(--ink);color:var(--paper);font-weight:700;font-size:16px}
+.go:disabled,.chip:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:15px}
+.chip i{width:12px;height:12px;border-radius:2px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(19,33,43,.22)}
+.status{display:flex;align-items:center;gap:10px;margin-top:10px;min-height:44px}
+.note{flex:1;margin:0;font-size:14px;line-height:1.4;color:var(--soft)}
+.note b{color:var(--ink)}
+.count{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.again{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;font-weight:700;font-size:15px;white-space:nowrap}
+.chip:hover:not(:disabled),.icon:hover,.again:hover{background:#fff;border-color:rgba(19,33,43,.4)}
+.go:focus-visible,.chip:focus-visible,.icon:focus-visible,.again:focus-visible,.seg button:focus-visible,.ask input:focus-visible{outline:2px solid var(--ink);outline-offset:2px;box-shadow:inset 0 0 0 2px var(--paper)}
+.say{position:fixed;left:0;top:0;transform:translate(-50%,-100%);background:#fff;color:var(--ink);font-weight:600;font-size:15px;line-height:1.25;padding:8px 12px;border-radius:10px;box-shadow:0 4px 16px rgba(13,20,24,.18);pointer-events:none;white-space:nowrap;margin-top:-10px}
+.say::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage" tabindex="0" role="img" aria-label="A small voxel island with an empty stone pedestal, a chalkboard, a tree and a voxel character. Drag or use the arrow keys to look around."></div>
+<p id="boot" class="boot">Loading the island…</p>
+
+<header class="top">
+  <div class="place">
+    <h1>Workshop</h1>
+    <p>Say anything, it appears. Drag to look around.</p>
+  </div>
+  <div class="tools">
+    <span class="tag">Preview · no real AI</span>
+    <div class="row2">
+      <div class="seg" role="group" aria-label="Build tempo, a preview control">
+        <span>Tempo</span>
+        <button type="button" data-t="2.5" aria-pressed="false">2.5 s</button>
+        <button type="button" data-t="4" aria-pressed="true">4 s</button>
+        <button type="button" data-t="6" aria-pressed="false">6 s</button>
+      </div>
+      <button type="button" id="snd" class="icon" aria-pressed="true" aria-label="Sound" title="Sound on or off">
+        <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<form id="panel" class="panel" autocomplete="off">
+  <label for="q">What should I build?</label>
+  <div class="ask">
+    <input id="q" name="q" type="text" maxlength="60" placeholder="a red dragon" enterkeyhint="go" spellcheck="false">
+    <button id="go" class="go" type="submit">Build</button>
+  </div>
+  <div class="chips" id="chips">
+    <button type="button" class="chip" data-q="a red dragon"><i style="--c:#a9493b"></i>a red dragon</button>
+    <button type="button" class="chip" data-q="a bakso cart"><i style="--c:#5b8790"></i>a bakso cart</button>
+    <button type="button" class="chip" data-q="a cat"><i style="--c:#cf8f58"></i>a cat</button>
+    <button type="button" class="chip" data-q="a small rocket"><i style="--c:#f4f3ef"></i>a small rocket</button>
+  </div>
+  <div class="status">
+    <p id="note" class="note" aria-live="polite">Type anything, or pick one to start.</p>
+    <span id="count" class="count" aria-hidden="true"></span>
+    <button type="button" id="again" class="again" hidden>Build another</button>
+  </div>
+</form>
+
+<div id="say" class="say" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js"></script>
+<script>
+(function main() {
+'use strict';
+const $ = (s) => document.querySelector(s);
+const boot = $('#boot');
+if (!window.THREE) { boot.textContent = 'The 3D library did not load. Check the connection, then reload.'; return; }
+const T3 = window.THREE;
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked: fine */ } },
+};
+const RMQ = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = RMQ.matches;
+if (RMQ.addEventListener) RMQ.addEventListener('change', (e) => { reduced = e.matches; });
+
+/* ---------- palette: the site's 13 blocks, plus a small muted extension for the objects ---------- */
+const PAL = {
+  grass: ['#8ea769', '#86a062', '#97ae73', '#7f995d'], earth: ['#94714f', '#8a6849', '#9d7a57'],
+  stone: ['#b5afa5', '#a9a399', '#bfb9af', '#a19b91'], plank: ['#b98f62', '#ad8458'], wood: ['#6b4f37'],
+  roof: ['#b5674b', '#a85d43', '#bb6f52'], leaf: ['#6e8e57', '#7a9862', '#66854f', '#82a068'],
+  crate: ['#a87f55', '#9c744c', '#b08659'], white: ['#f4f3ef'], iron: ['#3b3d42', '#45474c'],
+  // extension (preview): matte, a step darker and greyer than a toy palette
+  red: ['#a9493b', '#b2513f', '#a04437'], wine: ['#7f3a33', '#873f37'], cream: ['#e2d5b5', '#dacdab'],
+  yellow: ['#d6ad4a', '#cda445'], ginger: ['#cf8f58', '#c88851', '#d5965f'], tabby: ['#ad6c3f', '#a5663a'],
+  pink: ['#d39c8e'], teal: ['#5b8790', '#55808a'], steel: ['#a6aaad', '#9da1a4'], pane: ['#7f9fb4'],
+  glass: ['#d4e4e8'], meat: ['#9a8068', '#927a62'], noodle: ['#e0c27a'], ink: ['#2a2c30'],
+};
+const cCache = new Map();
+const col = (hex) => { let c = cCache.get(hex); if (!c) { c = new T3.Color(hex); cCache.set(hex, c); } return c; };
+const hash3 = (x, y, z) => {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245);
+  return (h ^ (h >>> 16)) >>> 0;
+};
+const shade = (k, x, y, z) => { const a = PAL[k]; return a[hash3(x, y, z) % a.length]; };
+const rng = (seed) => () => {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const rand = Math.random;
+
+/* ---------- renderer, camera, sky ---------- */
+const stage = $('#stage');
+let renderer;
+try { renderer = new T3.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
+if (!renderer) { boot.textContent = 'This preview needs WebGL, which this browser has turned off.'; return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.toneMapping = T3.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T3.PCFShadowMap;
+stage.appendChild(renderer.domElement);
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  const p = document.createElement('p'); p.className = 'boot'; p.textContent = 'The 3D view stopped. Reload the page to continue.';
+  document.body.appendChild(p);
+});
+
+const scene = new T3.Scene();
+const camera = new T3.PerspectiveCamera(35, 1, 0.1, 600);
+const SKY_TOP = '#86acd0', SKY_MID = '#b6cfe0', HORIZON = '#d9e2e3';
+{
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+  const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, SKY_TOP); gr.addColorStop(0.55, SKY_MID); gr.addColorStop(1, HORIZON);
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  const tex = new T3.CanvasTexture(c); tex.colorSpace = T3.SRGBColorSpace;
+  scene.background = tex;
+}
+// the background is not tone mapped but fog is: pick the fog colour that comes out of ACES as the horizon colour
+function untone(hex) {
+  const c = new T3.Color(hex); const k = renderer.toneMappingExposure / 0.6;
+  const fit = (v) => (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.432951) + 0.238081);
+  const inv = (target) => { let lo = 0, hi = 4; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (fit(m * k) < target) lo = m; else hi = m; } return lo; };
+  return new T3.Color(inv(c.r), inv(c.g), inv(c.b));
+}
+scene.fog = new T3.Fog(untone(HORIZON), 40, 140);
+
+const YAW0 = -0.55, PITCH0 = 0.4;
+const hemi = new T3.HemisphereLight('#e2e1db', '#a08c6d', 1.2);
+scene.add(hemi);
+const sun = new T3.DirectionalLight('#ffc994', 2.9);
+{
+  const R = new T3.Vector3(Math.cos(YAW0), 0, -Math.sin(YAW0)), F = new T3.Vector3(-Math.sin(YAW0), 0, -Math.cos(YAW0));
+  const dir = R.multiplyScalar(-14).add(F.multiplyScalar(-6)).add(new T3.Vector3(0, 9.5, 0)).normalize();
+  sun.position.copy(dir.multiplyScalar(40));
+}
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 90 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+
+/* ---------- the block: a unit box with softened edges, like the site's RoundedBoxGeometry ---------- */
+function roundedBox(r) {
+  const g = new T3.BoxGeometry(1, 1, 1, 3, 3, 3);
+  const p = g.attributes.position, n = g.attributes.normal, h = 0.5 - r;
+  const v = new T3.Vector3(), c = new T3.Vector3(), d = new T3.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    if (Math.abs(v.x) < 0.49) v.x = Math.sign(v.x) * h;
+    if (Math.abs(v.y) < 0.49) v.y = Math.sign(v.y) * h;
+    if (Math.abs(v.z) < 0.49) v.z = Math.sign(v.z) * h;
+    c.set(clamp(v.x, -h, h), clamp(v.y, -h, h), clamp(v.z, -h, h));
+    d.subVectors(v, c); const len = d.length();
+    if (len > 1e-6) { d.divideScalar(len); v.copy(c).addScaledVector(d, r); n.setXYZ(i, d.x, d.y, d.z); }
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  return g;
+}
+const BLOCK = roundedBox(0.08);
+const matte = (opts) => new T3.MeshStandardMaterial(Object.assign({ color: 0xffffff, roughness: 0.92, metalness: 0 }, opts || {}));
+const M4 = new T3.Matrix4(), P = new T3.Vector3(), Q = new T3.Quaternion(), QI = new T3.Quaternion(), SC = new T3.Vector3(), TMP = new T3.Color();
+const ZERO = new T3.Matrix4().makeScale(0, 0, 0);
+const FLASH = new T3.Color('#fff3df');
+
+function instanced(cells, mat, opts) {
+  const m = new T3.InstancedMesh(BLOCK, mat, cells.length);
+  cells.forEach((c, i) => {
+    M4.makeScale(c[4] || 1, c[4] || 1, c[4] || 1).setPosition(c[0], c[1], c[2]);
+    m.setMatrixAt(i, M4); m.setColorAt(i, col(c[3]));
+  });
+  m.castShadow = !(opts && opts.noCast); m.receiveShadow = true;
+  return m;
+}
+
+/* ---------- the island ---------- */
+const PED_TOP = 1.16;
+const PATH = new Set(['0,3', '1,3', '0,4', '1,4', '1,5', '2,5', '1,6', '2,6', '2,7']);
+const land = [];
+const put = (x, y, z, k) => land.push([x, y, z, shade(k, Math.round(x * 3), Math.round(y * 3), Math.round(z * 3))]);
+const COLUMNS = []; // the main island's columns [x, bottom y, z], used to frame the camera
+function floatingIsland(ox, oy, oz, base, wob, seed, path) {
+  for (let x = -Math.ceil(base + 2); x <= base + 2; x++) {
+    for (let z = -Math.ceil(base + 2); z <= base + 2; z++) {
+      const d = Math.hypot(x, z), a = Math.atan2(z, x);
+      const R = base + wob * (0.8 * Math.sin(3 * a + 0.6 + seed) + 0.45 * Math.sin(5 * a + 2.2 + seed) + 0.25 * Math.sin(8 * a + 1));
+      if (d > R) continue;
+      const depth = Math.min(7, Math.floor(1.2 + (R - d) * 0.95 + (hash3(x, seed * 7, z) % 100) / 100 * 1.4));
+      if (path) COLUMNS.push([ox + x, oy - 1 - depth, oz + z]);
+      for (let k = 0; k <= depth; k++) {
+        const kind = k === 0 ? (path && path.has(x + ',' + z) ? 'stone' : 'grass') : k <= 2 ? 'earth' : 'stone';
+        put(ox + x, oy - 0.5 - k, oz + z, kind);
+      }
+    }
+  }
+}
+floatingIsland(0, 0, 0, 6.8, 0.6, 0, PATH);
+// pedestal: one block of stone, 5 x 5 without its corners
+for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) if (Math.abs(x) + Math.abs(z) < 4) put(x, 0.5, z, 'stone');
+// a tree behind and right, crates beside the board
+for (let y = 0; y < 3; y++) put(5, 0.5 + y, -2, 'wood');
+for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) for (let y = 0; y < 2; y++) {
+  if (y === 1 && Math.abs(x) + Math.abs(z) === 2) continue;
+  put(5 + x, 3.5 + y, -2 + z, 'leaf');
+}
+put(5, 5.5, -2, 'leaf'); put(6, 2.5, -2, 'leaf');
+put(-5, 0.5, -2, 'crate'); put(-4, 0.5, -2, 'crate');
+// far islands, pale in the haze, so the workshop sits in an archipelago
+floatingIsland(10, -4, -58, 4.2, 0.8, 3);
+floatingIsland(46, 2, -26, 3.2, 0.7, 5);
+floatingIsland(-34, -7, -64, 5, 0.9, 9);
+for (let y = 0; y < 2; y++) put(46, 2.5 + y, -26, 'wood');
+for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) put(46 + x, 4.5, -26 + z, 'leaf');
+const landMesh = instanced(land, matte());
+scene.add(landMesh);
+
+// the pedestal's build plate
+const plate = new T3.Mesh(new T3.BoxGeometry(4.7, 0.16, 4.7), matte({ color: '#cbc5b9' }));
+plate.position.set(0, PED_TOP - 0.08, 0); plate.castShadow = plate.receiveShadow = true;
+scene.add(plate);
+// flowers
+{
+  const r = rng(4), fl = [];
+  const tones = ['#e8e2d2', '#c98a6e', '#d6ad4a'];
+  for (let i = 0; i < 16; i++) {
+    const a = r() * TAU, d = 3.3 + r() * 3.2, x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (Math.hypot(x - 3.1, z - 1.3) < 1 || Math.hypot(x + 3.5, z + 3.3) < 2 || (x > -0.5 && x < 3 && z > 2.5) || Math.hypot(x - 5, z + 2) < 1.6 || (x < -3.4 && z > -2.6 && z < -1.4) || d > 6) continue;
+    fl.push([x, 0.09, z, tones[i % tones.length], 0.18]);
+  }
+  scene.add(instanced(fl, matte(), { noCast: true }));
+}
+
+// cloud sea
+const clouds = new T3.Group();
+{
+  const r = rng(7), cells = [];
+  const tints = ['#f7f8f6', '#f1f4f4', '#eaf0f2'];
+  const box = (x, y, z, sx, sy, sz, t) => cells.push({ x, y, z, sx, sy, sz, t });
+  for (let i = 0; i < 120; i++) {
+    const a = r() * TAU, d = 16 + Math.sqrt(r()) * 110;
+    const cx = Math.cos(a) * d, cz = Math.sin(a) * d, base = -24 + Math.round((r() - 0.5) * 4) / 2;
+    const sx = 10 + Math.round(r() * 10), sz = 8 + Math.round(r() * 6), sy = 1 + Math.round(r());
+    box(cx, base + sy / 2, cz, sx, sy, sz, tints[Math.floor(r() * 3)]);
+    const puffs = 2 + Math.floor(r() * 3);
+    for (let k = 0; k < puffs; k++) {
+      const px = 4 + Math.round(r() * 6), pz = 4 + Math.round(r() * 5), py = 2 + Math.round(r() * 2);
+      box(cx + (r() - 0.5) * sx * 0.8, base + py / 2 + (r() < 0.5 ? 0 : 1), cz + (r() - 0.5) * sz * 0.8, px, py, pz, tints[Math.floor(r() * 3)]);
+    }
+  }
+  const mat = new T3.MeshStandardMaterial({ color: new T3.Color(0.72, 0.74, 0.76), roughness: 1, metalness: 0, emissive: '#dce6ee', emissiveIntensity: 0.78 });
+  const m = new T3.InstancedMesh(new T3.BoxGeometry(1, 1, 1), mat, cells.length);
+  cells.forEach((c, i) => { M4.makeScale(c.sx, c.sy, c.sz).setPosition(c.x, c.y, c.z); m.setMatrixAt(i, M4); m.setColorAt(i, col(c.t)); });
+  clouds.add(m);
+  scene.add(clouds);
+}
+
+/* ---------- the board ---------- */
+const boardCanvas = document.createElement('canvas'); boardCanvas.width = 512; boardCanvas.height = 300;
+const bctx = boardCanvas.getContext('2d');
+const boardTex = new T3.CanvasTexture(boardCanvas); boardTex.colorSpace = T3.SRGBColorSpace;
+boardTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+let boardText = '';
+function drawBoard(text) {
+  boardText = text || '';
+  const g = bctx; g.fillStyle = '#34393b'; g.fillRect(0, 0, 512, 300);
+  g.fillStyle = 'rgba(244,243,239,0.05)';
+  for (let i = 0; i < 9; i++) g.fillRect((i * 97) % 470, 40 + ((i * 61) % 220), 90, 16);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(244,243,239,0.55)'; g.font = '700 30px "Pixelify Sans", ui-monospace, monospace';
+  g.fillText('Workshop', 256, 46);
+  g.fillStyle = 'rgba(244,243,239,0.25)'; g.fillRect(150, 72, 212, 3);
+  const words = (boardText || 'What should I build?').split(' ');
+  const size = boardText ? 54 : 44; g.font = '700 ' + size + 'px "Pixelify Sans", ui-monospace, monospace';
+  const lines = []; let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > 440 && line) { lines.push(line); line = w; } else line = t; }
+  lines.push(line);
+  const shown = lines.slice(0, 2); if (lines.length > 2) shown[1] = shown[1].replace(/.{0,2}$/, '…');
+  g.fillStyle = boardText ? '#f4f3ef' : 'rgba(244,243,239,0.7)';
+  shown.forEach((l, i) => g.fillText(l, 256, 175 + (i - (shown.length - 1) / 2) * (size * 1.15), 470));
+  boardTex.needsUpdate = true;
+}
+drawBoard('');
+if (document.fonts && document.fonts.load) document.fonts.load('700 54px "Pixelify Sans"').then(() => drawBoard(boardText)).catch(() => {});
+{
+  const b = new T3.Group();
+  const wood = matte({ color: '#6b4f37' }), plank = matte({ color: '#b98f62' });
+  const part = (w, h, d, x, y, z, m) => { const o = new T3.Mesh(BLOCK, m); o.scale.set(w, h, d); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; b.add(o); };
+  part(0.22, 2.9, 0.22, -1.62, 1.45, 0, wood); part(0.22, 2.9, 0.22, 1.62, 1.45, 0, wood);
+  part(3.6, 2.15, 0.16, 0, 2.05, 0, plank);
+  part(3.5, 0.12, 0.3, 0, 0.92, 0.08, wood);
+  const face = new T3.Mesh(new T3.PlaneGeometry(3.3, 1.93), new T3.MeshStandardMaterial({ map: boardTex, roughness: 1, metalness: 0 }));
+  face.position.set(0, 2.05, 0.085); face.receiveShadow = true; b.add(face);
+  b.position.set(-3.5, 0, -3.3); b.rotation.y = 0.15;
+  scene.add(b);
+}
+
+/* ---------- Ezra ---------- */
+function makeEzra() {
+  const C = { jeans: '#4b5a6e', shirt: '#2e3336', skin: '#d09676', hair: '#1e1b19', fade: '#463830', shoe: '#e7e2d8' };
+  const mats = {}; const M = (c) => mats[c] || (mats[c] = matte({ color: c, roughness: 0.85 }));
+  const box = (parent, w, h, d, x, y, z, c) => { const m = new T3.Mesh(BLOCK, M(c)); m.scale.set(w, h, d); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const root = new T3.Group(), body = new T3.Group(); root.add(body);
+  for (const s of [-1, 1]) { box(body, 0.22, 0.76, 0.24, s * 0.13, 0.5, 0, C.jeans); box(body, 0.25, 0.14, 0.34, s * 0.13, 0.07, 0.04, C.shoe); }
+  box(body, 0.5, 0.24, 0.27, 0, 0.96, 0, C.jeans);
+  box(body, 0.53, 0.56, 0.29, 0, 1.33, 0, C.shirt);
+  box(body, 0.2, 0.08, 0.2, 0, 1.62, 0, C.skin);
+  const arms = [];
+  for (const s of [-1, 1]) {
+    const a = new T3.Group(); a.position.set(s * 0.355, 1.56, 0); body.add(a);
+    box(a, 0.17, 0.25, 0.21, 0, -0.1, 0, C.shirt); box(a, 0.13, 0.46, 0.15, 0, -0.42, 0, C.skin);
+    arms.push(a);
+  }
+  const head = new T3.Group(); head.position.set(0, 1.64, 0); head.rotation.order = 'YXZ'; body.add(head);
+  box(head, 0.5, 0.46, 0.46, 0, 0.23, 0, C.skin);
+  box(head, 0.54, 0.13, 0.5, 0, 0.445, -0.01, C.hair);
+  box(head, 0.54, 0.3, 0.07, 0, 0.3, -0.24, C.fade);
+  for (const s of [-1, 1]) {
+    box(head, 0.05, 0.19, 0.4, s * 0.262, 0.37, -0.04, C.fade);
+    box(head, 0.065, 0.085, 0.02, s * 0.11, 0.2, 0.236, C.hair);
+    box(head, 0.11, 0.03, 0.02, s * 0.11, 0.285, 0.236, C.hair);
+  }
+  root.position.set(3.1, 0, 1.3); root.rotation.y = -1.2;
+  scene.add(root);
+  return { root, body, head, arms, react: -1 };
+}
+const ez = makeEzra();
+
+/* ---------- objects: hand-made voxel models (the real feature would get these from an AI, in the same layered format) ---------- */
+const S = 0.33; // one object block, in world blocks: a 16-block object stands about 2.6 times Ezra's height
+function V() {
+  const m = new Map();
+  const api = {
+    set(x, y, z, k) { m.set(x + ',' + y + ',' + z, [x, y, z, k]); return api; },
+    get(x, y, z) { const v = m.get(x + ',' + y + ',' + z); return v && v[3]; },
+    box(x0, y0, z0, x1, y1, z1, k) { for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) api.set(x, y, z, k); return api; },
+    ell(cx, cy, cz, rx, ry, rz, k, ymin) {
+      for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let z = Math.floor(cz - rz); z <= Math.ceil(cz + rz); z++) {
+        if (ymin != null && y < ymin) continue;
+        if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / rz) ** 2 <= 1) api.set(x, y, z, k);
+      }
+      return api;
+    },
+    recolor(fn, k) { for (const v of m.values()) if (fn(v[0], v[1], v[2], v[3])) v[3] = k; return api; },
+    list() { return [...m.values()]; },
+  };
+  return api;
+}
+function disc(v, y, cx, cz, r, k, hollow) {
+  const inD = (x, z) => (x - cx) ** 2 + (z - cz) ** 2 <= r * r;
+  for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) for (let z = Math.floor(cz - r); z <= Math.ceil(cz + r); z++) {
+    if (!inD(x, z)) continue;
+    if (hollow && inD(x + 1, z) && inD(x - 1, z) && inD(x, z + 1) && inD(x, z - 1)) continue;
+    v.set(x, y, z, k);
+  }
+}
+
+const MODELS = {
+  dragon: {
+    title: 'A red dragon', yaw: -0.25, colours: ['red'], say: 'A dragon. On my island.',
+    make() {
+      // sits upright facing you: haunches, a cream-plated chest, wings fanned out behind, tail curled round the front
+      const v = V();
+      v.ell(7.5, 2.4, 6, 3.4, 2.6, 3.2, 'red', 0);
+      v.ell(7.5, 6.5, 6.6, 2.5, 3.4, 2.3, 'red');
+      v.recolor((x, y, z, k) => k === 'red' && z >= 8 && x >= 6 && x <= 9 && y >= 2, 'cream');
+      v.box(4, 0, 7, 5, 1, 9, 'red'); v.box(10, 0, 7, 11, 1, 9, 'red');
+      v.box(4, 0, 10, 5, 0, 10, 'cream'); v.box(10, 0, 10, 11, 0, 10, 'cream');
+      v.box(5, 0, 9, 5, 4, 9, 'red'); v.box(10, 0, 9, 10, 4, 9, 'red');
+      v.set(5, 0, 10, 'cream').set(10, 0, 10, 'cream');
+      [[10, 7], [10, 8], [11, 8]].forEach(([y, z]) => v.box(7, y, z, 8, y, z + 1, 'red'));
+      v.box(6, 11, 8, 9, 13, 10, 'red');
+      v.box(6, 11, 11, 9, 12, 12, 'red');
+      v.box(6, 11, 11, 9, 11, 12, 'cream');
+      v.set(6, 12, 12, 'wine').set(9, 12, 12, 'wine');
+      v.set(6, 13, 10, 'yellow').set(9, 13, 10, 'yellow');
+      v.set(6, 14, 8, 'cream').set(6, 15, 7, 'cream').set(9, 14, 8, 'cream').set(9, 15, 7, 'cream');
+      for (const y of [5, 7, 9]) v.box(7, y, 4, 8, y, 4, 'wine');
+      v.box(7, 12, 7, 8, 12, 7, 'wine');
+      const yb = [5, 6, 5, 7, 9];
+      for (const side of [-1, 1]) {
+        v.box(side < 0 ? 5 : 10, 8, 5, side < 0 ? 5 : 10, 9, 5, 'red');
+        for (let d = 1; d <= 5; d++) {
+          const x = side < 0 ? 5 - d : 10 + d, top = 8 + d;
+          v.set(x, top, 5, 'red');
+          for (let y = yb[d - 1]; y < top; y++) v.set(x, y, 5, 'wine');
+        }
+        v.set(side < 0 ? 0 : 15, 14, 5, 'cream');
+      }
+      [[4, 1, 3], [3, 1, 3], [2, 0, 4], [1, 0, 5], [1, 0, 6], [1, 0, 7], [1, 0, 8], [2, 0, 9], [2, 0, 10], [3, 0, 11]]
+        .forEach(([x, y, z]) => v.set(x, y, z, 'red'));
+      [[3, 1, 11], [4, 0, 11], [3, 0, 12]].forEach(([x, y, z]) => v.set(x, y, z, 'wine'));
+      return v;
+    },
+  },
+  bakso: {
+    title: 'A bakso cart', yaw: -0.12, colours: ['blue', 'teal', 'white'], say: 'Now I want bakso.', steam: [11, 12.6, 4],
+    make() {
+      const v = V();
+      for (const z of [0, 8]) for (let x = 1; x <= 7; x++) for (let y = 0; y <= 4; y++) {
+        const d = Math.hypot(x - 4, y - 2);
+        if (d <= 2.45 && d >= 1.5) v.set(x, y, z, 'iron');
+        else if (d < 1.5 && (x === 4 || y === 2)) v.set(x, y, z, 'steel');
+      }
+      v.box(12, 0, 1, 12, 2, 1, 'wood'); v.box(12, 0, 7, 12, 2, 7, 'wood');
+      for (let x = 1; x <= 13; x++) for (let y = 3; y <= 6; y++) for (let z = 1; z <= 7; z++) {
+        const e = (x === 1 || x === 13 ? 1 : 0) + (y === 3 || y === 6 ? 1 : 0) + (z === 1 || z === 7 ? 1 : 0);
+        if (e === 0) continue;
+        let k = e >= 2 ? 'wood' : 'teal';
+        if (y === 6 && e === 1) k = 'plank';
+        v.set(x, y, z, k);
+      }
+      for (let x = 2; x <= 8; x++) for (let y = 7; y <= 9; y++) for (let z = 2; z <= 6; z++) {
+        const e = (x === 2 || x === 8 ? 1 : 0) + (y === 7 || y === 9 ? 1 : 0) + (z === 2 || z === 6 ? 1 : 0);
+        if (e === 0) continue;
+        v.set(x, y, z, e >= 2 ? 'white' : (y === 7 ? 'white' : 'glass'));
+      }
+      v.box(3, 8, 3, 4, 8, 5, 'meat'); v.box(5, 8, 3, 6, 8, 5, 'noodle'); v.box(7, 8, 3, 7, 8, 5, 'leaf');
+      for (let y = 7; y <= 10; y++) disc(v, y, 11, 4, 2.3, 'steel', y < 10);
+      disc(v, 11, 11, 4, 1.5, 'steel'); v.set(11, 12, 4, 'iron');
+      v.box(14, 6, 1, 15, 6, 1, 'wood'); v.box(14, 6, 7, 15, 6, 7, 'wood'); v.box(15, 6, 2, 15, 6, 6, 'wood');
+      v.box(0, 7, 1, 0, 11, 1, 'wood'); v.box(0, 7, 7, 0, 11, 7, 'wood');
+      for (let x = 0; x <= 9; x++) for (let z = 0; z <= 8; z++) v.set(x, 12, z, (x + z) % 2 ? 'roof' : 'white');
+      return v;
+    },
+  },
+  cat: {
+    title: 'A cat', yaw: -0.4, colours: ['orange', 'ginger'], say: 'Hey there, little one.',
+    make() {
+      const v = V();
+      v.ell(5, 1.8, 4.5, 4.2, 3.2, 3.8, 'ginger', 0);
+      v.ell(5, 5.5, 6, 3.0, 3.6, 2.6, 'ginger', 0);
+      v.ell(5, 10, 6.5, 3.6, 3.0, 3.0, 'ginger');
+      v.box(3, 0, 7, 4, 4, 8, 'ginger'); v.box(6, 0, 7, 7, 4, 8, 'ginger');
+      v.box(3, 0, 7, 4, 1, 9, 'white'); v.box(6, 0, 7, 7, 1, 9, 'white');
+      v.recolor((x, y, z, k) => k === 'ginger' && z >= 8 && y >= 5 && y <= 7 && x >= 4 && x <= 6, 'white');
+      v.box(4, 8, 9, 6, 9, 10, 'white'); v.set(5, 9, 10, 'pink'); v.set(5, 8, 10, 'pink');
+      v.set(3, 10, 9, 'ink').set(7, 10, 9, 'ink').set(3, 11, 9, 'ink').set(7, 11, 9, 'ink');
+      for (const [s, x0] of [[1, 2], [-1, 8]]) {
+        v.box(Math.min(x0, x0 + 2 * s), 13, 6, Math.max(x0, x0 + 2 * s), 13, 7, 'ginger');
+        v.box(Math.min(x0, x0 + s), 14, 6, Math.max(x0, x0 + s), 14, 7, 'ginger');
+        v.box(x0, 15, 6, x0, 15, 7, 'ginger');
+        v.set(x0 + s, 13, 7, 'pink'); v.set(x0 + s, 14, 7, 'pink');
+      }
+      v.recolor((x, y, z, k) => k === 'ginger' && z <= 4 && y % 3 === 1, 'tabby');
+      v.recolor((x, y, z, k) => k === 'ginger' && y >= 8 && (x <= 2 || x >= 8) && y % 2 === 0, 'tabby');
+      v.recolor((x, y, z, k) => k === 'ginger' && y === 12 && (x === 4 || x === 6), 'tabby');
+      [[2, 1, 1], [1, 1, 1], [1, 0, 2], [0, 0, 3], [0, 0, 4], [0, 0, 5], [0, 0, 6], [0, 0, 7], [0, 1, 8], [1, 1, 9], [1, 2, 9]]
+        .forEach(([x, y, z], i, a) => v.set(x, y, z, i >= a.length - 3 ? 'tabby' : 'ginger'));
+      return v;
+    },
+  },
+  rocket: {
+    title: 'A small rocket', yaw: -0.55, colours: ['white', 'red'], say: 'Three, two, one…',
+    make() {
+      const v = V(), c = 5;
+      disc(v, 0, c, c, 1.6, 'iron'); disc(v, 1, c, c, 2.3, 'steel');
+      for (let y = 2; y <= 10; y++) disc(v, y, c, c, 3.2, y === 4 ? 'red' : y === 10 ? 'steel' : 'white', true);
+      disc(v, 11, c, c, 2.6, 'red'); disc(v, 12, c, c, 2.2, 'red'); disc(v, 13, c, c, 1.5, 'red'); disc(v, 14, c, c, 1, 'red');
+      v.set(c, 15, c, 'red');
+      v.box(4, 7, 8, 6, 9, 8, 'pane');
+      v.box(4, 6, 8, 6, 6, 8, 'iron'); v.box(4, 10, 8, 6, 10, 8, 'iron');
+      v.box(3, 7, 7, 3, 9, 7, 'iron'); v.box(7, 7, 7, 7, 9, 7, 'iron');
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        [[3, 1], [4, 5], [5, 3]].forEach(([dist, top]) => { for (let y = 0; y <= top; y++) v.set(c + dx * dist, y, c + dz * dist, 'red'); });
+      }
+      return v;
+    },
+  },
+};
+const ORDER = ['dragon', 'bakso', 'cat', 'rocket'];
+const KEYWORDS = {
+  dragon: /dragon|naga|wyvern|drake/,
+  bakso: /bakso|meatball|gerobak|cart|noodle|street ?food|soup/,
+  cat: /\bcats?\b|kitten|kitty|kucing|meow|neko/,
+  rocket: /rocket|roket|space ?ship|spacecraft|shuttle/,
+};
+const COLOUR_WORDS = ['red', 'blue', 'green', 'yellow', 'purple', 'pink', 'black', 'white', 'orange', 'grey', 'gray', 'gold', 'silver', 'brown', 'teal', 'ginger'];
+
+function prepare(key) {
+  const M = MODELS[key];
+  if (M.vox) return M;
+  const list = M.make().list();
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (const [x, y, z] of list) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  M.vox = {
+    cells: list.map(([x, y, z, k]) => ({ x: (x - cx) * S, y: (y - y0 + 0.5) * S, z: (z - cz) * S, layer: y - y0, hex: shade(k, x, y, z), glass: k === 'glass' })),
+    layers: y1 - y0 + 1, size: [x1 - x0 + 1, y1 - y0 + 1, z1 - z0 + 1],
+    steam: M.steam ? new T3.Vector3((M.steam[0] - cx) * S, (M.steam[1] - y0 + 0.5) * S, (M.steam[2] - cz) * S) : null,
+  };
+  return M;
+}
+
+const MAXV = 900, MAXG = 200;
+const objMat = matte({ roughness: 0.9 });
+const glassMat = matte({ roughness: 0.35, transparent: true, opacity: 0.42, depthWrite: false });
+const obj = new T3.Group(); obj.position.set(0, PED_TOP, 0); scene.add(obj);
+function dynMesh(mat, n, shadow) {
+  const m = new T3.InstancedMesh(BLOCK, mat, n);
+  m.instanceMatrix.setUsage(T3.DynamicDrawUsage);
+  for (let i = 0; i < n; i++) { m.setMatrixAt(i, ZERO); m.setColorAt(i, col('#ffffff')); }
+  m.instanceColor.setUsage(T3.DynamicDrawUsage);
+  m.castShadow = shadow; m.receiveShadow = true; m.frustumCulled = false; m.count = 0;
+  return m;
+}
+const objMesh = dynMesh(objMat, MAXV, true), glassMesh = dynMesh(glassMat, MAXG, false);
+glassMesh.renderOrder = 2;
+obj.add(objMesh, glassMesh);
+
+// idle: a few loose blocks hover over the empty plate, waiting
+const hover = dynMesh(matte(), 6, true); hover.count = 6; scene.add(hover);
+const HOVER_TONES = ['#a9493b', '#d6ad4a', '#5b8790', '#e2d5b5', '#cf8f58', '#a6aaad'];
+HOVER_TONES.forEach((h, i) => hover.setColorAt(i, col(h)));
+let hoverK = 1;
+
+// effects: dust when a build lands, steam over the bakso pot
+const dust = dynMesh(matte({ color: '#e9e4d8' }), 18, false); scene.add(dust);
+const steam = dynMesh(matte({ color: '#f4f3ef', transparent: true, opacity: 0.85 }), 6, false); scene.add(steam);
+let dustT = -1; const dustSeeds = Array.from({ length: 18 }, (_, i) => ({ a: (i / 18) * TAU + rand() * 0.3, sp: 1.1 + rand() * 1.2, up: 0.7 + rand() * 0.8, s: 0.16 + rand() * 0.12 }));
+
+/* ---------- sound (Web Audio, asleep until the first gesture) ---------- */
+let ac = null, master = null, lastPop = 0;
+let soundOn = store.get('p23-sound', true);
+const sndBtn = $('#snd');
+function syncSound() { sndBtn.setAttribute('aria-pressed', String(soundOn)); sndBtn.setAttribute('aria-label', soundOn ? 'Sound is on' : 'Sound is off'); if (master) master.gain.value = soundOn ? 0.55 : 0; }
+function wake() {
+  try {
+    if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); master = ac.createGain(); master.connect(ac.destination); syncSound(); }
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+  } catch (e) { ac = null; }
+}
+['pointerdown', 'keydown'].forEach((t) => window.addEventListener(t, wake, { capture: true }));
+sndBtn.addEventListener('click', () => { soundOn = !soundOn; store.set('p23-sound', soundOn); syncSound(); });
+syncSound();
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+function pop(frac) {
+  if (!ac || !soundOn || ac.state !== 'running') return;
+  const now = ac.currentTime; if (now - lastPop < 0.032) return; lastPop = now;
+  const f = 330 * 2 ** (SCALE[Math.round(clamp(frac, 0, 1) * (SCALE.length - 1))] / 12) * (1 + (rand() - 0.5) * 0.03);
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(f * 1.9, now); o.frequency.exponentialRampToValueAtTime(f, now + 0.03);
+  g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.2, now + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+  o.connect(g); g.connect(master); o.start(now); o.stop(now + 0.12);
+}
+function chime() {
+  if (!ac || !soundOn || ac.state !== 'running') return;
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+    const t = ac.currentTime + i * 0.075, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.11, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.75);
+  });
+}
+function whoosh() {
+  if (!ac || !soundOn || ac.state !== 'running') return;
+  const t = ac.currentTime, len = 0.7, buf = ac.createBuffer(1, Math.floor(ac.sampleRate * len), ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (rand() * 2 - 1) * (1 - i / d.length);
+  const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; bp.type = 'bandpass'; bp.Q.value = 1.4;
+  bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(2200, t + 0.5);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  s.connect(bp); bp.connect(g); g.connect(master); s.start(t);
+}
+
+/* ---------- UI ---------- */
+const panel = $('#panel'), q = $('#q'), goBtn = $('#go'), note = $('#note'), count = $('#count'), again = $('#again'), say = $('#say');
+const chips = [...document.querySelectorAll('.chip')];
+const topBar = $('.top');
+let tempo = store.get('p23-tempo', 4);
+const segBtns = [...document.querySelectorAll('.seg button')];
+function syncTempo() { segBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.t) === tempo))); }
+segBtns.forEach((b) => b.addEventListener('click', () => { tempo = Number(b.dataset.t); store.set('p23-tempo', tempo); syncTempo(); }));
+if (![2.5, 4, 6].includes(tempo)) tempo = 4;
+syncTempo();
+
+let state = 'idle', cur = null, sayUntil = 0;
+function setBusy(b) { goBtn.disabled = b; chips.forEach((c) => { c.disabled = b; }); }
+function setNote(html) { note.innerHTML = html; }
+const esc = (s) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+
+function match(text) {
+  const t = text.toLowerCase();
+  for (const k of ORDER) if (KEYWORDS[k].test(t)) return k;
+  return null;
+}
+function ask(raw) {
+  if (state === 'building' || state === 'clearing') return;
+  const text = (raw || '').trim().replace(/\s+/g, ' ');
+  if (!text) { setNote('Type something first, or pick one of the suggestions.'); q.focus(); return; }
+  const key = match(text);
+  let k = key;
+  if (!k) { let h = 0; for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) | 0; k = ORDER[Math.abs(h) % ORDER.length]; }
+  const words = text.toLowerCase().split(/[^a-z]+/);
+  const off = key && words.find((w) => COLOUR_WORDS.includes(w) && !MODELS[key].colours.includes(w));
+  drawBoard(text);
+  const go = () => build(k, text, !key, off);
+  if (cur) clear(go); else go();
+}
+panel.addEventListener('submit', (e) => { e.preventDefault(); ask(q.value); });
+chips.forEach((c) => c.addEventListener('click', () => { q.value = c.dataset.q; ask(c.dataset.q); }));
+again.addEventListener('click', () => {
+  if (state !== 'done') return;
+  clear(() => { drawBoard(''); setNote('Type anything, or pick one to start.'); q.value = ''; q.focus({ preventScroll: true }); });
+});
+
+/* ---------- building ---------- */
+function build(key, text, fallback, offColour) {
+  const M = prepare(key);
+  const T = tempo, D = clamp(0.45 + 0.045 * T, 0.5, 0.75), L = 0.26, W = Math.max(0.4, T - D - L);
+  obj.rotation.y = M.yaw; obj.scale.set(1, 1, 1);
+  const cells = M.vox.cells.map((c) => Object.assign({}, c));
+  const ord = cells.map((c) => {
+    const a = Math.atan2(c.z, c.x);
+    const k = (((a - c.layer * 2.4) % TAU) + TAU) % TAU + rand() * 0.5;
+    return { c, key: c.layer * 100 + k };
+  }).sort((a, b) => a.key - b.key).map((o) => o.c);
+  const N = ord.length;
+  let oi = 0, gi = 0;
+  ord.forEach((c, i) => {
+    const u = N > 1 ? i / (N - 1) : 0;
+    c.t0 = W * (u + 0.5 * Math.sin(TAU * u) / TAU); // slower at the first and last blocks, fastest in the middle
+    c.mesh = c.glass ? glassMesh : objMesh; c.idx = c.glass ? gi++ : oi++;
+    const R = Math.hypot(c.x, c.z);
+    const a = (R > 0.15 ? Math.atan2(c.z, c.x) : rand() * TAU) + (rand() - 0.5) * 1.0;
+    const out = 3.5 + rand() * 3, up = 3.5 + rand() * 3;
+    c.sx = c.x + Math.cos(a) * out; c.sy = c.y + up; c.sz = c.z + Math.sin(a) * out;
+    c.kx = c.x + (c.sx - c.x) * 0.22; c.ky = c.y + 1.4 + rand() * 1.2 + up * 0.25; c.kz = c.z + (c.sz - c.z) * 0.22;
+    c.q0 = new T3.Quaternion().setFromEuler(new T3.Euler((rand() - 0.5) * 5, (rand() - 0.5) * 5, (rand() - 0.5) * 5));
+    c.col = col(c.hex); c.st = 0;
+    c.mesh.setMatrixAt(c.idx, ZERO); c.mesh.setColorAt(c.idx, c.col);
+  });
+  objMesh.count = oi; glassMesh.count = gi;
+  [objMesh, glassMesh].forEach((m) => { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
+  cur = { key, M, cells: ord, N, T, D, L, start: performance.now(), landed: 0, settled: 0, fallback, offColour, text, topY: 0, fade: reduced };
+  state = 'building'; setBusy(true); again.hidden = true; say.hidden = true; sayUntil = 0;
+  setNote('Building <b>' + esc(text) + '</b>…');
+  count.textContent = '0 / ' + N;
+  if (cur.fade) {
+    ord.forEach((c) => { M4.makeScale(S, S, S).setPosition(c.x, c.y, c.z); c.mesh.setMatrixAt(c.idx, M4); c.st = 3; });
+    cur.landed = cur.settled = N;
+    objMesh.instanceMatrix.needsUpdate = glassMesh.instanceMatrix.needsUpdate = true;
+    setOpacity(0);
+  }
+}
+function setOpacity(a) {
+  const tr = a < 1;
+  if (objMat.transparent !== tr) { objMat.transparent = tr; objMat.needsUpdate = true; }
+  objMat.opacity = a; glassMat.opacity = 0.42 * a;
+}
+function stepBuild(now) {
+  const b = cur, t = (now - b.start) / 1000;
+  if (b.fade) {
+    const a = clamp(t / 0.35, 0, 1); setOpacity(a);
+    count.textContent = b.N + ' / ' + b.N;
+    if (a >= 1) finish(now);
+    return;
+  }
+  let dirtyC = false;
+  for (const c of b.cells) {
+    if (c.st === 3) continue;
+    const lt = t - c.t0;
+    if (lt < 0) continue;
+    if (lt < b.D) {
+      const p = lt / b.D, u = 0.35 * p + 0.65 * p * p, iu = 1 - u;
+      P.set(iu * iu * c.sx + 2 * iu * u * c.kx + u * u * c.x, iu * iu * c.sy + 2 * iu * u * c.ky + u * u * c.y, iu * iu * c.sz + 2 * iu * u * c.kz + u * u * c.z);
+      Q.slerpQuaternions(c.q0, QI, 1 - (1 - p) ** 3);
+      const sc = S * (p < 0.25 ? 0.25 + 3 * p : 1); SC.set(sc, sc, sc);
+      c.st = 1;
+    } else if (lt < b.D + b.L) {
+      if (c.st < 2) { c.st = 2; b.landed++; pop(c.layer / b.M.vox.layers); }
+      const l = lt - b.D, w = Math.sin(l * 34) * Math.exp(-l * 16);
+      P.set(c.x, c.y - 0.22 * S * w, c.z); Q.identity(); SC.set(S * (1 + 0.24 * w), S * (1 - 0.24 * w), S * (1 + 0.24 * w));
+      TMP.copy(c.col).lerp(FLASH, Math.max(0, 1 - l / 0.16) * 0.35); c.mesh.setColorAt(c.idx, TMP); dirtyC = true;
+    } else {
+      if (c.st < 2) { b.landed++; pop(c.layer / b.M.vox.layers); }
+      P.set(c.x, c.y, c.z); Q.identity(); SC.set(S, S, S);
+      c.mesh.setColorAt(c.idx, c.col); dirtyC = true; c.st = 3; b.settled++;
+    }
+    if (c.st >= 2) b.topY = Math.max(b.topY, c.y);
+    M4.compose(P, Q, SC); c.mesh.setMatrixAt(c.idx, M4);
+  }
+  objMesh.instanceMatrix.needsUpdate = glassMesh.instanceMatrix.needsUpdate = true;
+  if (dirtyC) objMesh.instanceColor.needsUpdate = glassMesh.instanceColor.needsUpdate = true;
+  count.textContent = b.landed + ' / ' + b.N;
+  if (b.settled >= b.N) finish(now);
+}
+function finish(now) {
+  const b = cur; state = 'done'; b.doneAt = now; setBusy(false); setOpacity(1);
+  const secs = ((now - b.start) / 1000).toFixed(1);
+  count.textContent = '';
+  if (b.fallback) setNote('<b>Preview only:</b> the real version would build what you typed. Here is ' + b.M.title.toLowerCase() + ' instead.');
+  else if (b.offColour) setNote(b.M.title + ', ' + b.N + ' blocks. <b>Preview only:</b> the real version would follow your colours too.');
+  else setNote(b.M.title + ', ' + b.N + ' blocks, built in ' + secs + ' s.');
+  again.hidden = false;
+  chime();
+  say.textContent = b.fallback ? 'My best guess, for now.' : b.M.say;
+  say.hidden = false; sayUntil = now + 3800;
+  if (!reduced) { dustT = now; ez.react = now; }
+}
+
+/* ---------- clearing: the blocks lift off and scatter back into the air ---------- */
+function clear(then) {
+  const b = cur; if (!b) { then && then(); return; }
+  state = 'clearing'; setBusy(true); again.hidden = true; say.hidden = true; count.textContent = '';
+  setNote('Clearing the pedestal…');
+  whoosh();
+  b.clearStart = performance.now(); b.then = then; b.fadeOut = reduced;
+  const maxL = b.M.vox.layers;
+  for (const c of b.cells) {
+    const a = Math.atan2(c.z, c.x) + (rand() - 0.5) * 0.9, sp = 1 + rand() * 2.2;
+    c.vx = Math.cos(a) * sp; c.vz = Math.sin(a) * sp; c.vy = 2.2 + rand() * 3;
+    c.dl = (1 - c.layer / maxL) * 0.35 + rand() * 0.12;
+    c.ax = new T3.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize(); c.sp = (rand() - 0.5) * 14;
+  }
+}
+function stepClear(now) {
+  const b = cur, t = (now - b.clearStart) / 1000;
+  let end;
+  if (b.fadeOut) { setOpacity(clamp(1 - t / 0.25, 0, 1)); end = t >= 0.25; }
+  else {
+    for (const c of b.cells) {
+      const lt = t - c.dl; if (lt <= 0) continue;
+      P.set(c.x + c.vx * lt, c.y + c.vy * lt - 3 * lt * lt, c.z + c.vz * lt);
+      const sc = S * Math.max(0, 1 - Math.max(0, lt - 0.12) / 0.5); SC.set(sc, sc, sc);
+      Q.setFromAxisAngle(c.ax, c.sp * lt);
+      M4.compose(P, Q, SC); c.mesh.setMatrixAt(c.idx, M4);
+    }
+    objMesh.instanceMatrix.needsUpdate = glassMesh.instanceMatrix.needsUpdate = true;
+    end = t > 1.1;
+  }
+  if (end) {
+    objMesh.count = glassMesh.count = 0; setOpacity(1);
+    const then = b.then; cur = null; state = 'idle'; setBusy(false);
+    if (then) then();
+  }
+}
+
+/* ---------- camera: drag to orbit, wheel or pinch to zoom ---------- */
+const view = { yaw: YAW0, pitch: PITCH0, dist: 30, zoom: 1, v: 0, tgt: new T3.Vector3(0, 1.6, 0) };
+const ptrs = new Map(); let pinch0 = 0, zoom0 = 1, lastMove = 0;
+stage.addEventListener('pointerdown', (e) => {
+  stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); stage.classList.add('drag'); view.v = 0;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = view.zoom; }
+});
+stage.addEventListener('pointermove', (e) => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1) {
+    view.yaw -= dx * 0.0065; view.pitch = clamp(view.pitch + dy * 0.0045, 0.06, 1.05);
+    const dt = Math.max(8, e.timeStamp - lastMove); lastMove = e.timeStamp;
+    view.v = view.v * 0.5 + (-dx * 0.0065 / dt) * 1000 * 0.5;
+  } else if (ptrs.size === 2 && pinch0 > 0) {
+    const [a, b] = [...ptrs.values()]; view.zoom = clamp(zoom0 * pinch0 / Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), 0.6, 1.5);
+  }
+});
+const release = (e) => { ptrs.delete(e.pointerId); if (!ptrs.size) stage.classList.remove('drag'); if (performance.now() - lastMove > 80) view.v = 0; };
+stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release);
+stage.addEventListener('wheel', (e) => { e.preventDefault(); view.zoom = clamp(view.zoom * Math.exp(e.deltaY * 0.001), 0.6, 1.5); }, { passive: false });
+stage.addEventListener('keydown', (e) => {
+  const k = e.key;
+  if (k === 'ArrowLeft') view.yaw += 0.15; else if (k === 'ArrowRight') view.yaw -= 0.15;
+  else if (k === 'ArrowUp') view.pitch = clamp(view.pitch + 0.08, 0.06, 1.05); else if (k === 'ArrowDown') view.pitch = clamp(view.pitch - 0.08, 0.06, 1.05);
+  else if (k === '+' || k === '=') view.zoom = clamp(view.zoom * 0.9, 0.6, 1.5); else if (k === '-') view.zoom = clamp(view.zoom * 1.1, 0.6, 1.5);
+  else return;
+  e.preventDefault();
+});
+
+// frame the island inside the part of the screen the panel and the top bar leave free: find the distance at which the
+// island rim, the tallest object, the tree and the board fit that region, then centre them in it
+const FIT_PTS = [];
+for (const [x, yb, z] of COLUMNS) for (const dx of [-0.5, 0.5]) for (const dz of [-0.5, 0.5]) FIT_PTS.push(new T3.Vector3(x + dx, 0, z + dz), new T3.Vector3(x + dx, yb, z + dz));
+FIT_PTS.push(new T3.Vector3(0, PED_TOP + 16 * S + 0.2, 0), new T3.Vector3(5, 6, -2), new T3.Vector3(-3.5, 3.2, -3.3), new T3.Vector3(3.1, 2.4, 1.3));
+const fv = new T3.Vector3();
+function placeCamera(dist) {
+  const cp = Math.cos(view.pitch);
+  camera.position.set(view.tgt.x + Math.sin(view.yaw) * cp * dist, view.tgt.y + Math.sin(view.pitch) * dist, view.tgt.z + Math.cos(view.yaw) * cp * dist);
+  camera.lookAt(view.tgt); camera.updateMatrixWorld();
+}
+function fitBox(dist, w, h) {
+  placeCamera(dist);
+  const b = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+  for (const p of FIT_PTS) {
+    fv.copy(p).project(camera);
+    const x = (fv.x + 1) / 2 * w, y = (1 - fv.y) / 2 * h;
+    b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y);
+  }
+  return b;
+}
+function layout() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h; camera.clearViewOffset(); camera.updateProjectionMatrix();
+  const pr = panel.getBoundingClientRect();
+  let topH = 0; for (const el of topBar.children) topH = Math.max(topH, el.getBoundingClientRect().bottom);
+  const side = pr.right < w * 0.5;
+  const x0 = side ? pr.right + 8 : 0, x1 = w, y0 = topH + 4, y1 = side ? h - 12 : pr.top - 4;
+  const aw = Math.max(160, x1 - x0), ah = Math.max(140, y1 - y0);
+  let lo = 6, hi = 240;
+  for (let i = 0; i < 28; i++) {
+    const mid = (lo + hi) / 2, b = fitBox(mid, w, h);
+    if (b.x1 - b.x0 <= aw * 0.94 && b.y1 - b.y0 <= ah * 0.94) hi = mid; else lo = mid;
+  }
+  view.dist = hi;
+  const b = fitBox(hi, w, h);
+  camera.setViewOffset(w, h, (b.x0 + b.x1) / 2 - (x0 + x1) / 2, (b.y0 + b.y1) / 2 - (y0 + y1) / 2, w, h);
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', layout);
+if (window.ResizeObserver) { const ro = new ResizeObserver(layout); ro.observe(panel); ro.observe(topBar); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+layout();
+
+/* ---------- per frame ---------- */
+const headW = new T3.Vector3(), look = new T3.Vector3(), steamW = new T3.Vector3();
+function lookToward(target, dt) {
+  const p = ez.root.position, dx = target.x - p.x, dz = target.z - p.z, dy = target.y - (p.y + 1.85);
+  let yaw = Math.atan2(dx, dz) - ez.root.rotation.y; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+  yaw = clamp(yaw, -1.1, 1.1);
+  const pitch = clamp(-Math.atan2(dy, Math.hypot(dx, dz)), -0.6, 0.45);
+  const k = reduced ? 1 : 1 - Math.exp(-dt * 6);
+  ez.head.rotation.y += (yaw - ez.head.rotation.y) * k; ez.head.rotation.x += (pitch - ez.head.rotation.x) * k;
+}
+let last = performance.now(), started = false;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
+  // camera
+  if (!ptrs.size && !reduced && Math.abs(view.v) > 0.001) { view.yaw += view.v * dt; view.v *= Math.exp(-dt * 3.5); }
+  const d = view.dist * view.zoom, cp = Math.cos(view.pitch);
+  camera.position.set(view.tgt.x + Math.sin(view.yaw) * cp * d, view.tgt.y + Math.sin(view.pitch) * d, view.tgt.z + Math.cos(view.yaw) * cp * d);
+  camera.lookAt(view.tgt);
+  scene.fog.near = d + 12; scene.fog.far = d + 130;
+  if (!reduced) clouds.position.x = Math.sin(t * 0.03) * 6;
+  // build / clear
+  if (state === 'building') stepBuild(now);
+  else if (state === 'clearing') stepClear(now);
+  // the finished object settles once, like it sat down
+  if (state === 'done' && cur && cur.doneAt && !reduced) {
+    const p = (now - cur.doneAt) / 450;
+    obj.scale.y = p < 1 ? 1 - 0.035 * Math.sin(p * Math.PI * 2) * (1 - p) : 1;
+    obj.scale.x = obj.scale.z = p < 1 ? 1 + 0.018 * Math.sin(p * Math.PI * 2) * (1 - p) : 1;
+  }
+  // hovering blocks over the empty plate
+  hoverK = reduced ? (state === 'idle' ? 1 : 0) : hoverK + ((state === 'idle' ? 1 : 0) - hoverK) * (1 - Math.exp(-dt * (state === 'idle' ? 3 : 10)));
+  for (let i = 0; i < 6; i++) {
+    const tt = reduced ? 0 : t;
+    const a = (i / 6) * TAU + tt * 0.35;
+    P.set(Math.cos(a) * 1.25, PED_TOP + 1.1 + Math.sin(tt * 1.6 + i * 1.3) * 0.16 + (1 - hoverK) * 1.5, Math.sin(a) * 1.25);
+    Q.setFromEuler(new T3.Euler(tt * 0.6 + i, tt * 0.8 + i * 2, 0));
+    const s = S * hoverK; SC.set(s, s, s); M4.compose(P, Q, SC); hover.setMatrixAt(i, M4);
+  }
+  hover.instanceMatrix.needsUpdate = true;
+  // dust
+  if (dustT > 0) {
+    const p = (now - dustT) / 700;
+    dust.count = p < 1 ? 18 : 0;
+    if (p < 1) {
+      dustSeeds.forEach((s, i) => {
+        const r = 2.25 + s.sp * p; P.set(Math.cos(s.a) * r, PED_TOP + 0.08 + s.up * p * (1 - p) * 1.4, Math.sin(s.a) * r);
+        const sc = s.s * (1 - p); SC.set(sc, sc, sc); Q.identity(); M4.compose(P, Q, SC); dust.setMatrixAt(i, M4);
+      });
+      dust.instanceMatrix.needsUpdate = true;
+    } else dustT = -1;
+  }
+  // steam over the bakso pot
+  const steamy = state === 'done' && cur && cur.M.vox.steam && !reduced;
+  steam.count = steamy ? 6 : 0;
+  if (steamy) {
+    steamW.copy(cur.M.vox.steam).applyAxisAngle(new T3.Vector3(0, 1, 0), obj.rotation.y).add(obj.position);
+    for (let i = 0; i < 6; i++) {
+      const p = ((t * 0.45 + i / 6) % 1);
+      P.set(steamW.x + Math.sin(t * 1.3 + i) * 0.12, steamW.y + p * 1.3, steamW.z + Math.cos(t + i * 2) * 0.1);
+      const sc = 0.2 * Math.sin(p * Math.PI); SC.set(sc, sc, sc); Q.identity(); M4.compose(P, Q, SC); steam.setMatrixAt(i, M4);
+    }
+    steam.instanceMatrix.needsUpdate = true;
+  }
+  // Ezra: watches the build rise, cheers when it lands, otherwise glances at you
+  if (state === 'building' && cur) look.set(0, PED_TOP + cur.topY + 0.4, 0);
+  else if (state === 'done' && cur && now - cur.doneAt < 2600) look.set(0, PED_TOP + cur.M.vox.size[1] * S * 0.6, 0);
+  else look.copy(camera.position);
+  lookToward(look, dt);
+  if (!reduced) ez.body.scale.y = 1 + 0.012 * Math.sin(t * 2.2);
+  if (ez.react > 0) {
+    const p = (now - ez.react) / 1000;
+    ez.root.position.y = p < 0.42 ? 0.34 * Math.sin((p / 0.42) * Math.PI) : 0;
+    const env = p < 1.1 ? Math.sin((p / 1.1) * Math.PI) : 0;
+    ez.arms.forEach((a, i) => { a.rotation.x = -2.5 * env; a.rotation.z = (i ? 1 : -1) * 0.25 * env; });
+    if (p > 1.1) { ez.react = -1; ez.root.position.y = 0; }
+  }
+  renderer.render(scene, camera);
+  // speech bubble
+  if (!say.hidden) {
+    if (now > sayUntil) say.hidden = true;
+    else {
+      ez.root.localToWorld(headW.set(0, 2.45, 0)); headW.project(camera);
+      const half = say.offsetWidth / 2 + 8;
+      say.style.left = clamp((headW.x + 1) / 2 * window.innerWidth, half, window.innerWidth - half).toFixed(1) + 'px';
+      say.style.top = ((1 - headW.y) / 2 * window.innerHeight).toFixed(1) + 'px';
+    }
+  }
+  if (!started) { started = true; boot.remove(); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// a handle for checking the preview in a headless browser
+window.preview23 = { ask, state: () => state, models: () => ORDER.map((k) => ({ key: k, blocks: prepare(k).vox.cells.length, size: prepare(k).vox.size })), view };
+})();
+</script>
+</body>
+</html>
