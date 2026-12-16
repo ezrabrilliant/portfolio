@@ -43,7 +43,13 @@ Bank ide lengkap (56 ide bernomor) ada di `docs/ideas.md`; nomor di dokumen ini 
 - **Tiap fitur dirancang dan dibangun sendiri-sendiri**, tidak sekaligus.
 - **Urutan membangun** (nanti, setelah contoh disetujui): 15 dan 14, lalu 13, lalu 23, lalu 1 + 19, terakhir 34. Nomor 21
   kecil dan bisa diselipkan kapan saja.
-- **Semua tulisan di situs berbahasa Inggris.** Penjelasan ke Ezra berbahasa Indonesia.
+- **Semua tulisan di situs berbahasa Inggris.** Penjelasan ke Ezra berbahasa Inggris (diminta Ezra 16 Des).
+- **Nomor 23, cara kerja AI-nya (diputuskan Ezra 16 Des setelah melihat hasil uji di bagian 9):**
+  - AI membangun langsung saat diminta, memakai `gemini-3.5-flash-lite` dengan thinking menyala dan format "resep".
+  - Hasil pertama muncul setelah satu panggilan (sekitar 8 detik).
+  - Ada tombol **"Improve it"**: AI melihat gambar hasilnya sendiri lalu memperbaikinya. Hanya berjalan saat ditekan
+    pengunjung, jadi biaya dan waktu tambahannya hanya muncul saat diminta.
+  - Anggaran sekitar $10 per tahun, mulai dari free tier, dengan batas keras.
 
 Usulan saya yang belum dikonfirmasi Ezra (boleh ia tolak): setiap fitur bersifat pilihan, jadi dunia tetap utuh tanpa
 memberi izin kamera, mikrofon atau sensor; gambar kamera tidak pernah dikirim keluar perangkat; setiap fitur punya
