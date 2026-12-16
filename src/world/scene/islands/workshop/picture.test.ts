@@ -6,9 +6,9 @@ import { voxelise, type Cell } from "./recipe";
 type Pt = [number, number];
 type Op =
   | { op: "moveTo" | "lineTo"; x: number; y: number }
-  | { op: "fill"; style: string | CanvasGradient }
-  | { op: "stroke"; style: string; width: number }
-  | { op: "fillRect"; x: number; y: number; w: number; h: number; style: string | CanvasGradient }
+  | { op: "fill"; style: string | CanvasGradient | CanvasPattern }
+  | { op: "stroke"; style: string | CanvasGradient | CanvasPattern; width: number }
+  | { op: "fillRect"; x: number; y: number; w: number; h: number; style: string | CanvasGradient | CanvasPattern }
   | { op: "fillText"; text: string; x: number; y: number; font: string; align: string };
 
 /** A canvas that only writes down what it was asked to draw (Vitest runs in node: there is no canvas). */
@@ -43,6 +43,14 @@ function recorder() {
 
 const cell = (x: number, y: number, z: number, c = "#808080"): Cell => ({ x, y, z, c });
 const view0 = { view: 0, ox: 100, base: 200, tile: 8, rise: 8.5 } as const;
+
+describe("PaintCtx", () => {
+  it("is satisfied by a real canvas context, so the painter can draw on one", () => {
+    // the real check is the compiler's (npm run build): a context that did not fit would not compile
+    const asPaintCtx = (real: CanvasRenderingContext2D): PaintCtx => real;
+    expect(asPaintCtx).toBeTypeOf("function");
+  });
+});
 
 describe("paintModel", () => {
   it("draws the top, front and right of a lone cell", () => {

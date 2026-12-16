@@ -6,8 +6,8 @@ import { GRID, type Cell } from "./recipe";
 
 /** The slice of CanvasRenderingContext2D the painter uses, so tests can pass a recorder. */
 export interface PaintCtx {
-  fillStyle: string | CanvasGradient;
-  strokeStyle: string;
+  fillStyle: string | CanvasGradient | CanvasPattern;
+  strokeStyle: string | CanvasGradient | CanvasPattern;
   lineWidth: number;
   font: string;
   textAlign: CanvasTextAlign;
