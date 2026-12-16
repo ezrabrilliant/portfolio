@@ -207,18 +207,42 @@ describe("build proxy: answers, in order", () => {
       const b = setup({ fetchImpl: once });
       expect((await build(b.proxy)).status, String(status)).toBe(502);
       expect(once).toHaveBeenCalledTimes(1);
+      expect(b.ledger.calls.settle, String(status)).toEqual([["ticket-1", { usd: 0, counted: false }]]);
     }
   });
 
-  it("5. answers 502 after one fetch when Google does not answer in time", async () => {
+  it("5. gives both attempts one deadline, not one each", async () => {
+    const fetchImpl = fetchOf(() => reply({}, 503), () => reply(gemini()));
+    const { proxy } = setup({ fetchImpl });
+    await build(proxy);
+    const [first, second] = fetchImpl.mock.calls.map(([, init]) => init.signal);
+    expect(first).toBeInstanceOf(AbortSignal);
+    expect(second).toBe(first);
+  });
+
+  // Google may still bill a call we gave up on, so its cost is unknown (null, not 0) and the ledger keeps its reservation.
+  const UNKNOWN = ["ticket-1", { usd: null, counted: false }];
+
+  it("5. answers 502 after one fetch when Google does not answer in time, settling an unknown cost", async () => {
     const hang = vi.fn((_url, init) => new Promise((_, reject) => init.signal.addEventListener("abort", () => reject(init.signal.reason))));
     const { proxy, ledger } = setup({ fetchImpl: hang, timeoutMs: 20 });
     expect(await build(proxy)).toEqual({ status: 502, body: { error: "failed" } });
     expect(hang).toHaveBeenCalledTimes(1);
-    expect(ledger.calls.settle).toEqual([["ticket-1", { usd: 0, counted: false }]]);
+    expect(ledger.calls.settle).toEqual([UNKNOWN]);
   });
 
-  it("5. answers 502 when the network fails or Google's answer cannot be read", async () => {
+  it("5. settles an unknown cost when the deadline passes while the answer is being read", async () => {
+    const slowBody = vi.fn(async (_url, init) => ({
+      status: 200,
+      body: null,
+      json: () => new Promise((_, reject) => init.signal.addEventListener("abort", () => reject(init.signal.reason))),
+    }));
+    const { proxy, ledger } = setup({ fetchImpl: slowBody, timeoutMs: 20 });
+    expect(await build(proxy)).toEqual({ status: 502, body: { error: "failed" } });
+    expect(ledger.calls.settle).toEqual([UNKNOWN]);
+  });
+
+  it("5. answers 502 when the network fails, or Google's 200 cannot be read, settling an unknown cost", async () => {
     const steps = [
       () => {
         throw new TypeError(`fetch failed for ${KEY}`);
@@ -229,8 +253,18 @@ describe("build proxy: answers, in order", () => {
     for (const step of steps) {
       const { proxy, ledger } = setup({ fetchImpl: fetchOf(step) });
       expect(await build(proxy)).toEqual({ status: 502, body: { error: "failed" } });
-      expect(ledger.calls.settle).toEqual([["ticket-1", { usd: 0, counted: false }]]);
+      expect(ledger.calls.settle).toEqual([UNKNOWN]);
     }
+  });
+
+  it("5. settles an unknown cost when the retry itself fails on the network", async () => {
+    const fetchImpl = fetchOf(() => reply({}, 503), () => {
+      throw new TypeError("fetch failed");
+    });
+    const { proxy, ledger } = setup({ fetchImpl });
+    expect(await build(proxy)).toEqual({ status: 502, body: { error: "failed" } });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(ledger.calls.settle).toEqual([UNKNOWN]);
   });
 
   it("6. declines when Google or its filter refuses, charging the real cost but not the visitor", async () => {

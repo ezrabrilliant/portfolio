@@ -8,7 +8,8 @@
 //
 // Ledger: { take(visitor) -> { ok: true, ticket, left } | { ok: false, scope: "you" | "workshop", until },
 //           peek(visitor) -> { ok: true, left } | { ok: false, scope, until }   (counts nothing),
-//           settle(ticket, { usd, counted }) }   all async. Every take is settled exactly once.
+//           settle(ticket, { usd, counted }) }   all async. Every take is settled exactly once. `usd` is null when the
+//           real cost is unknown (a timeout or network error: Google may still bill it), and the ledger keeps its reservation.
 
 import { buildRequest, costUsd, improveRequest, MODEL } from "./buildPrompt.js";
 import { cleanRecipe } from "./buildRecipe.js";
@@ -52,7 +53,7 @@ async function discard(res) {
  * @param {string} [deps.key] Gemini API key. Without it (or without a ledger) the workshop is resting.
  * @param {object} [deps.ledger] See the header.
  * @param {typeof fetch} [deps.fetchImpl]
- * @param {number} [deps.timeoutMs] How long one visitor may wait for Google, retry included.
+ * @param {number} [deps.timeoutMs] How long one visitor may wait for Google, retry included (one deadline for both attempts).
  * @param {() => number} [deps.now]
  */
 export function createBuildProxy({ key, ledger, fetchImpl = globalThis.fetch, timeoutMs = 25_000, now = Date.now } = {}) {
@@ -73,13 +74,17 @@ export function createBuildProxy({ key, ledger, fetchImpl = globalThis.fetch, ti
     });
 
   /**
-   * One call to Google, with one retry after a 500 or 503 (never after a timeout), all inside one deadline.
-   * Never throws: `usd` is what the call cost (0 until Google's token counts have been read).
-   * @returns {Promise<{ usd: number, recipe?: object, error?: "declined" | "failed" }>}
+   * One call to Google, with one retry after a 500 or 503 (never after a timeout).
+   * Never throws. `usd` is what the call cost, or null when that is unknown: until Google's token counts have been read, a
+   * timeout, a network error or an unreadable answer leave it null, because Google may still bill a call we abandoned (the
+   * ledger then keeps its reservation). Any other non-200 is an answer Google gave without a token count: 0.
+   * @returns {Promise<{ usd: number | null, recipe?: object, error?: "declined" | "failed" }>}
    */
   async function generate(request) {
-    let usd = 0;
+    let usd = null;
     try {
+      // One deadline for the whole call, retry included, so a visitor never waits longer than timeoutMs. (It is not
+      // timeoutMs per attempt: after a slow 503 the retry gets only what is left.)
       const signal = AbortSignal.timeout(timeoutMs);
       let res = await post(request, signal);
       if (res.status === 500 || res.status === 503) {
@@ -88,7 +93,7 @@ export function createBuildProxy({ key, ledger, fetchImpl = globalThis.fetch, ti
       }
       if (res.status !== 200) {
         await discard(res);
-        return { usd, error: "failed" };
+        return { usd: 0, error: "failed" };
       }
       const data = await res.json();
       usd = costUsd(data?.usageMetadata);

@@ -1,7 +1,8 @@
 // The server's copy of the client's recipe cleaning (src/world/scene/islands/workshop/recipe.ts, `cleanRecipe`).
 // Whatever Gemini answers, and whatever a visitor posts to Improve it, passes through here before it is trusted. The two
-// copies must answer alike, rule for rule, because the server vets what the browser will then build; a test feeds the
-// same inputs to both. It checks structure only: the server never voxelises (a Worker on the free plan has 10 ms of CPU).
+// copies must answer alike, rule for rule, because the server vets what the browser will then build; the last tests in
+// buildRecipe.test.js feed the same inputs to both and require the same colour list of both, so a change to one copy
+// without the other fails there. It checks structure only: the server never voxelises (a Worker on the free plan has 10 ms of CPU).
 
 import { COLOUR_NAMES } from "./buildPrompt.js";
 

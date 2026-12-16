@@ -13,9 +13,11 @@ describe("the instructions", () => {
   });
 
   it("list the 24 colour names, in the order the client uses", () => {
-    expect(COLOUR_NAMES).toHaveLength(24);
-    expect(COLOUR_NAMES[0]).toBe("red");
-    expect(COLOUR_NAMES[23]).toBe("black");
+    // written out in full: the order is part of what the evaluation ran against (buildRecipe.test.js checks the client's list)
+    expect(COLOUR_NAMES).toStrictEqual([
+      "red", "orange", "yellow", "gold", "green", "leaf", "grass", "teal", "blue", "sky", "purple", "pink",
+      "cream", "white", "skin", "brown", "wood", "plank", "earth", "roof", "stone", "grey", "iron", "black",
+    ]);
     expect(SYSTEM).toContain(`COLOURS (only these): ${COLOUR_NAMES.join(", ")}`);
   });
 
