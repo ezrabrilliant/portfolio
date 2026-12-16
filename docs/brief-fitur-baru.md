@@ -193,6 +193,35 @@ Instruksi yang diperbaiki membuat benda lebih besar dan lebih rinci, tapi tidak 
 cukup untuk janji "ketik apa saja". Arah yang diusulkan: perpustakaan benda pilihan + AI murah untuk mencocokkan,
 mewarnai dan menambah aksesori; percobaan bebas AI hanya untuk permintaan di luar perpustakaan, dan diberi label jujur.
 
+### Putaran 3 (16 Des 2026): saran dari Antigravity diterapkan
+
+Yang diubah sekaligus: thinking dinyalakan (`thinkingLevel: "medium"`; putaran sebelumnya ternyata 0 token thinking),
+bentuk jawaban dikunci dengan skema, tiap bagian diawali `label`, batang dan kerucut boleh ke arah mana saja (dua titik
+`a` → `b`), dua contoh yang sudah digambar dan diperiksa (roket, bebek), dan perbaikan di sisi program: benda yang
+tenggelam di bawah lantai diangkat kembali.
+
+| | Sebelum (tanpa thinking) | 3.5-flash-lite + thinking | 4-hydrogen |
+|---|---|---|---|
+| Jawaban terbaca | 27 dari 30 | 30 dari 30 | 15 dari 16, lalu kuota gratis habis |
+| Waktu rata-rata / terlama | 3,4 s / 6,9 s | 8,1 s / 16,0 s | 21,8 s / 56,6 s |
+| Token thinking (rata-rata) | 0 | 1.942 | 3.496 |
+| Biaya per benda (rata-rata / termahal) | $0,0024 / $0,0038 | $0,0073 / $0,0128 | $0,0391 / $0,0535 |
+| Benda per $10 | sekitar 4.100 | sekitar 1.370 | sekitar 255 |
+
+**Mutu bentuk (penilaian Claude, belum dinilai Ezra).** `3.5-flash-lite` + thinking: kira-kira 20–22 dari 30 dikenali,
+naik dari kira-kira 13–14. Yang kini berhasil: kucing, jerapah, gajah, perahu layar, helikopter, gurita, pedang, piano,
+UFO menculik sapi. Yang masih gagal: gerobak bakso, sepeda, becak, kincir angin; naga masih meragukan; menara dan peti
+harta malah memburuk. `4-hydrogen` lebih rinci tapi tidak selalu lebih baik, terlalu lambat untuk ditunggu pengunjung,
+dan kuota gratisnya habis setelah belasan permintaan.
+
+**Catatan jujur.** Semua perubahan diterapkan sekaligus, jadi belum diketahui perubahan mana yang paling berpengaruh.
+`gemini-3.8-flash` gagal menjawab 6 dari 6 percobaan (timeout). Saran keempat Antigravity (AI melihat gambar hasilnya
+lalu memperbaiki) belum diuji.
+
+**Kesimpulan terbaru.** Pembuatan langsung oleh AI kini layak jadi jalur utama dengan `gemini-3.5-flash-lite` +
+thinking. Perpustakaan buatan tangan cukup kecil (20–40 benda) untuk kata yang paling sering diketik dan masih gagal,
+terutama naga.
+
 Berkas uji ada di folder sementara dan bisa hilang saat komputer dinyalakan ulang.
 
 ## 8. Setelah semua contoh dinilai
