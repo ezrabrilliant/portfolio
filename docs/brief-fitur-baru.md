@@ -51,8 +51,9 @@ perilaku untuk pengaturan "kurangi gerak".
 
 ## 4. Belum diputuskan (milik Ezra)
 
-1. **AI untuk nomor 23: boleh berbayar dengan batas harian, atau harus gratis total?** Sudah ditanyakan, belum dijawab.
-   Biayanya belum dihitung; hitung dulu sebelum merancang rinci.
+1. ~~AI untuk nomor 23: berbayar atau gratis?~~ **Dijawab 16 Des:** anggaran sekitar $10 per tahun, pakai Gemini (yang juga
+   dipakai Ezra Bot), mulai dari free tier. Kunci khusus situs ada di `.env.local` sebagai `GEMINI_API_KEY` (terpisah
+   dari kunci bot). Hasil ujinya di bagian 9.
 2. **Nomor 23: ciptaan pengunjung hanya terlihat oleh dirinya, atau masuk galeri yang dilihat semua orang?** Galeri
    butuh penyimpanan dan saringan isi.
 3. **Nomor 1: saat pengunjung bermain sebagai dirinya, Ezra ada di mana?** Usulan saya: Ezra tetap duduk di pulau
@@ -154,6 +155,45 @@ tiruan.
 ## 7. Reaksi Ezra per contoh
 
 Diisi di sesi berikutnya: nomor fitur, apa yang ia suka, apa yang harus berubah, lanjut atau buang.
+
+## 9. Hasil uji AI untuk nomor 23 (16 Des 2026)
+
+Contoh Artifact nomor 23 (tanpa AI, empat benda buatan tangan): https://claude.ai/artifact/RD8xa3xVe5iQuRADd1R7pq
+
+**Cara uji.** AI tidak mengisi kisi blok satu per satu. Ia menulis "resep": daftar bagian sederhana (kotak, bola, tabung,
+kerucut) dengan posisi dan warna di kisi 16 × 16 × 16, lalu program mengubahnya jadi blok. 30 permintaan, dua versi
+instruksi, digambar dari dua sisi.
+
+**Model.**
+- `gemini-3.5-flash-lite`: dipilih. 6 dari 6 di uji awal, tercepat, bentuk terbaik.
+- `gemini-3.1-flash-lite`: jalan, sedikit lebih kasar.
+- `gemini-3.8-flash`: 0 dari 4 (timeout dan "high demand"), tidak bisa dinilai.
+- `gemini-2.5-flash-lite`: ditutup untuk akun baru.
+
+**Angka terukur, `gemini-3.5-flash-lite`, 30 permintaan.**
+
+| | Instruksi pertama | Instruksi yang diperbaiki |
+|---|---|---|
+| Jawaban terbaca | 29 dari 30 | 27 dari 30 |
+| Waktu rata-rata / terlama | 2,6 s / 4,6 s | 3,4 s / 6,9 s |
+| Bagian per benda (rata-rata) | 13 | 24 |
+| Biaya per benda (rata-rata / termahal) | $0,0016 / $0,0026 | $0,0024 / $0,0038 |
+
+60 permintaan dalam sekitar 4 menit di free tier tanpa satu pun penolakan batas pemakaian.
+
+**Mutu bentuk (penilaian Claude dari lembar hasil, belum dinilai Ezra).** Kira-kira separuh benda langsung dikenali.
+Yang berhasil: benda padat dan sederhana (jamur, manusia salju, kura-kura, mercusuar, peti harta, gunung berapi, menara,
+tumpeng, gurita). Yang gagal: makhluk berkaki dan benda berbagian tipis (naga, sepeda, jerapah, kereta, wayang, pedang).
+Instruksi yang diperbaiki membuat benda lebih besar dan lebih rinci, tapi tidak menaikkan jumlah yang dikenali.
+
+**Masalah yang bisa diperbaiki secara teknis.** Jawaban rusak (3 dari 30) dan warna karangan di luar daftar ("glass",
+"steel", "ruby"): kunci bentuk jawaban dengan skema dan ulangi sekali bila gagal.
+
+**Kesimpulan sementara.** Harga bukan masalah ($10 kira-kira 4.000–6.000 benda di tarif berbayar). Mutu bentuk belum
+cukup untuk janji "ketik apa saja". Arah yang diusulkan: perpustakaan benda pilihan + AI murah untuk mencocokkan,
+mewarnai dan menambah aksesori; percobaan bebas AI hanya untuk permintaan di luar perpustakaan, dan diberi label jujur.
+
+Berkas uji ada di folder sementara dan bisa hilang saat komputer dinyalakan ulang.
 
 ## 8. Setelah semua contoh dinilai
 
