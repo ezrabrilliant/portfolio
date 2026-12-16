@@ -167,7 +167,7 @@ describe("paintPortrait", () => {
 
   it("paints a vertical sky gradient over the whole 1024 x 1024 picture", () => {
     const r = recorder();
-    paintPortrait(r.ctx, cells, "duck");
+    paintPortrait(r.ctx, cells);
     expect(PORTRAIT).toEqual({ w: 1024, h: 1024 });
     expect(r.gradients).toEqual([[0, 0, 0, PORTRAIT.h]]);
     expect(r.stops).toEqual([
@@ -179,7 +179,7 @@ describe("paintPortrait", () => {
 
   it("draws one view of the model, inside the picture", () => {
     const r = recorder();
-    paintPortrait(r.ctx, cells, "duck");
+    paintPortrait(r.ctx, cells);
     const pts = r.points();
     expect(pts.length).toBeGreaterThan(0);
     for (const [x, y] of pts) {
@@ -192,7 +192,7 @@ describe("paintPortrait", () => {
 
   it("signs the picture once, in the bottom-right corner, at 28 px", () => {
     const r = recorder();
-    paintPortrait(r.ctx, cells, "duck");
+    paintPortrait(r.ctx, cells);
     const texts = r.log.flatMap((o) => (o.op === "fillText" ? [o] : []));
     expect(texts).toHaveLength(1);
     const [mark] = texts;

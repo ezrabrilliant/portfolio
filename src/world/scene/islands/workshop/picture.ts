@@ -109,10 +109,8 @@ export function paintPair(ctx: PaintCtx, cells: readonly Cell[]): void {
 
 /**
  * The picture Save picture downloads: one large view on a sky gradient, with the site's name in the bottom-right corner.
- * `name` is the object's name; the caller uses it for the file name, and the picture itself does not show it.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- `name` is in the agreed signature but is not drawn
-export function paintPortrait(ctx: PaintCtx, cells: readonly Cell[], name: string): void {
+export function paintPortrait(ctx: PaintCtx, cells: readonly Cell[]): void {
   const sky = ctx.createLinearGradient(0, 0, 0, PORTRAIT.h);
   sky.addColorStop(0, "#86acd0");
   sky.addColorStop(1, "#d9e2e3");
