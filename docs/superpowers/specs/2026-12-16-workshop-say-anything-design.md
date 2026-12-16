@@ -41,10 +41,20 @@ become an object in Ezra's world. It should make someone say "I have not seen a 
    result is labelled "built just now".
 4. **Where it is:** a new island, the Workshop, as the last stop of the tour, one bridge past the last Web & Apps island.
 5. **Limits** (all changeable without a code change, see §4): 6 builds per visitor per day (Improve it counts as one),
-   60 builds a day for everyone together, $0.80 a month for everyone together.
+   25 builds a day for everyone together, $0.80 a month for everyone together (about 110 builds a month). Spend is
+   counted at the paid price even while the free tier makes the real bill zero, so the cap is already right on the day
+   billing is switched on. While on the free tier Ezra may raise the monthly figure.
 6. **Ezra's reaction:** in Play, Ezra (the player) waves when a build finishes. In Tour he sits on the first island, far
    away, so there is no reaction there. No speech bubble in this version.
 7. **Save picture** is included, as the last and smallest task; drop it first if the build runs long.
+8. **A built object stays on the plinth** after the panel closes, so the visitor can walk around it in Play. After a
+   reload the plinth shows the visitor's newest saved object (standing, no animation), or stays empty.
+9. **No gold block on the Workshop** (the count stays 9, so nobody who finished loses their crown). It does get a map
+   board, like every island.
+10. **The ledger runs as its own small Worker** (`portfolio-ledger`), so the site's Worker does not itself implement a
+    Durable Object: Cloudflare stops generating per-version preview URLs for a Worker that does, and `wrangler.jsonc`
+    keeps those on deliberately. Whether a Worker that only *binds* to one keeps them is not documented; check after the
+    first deploy.
 
 ## Constraints
 
@@ -73,10 +83,11 @@ become an object in Ezra's world. It should make someone say "I have not seen a 
   is reached by a plank bridge from the last mini and is the final tour stop. It follows the Plaza as the model for an
   island with no project (`islands/Plaza.tsx`, `layouts.ts`, `colliders.ts`, `framing.ts`, `index.ts`, `project.ts`).
 - Props, in island-local coordinates with the front facing +z: a stone **plinth** 6 × 1 × 6 blocks in the middle; a
-  **chalkboard** on two posts behind it to the left, which shows the current words; a workbench with a few loose blocks;
-  a lantern. One `PropBlocks` batch, as on every island.
-- The chalkboard is an `Interactable` labelled "Build something". Activating it (click in Tour, E or tap in Play) opens
-  the panel.
+  **chalkboard** on two posts behind it to the left, which shows the current words; a small **lectern** in front of the
+  plinth; a workbench with a few loose blocks; a lantern; a map board. One `PropBlocks` batch, as on every island.
+- The lectern is an `Interactable` labelled "Build something". Activating it (click in Tour, E or tap in Play) opens
+  the panel. It stands in front of the plinth so that in Play the follow camera, behind Ezra, looks at the model. No
+  closeup camera (a closeup hides Ezra, and he waves).
 - Colliders: the plinth and a fixed box above it (6 × 6 × 6 blocks) so Ezra cannot walk through a model. Static, in
   `PROP_BOXES`; nothing is added to the world at runtime.
 
@@ -99,8 +110,14 @@ become an object in Ezra's world. It should make someone say "I have not seen a 
 - **Replacing a model:** the old one lifts and fades for about 0.6 s, then the new one assembles.
 
 ### 3. The panel and its states
-A DOM panel like the bot chat (`BotChat.tsx` is the model for focus, key capture and Esc), a bottom sheet on phones. It
-must not cover the plinth: on desktop it sits at the left or bottom edge.
+A DOM panel, a bottom sheet on phones. Unlike the bot chat it is **not a modal**: no backdrop, the world stays visible
+and it must not cover the plinth (on desktop it sits at the left or bottom edge). While it is open, world clicks, the
+interaction prompt and tour navigation are off (its own `workshopOpen` guard; today's `botOpen` checks do not cover
+clicks). Keys are swallowed only while focus is inside the panel; Esc always closes it. With the panel open and the
+input not focused, a Play visitor can walk around the model.
+
+On opening, the panel asks the server how things stand (`GET /api/build`), so "builds left" and "resting" are known
+before anything is typed.
 
 ```
 ┌ Workshop ─────────────────────────── × ┐
@@ -128,12 +145,13 @@ must not cover the plinth: on desktop it sits at the left or bottom edge.
 - The shelf and the visitor's own earlier objects rebuild from the stored recipe with no request.
 - The visitor's objects are stored under one localStorage key (`voxel.workshop.v1`), newest first, at most 8, wrapped
   in try/catch like `gold/progress.ts`.
-- While the panel is open, movement keys and tour scrolling are paused the way the bot chat pauses them.
 
 ### 4. The API
-Two routes, answered by the Worker in production and by `server.js` in development, from one shared core
+Three routes, answered by the Worker in production and by `server.js` in development, from one shared core
 (`server/buildProxy.js`, dependency-injected like `gtidProxy.js`).
 
+- `GET /api/build` → 200 `{ "open": true, "left": number }` or `{ "open": false, "scope": "you" | "workshop",
+  "until": ISO time }`. It spends nothing and counts nothing.
 - `POST /api/build` with `{ "prompt": string }`
 - `POST /api/build/improve` with `{ "prompt": string, "recipe": Recipe, "picture": string }` (a PNG as base64, at most
   300 KB)
@@ -151,22 +169,25 @@ Two routes, answered by the Worker in production and by `server.js` in developme
   empty parts list (→ 422); for a named character or brand, build a generic object of that kind.
 - **Improve** sends the prompt, the first recipe and the picture with the round-4 wording.
 - One retry, only after a 500 or 503 from Google. Never after a timeout.
+- `maxOutputTokens` is 8,000 (thinking included; the tests' largest answer used 5,244), so one call costs at most about
+  $0.022. The tests ran at 24,000, where a runaway answer could cost $0.06.
+- The server checks an answer's structure only; it never voxelises (the Workers free plan allows 10 ms of CPU).
 - **The ledger** is one SQLite-backed Durable Object (available on the Workers free plan), so the caps are exact even
   when requests arrive together. Before each AI call the route asks it for permission:
   - per visitor: `BUILD_PER_VISITOR_DAY` (default 6) and at least 8 s between calls. A visitor is the SHA-256 of their
     IP address and the date; raw addresses are never stored and the table is emptied every day;
-  - everyone: `BUILD_PER_DAY` (default 60);
+  - everyone: `BUILD_PER_DAY` (default 25);
   - everyone: `BUILD_MONTH_USD` (default 0.80). Spend is counted from the token counts Google returns, at the paid
     price ($0.30 in, $2.50 out per million, thinking included), even while the free tier makes the real bill zero.
-    Permission reserves $0.02; the real figure replaces the reservation when the call returns.
+    Permission reserves $0.025; the real figure replaces the reservation when the call returns.
   - A declined or failed call gives the visitor their build back; its real cost still counts toward the month.
   - Days and months are UTC.
 - Development uses the same ledger logic over an in-memory store, and reads the key from `.env.local`.
 
 ### 5. The picture for Improve it, and Save picture
 - A small painter draws the cells as an isometric picture on a 2D canvas (painter's algorithm, three shaded faces per
-  block): the same projection as the test sheets, so the model sees what it saw in round 4. Two views side by side
-  (front-right, front-left), 512 × 256, PNG.
+  block): the same projection, shading and two views (front-right, front-left) as the test sheets of round 4, drawn at
+  512 × 256 (the test's picture was about 292 × 150). PNG.
 - **Save picture** uses the same painter at 1024 × 1024, one view, on the sky gradient, with a small
   "ezrabrilliant.com" mark, and downloads `my-voxel-<name>.png`.
 
@@ -184,8 +205,8 @@ File and function names, the exact prop layout and camera framing of the island,
 wording of small UI text, and how the many island tests are extended.
 
 ## Not part of the build: turning it on (needs Ezra)
-1. `npx wrangler secret put GEMINI_API_KEY` with the site's own key.
-2. `npm run deploy` (creates the ledger on first deploy).
+1. Deploy the ledger Worker once (`npm run deploy:ledger`).
+2. `npx wrangler secret put GEMINI_API_KEY` with the site's own key, then `npm run deploy`.
 3. Optional: change the three limits as Worker variables.
 Until then the island and the shelf work, and typed requests answer "resting".
 
