@@ -111,9 +111,12 @@ become an object in Ezra's world. It should make someone say "I have not seen a 
 
 ### 3. The panel and its states
 A DOM panel, a bottom sheet on phones. Unlike the bot chat it is **not a modal**: no backdrop, the world stays visible
-and it must not cover the plinth (on desktop it sits at the left or bottom edge). While it is open, world clicks, the
-interaction prompt and tour navigation are off (its own `workshopOpen` guard; today's `botOpen` checks do not cover
-clicks). Keys are swallowed only while focus is inside the panel; Esc always closes it. With the panel open and the
+and it must not cover the plinth (on desktop it sits at the left or bottom edge). While it is open, world clicks and
+the interaction prompt are off (its own `workshopOpen` guard; today's `botOpen` checks do not cover clicks). Tour
+navigation stays on: leaving the Workshop by any means (scroll, the arrows, a swipe, the map, walking away) closes the
+panel, and a request in flight keeps running (changed 17 Dec 2026: a frozen tour under a small corner panel would
+confuse, and a panel left open over another island made that island dead to clicks). A scroll or swipe that starts on
+the panel does not move the tour. Keys are swallowed only while focus is inside the panel; Esc always closes it. With the panel open and the
 input not focused, a Play visitor can walk around the model.
 
 On opening, the panel asks the server how things stand (`GET /api/build`), so "builds left" and "resting" are known
