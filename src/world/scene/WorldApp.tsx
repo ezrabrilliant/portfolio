@@ -13,12 +13,14 @@ import { useTabCycling } from "./useTabCycling";
 import { useTourNav } from "./useTourNav";
 import { MapOverlay } from "@/world/ui/MapOverlay";
 import { BotChat } from "@/world/ui/BotChat";
-import { WorkshopPanel } from "@/world/ui/WorkshopPanel";
 import { FPS_METER } from "@/world/state/fpsFlag";
 
 // the 3D world (three, R3F, drei and every island) loads as its own chunk; the shell below renders at once and
 // the Loader covers the page until the world reports ready
 const WorldCanvas = lazy(() => import("./WorldCanvas"));
+// the Workshop's panel, and what only it uses (its requests, states and pictures), loads the first time it opens: a
+// visitor who never builds anything downloads none of it (spec: nothing changes for them)
+const WorkshopPanel = lazy(() => import("@/world/ui/WorkshopPanel").then((m) => ({ default: m.WorkshopPanel })));
 
 /**
  * "Try again" reloads the page. Re-running import() in place cannot work: the browser caches a failed module
@@ -26,6 +28,53 @@ const WorldCanvas = lazy(() => import("./WorldCanvas"));
  * for the WorldCanvas chunk and for a vendor chunk it imports). A reload also picks up a new deploy's chunk names.
  */
 const reload = () => window.location.reload();
+
+/**
+ * The Workshop's panel from its first opening on. It stays mounted once loaded, closed or not, as it always did: a draft
+ * typed into it is still there when it is opened again. If its chunk cannot be had, the lectern opens a short notice
+ * instead, rather than the failed import taking the whole page down.
+ */
+function WorkshopPanelSlot() {
+  const open = useWorld((s) => s.workshopOpen);
+  const [wanted, setWanted] = useState(open);
+  const [failed, setFailed] = useState(false);
+  if (open && !wanted) setWanted(true);
+  if (!wanted) return null;
+  if (failed) return open ? <WorkshopLoadFailed /> : null;
+  return (
+    <WorldBoundary onError={() => setFailed(true)}>
+      <Suspense fallback={null}>
+        <WorkshopPanel />
+      </Suspense>
+    </WorldBoundary>
+  );
+}
+
+/**
+ * The panel's chunk did not arrive (the network, or a newer deploy has replaced it). A retried import() cannot help (see
+ * `reload`), so it offers a reload.
+ */
+function WorkshopLoadFailed() {
+  const close = () => useWorld.getState().setWorkshopOpen(false);
+  return (
+    <section className="workshop-panel" role="dialog" aria-label="Workshop">
+      <header className="workshop-head">
+        <span className="workshop-title">Workshop</span>
+        <button type="button" className="workshop-close" onClick={close} aria-label="Close the workshop">
+          ×
+        </button>
+      </header>
+      <div className="workshop-body">
+        <p className="workshop-lead">The workshop couldn't load.</p>
+        <div className="workshop-actions">
+          <button type="button" className="workshop-btn workshop-btn--go" onClick={reload}>
+            Reload the page
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function WorldApp() {
   const webgl = useMemo(() => hasWebGL(), []);
@@ -60,7 +109,7 @@ export default function WorldApp() {
       <MobileControls />
       <MapOverlay />
       <BotChat />
-      <WorkshopPanel />
+      <WorkshopPanelSlot />
       {FPS_METER && <div id="fps-meter" className="fps-meter" role="status" />}
       <Loader />
       <SeoMirror />
