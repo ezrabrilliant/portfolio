@@ -9,7 +9,8 @@
 // Ledger: { take(visitor) -> { ok: true, ticket, left } | { ok: false, scope: "you" | "workshop", until },
 //           peek(visitor) -> { ok: true, left } | { ok: false, scope, until }   (counts nothing),
 //           settle(ticket, { usd, counted }) }   all async. Every take is settled exactly once. `usd` is null when the
-//           real cost is unknown (a timeout or network error: Google may still bill it), and the ledger keeps its reservation.
+//           real cost is unknown (a timeout, a network error or an answer with no token counts: Google may still bill
+//           it), and the ledger keeps its reservation.
 
 import { buildRequest, costUsd, improveRequest, MODEL } from "./buildPrompt.js";
 import { cleanRecipe } from "./buildRecipe.js";
@@ -23,6 +24,8 @@ const PROMPT_CHARS = /^[\p{L}\p{N} ,.'!?&()-]+$/u;
 const PNG_BASE64 = /^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/;
 /** 300 KB of PNG is 400,000 characters of base64. */
 const MAX_PICTURE = 400_000;
+/** The finish reasons with which Google refuses to answer (or stops an answer) on policy grounds: the visitor's "declined". */
+const REFUSED_FINISH = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"]);
 
 /** The next midnight UTC, when the day's limits reset. */
 const nextUtcMidnight = (t) => new Date((Math.floor(t / DAY_MS) + 1) * DAY_MS).toISOString();
@@ -77,8 +80,9 @@ export function createBuildProxy({ key, ledger, fetchImpl = globalThis.fetch, ti
   /**
    * One call to Google, with one retry after a 500 or 503 (never after a timeout).
    * Never throws. `usd` is what the call cost, or null when that is unknown: until Google's token counts have been read, a
-   * timeout, a network error or an unreadable answer leave it null, because Google may still bill a call we abandoned (the
-   * ledger then keeps its reservation). Any other non-200 is an answer Google gave without a token count: 0.
+   * timeout, a network error, an unreadable answer or a 200 that carries no counts leave it null, because Google may still
+   * bill a call we cannot price (the ledger then keeps its reservation). Any other non-200 is an answer Google gave
+   * without a token count: 0.
    * @returns {Promise<{ usd: number | null, recipe?: object, error?: "declined" | "failed" }>}
    */
   async function generate(request) {
@@ -97,10 +101,10 @@ export function createBuildProxy({ key, ledger, fetchImpl = globalThis.fetch, ti
         return { usd: 0, error: "failed" };
       }
       const data = await res.json();
-      usd = costUsd(data?.usageMetadata);
+      // costUsd reads missing counts as 0, which for a whole answer would mean free: with none at all, the cost is unknown
+      usd = data?.usageMetadata ? costUsd(data.usageMetadata) : null;
       const candidate = data?.candidates?.[0];
-      const finish = candidate?.finishReason;
-      if (data?.promptFeedback?.blockReason || finish === "SAFETY" || finish === "PROHIBITED_CONTENT") return { usd, error: "declined" };
+      if (data?.promptFeedback?.blockReason || REFUSED_FINISH.has(candidate?.finishReason)) return { usd, error: "declined" };
       const text = (candidate?.content?.parts ?? []).filter((p) => !p?.thought).map((p) => (typeof p?.text === "string" ? p.text : "")).join("");
       let answer;
       try {

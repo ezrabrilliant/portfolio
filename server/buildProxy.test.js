@@ -285,6 +285,29 @@ describe("build proxy: answers, in order", () => {
     }
   });
 
+  it("6. declines for every refusal finish reason: SAFETY, PROHIBITED_CONTENT, BLOCKLIST, SPII and RECITATION", async () => {
+    for (const finishReason of ["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"]) {
+      const body = { ...gemini(), candidates: [{ content: { parts: [{ text: JSON.stringify(RECIPE) }] }, finishReason }] };
+      const { proxy, ledger } = setup({ fetchImpl: fetchOf(() => reply(body)) });
+      expect(await build(proxy), finishReason).toEqual({ status: 422, body: { error: "declined" } });
+      expect(ledger.calls.settle, finishReason).toEqual([["ticket-1", { usd: COST, counted: false }]]);
+    }
+  });
+
+  it("5. settles an unknown cost when Google's 200 carries no token counts, whatever the answer", async () => {
+    const answers = {
+      built: { candidates: gemini().candidates },
+      declined: { candidates: [{ finishReason: "SAFETY" }] },
+      unusable: { candidates: [{ content: { parts: [{ text: "{ not json" }] } }] },
+    };
+    for (const [name, body] of Object.entries(answers)) {
+      const { proxy, ledger } = setup({ fetchImpl: fetchOf(() => reply(body)) });
+      const r = await build(proxy);
+      expect(r.status, name).toBe({ built: 200, declined: 422, unusable: 502 }[name]);
+      expect(ledger.calls.settle, name).toEqual([["ticket-1", { usd: null, counted: name === "built" }]]);
+    }
+  });
+
   it("7. answers 502 when the answer is not JSON or holds no usable part, still charging the real cost", async () => {
     const unusable = [
       { ...gemini(), candidates: [{ content: { parts: [{ text: "{ not json" }] }, finishReason: "MAX_TOKENS" }] },

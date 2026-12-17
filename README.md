@@ -65,6 +65,9 @@ because the ledger is what enforces them. Unset, they are the defaults:
 | `BUILD_PER_DAY` | 25 | builds per day for everyone together |
 | `BUILD_MONTH_USD` | 0.80 | dollars per month for everyone together, at Gemini's paid price |
 
+A build the AI declines or that fails is given back, but its cost still counts toward the month, and every call counts
+as an attempt: each visitor, and the day, stop at three times their builds in attempts.
+
 In development `npm run start:dev` reads `GEMINI_API_KEY` from `.env.local` and keeps the ledger in memory (it starts
 afresh with the server, with the default limits).
 

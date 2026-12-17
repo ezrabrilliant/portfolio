@@ -217,6 +217,143 @@ describe("worker: /api/build (the Workshop)", () => {
     expect(text).not.toContain(KEY);
     expect(text).not.toContain(LEAK);
   });
+
+  it("hands each build to ctx.waitUntil, so a visitor who leaves mid-build does not cancel it before the ledger hears its cost", async () => {
+    stubGoogle();
+    const handle = handler();
+    const e = buildEnv();
+    const posts = [
+      ["/api/build", { prompt: "a cat" }, "203.0.113.1"],
+      ["/api/build/improve", { prompt: "a cat", recipe: RECIPE, picture: PNG }, "203.0.113.2"],
+    ];
+    for (const [path, body, ip] of posts) {
+      const c = ctx();
+      const res = await handle(send(path, { body: JSON.stringify(body), ip }), e, c);
+      expect(c.waitUntil, path).toHaveBeenCalledTimes(1);
+      expect(c.pending[0], path).toBeInstanceOf(Promise);
+      expect(await c.pending[0], path).toBe(res);
+      expect(res.status, path).toBe(200);
+    }
+    // asking how things stand spends nothing, so it has nothing to keep alive
+    const c = ctx();
+    await handle(send("/api/build", { method: "GET" }), e, c);
+    expect(c.waitUntil).not.toHaveBeenCalled();
+  });
+
+  it("counts the body's bytes, not its characters: 300,000 two-byte letters are over 600,000 and refused", async () => {
+    const google = stubGoogle();
+    const e = buildEnv();
+    const res = await handler()(send("/api/build", { body: JSON.stringify({ prompt: "a cat", pad: "é".repeat(300_000) }) }), e, ctx());
+    expect(await answer(res)).toEqual({ status: 400, body: { error: "bad-request" } });
+    expect(e.BUILD_LEDGER.get).not.toHaveBeenCalled();
+    expect(google).not.toHaveBeenCalled();
+  });
+
+  it("stops reading a body with no content-length once it passes 600,000 bytes, instead of reading it all", async () => {
+    const google = stubGoogle();
+    const e = buildEnv();
+    const CHUNK = 70_000;
+    const CHUNKS = 20; // 1.4 MB in all
+    let pulled = 0;
+    let cancelled = false;
+    const body = new ReadableStream({
+      pull(controller) {
+        if (pulled === CHUNKS) return controller.close();
+        pulled++;
+        controller.enqueue(new Uint8Array(CHUNK).fill(0x20));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const req = new Request("https://beta.ezrabrilliant.com/api/build", {
+      method: "POST",
+      headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.7" },
+      body,
+      duplex: "half",
+    });
+    expect(req.headers.get("content-length")).toBeNull();
+    expect(await answer(await handler()(req, e, ctx()))).toEqual({ status: 400, body: { error: "bad-request" } });
+    expect(pulled).toBeLessThan(CHUNKS);
+    expect(cancelled).toBe(true);
+    expect(e.BUILD_LEDGER.get).not.toHaveBeenCalled();
+    expect(google).not.toHaveBeenCalled();
+  });
+
+  it("refuses a build POST that is not sent as JSON, or comes from another site, before the ledger or Google", async () => {
+    const google = stubGoogle();
+    const handle = handler();
+    const e = buildEnv();
+    const json = JSON.stringify({ prompt: "a cat" });
+    const refused = {
+      "text/plain (a form or a fetch from any page, with no preflight)": send("/api/build", { body: json, headers: { "content-type": "text/plain" } }),
+      "a form's urlencoded body": send("/api/build", { body: json, headers: { "content-type": "application/x-www-form-urlencoded" } }),
+      "a look-alike type": send("/api/build", { body: json, headers: { "content-type": "application/json-patch+json" } }),
+      "no content-type at all": new Request("https://beta.ezrabrilliant.com/api/build", {
+        method: "POST",
+        headers: { "cf-connecting-ip": "203.0.113.7" },
+        body: new TextEncoder().encode(json),
+      }),
+      "cross-site": send("/api/build", { body: json, headers: { "sec-fetch-site": "cross-site" } }),
+      "improve, cross-site": send("/api/build/improve", { body: JSON.stringify({ prompt: "a cat", recipe: RECIPE, picture: PNG }), headers: { "sec-fetch-site": "cross-site" } }),
+    };
+    for (const [name, req] of Object.entries(refused)) expect(await answer(await handle(req, e, ctx())), name).toEqual({ status: 400, body: { error: "bad-request" } });
+    expect(e.BUILD_LEDGER.get).not.toHaveBeenCalled();
+    expect(google).not.toHaveBeenCalled();
+  });
+
+  it("takes JSON with parameters or in capitals, from the site itself or with no sec-fetch-site", async () => {
+    stubGoogle();
+    const handle = handler();
+    const e = buildEnv();
+    const json = JSON.stringify({ prompt: "a cat" });
+    const taken = [
+      ["application/json; charset=utf-8", "same-origin"],
+      ["Application/JSON", "same-site"],
+      ["application/json", "none"],
+      ["application/json", undefined],
+    ];
+    for (const [i, [type, site]] of taken.entries()) {
+      const headers = { "content-type": type, ...(site && { "sec-fetch-site": site }) };
+      const res = await handle(send("/api/build", { body: json, ip: `198.51.100.${i + 1}`, headers }), e, ctx());
+      expect(res.status, `${type} ${site}`).toBe(200);
+    }
+  });
+
+  describe("who a visitor is", () => {
+    /** Two builds in a row with these headers: the second is refused for "you" exactly when both are the same visitor. */
+    async function sameVisitor(first, second) {
+      stubGoogle();
+      const handle = handler();
+      const e = buildEnv();
+      const post = (headers) =>
+        new Request("https://beta.ezrabrilliant.com/api/build", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify({ prompt: "a cat" }) });
+      expect((await handle(post(first), e, ctx())).status).toBe(200);
+      const again = await answer(await handle(post(second), e, ctx()));
+      if (again.status === 200) return false;
+      expect(again).toMatchObject({ status: 429, body: { scope: "you" } });
+      return true;
+    }
+
+    it("is cf-connecting-ip alone: x-forwarded-for and x-real-ip, which a visitor can set, are ignored", async () => {
+      const ip = "203.0.113.7";
+      expect(await sameVisitor({ "cf-connecting-ip": ip, "x-forwarded-for": "1.1.1.1" }, { "cf-connecting-ip": ip, "x-forwarded-for": "2.2.2.2", "x-real-ip": "3.3.3.3" })).toBe(true);
+      expect(await sameVisitor({ "cf-connecting-ip": ip, "x-real-ip": "9.9.9.9" }, { "cf-connecting-ip": "203.0.113.8", "x-real-ip": "9.9.9.9" })).toBe(false);
+    });
+
+    it("is the one shared visitor \"unknown\" when cf-connecting-ip is missing", async () => {
+      expect(await sameVisitor({ "x-forwarded-for": "1.1.1.1" }, { "x-forwarded-for": "2.2.2.2" })).toBe(true);
+    });
+
+    it("is an IPv6 address's /64, so a visitor cannot get new builds by moving inside their own network", async () => {
+      expect(await sameVisitor({ "cf-connecting-ip": "2001:db8:aa:bb::1" }, { "cf-connecting-ip": "2001:db8:aa:bb:ffff:1:2:3" })).toBe(true);
+      expect(await sameVisitor({ "cf-connecting-ip": "2001:db8:aa:bb::1" }, { "cf-connecting-ip": "2001:db8:aa:bc::1" })).toBe(false);
+    });
+
+    it("is an IPv4 address as it is", async () => {
+      expect(await sameVisitor({ "cf-connecting-ip": "203.0.113.7" }, { "cf-connecting-ip": "203.0.113.8" })).toBe(false);
+    });
+  });
 });
 
 const CURL = { "user-agent": "curl/8.4.0" };

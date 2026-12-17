@@ -6,7 +6,7 @@
 
 import { createGtidProxy } from "../server/gtidProxy.js";
 import { createBuildProxy } from "../server/buildProxy.js";
-import { visitorId } from "../server/buildLedger.js";
+import { addressKey, visitorId } from "../server/buildLedger.js";
 import { ledgerClient } from "./ledgerClient.js";
 import { cardFrames, isTerminal, plainCard } from "./terminal.js";
 
@@ -39,30 +39,65 @@ function buildRoute(method, pathname) {
   return pathname === "/api/build/improve" && method === "POST" ? "improve" : null;
 }
 
-/** The body parsed as JSON, or REFUSED when it says or turns out to be over MAX_BODY, or is not JSON. */
+/**
+ * The body parsed as JSON, or REFUSED when it says or turns out to be over MAX_BODY bytes, or is not JSON. It is read a
+ * piece at a time and dropped as soon as it passes the limit: a body sent with no content-length could otherwise be read
+ * whole (the platform allows 100 MB) before it was measured.
+ */
 async function readJson(request) {
   if (Number(request.headers.get("content-length")) > MAX_BODY) return REFUSED;
   try {
-    const text = await request.text();
-    return text.length > MAX_BODY ? REFUSED : JSON.parse(text);
+    const pieces = [];
+    let size = 0;
+    const reader = request.body?.getReader();
+    for (;;) {
+      const { done, value } = reader ? await reader.read() : { done: true };
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_BODY) {
+        await reader.cancel().catch(() => {});
+        return REFUSED;
+      }
+      pieces.push(value);
+    }
+    const bytes = new Uint8Array(size);
+    let at = 0;
+    for (const p of pieces) {
+      bytes.set(p, at);
+      at += p.byteLength;
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     return REFUSED;
   }
 }
 
 /**
+ * Whether a build POST may be read at all. Only JSON is taken (parameters such as `; charset=utf-8` allowed): a page on
+ * another site can send text/plain or a form without asking first, which would spend builds counted against whoever is
+ * browsing it. A browser that says the request is cross-site is refused for the same reason.
+ */
+function acceptable(request) {
+  const type = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  return type === "application/json" && request.headers.get("sec-fetch-site") !== "cross-site";
+}
+
+/**
  * Answers one Workshop request. The proxy is made per request because the key and the ledger binding come from `env`,
  * which only a request brings; it holds nothing between requests (the ledger keeps the counts). A visitor is their
- * address hashed with today's date, so no address is stored.
+ * address (an IPv6 address's /64) hashed with today's date, so no address is stored. The address is Cloudflare's
+ * cf-connecting-ip only: x-forwarded-for and x-real-ip are whatever the visitor sends. Without it, every such request is
+ * the one visitor "unknown".
  */
 async function answerBuild(route, request, env) {
   const proxy = createBuildProxy({ key: env.GEMINI_API_KEY, ledger: ledgerClient(env.BUILD_LEDGER) });
-  const visitor = () => visitorId(request.headers.get("cf-connecting-ip") ?? "unknown", new Date().toISOString().slice(0, 10));
+  const visitor = () => visitorId(addressKey(request.headers.get("cf-connecting-ip") ?? "unknown"), new Date().toISOString().slice(0, 10));
   if (route === "status") {
     const r = await proxy.status(await visitor());
     return json(r.body, r.status);
   }
   // refused before the ledger or Google hear of it
+  if (!acceptable(request)) return json({ error: "bad-request" }, 400);
   const body = await readJson(request);
   if (body === REFUSED) return json({ error: "bad-request" }, 400);
   const r = await proxy.handle(route, body, await visitor());
@@ -99,8 +134,11 @@ const timer = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /**
  * The fetch handler around one GTID proxy. The proxy's cache lives as long as the isolate (as it lived in the Node
  * process); a refresh it starts in the background is kept alive with ctx.waitUntil, since a Worker may stop work once it
- * answers. The Workshop's routes need no proxy passed in: theirs is made from `env` per request. `sleep` is how the card
- * waits between frames: the clock in production, an instant one in tests.
+ * answers. The Workshop's routes need no proxy passed in: theirs is made from `env` per request. A build is kept alive
+ * with ctx.waitUntil too, because Cloudflare cancels a request's work when its client goes away: a visitor who closes the
+ * tab mid-build would otherwise stop it between the ledger's take and settle, holding the full $0.025 reservation for the
+ * rest of the month. waitUntil allows 30 s past the disconnect, and Google's deadline is 25 s from the start. `sleep` is
+ * how the card waits between frames: the clock in production, an instant one in tests.
  *
  * It answers in this order: the GTID routes, the Workshop's /api/build routes, a JSON 404 for any other /api route, then
  * the card (/plain for every client, / for a terminal), and the site's own files for everything else.
@@ -118,12 +156,12 @@ export function createHandler(proxy, { sleep = timer } = {}) {
     }
     const build = buildRoute(request.method, pathname);
     if (build) {
-      try {
-        return await answerBuild(build, request, env);
-      } catch {
-        // the build proxy never throws; should anything else here, the visitor still sees only this, never a stack trace
-        return json({ error: "failed" }, 502);
-      }
+      // the build proxy never throws; should anything else here, the visitor still sees only "failed", never a stack trace
+      const answer = answerBuild(build, request, env).catch(() => json({ error: "failed" }, 502));
+      // a build spends money: it must reach the ledger's settle even if the visitor leaves. Asking how things stand spends
+      // nothing, so it needs no keeping alive
+      if (build !== "status") ctx.waitUntil(answer);
+      return answer;
     }
     if (pathname.startsWith("/api/")) return json({ error: "not found" }, 404);
     // Only GET gets the card: `curl -I` (HEAD) and everything else get what they got before. /plain is for every client,

@@ -178,12 +178,13 @@ Three routes, answered by the Worker in production and by `server.js` in develop
 - **The ledger** is one SQLite-backed Durable Object (available on the Workers free plan), so the caps are exact even
   when requests arrive together. Before each AI call the route asks it for permission:
   - per visitor: `BUILD_PER_VISITOR_DAY` (default 6) and at least 8 s between calls. A visitor is the SHA-256 of their
-    IP address and the date; raw addresses are never stored and the table is emptied every day;
+    IP address (for IPv6, its /64) and the date; raw addresses are never stored and the table is emptied every day;
   - everyone: `BUILD_PER_DAY` (default 25);
   - everyone: `BUILD_MONTH_USD` (default 0.80). Spend is counted from the token counts Google returns, at the paid
     price ($0.30 in, $2.50 out per million, thinking included), even while the free tier makes the real bill zero.
     Permission reserves $0.025; the real figure replaces the reservation when the call returns.
-  - A declined or failed call gives the visitor their build back; its real cost still counts toward the month.
+  - A declined or failed call gives the visitor their build back, up to three times their daily builds in attempts; its
+    real cost still counts toward the month.
   - Days and months are UTC.
 - Development uses the same ledger logic over an in-memory store, and reads the key from `.env.local`.
 

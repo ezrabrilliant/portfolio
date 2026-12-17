@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createLedger, DEFAULT_LIMITS, GAP_MS, limitsFromEnv, memoryStorage, RESERVE_USD, visitorId } from "./buildLedger.js";
+import { addressKey, createLedger, DEFAULT_LIMITS, GAP_MS, limitsFromEnv, memoryStorage, RESERVE_USD, visitorId } from "./buildLedger.js";
 
 const T0 = Date.parse("2026-12-16T10:00:00.000Z");
 const MIDNIGHT = "2026-12-17T00:00:00.000Z";
@@ -239,6 +239,57 @@ describe("a call that is not counted", () => {
     expect(await s.ledger.take("v")).toEqual({ ok: false, scope: "you", until: new Date(T0 + GAP_MS).toISOString() });
   });
 
+  it("gives a visitor's calls back only up to three times their daily builds: the 19th attempt is refused until midnight", async () => {
+    const s = setup();
+    for (let i = 0; i < 18; i++) {
+      const r = await takeAndSettle(s, "v", { usd: 0.002, counted: false }, i === 0 ? 0 : 9 * SEC);
+      expect(r, `attempt ${i + 1}`).toMatchObject({ ok: true, left: 5 });
+    }
+    s.clock.t += 9 * SEC;
+    const refused = { ok: false, scope: "you", until: MIDNIGHT };
+    expect(await s.ledger.peek("v")).toEqual(refused);
+    expect(await s.ledger.take("v")).toEqual(refused);
+    // someone else is not affected, and the next day the visitor starts afresh
+    expect((await s.ledger.take("w")).ok).toBe(true);
+    s.clock.t = Date.parse(MIDNIGHT);
+    expect(await s.ledger.take("v")).toMatchObject({ ok: true, left: 5 });
+  });
+
+  it("gives the day's calls back only up to three times the day's builds: the 76th attempt is refused for everyone until midnight", async () => {
+    const s = setup();
+    for (let i = 0; i < 75; i++) expect((await takeAndSettle(s, `v${i}`, { usd: 0.001, counted: false })).ok, `attempt ${i + 1}`).toBe(true);
+    expect(await s.ledger.take("v75")).toEqual({ ok: false, scope: "workshop", until: MIDNIGHT });
+    s.clock.t = Date.parse(MIDNIGHT);
+    expect((await s.ledger.take("v75")).ok).toBe(true);
+  });
+
+  it("counts a counted build as an attempt too, so an honest visitor still gets their six builds after twelve declined ones", async () => {
+    const s = setup();
+    for (let i = 0; i < 12; i++) expect((await takeAndSettle(s, "v", { usd: 0.002, counted: false }, 9 * SEC)).ok).toBe(true);
+    const lefts = [];
+    for (let i = 0; i < 6; i++) lefts.push((await takeAndSettle(s, "v", { usd: 0.005, counted: true }, 9 * SEC)).left);
+    expect(lefts).toEqual([5, 4, 3, 2, 1, 0]);
+    s.clock.t += 9 * SEC;
+    expect(await s.ledger.take("v")).toEqual({ ok: false, scope: "you", until: MIDNIGHT });
+  });
+
+  it("reads a record stored before attempts were counted as no attempts yet, and still stops the 19th", async () => {
+    const s = setup();
+    // today's record as the ledger wrote it before `tries`: one visitor and the day's total, no attempt counts
+    await s.storage.put("ledger", {
+      month: "2026-12",
+      settled: 0,
+      seq: 1,
+      reserved: new Map(),
+      day: "2026-12-16",
+      total: 1,
+      visitors: new Map([["v", { count: 1, last: T0 - 60 * SEC }]]),
+    });
+    for (let i = 0; i < 18; i++) expect((await takeAndSettle(s, "v", { usd: 0.002, counted: false }, i === 0 ? 0 : 9 * SEC)).ok, `attempt ${i + 1}`).toBe(true);
+    s.clock.t += 9 * SEC;
+    expect(await s.ledger.take("v")).toEqual({ ok: false, scope: "you", until: MIDNIGHT });
+  });
+
   it("does not refund a later day's counts when a call from an earlier day is settled after midnight", async () => {
     const s = setup();
     s.clock.t = Date.parse("2026-12-16T23:59:55.000Z");
@@ -346,6 +397,34 @@ describe("limitsFromEnv", () => {
   });
 });
 
+describe("createLedger with only some limits given", () => {
+  // a missing limit must never mean no limit: each one left out is its default
+  const ledgerWith = (limits) => createLedger({ storage: memoryStorage(), now: () => T0, limits });
+
+  it("keeps the default day's cap", async () => {
+    const ledger = ledgerWith({ perVisitorDay: 100 });
+    for (let i = 0; i < 25; i++) expect((await ledger.take(`v${i}`)).ok).toBe(true);
+    expect(await ledger.take("v25")).toEqual({ ok: false, scope: "workshop", until: MIDNIGHT });
+  });
+
+  it("keeps the default month's cap", async () => {
+    const ledger = ledgerWith({ perVisitorDay: 1000, perDay: 1000 });
+    for (let i = 0; i < 32; i++) expect((await ledger.take(`v${i}`)).ok).toBe(true);
+    expect(await ledger.take("v32")).toEqual({ ok: false, scope: "workshop", until: NEXT_MONTH });
+  });
+
+  it("keeps the default visitor's cap", async () => {
+    const clock = { t: T0 };
+    const ledger = createLedger({ storage: memoryStorage(), now: () => clock.t, limits: { perDay: 1000 } });
+    for (let i = 0; i < 6; i++) {
+      clock.t += 9 * SEC;
+      expect((await ledger.take("v")).ok).toBe(true);
+    }
+    clock.t += 9 * SEC;
+    expect(await ledger.take("v")).toEqual({ ok: false, scope: "you", until: MIDNIGHT });
+  });
+});
+
 describe("visitorId", () => {
   it("is 16 hex characters, stable, and differs for another day or address", async () => {
     const a = await visitorId("1.2.3.4", "2026-12-16");
@@ -360,6 +439,31 @@ describe("visitorId", () => {
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("2026-12-16|1.2.3.4")));
     const expected = [...digest.slice(0, 8)].map((b) => b.toString(16).padStart(2, "0")).join("");
     expect(await visitorId("1.2.3.4", "2026-12-16")).toBe(expected);
+  });
+});
+
+describe("addressKey (what part of an address is the visitor)", () => {
+  it("is an IPv4 address as it is, and anything that is not IPv6 too", () => {
+    for (const ip of ["203.0.113.7", "1.2.3.4", "unknown", "", "::ffff:203.0.113.7"]) expect(addressKey(ip), ip).toBe(ip);
+  });
+
+  it("is an IPv6 address's first four groups, its /64, written one way", () => {
+    expect(addressKey("2001:db8:aa:bb:cc:dd:ee:ff")).toBe("2001:db8:aa:bb::/64");
+    expect(addressKey("2001:db8:aa:bb::1")).toBe("2001:db8:aa:bb::/64");
+    expect(addressKey("2001:0DB8:00aa:00BB:ffff::")).toBe("2001:db8:aa:bb::/64");
+    expect(addressKey("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(addressKey("2001:db8::aa:bb:cc:dd:ee")).toBe("2001:db8:0:aa::/64");
+    expect(addressKey("::1")).toBe("0:0:0:0::/64");
+    expect(addressKey("::")).toBe("0:0:0:0::/64");
+  });
+
+  it("makes two addresses in one /64 one key, and two /64s two", () => {
+    expect(addressKey("2001:db8:aa:bb::1")).toBe(addressKey("2001:db8:aa:bb:9:8:7:6"));
+    expect(addressKey("2001:db8:aa:bb::1")).not.toBe(addressKey("2001:db8:aa:bc::1"));
+  });
+
+  it("leaves anything that is not a well-formed IPv6 address as it is", () => {
+    for (const ip of ["1:2:3", "1::2::3", "1:2:3:4:5:6:7:8:9", "2001:db8:gg::1", "12345::1", "1:2:3:4:5:6:7::8"]) expect(addressKey(ip), ip).toBe(ip);
   });
 });
 

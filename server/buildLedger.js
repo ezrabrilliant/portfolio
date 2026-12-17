@@ -3,6 +3,10 @@
 // visitor's own day, the visitor's pause between calls), and otherwise counts the call and reserves $0.025 against the
 // month. When the call returns, `settle` swaps that reservation for what it really cost.
 //
+// A declined or failed call gives its build back, but not its attempt: the day and each visitor also count every call
+// taken, and stop at three times their builds. Without that, calls a visitor can have declined at will (and their real
+// cost still lands on the month) would never meet a daily cap, and one visitor could spend the month in one sitting.
+//
 // This file is only the rules. Where the numbers are kept is `storage`, which in production is a Cloudflare Durable
 // Object's `state.storage` (async get/put of structured-cloned values) and in development and tests `memoryStorage()`.
 // Nothing is held between calls: each one reads the whole record, changes it and writes it back, so the same code works
@@ -17,6 +21,9 @@ export const DEFAULT_LIMITS = Object.freeze({ perVisitorDay: 6, perDay: 25, mont
 export const GAP_MS = 8000;
 /** What `take` sets aside for a call until `settle` learns the real cost. A call can cost at most about $0.022. */
 export const RESERVE_USD = 0.025;
+
+/** How many calls the day and each visitor may take, given back or not, as a multiple of their builds. */
+const TRIES_PER_BUILD = 3;
 
 const DAY_MS = 86_400_000;
 const MICRO = 1_000_000;
@@ -77,6 +84,30 @@ export async function visitorId(ip, day) {
   return Array.from(new Uint8Array(digest).slice(0, 8), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+const HEX_GROUP = /^[0-9a-f]{1,4}$/i;
+
+/**
+ * The part of an address that is one visitor. An IPv6 visitor is given a whole /64 (their own network), and can take any
+ * address in it at will, so for IPv6 that is the /64: its first four groups, `::` expanded, written one way. Anything else
+ * (IPv4, an IPv4 address written in IPv6 form, "unknown", or a value that is not well-formed) is used as it is.
+ * @param {string} ip
+ * @returns {string}
+ */
+export function addressKey(ip) {
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const halves = ip.split("::");
+  if (halves.length > 2) return ip;
+  const part = (s) => (s === "" ? [] : s.split(":"));
+  const head = part(halves[0]);
+  const tail = halves.length === 2 ? part(halves[1]) : [];
+  const missing = 8 - head.length - tail.length;
+  // without `::` there must be eight groups; with it, `::` stands for at least one
+  if (halves.length === 1 ? missing !== 0 : missing < 1) return ip;
+  const groups = [...head, ...Array(halves.length === 2 ? missing : 0).fill("0"), ...tail];
+  if (!groups.every((g) => HEX_GROUP.test(g))) return ip;
+  return `${groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":")}::/64`;
+}
+
 /**
  * A Map-backed storage for development and tests. It copies values in and out, as a Durable Object's storage does, so a
  * test cannot pass by sharing an object the real storage would have cloned.
@@ -98,26 +129,33 @@ export function memoryStorage() {
  * The record as it stands at time `t`: the month's figures are dropped when the month has changed, and the day's when the
  * day has. The record is
  *   month, settled (micro-dollars spent), seq (tickets given this month), reserved: Map<ticket, { micro, visitor, day }>
- *   day, total (calls counted today), visitors: Map<id, { count, last }>
+ *   day, total (calls counted today), tries (calls taken today), visitors: Map<id, { count, last, tries }>
  * Reservations live with the month, not the day, because their money counts until they are settled, midnight or not.
+ * A record written before attempts were counted has no `tries`: read it as none yet (`?? 0` wherever it is read), never
+ * as NaN, which no comparison would ever stop.
  */
 function current(stored, t) {
   let s = stored ?? {};
   const month = monthOf(t);
   const day = dayOf(t);
   if (s.month !== month) s = { ...s, month, settled: 0, seq: 0, reserved: new Map() };
-  if (s.day !== day) s = { ...s, day, total: 0, visitors: new Map() };
+  if (s.day !== day) s = { ...s, day, total: 0, tries: 0, visitors: new Map() };
   return s;
 }
 
-/** The first of the four checks that fails, as the refusal to hand back, or null when the call may go ahead. */
+/**
+ * The first of the four checks that fails, as the refusal to hand back, or null when the call may go ahead. The day and
+ * the visitor each stop at their builds counted, or at three times that in calls taken (given back or not).
+ */
 function refusal(s, visitor, t, limits) {
   let spent = s.settled;
   for (const r of s.reserved.values()) spent += r.micro;
   if (spent + RESERVE_MICRO > toMicro(limits.monthUsd)) return { ok: false, scope: "workshop", until: nextMonthStart(t) };
-  if (s.total >= limits.perDay) return { ok: false, scope: "workshop", until: nextMidnight(t) };
+  if (s.total >= limits.perDay || (s.tries ?? 0) >= limits.perDay * TRIES_PER_BUILD) return { ok: false, scope: "workshop", until: nextMidnight(t) };
   const v = s.visitors.get(visitor);
-  if ((v?.count ?? 0) >= limits.perVisitorDay) return { ok: false, scope: "you", until: nextMidnight(t) };
+  if ((v?.count ?? 0) >= limits.perVisitorDay || (v?.tries ?? 0) >= limits.perVisitorDay * TRIES_PER_BUILD) {
+    return { ok: false, scope: "you", until: nextMidnight(t) };
+  }
   if (v && t - v.last < GAP_MS) return { ok: false, scope: "you", until: new Date(v.last + GAP_MS).toISOString() };
   return null;
 }
@@ -126,7 +164,7 @@ function refusal(s, visitor, t, limits) {
  * @param {object} deps
  * @param {{ get(key: string): Promise<any>, put(key: string, value: any): Promise<void> }} deps.storage
  * @param {() => number} [deps.now]
- * @param {{ perVisitorDay: number, perDay: number, monthUsd: number }} [deps.limits]
+ * @param {Partial<{ perVisitorDay: number, perDay: number, monthUsd: number }>} [deps.limits] Any left out is its default.
  * @returns {{
  *   take(visitor: string): Promise<{ ok: true, ticket: string, left: number } | { ok: false, scope: "you" | "workshop", until: string }>,
  *   peek(visitor: string): Promise<{ ok: true, left: number } | { ok: false, scope: "you" | "workshop", until: string }>,
@@ -134,6 +172,8 @@ function refusal(s, visitor, t, limits) {
  * }}
  */
 export function createLedger({ storage, now = Date.now, limits = DEFAULT_LIMITS }) {
+  // a limit left out would compare as undefined (or NaN), and no comparison with that ever refuses: it is its default
+  limits = { ...DEFAULT_LIMITS, ...limits };
   // A Durable Object runs one request at a time, but the development server does not: two requests could both read the
   // record before either writes it back, and the cap would be passed. This queue makes the three methods take turns. It
   // holds no data, only the order.
@@ -146,8 +186,9 @@ export function createLedger({ storage, now = Date.now, limits = DEFAULT_LIMITS 
 
   return {
     /**
-     * Asks permission for one call. If it is given, the call is counted and $0.025 is reserved until `settle`.
-     * `left` is the visitor's remaining calls today after this one. A reservation never settled stays counted.
+     * Asks permission for one call. If it is given, the call is counted (as a build and as an attempt) and $0.025 is
+     * reserved until `settle`. `left` is the visitor's remaining calls today after this one. A reservation never settled
+     * stays counted.
      * @param {string} visitor
      */
     take: (visitor) =>
@@ -157,10 +198,12 @@ export function createLedger({ storage, now = Date.now, limits = DEFAULT_LIMITS 
         const no = refusal(s, visitor, t, limits);
         if (no) return no;
         const ticket = `${s.month}.${s.seq + 1}`; // the month is in it, so a ticket of last month can never match this month's
-        const count = (s.visitors.get(visitor)?.count ?? 0) + 1;
+        const was = s.visitors.get(visitor);
+        const count = (was?.count ?? 0) + 1;
         s.seq += 1;
         s.total += 1;
-        s.visitors.set(visitor, { count, last: t });
+        s.tries = (s.tries ?? 0) + 1;
+        s.visitors.set(visitor, { count, last: t, tries: (was?.tries ?? 0) + 1 });
         s.reserved.set(ticket, { micro: RESERVE_MICRO, visitor, day: s.day });
         await storage.put(KEY, s);
         return { ok: true, ticket, left: limits.perVisitorDay - count };
@@ -180,8 +223,8 @@ export function createLedger({ storage, now = Date.now, limits = DEFAULT_LIMITS 
     /**
      * Ends a take. The ticket's reservation is replaced by `usd`, or kept as spent when `usd` is null or not a usable
      * number (the cost is unknown, and Google may still bill it). When `counted` is false the visitor's call and the day's
-     * call are given back; the pause between the visitor's calls still applies. A ticket that is unknown, already settled
-     * or from an earlier month is ignored.
+     * call are given back; the pause between the visitor's calls still applies, and the attempt stays counted. A ticket
+     * that is unknown, already settled or from an earlier month is ignored.
      * @param {string} ticket
      * @param {{ usd: number | null, counted: boolean }} outcome
      */

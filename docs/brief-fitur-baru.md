@@ -304,7 +304,9 @@ beberapa kata, Gemini merancang bendanya, lalu benda itu tersusun blok demi blok
 2. `npx wrangler secret put GEMINI_API_KEY` (masukkan kunci Gemini milik situs), lalu `npm run deploy`.
 3. Bila perlu: ubah tiga batas sebagai variabel Worker ledger (`worker/ledger/wrangler.jsonc`). Bawaannya 6 benda per
    pengunjung per hari (`BUILD_PER_VISITOR_DAY`), 25 per hari untuk semua orang (`BUILD_PER_DAY`), dan $0,80 per bulan
-   (`BUILD_MONTH_USD`).
+   (`BUILD_MONTH_USD`). Permintaan yang ditolak AI atau gagal tidak memotong jatah benda, tetapi tetap dihitung sebagai
+   percobaan: paling banyak tiga kali jatah per hari (bawaannya 18 percobaan per pengunjung dan 75 untuk semua orang).
+   Biaya sebenarnya tetap masuk hitungan bulanan.
 
 Sebelum langkah itu dijalankan, pulau dan raknya tetap jalan; kata yang diketik dijawab "The workshop is resting".
 
