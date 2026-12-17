@@ -10,7 +10,7 @@ import { modelState, show, stopThinking, subscribeModel, think, type Source } fr
 import { createPanelRuntime } from "@/world/scene/islands/workshop/panelRuntime";
 import { PAIR, PORTRAIT, paintPair, paintPortrait, pictureFileName } from "@/world/scene/islands/workshop/picture";
 import type { Cell, Recipe } from "@/world/scene/islands/workshop/recipe";
-import { keyboardInset, sheetTucked } from "@/world/scene/islands/workshop/sheet";
+import { keyboardInset, sheetToggled, sheetTucked } from "@/world/scene/islands/workshop/sheet";
 import { SHELF } from "@/world/scene/islands/workshop/shelf";
 import { loadCanvasFonts } from "@/world/scene/islands/shared/canvasFonts";
 
@@ -170,6 +170,8 @@ export function WorkshopPanel() {
       viewport?.removeEventListener("resize", lift);
       viewport?.removeEventListener("scroll", lift);
       setOpened(false);
+      // closing takes the field with it, and WebKit fires no blur for that: a reopened panel starts with no focus
+      setWordsFocused(false);
     };
   }, [open, setOpen]);
 
@@ -237,9 +239,12 @@ export function WorkshopPanel() {
             aria-expanded={!tucked}
             onClick={(e) => {
               e.stopPropagation();
-              // hiding lets the keyboard go too (Safari keeps the field focused when a button is tapped)
+              // hiding lets the keyboard go too (Safari keeps the field focused when a button is tapped); the blur may
+              // fire nothing to clear the focus flag (WebKit, or a field already gone), so sheetToggled clears it
               if (!tucked) input.current?.blur();
-              setOpened(tucked);
+              const next = sheetToggled(tucked);
+              setOpened(next.opened);
+              setWordsFocused(next.typing);
             }}
           >
             {tucked ? "Show" : "Hide"}
