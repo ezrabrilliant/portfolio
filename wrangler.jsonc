@@ -1,6 +1,7 @@
 // The site on Cloudflare Workers: `npm run deploy` builds dist/ and deploys it as the Worker's static assets, with
-// worker/index.js answering /api/* (the GTID proxy that server.js used to run). The name and compatibility date are
-// those of the Worker first made for beta.ezrabrilliant.com; it now serves the whole site.
+// worker/index.js answering /api/* (the GTID proxy that server.js used to run) and the terminal card at / and /plain.
+// The name and compatibility date are those of the Worker first made for beta.ezrabrilliant.com; it now serves the
+// whole site.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "portfolio-beta",
@@ -21,7 +22,9 @@
     "binding": "ASSETS",
     // client-side routes fall back to index.html, as on the old server
     "not_found_handling": "single-page-application",
-    // /api/* reaches the script even though the SPA fallback would otherwise answer it with the page
-    "run_worker_first": ["/api/*"]
+    // /api/* reaches the script even though the SPA fallback would otherwise answer it with the page. So do / and /plain,
+    // the terminal card: the script gives it to curl and passes every other visitor on to the assets, at the cost of one
+    // Worker request per page load of / (Workers Free allows 100,000 a day); /plain is answered for everyone
+    "run_worker_first": ["/api/*", "/", "/plain"]
   }
 }

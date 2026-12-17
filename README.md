@@ -10,7 +10,11 @@ Live at [ezrabrilliant.com](https://ezrabrilliant.com).
 
 React + TypeScript, React Three Fiber / three.js, zustand, Vite, Vitest. The site runs as a Cloudflare Worker
 (`wrangler.jsonc`): `dist/` as static assets, and `worker/index.js` answering `/api/gtid/*` (a cached proxy to
-gtid.pro).
+gtid.pro) and the terminal card.
+
+`curl -L ezrabrilliant.com` (or `curl https://ezrabrilliant.com`; also Wget, HTTPie and xh) prints a small animated voxel
+island and the links instead of the page source: `worker/terminal.js`, streamed frame by frame by `worker/index.js`.
+`ezrabrilliant.com/plain` is the same card with no escape codes, for any client; browsers still get the site at `/`.
 
 ## Develop
 
