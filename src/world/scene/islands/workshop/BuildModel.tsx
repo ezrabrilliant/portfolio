@@ -1,14 +1,17 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { playSfx } from "@/world/engine/audio/sfx";
 import { hexToRgb } from "@/world/engine/color";
 import { hashString, mulberry32 } from "@/world/engine/gen/rng";
 import { JITTER } from "@/world/engine/voxel/mesher";
 import { blockGeometry } from "@/world/scene/blockGeometry";
+import { runtime } from "@/world/state/runtime";
 import { useWorld, type Quality } from "@/world/state/store";
 import { WORKSHOP_MODEL_ORIGIN } from "../layouts";
 import { BLOCK, LEAVE_S, planAssembly, sampleAssembly, type Assembly } from "./assembly";
-import { modelState, show, tickModel, type ModelState } from "./model";
+import { createBuildMoments } from "./moments";
+import { modelState, show, subscribeModel, tickModel, type ModelState } from "./model";
 import { COLOURS, exposed, type Cell } from "./recipe";
 import { SHELF } from "./shelf";
 
@@ -19,16 +22,20 @@ import { SHELF } from "./shelf";
 const CAPACITY = 4096;
 const GHOSTS = 6;
 /**
- * The blocks circling while the AI thinks: their colours, how far from the plinth's middle and how high over its top
- * they ride, their size, how solid they look (they are ghosts), and how fast they turn (radians a second).
+ * The blocks circling while the AI thinks, the only sign of it in the world: their colours, how far from the plinth's
+ * middle and how high over its top they ride (and how far they bob), their size, how solid they look (they are ghosts),
+ * and how fast they turn (radians a second). They ride outside any shelf model (the octopus reaches 3.04 from the middle,
+ * low down) and over the plinth's edge, so a model standing while Improve it works never swallows them.
  */
 const GHOST = {
-  colours: [COLOURS.red, COLOURS.yellow, COLOURS.teal, COLOURS.cream, COLOURS.orange, COLOURS.grey],
-  radius: 2.2,
-  y: 1.2,
-  size: BLOCK * 1.5,
-  // at 0.55 the dither left them grey wire cubes against the sky, their colours lost
-  solid: 0.75,
+  // strong colours, none of them the grass, the stone or the sky they pass over
+  colours: [COLOURS.red, COLOURS.yellow, COLOURS.teal, COLOURS.blue, COLOURS.orange, COLOURS.purple],
+  radius: 3.4,
+  y: 2.4,
+  bob: 0.25,
+  size: BLOCK * 2,
+  // at 0.55 the dither left them grey wire cubes against the sky, their colours lost; at 0.75 still faint from the tour
+  solid: 0.9,
   turn: 0.9,
 } as const;
 /** How high a leaving model has lifted by the time it has faded out. */
@@ -145,14 +152,32 @@ function adopt(mesh: THREE.InstancedMesh, d: Drawn, s: ModelState): void {
  * The model on the Workshop's plinth (spec §2): one instanced mesh of the terrain's rounded blocks, each BLOCK wide in its
  * cell's colour, drawing only the blocks with a face showing. Every frame it advances the model store (model.ts) and
  * draws its phase: the fly-in (assembly.ts), the old model lifting and fading, or ghosts circling while the AI thinks.
- * Reduced motion keeps every block at home and fades instead, the ghosts still. `?build=<shelf id>` shows that shelf
- * item once the world is ready (screenshots and review).
+ * Reduced motion keeps every block at home and fades instead, the ghosts still. Its moments (moments.ts) pop each landed
+ * layer, chime when it stands and, in Play, have Ezra wave. `?build=<shelf id>` shows that shelf item once the world is
+ * ready (screenshots and review).
  */
 export function BuildModel() {
   const quality = useWorld((s) => s.quality);
   const geometry = useMemo(() => modelGeometry(quality), [quality]);
   const ref = useRef<THREE.InstancedMesh>(null);
   const drawn = useRef<Drawn>({ state: null, from: null, cells: [], plan: null });
+  const moments = useMemo(
+    () =>
+      createBuildMoments({
+        play: playSfx,
+        wave: (seconds) => {
+          runtime.waveFor = seconds;
+        },
+        world: () => useWorld.getState(),
+      }),
+    [],
+  );
+
+  // the store's every change, so a fly-in that no frame saw (a hidden tab) still ends with its chime
+  useEffect(() => {
+    moments.changed(modelState());
+    return subscribeModel(() => moments.changed(modelState()));
+  }, [moments]);
 
   // a new mesh (first mount, or the quality tier swapped the geometry): it starts empty and takes in the state afresh
   useLayoutEffect(() => {
@@ -197,6 +222,7 @@ export function BuildModel() {
       }
       mark(mesh.instanceMatrix, 0, n);
       mark(FADE, 0, n);
+      moments.frame(s, d.plan, t);
     } else if (s.phase === "leaving" && d.plan && n) {
       const k = Math.min(1, t / LEAVE_S);
       const lift = reduced ? 0 : LIFT * k * k;
@@ -210,7 +236,7 @@ export function BuildModel() {
       const solid = GHOST.solid * Math.min(1, t / 0.3);
       for (let g = 0; g < GHOSTS; g++) {
         const a = (g / GHOSTS) * 2 * Math.PI + moving * GHOST.turn;
-        const bob = reduced ? 0 : 0.12 * Math.sin(2 * t + g);
+        const bob = reduced ? 0 : GHOST.bob * Math.sin(2 * t + g);
         put(mesh, n + g, Math.cos(a) * GHOST.radius, GHOST.y + bob, Math.sin(a) * GHOST.radius, GHOST.size, solid, g + moving * 1.3);
       }
       mark(mesh.instanceMatrix, n, GHOSTS);

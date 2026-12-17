@@ -8,9 +8,11 @@ import { restingLine, restRecheck, validWords } from "@/world/scene/islands/work
 import { addMine, loadMine } from "@/world/scene/islands/workshop/mine";
 import { modelState, show, stopThinking, subscribeModel, think, type Source } from "@/world/scene/islands/workshop/model";
 import { createPanelRuntime } from "@/world/scene/islands/workshop/panelRuntime";
-import { PAIR, paintPair } from "@/world/scene/islands/workshop/picture";
-import type { Cell } from "@/world/scene/islands/workshop/recipe";
+import { PAIR, PORTRAIT, paintPair, paintPortrait, pictureFileName } from "@/world/scene/islands/workshop/picture";
+import type { Cell, Recipe } from "@/world/scene/islands/workshop/recipe";
+import { keyboardInset, sheetTucked } from "@/world/scene/islands/workshop/sheet";
 import { SHELF } from "@/world/scene/islands/workshop/shelf";
+import { loadCanvasFonts } from "@/world/scene/islands/shared/canvasFonts";
 
 /** The model as the AI sees it for Improve it: paintPair's two views, a PNG in base64 without its `data:` prefix. */
 function pictureOf(cells: readonly Cell[]): string | null {
@@ -27,6 +29,33 @@ function pictureOf(cells: readonly Cell[]): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Save picture: the model on the plinth as paintPortrait's 1024 × 1024 PNG, downloaded as `my-voxel-<name>.png`. The fonts
+ * come first: a canvas draws the site's mark in its own font only once that is loaded, and in a system font before.
+ */
+async function savePicture(): Promise<void> {
+  const { cells, name } = modelState();
+  if (!cells.length) return;
+  await loadCanvasFonts();
+  const canvas = document.createElement("canvas");
+  canvas.width = PORTRAIT.w;
+  canvas.height = PORTRAIT.h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  paintPortrait(ctx, cells);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!blob) return;
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = pictureFileName(name);
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // the download has the bytes by then; a while later, so a slow browser is not cut off
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 // The panel's state and requests (panelRuntime.ts) live for the page's life, apart from this component: closing the panel
@@ -53,6 +82,8 @@ const SOURCE_LABEL: Record<Source, string> = { ai: "built just now", shelf: "fro
 const leftLine = (n: number) => (n === 0 ? "No builds left today" : `${n} ${n === 1 ? "build" : "builds"} left today`);
 /** A mouse or trackpad: focusing the input is welcome. On a phone it would pop the keyboard over the world unasked. */
 const finePointer = () => window.matchMedia("(pointer: fine)").matches;
+/** A finger: MobileControls puts the stick and Jump on screen, so in Play the panel tucks out of their way (sheet.ts). */
+const coarsePointer = () => window.matchMedia("(pointer: coarse)").matches;
 
 /**
  * The quiet bar while the AI works: it fills over 10 s, then waits. Its start is read once, when it appears, from when the
@@ -71,16 +102,24 @@ function Progress() {
  * The Workshop's build panel (spec §3), opened from the lectern: type a few words and the AI builds them on the plinth,
  * or take a ready-made object from the shelf or one of your own. Not a modal: the world stays visible and live, the panel
  * sits bottom-left (a bottom sheet on phones) clear of the plinth, and keys are swallowed only while the focus is inside
- * it, so a Play visitor can click the world and walk around the model. Esc or × closes it, and so does leaving the Workshop
- * (store closesWorkshop); a request goes on regardless.
+ * it, so a Play visitor can click the world and walk around the model. On a touch screen in Play it tucks down to its
+ * title and status line above the stick and Jump until tapped or typed in (sheet.ts), and on any phone it rides above the
+ * on-screen keyboard. Esc or × closes it, and so does leaving the Workshop (store closesWorkshop); a request goes on
+ * regardless.
  */
 export function WorkshopPanel() {
   const open = useWorld((s) => s.workshopOpen);
   const setOpen = useWorld((s) => s.setWorkshopOpen);
+  const mode = useWorld((s) => s.mode);
   const state = useSyncExternalStore(panel.subscribe, panel.state);
   const kept = useSyncExternalStore(panel.subscribe, panel.mine);
   const name = useSyncExternalStore(subscribeModel, modelName);
   const [draft, setDraft] = useState("");
+  const [touch] = useState(coarsePointer);
+  /** The words field has the focus (an on-screen keyboard is up). */
+  const [wordsFocused, setWordsFocused] = useState(false);
+  /** The visitor tapped the tucked panel open; a build starting (or the panel closing) tucks it again. */
+  const [opened, setOpened] = useState(false);
   const root = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -117,10 +156,20 @@ export function WorkshopPanel() {
     const keep = (e: TouchEvent) => e.stopPropagation();
     el?.addEventListener("touchstart", keep, { passive: true });
     el?.addEventListener("touchend", keep, { passive: true });
+    // an on-screen keyboard shrinks the visible part of the page, not the window the panel is fixed to: lift the panel by
+    // what the keyboard covers (CSS reads --workshop-kb), so the words field stays in view while typing
+    const viewport = window.visualViewport;
+    const lift = () => el?.style.setProperty("--workshop-kb", `${keyboardInset(window.innerHeight, viewport)}px`);
+    lift();
+    viewport?.addEventListener("resize", lift);
+    viewport?.addEventListener("scroll", lift);
     return () => {
       window.removeEventListener("keydown", onKey, true);
       el?.removeEventListener("touchstart", keep);
       el?.removeEventListener("touchend", keep);
+      viewport?.removeEventListener("resize", lift);
+      viewport?.removeEventListener("scroll", lift);
+      setOpened(false);
     };
   }, [open, setOpen]);
 
@@ -158,17 +207,50 @@ export function WorkshopPanel() {
     setDraft("");
     refreshStatus();
   };
+  // Play on a touch screen: the panel tucks out of the stick's and Jump's way (sheet.ts); a build starting tucks it again
+  const busy = thinking || view === "assembling";
+  const tucked = sheetTucked({ play: mode === "play", touch, view, typing: wordsFocused, opened });
+  const toggles = mode === "play" && touch && !busy;
+  const pick = (source: "shelf" | "mine", recipe: Recipe, label: string) => {
+    setOpened(false);
+    panel.pick(source, recipe, label);
+  };
 
   return (
-    <section ref={root} className="workshop-panel" role="dialog" aria-label="Workshop" tabIndex={-1}>
+    <section
+      ref={root}
+      className={tucked ? "workshop-panel workshop-panel--tucked" : "workshop-panel"}
+      role="dialog"
+      aria-label="Workshop"
+      tabIndex={-1}
+      onClick={(e) => {
+        // tucked, a tap anywhere on it but × opens it
+        if (tucked && toggles && e.target instanceof Element && !e.target.closest(".workshop-close")) setOpened(true);
+      }}
+    >
       <header className="workshop-head">
         <span className="workshop-title">Workshop</span>
+        {toggles && (
+          <button
+            type="button"
+            className="workshop-btn workshop-toggle"
+            aria-expanded={!tucked}
+            onClick={(e) => {
+              e.stopPropagation();
+              // hiding lets the keyboard go too (Safari keeps the field focused when a button is tapped)
+              if (!tucked) input.current?.blur();
+              setOpened(tucked);
+            }}
+          >
+            {tucked ? "Show" : "Hide"}
+          </button>
+        )}
         <button type="button" className="workshop-close" onClick={() => setOpen(false)} aria-label="Close the workshop">
           ×
         </button>
       </header>
       <div className="workshop-body">
-        <div aria-live="polite">
+        <div className="workshop-status" aria-live="polite">
           {view === "idle" && <p className="workshop-lead">Type a thing. The world builds it.</p>}
           {thinking && <p className="workshop-lead">Thinking about {state.words}…</p>}
           {(view === "assembling" || view === "done") && <p className="workshop-lead workshop-name">{name}</p>}
@@ -188,7 +270,7 @@ export function WorkshopPanel() {
             className="workshop-ask"
             onSubmit={(e) => {
               e.preventDefault();
-              panel.dispatch({ type: "submit", words: draft });
+              if (panel.dispatch({ type: "submit", words: draft })) setOpened(false);
             }}
           >
             <input
@@ -197,6 +279,8 @@ export function WorkshopPanel() {
               value={words}
               readOnly={thinking}
               onChange={(e) => setDraft(e.target.value)}
+              onFocus={() => setWordsFocused(true)}
+              onBlur={() => setWordsFocused(false)}
               placeholder="a red dragon"
               aria-label="What should the world build?"
               autoComplete="off"
@@ -212,12 +296,21 @@ export function WorkshopPanel() {
         {view === "done" && (
           <div className="workshop-actions">
             {state.source === "ai" && !state.improved && (
-              <button type="button" className="workshop-btn workshop-btn--go" onClick={() => panel.dispatch({ type: "improve" })}>
+              <button
+                type="button"
+                className="workshop-btn workshop-btn--go"
+                onClick={() => {
+                  if (panel.dispatch({ type: "improve" })) setOpened(false);
+                }}
+              >
                 Improve it
               </button>
             )}
             <button type="button" className="workshop-btn" onClick={again}>
               Build another
+            </button>
+            <button type="button" className="workshop-btn" onClick={() => void savePicture().catch(() => undefined)}>
+              Save picture
             </button>
           </div>
         )}
@@ -226,7 +319,7 @@ export function WorkshopPanel() {
             <span className="workshop-label">From the shelf:</span>
             <div className="workshop-chips">
               {SHELF.map((item) => (
-                <button key={item.id} type="button" className="workshop-chip" onClick={() => panel.pick("shelf", item.recipe, item.label)}>
+                <button key={item.id} type="button" className="workshop-chip" onClick={() => pick("shelf", item.recipe, item.label)}>
                   <span className="workshop-swatch" style={{ background: item.chip }} aria-hidden="true" />
                   {item.label}
                 </button>
@@ -239,7 +332,7 @@ export function WorkshopPanel() {
             <span className="workshop-label">Yours:</span>
             <div className="workshop-chips">
               {kept.map((m, i) => (
-                <button key={`${m.at}-${i}`} type="button" className="workshop-chip workshop-chip--mine" onClick={() => panel.pick("mine", m.recipe, m.words)}>
+                <button key={`${m.at}-${i}`} type="button" className="workshop-chip workshop-chip--mine" onClick={() => pick("mine", m.recipe, m.words)}>
                   {m.words}
                 </button>
               ))}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { duck } from "./fixtures";
-import { PAIR, PORTRAIT, paintModel, paintPair, paintPortrait, type PaintCtx } from "./picture";
+import { PAIR, PORTRAIT, paintModel, paintPair, paintPortrait, pictureFileName, type PaintCtx } from "./picture";
 import { voxelise, type Cell } from "./recipe";
 
 type Pt = [number, number];
@@ -210,5 +210,30 @@ describe("paintPortrait", () => {
     expect(mark.x).toBeLessThanOrEqual(PORTRAIT.w);
     expect(mark.y).toBeGreaterThan(PORTRAIT.h * 0.9);
     expect(mark.y).toBeLessThanOrEqual(PORTRAIT.h);
+  });
+});
+
+describe("pictureFileName", () => {
+  it("names the download after the model, in kebab case", () => {
+    expect(pictureFileName("Red Dragon!")).toBe("my-voxel-red-dragon.png");
+    expect(pictureFileName("duck")).toBe("my-voxel-duck.png");
+    expect(pictureFileName("  bakso   cart 2 ")).toBe("my-voxel-bakso-cart-2.png");
+  });
+
+  it("calls a model with no usable name a thing", () => {
+    expect(pictureFileName("")).toBe("my-voxel-thing.png");
+    expect(pictureFileName("  !?/ ")).toBe("my-voxel-thing.png");
+  });
+
+  it("drops accents and anything a file name should not hold, keeping other scripts' letters", () => {
+    expect(pictureFileName("Café au lait")).toBe("my-voxel-cafe-au-lait.png");
+    expect(pictureFileName('a/b\\c:d*e?"f<g>h|i')).toBe("my-voxel-a-b-c-d-e-f-g-h-i.png");
+    expect(pictureFileName("猫")).toBe("my-voxel-猫.png");
+  });
+
+  it("keeps a long name to 40 characters, never ending on a dash", () => {
+    const name = pictureFileName(`${"a".repeat(39)} tail`);
+    expect(name).toBe(`my-voxel-${"a".repeat(39)}.png`);
+    expect(pictureFileName("b".repeat(80))).toBe(`my-voxel-${"b".repeat(40)}.png`);
   });
 });

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ASSEMBLE_S, LEAVE_S } from "./assembly";
 import { duck, rocket } from "./fixtures";
 import { chalkWords, modelState, resetModel, show, stand, stopThinking, subscribeModel, think, tickModel } from "./model";
+import type { Recipe } from "./recipe";
 
 beforeEach(() => resetModel());
 
@@ -62,6 +63,21 @@ describe("the model on the plinth", () => {
     think("a red dragon");
     stopThinking();
     expect(modelState()).toMatchObject({ phase: "empty", words: "", recipe: null, cells: [] });
+  });
+
+  it("a recipe show() cannot build leaves the board with the standing model's own words, not the failed request's", () => {
+    const odd = { ...rocket, parts: null } as unknown as Recipe;
+    stand(duck, "shelf", "duck");
+    think("a red dragon");
+    expect(() => show(odd, "ai", "a red dragon")).toThrow();
+    stopThinking();
+    expect(modelState()).toMatchObject({ phase: "standing", words: "duck", recipe: duck });
+    expect(chalkWords(modelState())).toBe("DUCK");
+    // and a stand() that cannot build either changes nothing
+    expect(() => stand(odd, "mine", "a red dragon")).toThrow();
+    think("a rocket");
+    stopThinking();
+    expect(modelState().words).toBe("duck");
   });
 
   it("stands a model at once, with no animation (a reload)", () => {

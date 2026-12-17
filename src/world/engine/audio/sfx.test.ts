@@ -260,3 +260,46 @@ describe("gold", () => {
     expect(duck.calls).toContain("target");
   });
 });
+
+describe("the Workshop's sounds", () => {
+  const WORKSHOP = ["blockPop", "buildDone"] as const;
+
+  it("names a block pop and a finish chime, each with a preset and a mix of its own", async () => {
+    const sfx = await load();
+    for (const name of WORKSHOP) {
+      expect(Object.keys(sfx.SFX_PRESETS)).toContain(name);
+      expect(sfx.SFX_PRESETS[name].length).toBeGreaterThanOrEqual(3);
+      expect(sfx.SFX_MIX[name]).toBeDefined();
+    }
+    // the pops climb a scale: no random pitch of their own, or the scale would go out of tune
+    expect(sfx.SFX_PRESETS.blockPop[1]).toBe(0);
+    expect(sfx.SFX_MIX.blockPop).toMatchObject({ jitter: 0 });
+  });
+
+  it("pops each layer a step up the gold's scale, carried on past it for a model 16 layers tall", async () => {
+    const { coinRate, popRate } = await load();
+    for (let n = 1; n <= 12; n++) expect(popRate(n)).toBe(coinRate(n));
+    for (let n = 2; n <= 16; n++) expect(popRate(n)).toBeGreaterThan(popRate(n - 1));
+    expect(popRate(15)).toBeCloseTo(4, 9); // two octaves up
+    expect(popRate(40)).toBe(popRate(16));
+    expect(popRate(0)).toBe(1);
+  });
+
+  it("plays the pop at exactly the rate it is given", async () => {
+    const { sfx, ctx } = await on();
+    sfx.playSfx("blockPop", { rate: sfx.popRate(5) });
+    ctx.currentTime = 1;
+    sfx.playSfx("buildDone");
+    const [pop, done] = sources(ctx);
+    expect(pop.playbackRate.value).toBe(sfx.popRate(5));
+    expect(done).toBeDefined();
+  });
+
+  it("plays neither while the sound is off", async () => {
+    const { sfx, ctx } = await on();
+    sfx.setMuted(true);
+    sfx.playSfx("blockPop", { rate: 2 });
+    sfx.playSfx("buildDone");
+    expect(sources(ctx)).toHaveLength(0);
+  });
+});

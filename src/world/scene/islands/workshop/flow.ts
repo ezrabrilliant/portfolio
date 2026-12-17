@@ -69,8 +69,9 @@ export function restingLine(until: string, now: number): string {
 
 /**
  * How long until the panel asks again whether a short rest (the seconds between one visitor's builds) is over: just after
- * it ends, and never sooner than a second, so a clock running ahead of the server's polls gently. Null for a daily or
- * monthly rest, or a time that cannot be read: those are not waited out with the panel open.
+ * it ends, and never sooner than a second, so a clock running ahead of the server's (or a status that could not be read)
+ * polls gently. Null for a daily or monthly rest, or a time that cannot be read: those are not waited out with the panel
+ * open.
  */
 export function restRecheck(until: string, now: number): number | null {
   const wait = Date.parse(until) - now;
@@ -111,7 +112,8 @@ export function panelStep(s: PanelState, e: PanelEvent): PanelState {
       return busy(s.view) || s.view === "idle" ? s : { ...s, view: "idle" };
     case "status": {
       const st = e.status;
-      if (st === null) return s;
+      // not read (the network, the server): a rest stays as it was, but as a new object, so the panel's timer tries again
+      if (st === null) return s.view === "resting" && s.resting ? { ...s, resting: { ...s.resting } } : s;
       if (s.view === "idle" || s.view === "resting") {
         return st.open ? { ...s, view: "idle", left: st.left, resting: null } : { ...s, view: "resting", resting: { scope: st.scope, until: st.until } };
       }

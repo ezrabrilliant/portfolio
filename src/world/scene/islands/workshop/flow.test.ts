@@ -83,6 +83,17 @@ describe("restRecheck (when a short rest is over, the panel asks again)", () => 
     expect(second.resting).toEqual(first.resting);
     expect(second.resting).not.toBe(first.resting);
   });
+
+  it("a status that could not be read while resting is a new resting object too, so the timer tries again", () => {
+    const resting = at("resting", { resting: { scope: "you", until: UNTIL } });
+    const after = panelStep(resting, { type: "status", status: null });
+    expect(after).not.toBe(resting);
+    expect(after).toEqual(resting);
+    expect(after.resting).not.toBe(resting.resting);
+    // with nothing to wait out there is nothing to re-arm
+    const bare = at("resting");
+    expect(panelStep(bare, { type: "status", status: null })).toBe(bare);
+  });
 });
 
 describe("panelStep", () => {
@@ -179,14 +190,14 @@ describe("panelStep", () => {
     for (const view of ["done", "declined", "failed"] as const) expect(panelStep(at(view), { type: "again" }).view, view).toBe("idle");
   });
 
-  it("status: open or closed decides idle or resting; null changes nothing", () => {
+  it("status: open or closed decides idle or resting; null changes nothing outside a rest", () => {
     const idle = at("idle");
     expect(panelStep(idle, { type: "status", status: { open: true, left: 5 } })).toEqual({ ...idle, left: 5 });
     expect(panelStep(idle, { type: "status", status: { open: false, scope: "workshop", until: UNTIL } })).toMatchObject({ view: "resting", resting: { scope: "workshop", until: UNTIL } });
     const resting = at("resting", { resting: { scope: "you", until: UNTIL } });
     expect(panelStep(resting, { type: "status", status: { open: true, left: 2 } })).toEqual({ ...resting, view: "idle", left: 2, resting: null });
     expect(panelStep(idle, { type: "status", status: null })).toBe(idle);
-    expect(panelStep(resting, { type: "status", status: null })).toBe(resting);
+    for (const s of [panelStep(at("idle"), submit()), doneAi, at("failed")]) expect(panelStep(s, { type: "status", status: null }), s.view).toBe(s);
   });
 
   it("status in any other view only updates the builds left", () => {

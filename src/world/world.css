@@ -297,9 +297,10 @@ html.world-playing, html.world-playing body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .bot-overlay, .bot-typing span { animation: none; } }
 
 /* the Workshop's build panel (WorkshopPanel): not a modal, so no backdrop and the world stays live. Bottom-left on a
-   desktop, clear of the plinth in the middle of the frame; a bottom sheet on phones. Every control is at least 44 px */
+   desktop, clear of the plinth in the middle of the frame; a bottom sheet on phones. Every control is at least 44 px.
+   --workshop-kb is what an on-screen keyboard covers (sheet.ts keyboardInset): the panel rides above it */
 .workshop-panel {
-  position: fixed; left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 11;
+  position: fixed; left: 16px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--workshop-kb, 0px)); z-index: 11;
   display: flex; flex-direction: column; box-sizing: border-box;
   width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - 104px); overflow-y: auto; overscroll-behavior: contain;
   background: rgba(244, 243, 239, 0.95); color: #13212b; border-radius: 12px; outline: none;
@@ -315,6 +316,9 @@ html.world-playing, html.world-playing body { overflow: hidden; }
   font: 700 24px/1 "Schibsted Grotesk", system-ui, sans-serif; cursor: pointer;
 }
 .workshop-close:hover { background: rgba(19, 33, 43, 0.08); }
+/* Show / Hide, in Play on a touch screen only (sheet.ts) */
+.workshop-toggle { margin-left: auto; padding: 0 14px; font-size: 14px; }
+.workshop-toggle + .workshop-close { margin-left: 4px; }
 .workshop-body { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 16px; }
 .workshop-lead { margin: 0; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
 .workshop-name { font: 600 22px/1.15 "Pixelify Sans", ui-monospace, monospace; }
@@ -364,7 +368,7 @@ html.world-playing, html.world-playing body { overflow: hidden; }
    frames it at about 45-63% of the height): each group is one row, its label first and its chips scrolling sideways */
 @media (max-width: 600px) {
   .workshop-panel {
-    left: 0; right: 0; bottom: 0; width: auto; max-height: 46dvh; border-radius: 14px 14px 0 0;
+    left: 0; right: 0; bottom: var(--workshop-kb, 0px); width: auto; max-height: 46dvh; border-radius: 14px 14px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
   .workshop-head { padding-top: 0; }
@@ -373,5 +377,16 @@ html.world-playing, html.world-playing body { overflow: hidden; }
   .workshop-label { flex: none; }
   .workshop-chips { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
   .workshop-chip { flex: none; }
+}
+/* Play on a touch screen (sheet.ts): tucked down to its title and status line, a card above the stick and Jump
+   (MobileControls: 112 px from 28 px up) and below the plinth, until a tap opens it or the visitor types */
+.workshop-panel.workshop-panel--tucked {
+  left: 12px; right: auto; width: min(360px, calc(100vw - 24px)); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 124px);
+  border-radius: 12px; padding-bottom: 0; cursor: pointer;
+}
+.workshop-panel--tucked .workshop-body > :not(.workshop-status, .workshop-progress) { display: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  /* the stick is 92 px from 16 px up there */
+  .workshop-panel.workshop-panel--tucked { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 104px); }
 }
 @media (prefers-reduced-motion: reduce) { .workshop-panel { animation: none; } }

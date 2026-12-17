@@ -11,7 +11,9 @@ export type SfxName =
   | "teeter" | "dropIn" | "fallAway" | "appear" | "poof"
   // the world's toys and animals
   | "boing" | "whump" | "kick" | "thud" | "cart" | "brake" | "clunk" | "coin" | "pop" | "count" | "punch" | "burst"
-  | "purr" | "cluck" | "chirp" | "tweet";
+  | "purr" | "cluck" | "chirp" | "tweet"
+  // the Workshop's model
+  | "blockPop" | "buildDone";
 
 // ZzFX parameter order: volume, randomness, frequency, attack, sustain, release, shape (0 sine, 1 triangle, 2 saw, 3 tan,
 // 4 noise, 5 square), shapeCurve, slide, deltaSlide, pitchJump, pitchJumpTime, repeatTime, noise, modulation, bitCrush,
@@ -93,6 +95,10 @@ export const SFX_PRESETS: Record<SfxName, (number | undefined)[]> = {
   chirp: [0.25, 0, 2200, 0, 0.02, 0.05, 0, 1, 30, 0, 0, 0, 0.07],
   // a bird singing by day: a quick falling trill
   tweet: [0.16, 0.1, 3100, 0.01, 0.05, 0.05, 0, 1, -30, 0, 0, 0, 0.045, 0, 0, 0, 0, 1, 0, 0.3],
+  // a layer of the Workshop's model landing: a short soft wooden pop, low enough to climb two octaves (popRate)
+  blockPop: [0.34, 0, 262, 0, 0.012, 0.07, 1, 1.6, 5, 0, 0, 0, 0, 0.08, 0, 0, 0, 1, 0, 0, -3500],
+  // the model standing whole: a bright rising fifth (C5 to G5) with a little echo
+  buildDone: [0.36, 0, 523.25, 0.005, 0.06, 0.42, 0, 1.2, 0, 0, 261.6, 0.09, 0, 0, 0, 0, 0.11, 0.65, 0.05],
 };
 
 /**
@@ -125,6 +131,9 @@ export const SFX_MIX: Partial<Record<SfxName, Partial<Mix>>> = {
   tweet: { gap: 0.4, jitter: 0.12, near: 3, far: 24 },
   purr: { gap: 1, near: 2, far: 16 },
   count: { gap: 0.2, jitter: 0 },
+  // the pops climb a scale (popRate), so no random pitch; heard only on the Workshop, unplaced (workshop/moments.ts)
+  blockPop: { gap: 0.05, jitter: 0, vary: 0.08 },
+  buildDone: { gap: 1, jitter: 0, vary: 0 },
 };
 const mixOf = (name: SfxName): Mix => ({ ...MIX_DEFAULT, ...SFX_MIX[name] });
 
@@ -313,6 +322,14 @@ const COIN_STEPS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
 export function coinRate(n: number): number {
   const i = Math.max(0, Math.min(COIN_STEPS.length - 1, n - 1));
   return 2 ** (COIN_STEPS[i] / 12);
+}
+
+/** The gold's scale carried on to two octaves and a step: a model on the 16 grid has at most 16 layers. */
+const POP_STEPS = [...COIN_STEPS, 21, 23, 24, 26];
+/** Playback rate of the Workshop's pop for the nth layer of a model landed (1-based): it climbs as the gold's chime does. */
+export function popRate(n: number): number {
+  const i = Math.max(0, Math.min(POP_STEPS.length - 1, n - 1));
+  return 2 ** (POP_STEPS[i] / 12);
 }
 
 export type JingleName = "chime" | "stinger" | "fanfare" | "found" | "seek" | "count3" | "sent";

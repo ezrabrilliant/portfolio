@@ -60,14 +60,17 @@ export function think(words: string): void {
 export function show(recipe: Recipe, source: Source, words: string): void {
   const onPlinth = state.recipe !== null && state.phase !== "empty";
   const phase = onPlinth ? "leaving" : "assembling";
+  // built first: a recipe that cannot be built throws here, leaving the board with the standing model's own words
+  const { cells } = voxelise(recipe);
   builtWords = words;
-  set({ phase, words, name: recipe.name, source, recipe, cells: voxelise(recipe).cells, since: state.phase === "leaving" ? state.since : clock });
+  set({ phase, words, name: recipe.name, source, recipe, cells, since: state.phase === "leaving" ? state.since : clock });
 }
 
 /** Puts `recipe` on the plinth at once, with no animation (after a reload). */
 export function stand(recipe: Recipe, source: Source, words: string): void {
+  const { cells } = voxelise(recipe);
   builtWords = words;
-  set({ phase: "standing", words, name: recipe.name, source, recipe, cells: voxelise(recipe).cells, since: clock });
+  set({ phase: "standing", words, name: recipe.name, source, recipe, cells, since: clock });
 }
 
 /** The AI gave up or was cancelled: back to the model that stands there (with its own words), or to the empty plinth. */

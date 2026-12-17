@@ -265,6 +265,52 @@ tombol "Improve it" yang ditekan pengunjung bila hasil pertama kurang, jadi biay
 
 Berkas uji ada di folder sementara dan bisa hilang saat komputer dinyalakan ulang.
 
+## 10. Nomor 23 sudah dibangun, belum tayang (17 Des 2026)
+
+Fitur nomor 23 ("ketik apa saja, dunia membangunnya") sudah selesai dibuat di cabang kerja `feat/workshop`.
+**Belum tayang.** Situs yang dibuka orang sekarang belum memuatnya; bagi pengunjung tidak ada yang berubah sampai Ezra
+menyalakannya.
+
+**Isinya.** Pulau terakhir tur, "Workshop": mimbar kecil, papan tulis, dan alas tempat benda berdiri. Pengunjung mengetik
+beberapa kata, Gemini merancang bendanya, lalu benda itu tersusun blok demi blok di atas alas. Ada juga:
+- rak enam benda siap pakai (bebek, roket, mercusuar, gurita, manusia salju, jamur), tanpa AI;
+- tombol "Improve it": AI melihat gambar hasilnya sendiri lalu memperbaikinya;
+- tombol "Save picture": menyimpan gambar benda itu, 1024 × 1024;
+- bunyi tiap lapisan blok mendarat dan bunyi saat benda selesai;
+- Ezra melambai saat benda selesai, bila pengunjung sedang bermain (Play).
+
+**Yang benar-benar diuji.**
+- Empat panggilan Gemini sungguhan, dari server percobaan di komputer ini, bukan dari situs yang tayang:
+
+| Permintaan | Waktu jawab | Hasil |
+|---|---|---|
+| "a cat" | 11,2 detik | kucing dari 12 bagian |
+| "a cat" sekali lagi | 8,9 detik | kucing dari 13 bagian |
+| "a sailboat" | 7,8 detik | perahu layar yang dikenali |
+| Improve it untuk perahu layar | 13,9 detik | tidak jelas lebih baik dari sudut kamera tur |
+
+- Semua tampilan diperiksa lewat gambar layar di Chrome otomatis: ukuran laptop dan ukuran HP 390 × 844 (ditiru), dengan
+  dan tanpa pengaturan "kurangi gerakan".
+- Bunyi hanya diperiksa lewat tes otomatis: bunyi yang benar diputar, dan diam saat suara dimatikan.
+
+**Yang belum diuji.**
+- HP sungguhan: ukuran HP dan keyboard layarnya hanya ditiru di Chrome komputer.
+- iPhone dan Safari, sama sekali.
+- Situs yang tayang: Worker, pencatat batas pemakaian (ledger) dan kunci Gemini belum pernah berjalan di Cloudflare.
+- Bunyinya: belum ada orang yang mendengarkannya.
+
+**Cara menyalakannya (tugas Ezra).**
+1. `npm run deploy:ledger`. Sekali saja, sebelum situsnya: memasang ledger, pencatat yang menjaga batas pemakaian.
+2. `npx wrangler secret put GEMINI_API_KEY` (masukkan kunci Gemini milik situs), lalu `npm run deploy`.
+3. Bila perlu: ubah tiga batas sebagai variabel Worker ledger (`worker/ledger/wrangler.jsonc`). Bawaannya 6 benda per
+   pengunjung per hari (`BUILD_PER_VISITOR_DAY`), 25 per hari untuk semua orang (`BUILD_PER_DAY`), dan $0,80 per bulan
+   (`BUILD_MONTH_USD`).
+
+Sebelum langkah itu dijalankan, pulau dan raknya tetap jalan; kata yang diketik dijawab "The workshop is resting".
+
+**Penting saat deploy:** build harus dibuat dengan tiga nilai `VITE_EMAILJS_*` terisi, kalau tidak formulir kontak di
+chat Ezra Bot rusak.
+
 ## 8. Setelah semua contoh dinilai
 
 Untuk tiap fitur yang lolos: tulis rancangan penuh di `docs/superpowers/specs/`, minta persetujuan Ezra, baru susun

@@ -122,3 +122,20 @@ export function paintPortrait(ctx: PaintCtx, cells: readonly Cell[]): void {
   ctx.textAlign = "right";
   ctx.fillText("ezrabrilliant.com", PORTRAIT.w - 40, PORTRAIT.h - 40);
 }
+
+/**
+ * The file Save picture downloads, named after the model in kebab case: `my-voxel-red-dragon.png`. Accents are dropped
+ * and anything but letters and digits becomes a dash, so the name is safe on every system; a name with nothing left (or
+ * none) is a thing, as cleanRecipe calls it.
+ */
+export function pictureFileName(name: string): string {
+  const kebab = name
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-/, "")
+    .slice(0, 40)
+    .replace(/-$/, "");
+  return `my-voxel-${kebab || "thing"}.png`;
+}
