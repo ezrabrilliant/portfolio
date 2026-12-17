@@ -20,6 +20,8 @@ export interface PanelState {
   source: Source | null;
   /** Who the workshop is resting for and until when, while it rests. */
   resting: { scope: "you" | "workshop"; until: string } | null;
+  /** Status reads that have failed in a row during this rest: the panel waits longer after each, then stops asking. */
+  misses: number;
 }
 
 export type PanelEvent =
@@ -29,9 +31,10 @@ export type PanelEvent =
   | { type: "result"; result: BuildResult }
   | { type: "assembled" }
   | { type: "again" }
-  | { type: "status"; status: Status | null };
+  | { type: "status"; status: Status | null }
+  | { type: "closed" };
 
-export const initialPanel: PanelState = { view: "idle", words: "", left: null, improved: false, source: null, resting: null };
+export const initialPanel: PanelState = { view: "idle", words: "", left: null, improved: false, source: null, resting: null, misses: 0 };
 
 /** Letters (any script), digits, spaces and basic punctuation: the server's rule (server/buildProxy.js PROMPT_CHARS). */
 const PROMPT_CHARS = /^[\p{L}\p{N} ,.'!?&()-]+$/u;
@@ -67,20 +70,33 @@ export function restingLine(until: string, now: number): string {
   return wait <= 36 * HOUR ? "Back tomorrow" : "Back next month";
 }
 
+/** How many status reads in a row may fail during a rest before the panel stops asking until it is closed and reopened. */
+const MAX_MISSES = 5;
+
 /**
  * How long until the panel asks again whether a short rest (the seconds between one visitor's builds) is over: just after
- * it ends, and never sooner than a second, so a clock running ahead of the server's (or a status that could not be read)
- * polls gently. Null for a daily or monthly rest, or a time that cannot be read: those are not waited out with the panel
- * open.
+ * it ends, and never sooner than a second, so a clock running ahead of the server's polls gently. `misses` is how many
+ * reads have failed in a row (the network, the server): each doubles that least wait, so the five reads wait at least 1,
+ * 2, 4, 8 and 16 s, and after the fifth fails it stops (null) rather than ask once a second for ever. Null too for a daily
+ * or monthly rest, or a time that cannot be read: those are not waited out with the panel open.
  */
-export function restRecheck(until: string, now: number): number | null {
+export function restRecheck(until: string, now: number, misses = 0): number | null {
   const wait = Date.parse(until) - now;
-  if (!(wait < MINUTE)) return null;
-  return Math.max(wait + 300, 1000);
+  if (!(wait < MINUTE) || misses >= MAX_MISSES) return null;
+  return Math.max(wait + 300, 1000 * 2 ** misses);
 }
 
 /** A request is out or a model is flying in: nothing else may start until it lands. */
 const busy = (v: View) => v === "asking" || v === "improving" || v === "assembling";
+
+/**
+ * Whether Improve it is on offer: once, for an AI build that stands on the plinth, and not when the visitor has no builds
+ * left today (the server would refuse it, and the button would only flash "Thinking…" and vanish). Builds left not yet
+ * known is not none.
+ */
+export function canImprove(s: PanelState): boolean {
+  return s.view === "done" && s.source === "ai" && !s.improved && s.left !== 0;
+}
 
 /**
  * The panel's next state. Anything a view does not take returns `s` itself, unchanged: the panel starts a request only
@@ -94,14 +110,15 @@ export function panelStep(s: PanelState, e: PanelEvent): PanelState {
       return words ? { ...s, view: "asking", words } : s;
     }
     case "improve":
-      return s.view === "done" && s.source === "ai" && !s.improved ? { ...s, view: "improving" } : s;
+      return canImprove(s) ? { ...s, view: "improving" } : s;
     case "result": {
       if (s.view !== "asking" && s.view !== "improving") return s; // no request is out: a stale answer
       const r = e.result;
       if (r.kind === "built") return { ...s, view: "assembling", left: r.left, source: "ai", improved: s.view === "improving", resting: null };
-      // a second look that came to nothing leaves the first build standing, with Improve it spent
-      if (s.view === "improving") return { ...s, view: "done", improved: true };
-      if (r.kind === "resting") return { ...s, view: "resting", resting: { scope: r.scope, until: r.until } };
+      // a second look that came to nothing leaves the first build standing, with Improve it spent; one the server would
+      // not take yet (the seconds between builds) spent nothing, so it stays on offer for after the wait
+      if (s.view === "improving") return { ...s, view: "done", improved: r.kind !== "resting" };
+      if (r.kind === "resting") return { ...s, view: "resting", resting: { scope: r.scope, until: r.until }, misses: 0 };
       return { ...s, view: r.kind === "declined" ? "declined" : "failed" };
     }
     case "pick":
@@ -112,12 +129,18 @@ export function panelStep(s: PanelState, e: PanelEvent): PanelState {
       return busy(s.view) || s.view === "idle" ? s : { ...s, view: "idle" };
     case "status": {
       const st = e.status;
-      // not read (the network, the server): a rest stays as it was, but as a new object, so the panel's timer tries again
-      if (st === null) return s.view === "resting" && s.resting ? { ...s, resting: { ...s.resting } } : s;
+      // not read (the network, the server): a rest stays as it was, with the miss counted, so the panel's timer tries
+      // again, later each time
+      if (st === null) return s.view === "resting" && s.resting ? { ...s, misses: s.misses + 1 } : s;
       if (s.view === "idle" || s.view === "resting") {
-        return st.open ? { ...s, view: "idle", left: st.left, resting: null } : { ...s, view: "resting", resting: { scope: st.scope, until: st.until } };
+        return st.open
+          ? { ...s, view: "idle", left: st.left, resting: null, misses: 0 }
+          : { ...s, view: "resting", resting: { scope: st.scope, until: st.until }, misses: 0 };
       }
       return st.open ? { ...s, left: st.left } : s;
     }
+    case "closed":
+      // a reopened panel asks afresh, however many reads failed before it closed
+      return s.misses === 0 ? s : { ...s, misses: 0 };
   }
 }

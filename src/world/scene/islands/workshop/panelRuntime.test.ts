@@ -63,7 +63,8 @@ function setup(over: Partial<PanelDeps> = {}) {
     }),
     stopThinking: vi.fn(() => phase(model.recipe ? "standing" : "empty")),
     loadMine: vi.fn(() => stored),
-    addMine: vi.fn((m: Mine) => (stored = [m, ...stored])),
+    // as mine.ts does: newest first, and the entry it replaces (if any) gone
+    addMine: vi.fn((m: Mine, replaces?: Pick<Mine, "at" | "words">) => (stored = [m, ...stored.filter((k) => !(replaces && k.at === replaces.at && k.words === replaces.words))])),
     picture: vi.fn(() => "PNG-BASE64"),
     now: () => 1234,
     date: () => 42,
@@ -142,7 +143,7 @@ describe("panel runtime: answers", () => {
     builds[0].settle(built(duck, 4));
     await flush();
     expect(deps.show).toHaveBeenCalledWith(duck, "ai", "a sailboat");
-    expect(deps.addMine).toHaveBeenCalledWith({ words: "a sailboat", recipe: duck, at: 42 });
+    expect(deps.addMine).toHaveBeenCalledWith({ words: "a sailboat", recipe: duck, at: 42 }, undefined); // a new build replaces nothing
     expect(rt.mine()[0]).toEqual({ words: "a sailboat", recipe: duck, at: 42 });
     expect(rt.state()).toMatchObject({ view: "assembling", left: 4, source: "ai", improved: false });
     expect(deps.stopThinking).not.toHaveBeenCalled();
@@ -224,16 +225,50 @@ describe("panel runtime: Improve it", () => {
     expect(rt.state().view).toBe("improving");
   });
 
-  it("a better build flies in, is kept too, and Improve it is spent", async () => {
-    const { rt, deps, improves, phase } = await standingAiBuild();
+  it("a better build flies in, takes the first one's place under Yours, and Improve it is spent", async () => {
+    let clock = 100;
+    const { rt, deps, improves, phase } = await standingAiBuild({ date: () => ++clock });
+    const first = { words: "a sailboat", recipe: duck, at: 101 };
+    expect(rt.mine()).toEqual([first]);
     rt.dispatch({ type: "improve" });
     improves[0].settle(built(rocket, 3));
     await flush();
     expect(deps.show).toHaveBeenLastCalledWith(rocket, "ai", "a sailboat");
-    expect(deps.addMine).toHaveBeenCalledTimes(2);
+    const better = { words: "a sailboat", recipe: rocket, at: 102 };
+    expect(deps.addMine).toHaveBeenLastCalledWith(better, first);
+    expect(rt.mine()).toEqual([better]);
     expect(rt.state()).toMatchObject({ view: "assembling", left: 3, improved: true });
     phase("standing");
     expect(rt.state()).toMatchObject({ view: "done", improved: true });
+  });
+
+  it("a new build after an improved one is kept beside it, replacing nothing", async () => {
+    let clock = 100;
+    const { rt, deps, builds, improves, phase } = await standingAiBuild({ date: () => ++clock });
+    rt.dispatch({ type: "improve" });
+    improves[0].settle(built(rocket, 3));
+    await flush();
+    phase("standing");
+    rt.dispatch({ type: "again" });
+    rt.dispatch({ type: "submit", words: "a lighthouse" });
+    builds[1].settle(built(duck, 2));
+    await flush();
+    expect(deps.addMine).toHaveBeenLastCalledWith({ words: "a lighthouse", recipe: duck, at: 103 }, undefined);
+    expect(rt.mine().map((m) => m.words)).toEqual(["a lighthouse", "a sailboat"]);
+  });
+
+  it("an Improve it the server would not take yet is on offer again, and replaces the first build when it lands", async () => {
+    let clock = 100;
+    const { rt, deps, improves } = await standingAiBuild({ date: () => ++clock });
+    rt.dispatch({ type: "improve" });
+    improves[0].settle({ kind: "resting", scope: "you", until: UNTIL });
+    await flush();
+    expect(rt.state()).toMatchObject({ view: "done", improved: false });
+    expect(rt.dispatch({ type: "improve" })).toBe(true);
+    improves[1].settle(built(rocket, 3));
+    await flush();
+    expect(deps.addMine).toHaveBeenLastCalledWith({ words: "a sailboat", recipe: rocket, at: 102 }, { words: "a sailboat", recipe: duck, at: 101 });
+    expect(rt.mine()).toHaveLength(1);
   });
 
   it("a failed Improve it returns to done with the model untouched", async () => {

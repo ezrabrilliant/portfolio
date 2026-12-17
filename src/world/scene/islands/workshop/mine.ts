@@ -54,9 +54,14 @@ export function loadMine(): Mine[] {
   }
 }
 
-/** Keeps `m` as the newest object (the oldest beyond eight is dropped) and returns the list now kept, newest first. */
-export function addMine(m: Mine): Mine[] {
-  const next = [m, ...loadMine()].slice(0, MAX);
+/**
+ * Keeps `m` as the newest object (the oldest beyond eight is dropped) and returns the list now kept, newest first.
+ * `replaces` is the entry `m` takes the place of: Improve it's first attempt, which would otherwise stand beside its better
+ * version under the same words and use a second of the eight places. It is found by its words and when it was built.
+ */
+export function addMine(m: Mine, replaces?: Pick<Mine, "at" | "words">): Mine[] {
+  const kept = loadMine().filter((k) => !(replaces && k.at === replaces.at && k.words === replaces.words));
+  const next = [m, ...kept].slice(0, MAX);
   try {
     storage()?.setItem(KEY, JSON.stringify(next));
   } catch {

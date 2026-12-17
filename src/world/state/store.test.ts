@@ -23,7 +23,7 @@ vi.mock("@/world/engine/audio/core", () => ({
 }));
 
 import { setMuted } from "@/world/engine/audio/core";
-import { closesWorkshop, useWorld } from "./store";
+import { closesWorkshop, openWorkshopAtLectern, useWorld } from "./store";
 
 // what the store started with: the engine's restored choice (on, with nothing saved)
 const startedMuted = useWorld.getState().muted;
@@ -147,6 +147,19 @@ describe("useWorld", () => {
     useWorld.setState({ activeIsland: "pedulipasal", workshopOpen: false });
     useWorld.getState().setActiveIsland("workshop");
     expect(useWorld.getState()).toMatchObject({ activeIsland: "workshop", workshopOpen: false });
+  });
+
+  it("the lectern opens the panel only while the Workshop is the active island; from another stop a click on it does nothing (M-11)", () => {
+    // tour clicks raycast every island, so the distant lectern can be clicked from PeduliPasal's stop
+    for (const island of ["pedulipasal", "hero", "web-plaza"]) {
+      useWorld.setState({ activeIsland: island, workshopOpen: false });
+      openWorkshopAtLectern();
+      expect(useWorld.getState().workshopOpen, island).toBe(false);
+      expect(useWorld.getState().activeIsland, island).toBe(island);
+    }
+    useWorld.setState({ activeIsland: "workshop", workshopOpen: false });
+    openWorkshopAtLectern();
+    expect(useWorld.getState().workshopOpen).toBe(true);
   });
 
   it("setCloseup is change-guarded", () => {

@@ -19,7 +19,8 @@ export interface PanelDeps {
   show(recipe: Recipe, source: Source, words: string): void;
   stopThinking(): void;
   loadMine(): Mine[];
-  addMine(m: Mine): Mine[];
+  /** Keeps `m`, in place of `replaces` when it is given (mine.ts addMine). */
+  addMine(m: Mine, replaces: Mine | undefined): Mine[];
   /** paintPair's two views of `cells` as a PNG in base64 without its `data:` prefix, or null if it cannot be painted. */
   picture(cells: readonly Cell[]): string | null;
   /** performance.now(): when a request went out, for the progress bar. */
@@ -53,6 +54,8 @@ export interface PanelRuntime {
 export function createPanelRuntime(deps: PanelDeps): PanelRuntime {
   let panel: PanelState = initialPanel;
   let mine: Mine[] | null = null;
+  /** The entry the last AI build kept: what an Improve it of that build replaces under "Yours". */
+  let lastKept: Mine | undefined;
   let askedAt = 0;
   const listeners = new Set<() => void>();
 
@@ -70,11 +73,16 @@ export function createPanelRuntime(deps: PanelDeps): PanelRuntime {
     return true;
   }
 
-  /** An AI answer lands: a recipe flies in and is kept as one of the visitor's own; anything else lets the plinth be. */
-  function land(result: BuildResult, words: string): void {
+  /**
+   * An AI answer lands: a recipe flies in and is kept as one of the visitor's own (an improved one in place of the build
+   * it improves, so "Yours" does not hold both); anything else lets the plinth be.
+   */
+  function land(result: BuildResult, words: string, improving: boolean): void {
     if (result.kind === "built") {
       deps.show(result.recipe, "ai", words);
-      mine = deps.addMine({ words, recipe: result.recipe, at: deps.date() });
+      const entry: Mine = { words, recipe: result.recipe, at: deps.date() };
+      mine = deps.addMine(entry, improving ? lastKept : undefined);
+      lastKept = entry;
     } else {
       deps.stopThinking();
     }
@@ -95,7 +103,7 @@ export function createPanelRuntime(deps: PanelDeps): PanelRuntime {
   async function ask(words: string): Promise<void> {
     try {
       deps.think(words);
-      land(await deps.requestBuild(words), words);
+      land(await deps.requestBuild(words), words, false);
     } catch {
       fail();
     }
@@ -111,7 +119,7 @@ export function createPanelRuntime(deps: PanelDeps): PanelRuntime {
         return;
       }
       deps.think(words);
-      land(await deps.requestImprove(words, recipe, picture), words);
+      land(await deps.requestImprove(words, recipe, picture), words, true);
     } catch {
       fail();
     }

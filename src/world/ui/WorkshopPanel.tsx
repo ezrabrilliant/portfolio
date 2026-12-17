@@ -4,7 +4,7 @@ import { sharedKeyboard } from "@/world/input/keyboard";
 import { resetTouch } from "@/world/input/touch";
 import { useWorld } from "@/world/state/store";
 import { requestBuild, requestImprove, requestStatus } from "@/world/scene/islands/workshop/buildApi";
-import { restingLine, restRecheck, validWords } from "@/world/scene/islands/workshop/flow";
+import { canImprove, restingLine, restRecheck, validWords } from "@/world/scene/islands/workshop/flow";
 import { addMine, loadMine } from "@/world/scene/islands/workshop/mine";
 import { modelState, show, stopThinking, subscribeModel, think, type Source } from "@/world/scene/islands/workshop/model";
 import { createPanelRuntime } from "@/world/scene/islands/workshop/panelRuntime";
@@ -172,6 +172,8 @@ export function WorkshopPanel() {
       setOpened(false);
       // closing takes the field with it, and WebKit fires no blur for that: a reopened panel starts with no focus
       setWordsFocused(false);
+      // a reopened panel asks how things stand afresh, however many reads failed before (flow.ts restRecheck)
+      panel.dispatch({ type: "closed" });
     };
   }, [open, setOpen]);
 
@@ -186,15 +188,17 @@ export function WorkshopPanel() {
 
   // a short rest (the seconds between one visitor's builds) ends by itself: ask again once it is over. Keyed on the resting
   // object, not its time: a server still saying "resting" with the same time (this clock runs ahead of its) is a new
-  // object, so the timer re-arms instead of leaving the visitor on a panel with no input
+  // object, so the timer re-arms instead of leaving the visitor on a panel with no input. A read that fails counts a miss,
+  // which re-arms it too, later each time, until it stops after five (restRecheck)
   const resting = state.view === "resting" ? state.resting : null;
+  const { misses } = state;
   useEffect(() => {
     if (!open || !resting) return;
-    const delay = restRecheck(resting.until, Date.now());
+    const delay = restRecheck(resting.until, Date.now(), misses);
     if (delay === null) return;
     const id = window.setTimeout(refreshStatus, delay);
     return () => window.clearTimeout(id);
-  }, [open, resting]);
+  }, [open, resting, misses]);
 
   if (!open) return null;
 
@@ -300,7 +304,7 @@ export function WorkshopPanel() {
         {typing && !thinking && draft.trim() !== "" && !valid && <p className="workshop-hint">3 to 60 letters, numbers and simple punctuation.</p>}
         {view === "done" && (
           <div className="workshop-actions">
-            {state.source === "ai" && !state.improved && (
+            {canImprove(state) && (
               <button
                 type="button"
                 className="workshop-btn workshop-btn--go"

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { requestBuild, requestImprove, requestStatus } from "./buildApi";
 import { duck } from "./fixtures";
 import { cleanRecipe } from "./recipe";
@@ -88,5 +88,65 @@ describe("requestBuild and requestImprove", () => {
     expect(url).toBe("/api/build/improve");
     expect(init?.method).toBe("POST");
     expect(JSON.parse(String(init?.body))).toStrictEqual({ prompt: "a duck", recipe: duck, picture: "iVBORw0KGgo" });
+  });
+});
+
+describe("the deadline, with and without AbortSignal.timeout (Safari before 16 has none)", () => {
+  const original = Object.getOwnPropertyDescriptor(AbortSignal, "timeout");
+  afterEach(() => {
+    if (original) Object.defineProperty(AbortSignal, "timeout", original);
+    vi.useRealTimers();
+  });
+  const withoutTimeout = () => Object.defineProperty(AbortSignal, "timeout", { value: undefined, configurable: true, writable: true });
+  // only the timers the fallback uses are faked: the Response bodies are read on the real event loop
+  const fakeTimers = () => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+
+  /** A fetch that never answers, and fails as a real one does when its signal aborts. */
+  const hanging = () =>
+    vi.fn<Fetch>(
+      (_url, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+        }),
+    );
+
+  it("uses AbortSignal.timeout where there is one: 40 s for a build, 10 s for the status", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    await requestBuild("a duck", asFetch(answering({ recipe: duck, left: 4 })));
+    await requestStatus(asFetch(answering({ open: true, left: 5 })));
+    expect(timeout.mock.calls.map(([ms]) => ms)).toEqual([40_000, 10_000]);
+    timeout.mockRestore();
+  });
+
+  it("without it, still builds, improves and reads the status, each with a signal, and leaves no timer behind", async () => {
+    withoutTimeout();
+    fakeTimers();
+    const build = answering({ recipe: duck, left: 4 });
+    expect(await requestBuild("a duck", asFetch(build))).toEqual({ kind: "built", recipe: duck, left: 4 });
+    expect(build.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
+    expect(await requestImprove("a duck", duck, "iVBORw0KGgo", asFetch(answering({ recipe: duck, left: 3 })))).toEqual({ kind: "built", recipe: duck, left: 3 });
+    const status = answering({ open: true, left: 5 });
+    expect(await requestStatus(asFetch(status))).toEqual({ open: true, left: 5 });
+    expect(status.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
+    expect(await requestBuild("a duck", asFetch(failing()))).toEqual({ kind: "failed" });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("without it, a build that does not answer is given up after 40 s, and a status after 10 s", async () => {
+    withoutTimeout();
+    fakeTimers();
+    let build: unknown = "pending";
+    void requestBuild("a duck", asFetch(hanging())).then((r) => (build = r));
+    let status: unknown = "pending";
+    void requestStatus(asFetch(hanging())).then((r) => (status = r));
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(status).toBe("pending");
+    await vi.advanceTimersByTimeAsync(1);
+    expect(status).toBeNull();
+    await vi.advanceTimersByTimeAsync(40_000 - 10_000 - 1);
+    expect(build).toBe("pending");
+    await vi.advanceTimersByTimeAsync(1);
+    expect(build).toEqual({ kind: "failed" });
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

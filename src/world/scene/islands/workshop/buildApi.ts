@@ -27,6 +27,18 @@ const isCount = (v: unknown): v is number => typeof v === "number" && Number.isF
 const isScope = (v: unknown): v is "you" | "workshop" => v === "you" || v === "workshop";
 const isTime = (v: unknown): v is string => typeof v === "string" && !Number.isNaN(Date.parse(v));
 
+/**
+ * A signal that aborts after `ms`, and `done` to call once the request and its body are over. AbortSignal.timeout where
+ * the browser has it; where it has not (Safari before 16), calling it would throw and every build would fail, so an
+ * AbortController and a timer stand in, the timer cleared by `done` so it does not outlive the request.
+ */
+function deadline(ms: number): { signal: AbortSignal; done(): void } {
+  if (typeof AbortSignal.timeout === "function") return { signal: AbortSignal.timeout(ms), done: () => {} };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return { signal: controller.signal, done: () => clearTimeout(timer) };
+}
+
 /** The body as JSON, or undefined when it is not (an HTML error page from a proxy, a cut-off answer). */
 async function bodyOf(res: Response): Promise<unknown> {
   try {
@@ -38,12 +50,14 @@ async function bodyOf(res: Response): Promise<unknown> {
 
 /** One POST to a build route, its answer reduced to a BuildResult. Never throws: a network error or timeout is `failed`. */
 async function post(url: string, payload: object, fetchImpl: typeof fetch): Promise<BuildResult> {
+  let limit: ReturnType<typeof deadline> | undefined;
   try {
+    limit = deadline(BUILD_TIMEOUT_MS);
     const res = await fetchImpl(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(BUILD_TIMEOUT_MS),
+      signal: limit.signal,
     });
     if (res.status === 422) return { kind: "declined" };
     if (res.status === 400) return { kind: "bad" };
@@ -55,6 +69,8 @@ async function post(url: string, payload: object, fetchImpl: typeof fetch): Prom
     return recipe && isCount(body.left) ? { kind: "built", recipe, left: body.left } : FAILED;
   } catch {
     return FAILED;
+  } finally {
+    limit?.done();
   }
 }
 
@@ -73,8 +89,10 @@ export function requestImprove(prompt: string, recipe: Recipe, picture: string, 
 
 /** How things stand for this visitor, or null when that cannot be read (the panel then simply does not say). */
 export async function requestStatus(fetchImpl: typeof fetch = fetch): Promise<Status | null> {
+  let limit: ReturnType<typeof deadline> | undefined;
   try {
-    const res = await fetchImpl("/api/build", { method: "GET", signal: AbortSignal.timeout(STATUS_TIMEOUT_MS) });
+    limit = deadline(STATUS_TIMEOUT_MS);
+    const res = await fetchImpl("/api/build", { method: "GET", signal: limit.signal });
     if (res.status !== 200) return null;
     const body = await bodyOf(res);
     if (!isRecord(body)) return null;
@@ -83,5 +101,7 @@ export async function requestStatus(fetchImpl: typeof fetch = fetch): Promise<St
     return null;
   } catch {
     return null;
+  } finally {
+    limit?.done();
   }
 }

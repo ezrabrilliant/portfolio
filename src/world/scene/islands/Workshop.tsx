@@ -4,7 +4,7 @@ import { glows } from "@/world/scene/daylight";
 import type { IslandPlacement } from "@/world/engine/gen/layout";
 import { Interactable } from "@/world/scene/Interactable";
 import { WorldText } from "@/world/scene/WorldText";
-import { useWorld } from "@/world/state/store";
+import { openWorkshopAtLectern } from "@/world/state/store";
 import { WORKSHOP } from "./layouts";
 import { MapBoard } from "./shared/MapBoard";
 import { PropBlocks } from "./shared/PropBlocks";
@@ -29,15 +29,12 @@ const chalkSize = (words: string) => Math.min(CHALK.size, CHALK.width / (CHALK.e
 /** The words for the slate, or null for its own lines (a string, so React re-renders only when it changes). */
 const chalkNow = () => chalkWords(modelState());
 
-/** The lectern opens the build panel (WorkshopPanel). */
-const openPanel = () => useWorld.getState().setWorkshopOpen(true);
-
 /**
  * The Workshop (feature 23 spec §1): the tour's last stop, where a visitor's words are built on the stone plinth. The
  * chalkboard behind it to the left says what to do, the lectern in front of it is what a visitor activates, a workbench
  * with loose blocks and a lantern dress it; no gold block hides here. The model itself stands on the plinth from
  * WORKSHOP_MODEL_ORIGIN (BuildModel), and while one is thinking, coming or standing the board shows its words. The
- * lectern opens the build panel (WorkshopPanel).
+ * lectern opens the build panel (WorkshopPanel), but only while the Workshop is the active island (openWorkshopAtLectern).
  */
 export function WorkshopIsland({ placement }: { placement: IslandPlacement }) {
   const blocks = useMemo(() => [...plinthBlocks(), ...chalkboardBlocks(), ...benchBlocks(), ...workshopPropBlocks()], []);
@@ -74,7 +71,7 @@ export function WorkshopIsland({ placement }: { placement: IslandPlacement }) {
         position={worldTuple(placement, lectern.x, LECTERN.top / 2, lectern.z)}
         size={[LECTERN.w + 0.2, LECTERN.top + 0.1, 0.8]}
         radius={2.5}
-        onActivate={openPanel}
+        onActivate={openWorkshopAtLectern}
       />
       <MapBoard placement={placement} at={WORKSHOP.map} />
     </>

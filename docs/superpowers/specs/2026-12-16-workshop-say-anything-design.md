@@ -86,8 +86,9 @@ become an object in Ezra's world. It should make someone say "I have not seen a 
   **chalkboard** on two posts behind it to the left, which shows the current words; a small **lectern** in front of the
   plinth; a workbench with a few loose blocks; a lantern; a map board. One `PropBlocks` batch, as on every island.
 - The lectern is an `Interactable` labelled "Build something". Activating it (click in Tour, E or tap in Play) opens
-  the panel. It stands in front of the plinth so that in Play the follow camera, behind Ezra, looks at the model. No
-  closeup camera (a closeup hides Ezra, and he waves).
+  the panel while the Workshop is the active island; from another tour stop a click on it does nothing. It stands in
+  front of the plinth so that in Play the follow camera, behind Ezra, looks at the model. No closeup camera (a closeup
+  hides Ezra, and he waves).
 - Colliders: the plinth and a fixed box above it (6 × 6 × 6 blocks) so Ezra cannot walk through a model. Static, in
   `PROP_BOXES`; nothing is added to the world at runtime.
 
@@ -138,8 +139,8 @@ before anything is typed.
 | idle | Input, Build, shelf chips, their own earlier objects (if any), builds left. |
 | asking | Chalkboard shows the words. A line "Thinking about a red dragon…" with a quiet progress bar that fills over 10 s and then waits. Input locked. A few ghost blocks circle the plinth (still, with reduced motion). |
 | assembling | Blocks fly in. Panel shows the object's name. |
-| done | Label "built just now" or "from the shelf". Buttons: **Improve it** (AI results only, once per object), **Build another**, **Save picture**. |
-| improving | Same as asking, with the current model left standing. Then assembling → done, with Improve it gone. |
+| done | Label "built just now" or "from the shelf". Buttons: **Improve it** (AI results only, once per object, not when no builds are left today), **Build another**, **Save picture**. |
+| improving | Same as asking, with the current model left standing. Then assembling → done, with Improve it gone. If the server says to wait first (the seconds between builds), done with Improve it still on offer. |
 | declined | "I'd rather not build that one. Try something else." Costs the visitor nothing. |
 | failed | "That one fell apart. Try again?" Costs the visitor nothing. |
 | resting | "The workshop is resting." plus when it reopens (tomorrow, or next month), and the shelf. |
@@ -147,7 +148,8 @@ before anything is typed.
 - Input: 3 to 60 characters after trimming; letters, digits, spaces and basic punctuation.
 - The shelf and the visitor's own earlier objects rebuild from the stored recipe with no request.
 - The visitor's objects are stored under one localStorage key (`voxel.workshop.v1`), newest first, at most 8, wrapped
-  in try/catch like `gold/progress.ts`.
+  in try/catch like `gold/progress.ts`. An improved object takes the place of the one it improves (changed 17 Dec 2026:
+  two entries under the same words used two of the eight places).
 
 ### 4. The API
 Three routes, answered by the Worker in production and by `server.js` in development, from one shared core

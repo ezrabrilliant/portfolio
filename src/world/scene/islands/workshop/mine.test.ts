@@ -65,6 +65,20 @@ describe("the visitor's own objects", () => {
     expect(loadMine()).toEqual([{ words: "a duck", recipe: duck, at: 1 }]);
   });
 
+  it("keep an improved object in place of the one it improves, instead of both side by side", () => {
+    addMine(mine(1));
+    const first: Mine = { words: "a duck", recipe: duck, at: 2 };
+    addMine(first);
+    const improved: Mine = { words: "a duck", recipe: rocket, at: 3 };
+    const out = addMine(improved, first);
+    expect(out).toEqual([improved, mine(1)]);
+    expect(loadMine()).toEqual(out);
+    // only that very entry goes: the same words built at another time stay
+    const again: Mine = { words: "a duck", recipe: duck, at: 4 };
+    addMine(again);
+    expect(addMine({ words: "a duck", recipe: rocket, at: 5 }, { words: "a duck", at: 2 }).map((m) => m.at)).toEqual([5, 4, 3, 1]);
+  });
+
   it("still answers when the browser refuses to store", () => {
     addMine(mine(1));
     store.failWrites = true;

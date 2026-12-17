@@ -14,13 +14,17 @@ import { useTourNav } from "./useTourNav";
 import { MapOverlay } from "@/world/ui/MapOverlay";
 import { BotChat } from "@/world/ui/BotChat";
 import { FPS_METER } from "@/world/state/fpsFlag";
+import { panelPrefetch } from "./panelPrefetch";
 
 // the 3D world (three, R3F, drei and every island) loads as its own chunk; the shell below renders at once and
 // the Loader covers the page until the world reports ready
 const WorldCanvas = lazy(() => import("./WorldCanvas"));
-// the Workshop's panel, and what only it uses (its requests, states and pictures), loads the first time it opens: a
-// visitor who never builds anything downloads none of it (spec: nothing changes for them)
-const WorkshopPanel = lazy(() => import("@/world/ui/WorkshopPanel").then((m) => ({ default: m.WorkshopPanel })));
+// the Workshop's panel, and what only it uses (its requests, states and pictures), loads once the visitor reaches the
+// Workshop (prefetched) or opens it, whichever is first: a visitor who never gets there downloads none of it (spec:
+// nothing changes for them). One import() for both, so the chunk is fetched once
+const loadWorkshopPanel = () => import("@/world/ui/WorkshopPanel");
+const WorkshopPanel = lazy(() => loadWorkshopPanel().then((m) => ({ default: m.WorkshopPanel })));
+const prefetchWorkshopPanel = panelPrefetch(loadWorkshopPanel);
 
 /**
  * "Try again" reloads the page. Re-running import() in place cannot work: the browser caches a failed module
@@ -32,12 +36,15 @@ const reload = () => window.location.reload();
 /**
  * The Workshop's panel from its first opening on. It stays mounted once loaded, closed or not, as it always did: a draft
  * typed into it is still there when it is opened again. If its chunk cannot be had, the lectern opens a short notice
- * instead, rather than the failed import taking the whole page down.
+ * instead, rather than the failed import taking the whole page down. Its chunk is fetched ahead as the visitor arrives at
+ * the Workshop, so the first lectern click opens it at once.
  */
 function WorkshopPanelSlot() {
   const open = useWorld((s) => s.workshopOpen);
+  const active = useWorld((s) => s.activeIsland);
   const [wanted, setWanted] = useState(open);
   const [failed, setFailed] = useState(false);
+  useEffect(() => prefetchWorkshopPanel(active), [active]);
   if (open && !wanted) setWanted(true);
   if (!wanted) return null;
   if (failed) return open ? <WorkshopLoadFailed /> : null;

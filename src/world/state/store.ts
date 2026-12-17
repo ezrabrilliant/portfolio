@@ -107,6 +107,17 @@ export const useWorld = create<WorldState>()((set, get) => ({
   },
 }));
 
+/**
+ * The lectern's click (or E in Play): it opens the build panel only while the Workshop is the active island, and from
+ * anywhere else does nothing. Tour clicks raycast every island, so from another stop the distant lectern could otherwise
+ * open the panel over that island, which would then ignore clicks until the panel was closed. In Play the active island
+ * is the one Ezra stands on, so at the lectern it is always the Workshop.
+ */
+export function openWorkshopAtLectern(): void {
+  const s = useWorld.getState();
+  if (s.activeIsland === WORKSHOP_ID) s.setWorkshopOpen(true);
+}
+
 // the engine is the one source of truth: a switch from anywhere (the HUD, a synth that failed to load) shows here
 subscribeAudio(() => {
   if (useWorld.getState().muted !== isMuted()) useWorld.setState({ muted: isMuted() });
