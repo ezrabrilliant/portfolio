@@ -8,7 +8,8 @@ export interface InstanceBatch { count: number; positions: Float32Array; colors:
 const NEIGHBOURS: ReadonlyArray<readonly [number, number, number]> = [
   [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
 ];
-const JITTER = 0.08;
+/** Each block's colour is scaled by a random 1 ± JITTER / 2 (±4%), so a face of one colour never reads flat. */
+export const JITTER = 0.08;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 

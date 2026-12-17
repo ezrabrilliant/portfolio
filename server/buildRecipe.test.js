@@ -4,6 +4,7 @@ import { cleanRecipe } from "./buildRecipe.js";
 // The client's copy (a plain TypeScript file with no imports, so a test can load it). The two must stay alike: the last
 // describe feeds both the same inputs and the same colour list is required of both.
 import { cleanRecipe as clientCleanRecipe, COLOUR_NAMES as CLIENT_COLOUR_NAMES } from "../src/world/scene/islands/workshop/recipe.ts";
+import { SHELF } from "../src/world/scene/islands/workshop/shelf.ts";
 
 const good = { s: "box", min: [0, 0, 0], size: [1, 1, 1], c: "red", label: "a" };
 
@@ -230,6 +231,17 @@ describe("parity with the client's cleanRecipe", () => {
     // both kinds of answer are present, so the comparison is not only of nulls
     expect(answers.filter((a) => a === null).length).toBeGreaterThan(10);
     expect(answers.filter((a) => a !== null).length).toBeGreaterThan(20);
+  });
+
+  // The shelf's recipes are stored already cleaned (shelf.test.ts) and rebuilt from storage with no request, so both
+  // copies must hand each one back unchanged. The client's hostile inputs are the first cases of ALL, above.
+  it("hands each of the six shelf recipes back unchanged, as the client does", () => {
+    expect(SHELF).toHaveLength(6);
+    for (const { id, recipe } of SHELF) {
+      const server = cleanRecipe(JSON.parse(JSON.stringify(recipe)));
+      expect(server, id).toStrictEqual(clientCleanRecipe(JSON.parse(JSON.stringify(recipe))));
+      expect(server, id).toStrictEqual(recipe);
+    }
   });
 
   it("gives the same answer as the client for 2,000 seeded random inputs", () => {

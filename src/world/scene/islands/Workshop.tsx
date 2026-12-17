@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import * as THREE from "three";
 import { glows } from "@/world/scene/daylight";
 import type { IslandPlacement } from "@/world/engine/gen/layout";
@@ -10,12 +10,22 @@ import { PropBlocks } from "./shared/PropBlocks";
 import { islandFrame, worldTuple } from "./shared/local";
 import { LANTERN_Y } from "./plaza/blocks";
 import { LECTERN, benchBlocks, chalkboardBlocks, plinthBlocks, workshopPropBlocks } from "./workshop/blocks";
+import { BuildModel } from "./workshop/BuildModel";
+import { chalkWords, modelState, subscribeModel } from "./workshop/model";
 
 // the plaza's lantern: it glows, so it can't share the props' plain material
 const LANTERN_GEO = new THREE.BoxGeometry(0.28, 0.28, 0.28);
 const LANTERN_MAT = glows(new THREE.MeshStandardMaterial({ color: "#f1dfb0", emissive: "#f3d58e", emissiveIntensity: 0.6, roughness: 0.6 }));
 /** In front of the slate (its face 0.08 before the board's plane), as the plaza sign's lettering. */
 const TEXT_Z = 0.05 + 0.031;
+/**
+ * A visitor's words on the slate: at most `size` (SAY ANYTHING's), and smaller when the longest word would not fit `width`
+ * (a pixel-font capital is ~0.6 of the size wide, M and W 0.78, so `em` errs wide); longer lines wrap at spaces.
+ */
+const CHALK = { size: 0.36, width: WORKSHOP.board.w - 0.3, em: 0.65 } as const;
+const chalkSize = (words: string) => Math.min(CHALK.size, CHALK.width / (CHALK.em * Math.max(...words.split(" ").map((w) => w.length))));
+/** The words for the slate, or null for its own lines (a string, so React re-renders only when it changes). */
+const chalkNow = () => chalkWords(modelState());
 
 /** The lectern opens the build panel; until that panel exists it only shows its prompt. */
 function openPanel(): void {}
@@ -24,10 +34,11 @@ function openPanel(): void {}
  * The Workshop (feature 23 spec §1): the tour's last stop, where a visitor's words are built on the stone plinth. The
  * chalkboard behind it to the left says what to do, the lectern in front of it is what a visitor activates, a workbench
  * with loose blocks and a lantern dress it; no gold block hides here. The model itself stands on the plinth from
- * WORKSHOP_MODEL_ORIGIN.
+ * WORKSHOP_MODEL_ORIGIN (BuildModel), and while one is thinking, coming or standing the board shows its words.
  */
 export function WorkshopIsland({ placement }: { placement: IslandPlacement }) {
   const blocks = useMemo(() => [...plinthBlocks(), ...chalkboardBlocks(), ...benchBlocks(), ...workshopPropBlocks()], []);
+  const words = useSyncExternalStore(subscribeModel, chalkNow);
   const { board, lectern, lamp } = WORKSHOP;
   return (
     <>
@@ -35,9 +46,16 @@ export function WorkshopIsland({ placement }: { placement: IslandPlacement }) {
         <PropBlocks blocks={blocks} seed={909} />
         <mesh geometry={LANTERN_GEO} material={LANTERN_MAT} position={[lamp.x, LANTERN_Y, lamp.z]} />
         <group position={[board.x, 0, board.z]} rotation={[0, board.ry, 0]}>
-          <WorldText text="SAY ANYTHING" position={[0, board.y + 0.22, TEXT_Z]} size={0.36} color="#f4f3ef" font="pixel" />
-          <WorldText text="it appears on the plinth" position={[0, board.y - 0.3, TEXT_Z]} size={0.17} color="#cfd3cc" font="ui" />
+          {words === null ? (
+            <>
+              <WorldText text="SAY ANYTHING" position={[0, board.y + 0.22, TEXT_Z]} size={0.36} color="#f4f3ef" font="pixel" />
+              <WorldText text="it appears on the plinth" position={[0, board.y - 0.3, TEXT_Z]} size={0.17} color="#cfd3cc" font="ui" />
+            </>
+          ) : (
+            <WorldText text={words} position={[0, board.y, TEXT_Z]} size={chalkSize(words)} maxWidth={CHALK.width} color="#f4f3ef" font="pixel" />
+          )}
         </group>
+        <BuildModel />
       </group>
       <Interactable
         id="workshop-lectern"

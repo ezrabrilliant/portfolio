@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildRequest, COLOUR_NAMES, costUsd, improveRequest, MODEL, PRICE, SCHEMA, SYSTEM } from "./buildPrompt.js";
+import { COLOUR_NAMES as CLIENT_COLOUR_NAMES } from "../src/world/scene/islands/workshop/recipe.ts";
 
 const recipe = { name: "cat", features: ["tail"], parts: [{ label: "body", s: "box", min: [0, 0, 0], size: [4, 4, 4], c: "grey" }] };
 
@@ -19,6 +20,10 @@ describe("the instructions", () => {
       "cream", "white", "skin", "brown", "wood", "plank", "earth", "roof", "stone", "grey", "iron", "black",
     ]);
     expect(SYSTEM).toContain(`COLOURS (only these): ${COLOUR_NAMES.join(", ")}`);
+  });
+
+  it("use the very list the client paints with, so every name the AI may answer with has a colour", () => {
+    expect(COLOUR_NAMES).toStrictEqual(CLIENT_COLOUR_NAMES);
   });
 
   it("come with a schema whose colour enum is the 24 names plus air", () => {
