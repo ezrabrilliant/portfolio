@@ -95,6 +95,8 @@ export function TourCamera() {
 
   useFrame((_, rawDt) => {
     const world = useWorld.getState();
+    // Window view has its own fixed camera: the tour holds where it was, and its opening descent waits for its return
+    if (world.windowView) return;
     const playing = world.mode !== "tour";
     if (!playing && window.innerHeight !== st.innerH) st.onViewport();
     const m = scrollMeasure();

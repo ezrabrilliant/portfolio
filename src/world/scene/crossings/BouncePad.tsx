@@ -60,6 +60,19 @@ export function BouncePad({ crossing }: { crossing: Crossing }) {
       if (Math.abs(p.pos.x - e.x) < 0.65 && Math.abs(p.pos.z - e.z) < 0.65) st.squash[st.landsOn] = 1;
       st.flight = null;
     }
+    // Window view launches no one (drive.ts arcs him): a new arc that sets off from a pad is that pad's launch, and
+    // squashes it; the end of the arc above then squashes the pad he lands on
+    const ride = runtime.ride;
+    if (useWorld.getState().windowView && ride?.kind === "arc" && ride !== st.flight) {
+      for (const i of [0, 1] as const) {
+        const e = ends[i];
+        if (Math.abs(ride.from.x - e.x) < 0.65 && Math.abs(ride.from.z - e.z) < 0.65 && Math.abs(ride.from.y - e.y) < 0.3) {
+          st.flight = ride;
+          st.landsOn = (1 - i) as 0 | 1;
+          st.squash[i] = 1;
+        }
+      }
+    }
     for (let k = 0; k < 2; k++) {
       const i = k as 0 | 1;
       const e = ends[i];

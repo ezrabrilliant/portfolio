@@ -1,4 +1,15 @@
 import * as THREE from "three";
+import { VIEW_F, VIEW_R } from "./islands/types";
+
+/**
+ * The warm late-afternoon sun, back-left of the tour view and ~32° above the horizon, so shadows run long toward the
+ * front-right: the unit direction from the ground toward it. Lights aims the sun with it, and Window view fits its
+ * shadow box around the archipelago along it (window/frame.ts).
+ */
+export const SUN_DIR = new THREE.Vector3(-VIEW_R.x * 14 - VIEW_F.x * 6, 9.5, -VIEW_R.z * 14 - VIEW_F.z * 6).normalize();
+/** The sun's shadow camera axes across the sun (Object3D.lookAt with up = +Y, whose z axis is SUN_DIR). */
+export const SUN_AXIS_X = new THREE.Vector3(0, 1, 0).cross(SUN_DIR).normalize();
+export const SUN_AXIS_Y = SUN_DIR.clone().cross(SUN_AXIS_X);
 
 /**
  * Day to golden hour and back (spec: polish #15): over DAY_CYCLE seconds the light warms from the late-afternoon look to

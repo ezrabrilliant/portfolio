@@ -325,7 +325,8 @@ export function PlayerController() {
     const dt = Math.min(rawDt, 1 / 30);
     tmp.fall = 0;
     tmp.rail = 0;
-    frame(dt);
+    // Window view drives Ezra from its journey (window/drive.ts); the loops still run, silent
+    if (!useWorld.getState().windowView) frame(dt);
     setLoop("fall", tmp.fall, dt);
     setLoop("rail", tmp.rail, dt, tmp.railSpeed);
   });

@@ -38,11 +38,11 @@ export type Leg =
 export interface Journey { legs: Leg[]; duration: number; front: number; fallbacks: number; middles: Vec3[] }
 
 /**
- * Where Ezra is and how he moves at one instant, enough to pose him as Play would: `leg` indexes `Journey.legs`,
- * `phase` is Play's walk-cycle phase (`runtime.animPhase`), `airTime` the seconds into an arc (0 on the ground), and
- * `sinceLanding` the seconds since an arc last ended.
+ * Where Ezra is and how he moves at one instant, enough to pose him as Play would: `leg` indexes `Journey.legs` and
+ * `tLeg` is the seconds into it (a ride's own clock), `phase` is Play's walk-cycle phase (`runtime.animPhase`),
+ * `airTime` the seconds into an arc (0 on the ground), and `sinceLanding` the seconds since an arc last ended.
  */
-export interface EzraPose { leg: number; pos: Vec3; velY: number; onGround: boolean; heading: number; speed: number; phase: number; airTime: number; sinceLanding: number }
+export interface EzraPose { leg: number; tLeg: number; pos: Vec3; velY: number; onGround: boolean; heading: number; speed: number; phase: number; airTime: number; sinceLanding: number }
 
 const G = DEFAULT_PARAMS.gravity;
 /** Play's walk-cycle rate: PlayerController adds speed × dt × 1.7 to `animPhase`. */
@@ -383,8 +383,10 @@ export function buildJourney(world: JourneyWorld, layout: WorldLayout, front: nu
   return { legs, duration, front, fallbacks, middles };
 }
 
-/** `t` within the cycle, in [0, duration). */
+/** `t` within the cycle, in [0, duration). A clock that is not a finite number counts as the cycle's start. */
 function cycleTime(j: Journey, t: number): number {
+  // NaN % d is NaN, and a NaN would reach every number in the pose (sinceLanding, so the landing timer, too)
+  if (!Number.isFinite(t)) t = 0;
   const r = t % j.duration;
   return r < 0 ? r + j.duration : r;
 }
@@ -507,10 +509,10 @@ export function sampleJourney(j: Journey, t: number): EzraPose {
       heading = railHeading(leg, tl);
       break;
   }
-  return { leg: i, pos, velY, onGround, heading, speed, phase, airTime, sinceLanding: sinceArc(j, i, tm) };
+  return { leg: i, tLeg: tl, pos, velY, onGround, heading, speed, phase, airTime, sinceLanding: sinceArc(j, i, tm) };
 }
 
 /** Ezra standing still on the hero island's middle, facing the camera (reduced motion). */
 export function restPose(j: Journey): EzraPose {
-  return { leg: 0, pos: copy(j.middles[0]), velY: 0, onGround: true, heading: j.front, speed: 0, phase: 0, airTime: 0, sinceLanding: Infinity };
+  return { leg: 0, tLeg: 0, pos: copy(j.middles[0]), velY: 0, onGround: true, heading: j.front, speed: 0, phase: 0, airTime: 0, sinceLanding: Infinity };
 }

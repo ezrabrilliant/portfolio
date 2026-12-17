@@ -16,7 +16,8 @@ export function useTabCycling(ref: RefObject<HTMLElement | null>) {
     };
     const onKey = (e: KeyboardEvent) => {
       const s = useWorld.getState();
-      if (s.mode !== "tour") return;
+      // Window view's Tab belongs to its panel, not to the islands
+      if (s.mode !== "tour" || s.windowView) return;
       // a closeup has the stage: Tab and Enter don't wander to the islands behind it (Tab moves on to the HUD: Play,
       // Sound, then Back, the bar's last button)
       if (runtime.closeup && e.key !== "Escape") return;

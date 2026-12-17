@@ -17,6 +17,22 @@ export type Ride =
   | { kind: "arc"; t: number; from: Vec3; to: Vec3; vel: Vec3; time: number }
   | { kind: "rail"; t: number; duration: number; rail: Rail; reverse: boolean; exit: Vec3; exitHeading: number };
 
+/**
+ * One frame of Window view's backdrop, the same in every window because it comes from the wall clock and the monitor's
+ * fit, not from each window's own camera or load time (window/frame.ts). Sky and Lights read it while it is set.
+ */
+export interface WindowFrame {
+  /** The wall clock, in seconds: it drives the daylight and the cloud drift. */
+  now: number;
+  fog: { near: number; far: number };
+  /** Where the clouds fade into the sky, as distances from the camera. */
+  cloudFade: { near: number; far: number };
+  /** The cloud tile wraps around this point, not around each window's camera. */
+  cloudCentre: { x: number; z: number };
+  /** The sun's shadow box over the whole archipelago: its centre, its half size across the sun, and the sun's distance. */
+  shadow: { centre: Vec3; half: { x: number; y: number }; sunDistance: number };
+}
+
 /** A screen (or board) the closeup camera can frame. LiveScreen registers one per screen in runtime.closeups. */
 export interface CloseupTarget {
   id: string;
@@ -103,4 +119,6 @@ export const runtime = {
   capOn: false,
   /** Clock time the tour's cap toss started (first pass of the 2026 milestone per page load, or a click), or null. */
   capToss: null as number | null,
+  /** Window view's backdrop this frame (WindowScene writes it first thing each frame), or null outside Window view. */
+  windowFrame: null as WindowFrame | null,
 };

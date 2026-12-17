@@ -36,8 +36,10 @@ export function InteractionController() {
     const onMove = (e: PointerEvent) => {
       // a closeup owns the pointer (CloseupController): no hover on the world behind it
       if (e.pointerType !== "mouse" || runtime.closeup) return;
-      // Play: only what is in reach shows the hand (a click uses it); never while a drag turns the camera
+      // Play: only what is in reach shows the hand (a click uses it); never while a drag turns the camera. Window view is
+      // a view: nothing shows the hand
       const s = useWorld.getState();
+      if (s.windowView) return;
       const play = s.mode === "play";
       if (play && e.buttons !== 0) return;
       // the Workshop panel is open: nothing in the world can be clicked, so nothing shows the hand
@@ -63,8 +65,9 @@ export function InteractionController() {
       if (downInCloseup || runtime.closeup) return;
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
       const s = useWorld.getState();
-      // the Workshop panel is open (not a modal, so the world stays in view): world clicks wait, in the tour and in Play
-      if (s.workshopOpen) return;
+      // the Workshop panel is open (not a modal, so the world stays in view): world clicks wait, in the tour and in Play;
+      // in Window view nothing in the world is clicked
+      if (s.workshopOpen || s.windowView) return;
       if (s.mode === "tour") {
         pick(e)?.onActivate();
         return;
@@ -84,7 +87,12 @@ export function InteractionController() {
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointerleave", onLeave);
+    // entering Window view drops the hover the tour had (its hand, and its glints)
+    const off = useWorld.subscribe((s, prev) => {
+      if (s.windowView && !prev.windowView) onLeave();
+    });
     return () => {
+      off();
       window.clearTimeout(hoverTimer);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerdown", onDown);

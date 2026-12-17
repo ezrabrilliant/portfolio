@@ -277,6 +277,21 @@ describe("buildJourney on the real world", () => {
     expect(r.onGround).toBe(true);
     expect(r.speed).toBe(0);
     expect(r.heading).toBe(FRONT);
+    expect(r.tLeg).toBe(0);
+  });
+
+  it("says how far into its leg each pose is (Window view's rides are timed by it)", () => {
+    for (const l of j.legs) expect(sampleJourney(j, mid(l)).tLeg).toBeCloseTo(mid(l) - l.t0, 9);
+    expect(sampleJourney(j, j.duration + 0.5).tLeg).toBeCloseTo(0.5, 9);
+  });
+
+  it("treats a clock that is not a finite number as the cycle's start, so nothing it gives is NaN", () => {
+    const start = sampleJourney(j, 0);
+    for (const t of [NaN, Infinity, -Infinity]) {
+      const s = sampleJourney(j, t);
+      expect(s, `t = ${t}`).toEqual(start);
+      expect(Number.isNaN(s.sinceLanding)).toBe(false);
+    }
   });
 
   describe("Review Focus 4: real clock values, read a few ms apart in two windows", () => {

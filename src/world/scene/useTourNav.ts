@@ -12,8 +12,11 @@ export function useTourNav(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     // the Workshop panel does not hold the tour: stepping away closes it (store closesWorkshop). Keys typed in it and
-    // swipes that start on it never get here (WorkshopPanel stops them)
-    const idle = () => useWorld.getState().mode === "tour" && !runtime.closeup && !useWorld.getState().mapOpen && !useWorld.getState().botOpen;
+    // swipes that start on it never get here (WorkshopPanel stops them). Window view holds the tour where it is
+    const idle = () => {
+      const s = useWorld.getState();
+      return s.mode === "tour" && !s.windowView && !runtime.closeup && !s.mapOpen && !s.botOpen;
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== "ArrowLeft" && e.code !== "ArrowRight") return;
       if (!idle() || isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;

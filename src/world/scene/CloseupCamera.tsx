@@ -58,6 +58,8 @@ export function CloseupCamera() {
   );
 
   useFrame((state, rawDt) => {
+    // Window view owns the camera, near plane included (this would put it back to 0.1 every frame)
+    if (useWorld.getState().windowView) return;
     const dt = Math.min(rawDt, 1 / 30);
     const reduced = useWorld.getState().reducedMotion;
     const w = stepBlendClock(st.clock, runtime.closeup, runtime.closeups, runtime.travel, dt, reduced);

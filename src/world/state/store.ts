@@ -38,6 +38,12 @@ export interface WorldState {
    */
   workshopOpen: boolean;
   setWorkshopOpen(open: boolean): void;
+  /**
+   * Window view (src/world/window): the archipelago pinned to the monitor, watched through this window. It is a view:
+   * entering leaves Play for the tour and closes the map, the bot and the Workshop panel, and Play waits until it is off.
+   */
+  windowView: boolean;
+  setWindowView(on: boolean): void;
 }
 
 /**
@@ -57,8 +63,9 @@ export const useWorld = create<WorldState>()((set, get) => ({
   mode: "tour",
   setMode: (mode) => {
     // Play waits for the built world (ReadySignal): entering earlier would place Ezra before World's build
-    // re-seats him. Covers every trigger: HUD button, move keys, phone Start, the ?play deep link
-    if (mode === "play" && !get().ready) return;
+    // re-seats him. Covers every trigger: HUD button, move keys, phone Start, the ?play deep link. Window view is a
+    // view, so the move keys asking for Play do nothing there
+    if (mode === "play" && (!get().ready || get().windowView)) return;
     if (get().mode !== mode) set({ mode });
   },
   activeIsland: "hero",
@@ -104,6 +111,11 @@ export const useWorld = create<WorldState>()((set, get) => ({
   workshopOpen: false,
   setWorkshopOpen: (workshopOpen) => {
     if (get().workshopOpen !== workshopOpen) set({ workshopOpen });
+  },
+  windowView: false,
+  setWindowView: (windowView) => {
+    if (get().windowView !== windowView)
+      set(windowView ? { windowView, mode: "tour", mapOpen: false, botOpen: false, workshopOpen: false } : { windowView });
   },
 }));
 

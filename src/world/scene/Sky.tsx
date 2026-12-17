@@ -76,7 +76,8 @@ function SkyDome() {
 
 // The field is one tile of CELLS × CELLS cells, wrapped around the camera on the GPU, so it is endless in x/z
 // and costs one draw call and no per-frame matrix uploads. The wrap seam (CLOUD_HALF from the camera) sits
-// beyond CLOUD_FADE_FAR, where clouds have already faded into the sky.
+// beyond CLOUD_FADE_FAR, where clouds have already faded into the sky. Window view wraps it around the archipelago
+// instead, with its own fade (runtime.windowFrame), so every window shows the same sea.
 const CELL = 16;
 const CELLS = 28;
 const CLOUD_HALF = (CELL * CELLS) / 2;      // 224
@@ -155,10 +156,10 @@ function cloudMaterial(uniforms: Record<string, THREE.IUniform>): THREE.MeshStan
         gl_Position = projectionMatrix * mvPosition;`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\n${SKY_GLSL}`)
+      .replace("#include <common>", `#include <common>\n${SKY_GLSL}\nuniform vec2 uCloudFade;`)
       .replace(
         "#include <fog_fragment>",
-        `float cloudFade = smoothstep( ${CLOUD_FADE_NEAR.toFixed(1)}, ${CLOUD_FADE_FAR.toFixed(1)}, length( vViewPosition ) );
+        `float cloudFade = smoothstep( uCloudFade.x, uCloudFade.y, length( vViewPosition ) );
         vec3 cloudDir = normalize( ( vec4( -vViewPosition, 0.0 ) * viewMatrix ).xyz );
         gl_FragColor.rgb = mix( gl_FragColor.rgb, linearToOutputTexel( vec4( skyGradient( cloudDir.y ), 1.0 ) ).rgb, cloudFade );`,
       );
@@ -171,9 +172,16 @@ function CloudSea() {
   const ref = useRef<THREE.InstancedMesh>(null);
   const boxes = useMemo(cloudBoxes, []);
   const uniforms = useMemo(
-    () => ({ ...skyUniforms(), uCloudCenter: { value: new THREE.Vector2() }, uCloudWind: { value: new THREE.Vector2() } }),
+    () => ({
+      ...skyUniforms(),
+      uCloudCenter: { value: new THREE.Vector2() },
+      uCloudWind: { value: new THREE.Vector2() },
+      uCloudFade: { value: new THREE.Vector2(CLOUD_FADE_NEAR, CLOUD_FADE_FAR) },
+    }),
     [],
   );
+  // the tour's own drift, kept apart from Window view's (which is the wall clock's), so leaving resumes it as it was
+  const tourWind = useMemo(() => new THREE.Vector2(), []);
   const material = useMemo(() => cloudMaterial(uniforms), [uniforms]);
   const geometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
   useEffect(
@@ -198,26 +206,43 @@ function CloudSea() {
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [boxes]);
   useFrame(({ camera }, delta) => {
-    uniforms.uCloudCenter.value.set(camera.position.x, camera.position.z);
+    const f = runtime.windowFrame;
+    if (f) {
+      uniforms.uCloudCenter.value.set(f.cloudCentre.x, f.cloudCentre.z);
+      uniforms.uCloudFade.value.set(f.cloudFade.near, f.cloudFade.far);
+    } else {
+      uniforms.uCloudCenter.value.set(camera.position.x, camera.position.z);
+      uniforms.uCloudFade.value.set(CLOUD_FADE_NEAR, CLOUD_FADE_FAR);
+    }
     // reduced motion: the sea holds still (and resumes from the same place when motion is allowed again)
     if (useWorld.getState().reducedMotion) return;
-    // each axis wraps by the tile period, which the GPU wrap makes invisible
+    // each axis wraps by the tile period, which the GPU wrap makes invisible; Window view's drift is the wall clock's,
+    // so a window opened later shows the clouds where the first one does
     const w = uniforms.uCloudWind.value;
-    w.set(wrapTile(w.x + VIEW_R.x * WIND_SPEED * delta), wrapTile(w.y + VIEW_R.z * WIND_SPEED * delta));
+    if (f) w.set(wrapTile(VIEW_R.x * WIND_SPEED * f.now), wrapTile(VIEW_R.z * WIND_SPEED * f.now));
+    else w.copy(tourWind.set(wrapTile(tourWind.x + VIEW_R.x * WIND_SPEED * delta), wrapTile(tourWind.y + VIEW_R.z * WIND_SPEED * delta)));
   });
   return <instancedMesh ref={ref} args={[geometry, material, boxes.length]} frustumCulled={false} userData={{ noSeeThrough: true }} />;
 }
 
-/** Day to golden hour (daylight.ts): the sky gradient, the background and the fog warm together. */
+/**
+ * Day to golden hour (daylight.ts): the sky gradient, the background and the fog warm together. In Window view the
+ * light follows the wall clock, so windows opened at different times agree, and the fog is pushed out for its far camera.
+ */
 function Daylight() {
   const scene = useThree((s) => s.scene);
   useFrame(({ clock }) => {
-    const k = daylightK(clock.elapsedTime);
+    const f = runtime.windowFrame;
+    const k = daylightK(f ? f.now : clock.elapsedTime);
     daylight.k = k;
     mixColor(SKY_TOP, DAY.skyTop, k);
     mixColor(SKY_HORIZON, DAY.skyHorizon, k);
     if (scene.background instanceof THREE.Color) scene.background.copy(SKY_HORIZON);
     if (scene.fog) scene.fog.color.copy(SKY_HORIZON);
+    if (scene.fog instanceof THREE.Fog) {
+      scene.fog.near = f ? f.fog.near : FOG_NEAR;
+      scene.fog.far = f ? f.fog.far : FOG_FAR;
+    }
     seeThroughUniforms.uTime.value = clock.elapsedTime;
     const world = useWorld.getState();
     windUniform.value = world.reducedMotion ? 0 : 1;

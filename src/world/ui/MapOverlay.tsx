@@ -28,6 +28,8 @@ export function MapOverlay() {
     () =>
       mapApp(runtime.layout, here, (id) => {
         setOpen(false);
+        // a pick in Window view leaves it first, so the tour can glide there
+        useWorld.getState().setWindowView(false);
         startTravel(id);
       }),
     [here, setOpen],

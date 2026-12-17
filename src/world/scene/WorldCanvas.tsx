@@ -1,4 +1,4 @@
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { useWorld } from "@/world/state/store";
@@ -9,6 +9,7 @@ import { RenderStats } from "./RenderStats";
 import { FpsMeter } from "./FpsMeter";
 import { FPS_METER } from "@/world/state/fpsFlag";
 import { World } from "./World";
+import { enterFromDeepLink } from "./windowSwitch";
 
 /**
  * The 3D world: everything that needs three / R3F / drei. WorldApp loads it lazily, so the page shell (HUD,
@@ -27,6 +28,10 @@ export default function WorldCanvas() {
     if (perfStep(policy.current, event)) setQuality("low");
     setSlow(policy.current.slow);
   };
+  // the ?window deep link (ignored where Window view is not offered)
+  useEffect(() => {
+    enterFromDeepLink(window.location.search);
+  }, []);
   return (
     <Canvas
       // "percentage" = PCFShadowMap ("soft" asks for PCFSoftShadowMap, which three r18x removed and warns about)

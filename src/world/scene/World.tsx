@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { Suspense, lazy, useEffect, useMemo } from "react";
 import { milestones } from "@/config/portfolio";
 import { buildWorld } from "@/world/engine/worldBuild";
 import type { BuiltWorld } from "@/world/engine/worldBuild";
@@ -40,6 +40,11 @@ import { PlazaBall } from "./ball/PlazaBall";
 import { stampMilestones } from "./milestones/stamp";
 import { milestoneSpotsFor, pillarCollider } from "./milestones/placement";
 import { islandColliders } from "./islands/colliders";
+import { WorldBoundary } from "@/world/ui/WorldBoundary";
+import { windowViewFailed } from "./windowSwitch";
+
+// Window view's scene loads on first entry, in a chunk of its own (src/world/window)
+const WindowScene = lazy(() => import("@/world/window/WindowScene"));
 
 function build(): BuiltWorld {
   const stamps: Array<(grid: VoxelGrid) => void> = runtime.layout.islands.map(
@@ -73,6 +78,7 @@ function build(): BuiltWorld {
 
 export function World() {
   const quality = useWorld((s) => s.quality);
+  const windowView = useWorld((s) => s.windowView);
   const built = useMemo(build, []);
 
   // ?burst debug hook: confetti over the hero island every 0.6 s (used by screenshots)
@@ -144,6 +150,14 @@ export function World() {
           position (no one-frame lag) and the final camera position (hides the model when it's inside his head) */}
       <Ezra />
       <ReadySignal />
+      {/* its frame runs first (priority −1): the camera, Ezra and the backdrop are Window view's before anything reads them */}
+      {windowView && (
+        <WorldBoundary onError={windowViewFailed}>
+          <Suspense fallback={null}>
+            <WindowScene />
+          </Suspense>
+        </WorldBoundary>
+      )}
     </>
   );
 }

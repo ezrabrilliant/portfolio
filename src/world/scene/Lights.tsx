@@ -3,12 +3,9 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { runtime } from "@/world/state/runtime";
 import { useWorld } from "@/world/state/store";
-import { VIEW_F, VIEW_R } from "./islands/types";
-import { DAY, daylight, mixColor } from "./daylight";
+import { DAY, SUN_AXIS_X, SUN_AXIS_Y, SUN_DIR, daylight, mixColor } from "./daylight";
 
-// Warm late-afternoon sun, back-left of the tour view and ~32° above the horizon, so shadows run long
-// toward the front-right. Only its direction matters; the distance just keeps the shadow camera clear.
-const SUN_DIR = new THREE.Vector3(-VIEW_R.x * 14 - VIEW_F.x * 6, 9.5, -VIEW_R.z * 14 - VIEW_F.z * 6).normalize();
+// The sun (daylight.ts SUN_DIR): only its direction matters; the distance just keeps the shadow camera clear.
 const SUN_DISTANCE = 40;
 const FOLLOW_RATE = 5;                       // 1/s; ≈ the old 0.08-per-frame lerp at 60 fps
 
@@ -19,8 +16,19 @@ const SHADOW_MAP = 2048;
 const TEXEL = (2 * SHADOW_EXTENT) / SHADOW_MAP;
 // Shadow camera axes (Object3D.lookAt with up = +Y): z points from the target to the sun.
 const AXIS_Z = SUN_DIR;
-const AXIS_X = new THREE.Vector3(0, 1, 0).cross(AXIS_Z).normalize();
-const AXIS_Y = AXIS_Z.clone().cross(AXIS_X);
+const AXIS_X = SUN_AXIS_X;
+const AXIS_Y = SUN_AXIS_Y;
+
+/** Sets the sun's shadow camera to ±x across, ±y up and `far` deep. */
+function shadowBounds(light: THREE.DirectionalLight, x: number, y: number, far: number) {
+  const cam = light.shadow.camera;
+  cam.left = -x;
+  cam.right = x;
+  cam.top = y;
+  cam.bottom = -y;
+  cam.far = far;
+  cam.updateProjectionMatrix();
+}
 
 export function Lights() {
   const quality = useWorld((s) => s.quality);
@@ -28,10 +36,39 @@ export function Lights() {
   const hemi = useRef<THREE.HemisphereLight>(null);
   const target = useMemo(() => new THREE.Object3D(), []);
   const scratch = useMemo(
-    () => ({ focus: new THREE.Vector3(), follow: new THREE.Vector3(), island: new THREE.Vector3(), islandId: "", started: false }),
+    () => ({ focus: new THREE.Vector3(), follow: new THREE.Vector3(), island: new THREE.Vector3(), islandId: "", started: false, windowed: false }),
     [],
   );
   useFrame((_, delta) => {
+    // day to golden hour (daylight.ts)
+    const k = daylight.k;
+    if (sun.current) {
+      mixColor(sun.current.color, DAY.sun, k);
+      sun.current.intensity = DAY.sunIntensity[0] + (DAY.sunIntensity[1] - DAY.sunIntensity[0]) * k;
+    }
+    if (hemi.current) {
+      mixColor(hemi.current.color, DAY.hemiSky, k);
+      mixColor(hemi.current.groundColor, DAY.hemiGround, k);
+      hemi.current.intensity = DAY.hemiIntensity[0] + (DAY.hemiIntensity[1] - DAY.hemiIntensity[0]) * k;
+    }
+    // Window view: one fixed shadow box over the whole archipelago, the same in every window (window/frame.ts)
+    const f = runtime.windowFrame;
+    if (f) {
+      const { centre, half, sunDistance } = f.shadow;
+      target.position.set(centre.x, centre.y, centre.z);
+      if (sun.current) {
+        sun.current.position.copy(target.position).addScaledVector(SUN_DIR, sunDistance);
+        shadowBounds(sun.current, half.x, half.y, 2 * sunDistance);
+      }
+      scratch.windowed = true;
+      return;
+    }
+    if (scratch.windowed) {
+      // back from Window view: the box follows the island again, snapped there at once
+      if (sun.current) shadowBounds(sun.current, SHADOW_EXTENT, SHADOW_EXTENT, SUN_DISTANCE + 50);
+      scratch.windowed = false;
+      scratch.started = false;
+    }
     const s = useWorld.getState();
     const { focus, follow, island } = scratch;
     if (s.mode === "play") {
@@ -60,17 +97,6 @@ export function Lights() {
       AXIS_X.z * sx + AXIS_Y.z * sy + AXIS_Z.z * sz,
     );
     sun.current?.position.copy(target.position).addScaledVector(SUN_DIR, SUN_DISTANCE);
-    // day to golden hour (daylight.ts)
-    const k = daylight.k;
-    if (sun.current) {
-      mixColor(sun.current.color, DAY.sun, k);
-      sun.current.intensity = DAY.sunIntensity[0] + (DAY.sunIntensity[1] - DAY.sunIntensity[0]) * k;
-    }
-    if (hemi.current) {
-      mixColor(hemi.current.color, DAY.hemiSky, k);
-      mixColor(hemi.current.groundColor, DAY.hemiGround, k);
-      hemi.current.intensity = DAY.hemiIntensity[0] + (DAY.hemiIntensity[1] - DAY.hemiIntensity[0]) * k;
-    }
   });
   const hi = quality === "high";
   return (

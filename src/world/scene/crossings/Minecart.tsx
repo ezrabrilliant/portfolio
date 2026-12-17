@@ -146,7 +146,8 @@ export function Minecart({ crossing }: { crossing: Crossing }) {
       // same easing as the ride itself (crossings/ride.ts), so Ezra stays in the cart
       const e = rideProgress(ride.t, ride.duration);
       u = ride.reverse ? 1 - e : e;
-    } else if (world.mode === "tour" && path && segIndex >= 0 && segIndex + 1 < path.stops.length) {
+      // the tour's cart rides with the camera; Window view's parks or follows Ezra's ride (above), as Play's does
+    } else if (world.mode === "tour" && !world.windowView && path && segIndex >= 0 && segIndex + 1 < path.stops.length) {
       if (tour.path !== path) {
         tour.path = path;
         tour.table = cartTourTable(path, segIndex, rail);

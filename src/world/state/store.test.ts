@@ -30,7 +30,7 @@ const startedMuted = useWorld.getState().muted;
 
 describe("useWorld", () => {
   beforeEach(() => {
-    useWorld.setState({ mode: "tour", activeIsland: "hero", muted: false, hoveredId: null, prompt: null, ready: false, closeupId: null, workshopOpen: false });
+    useWorld.setState({ mode: "tour", activeIsland: "hero", muted: false, hoveredId: null, prompt: null, ready: false, closeupId: null, workshopOpen: false, mapOpen: false, botOpen: false, windowView: false });
     vi.mocked(setMuted).mockClear();
     audio.s.muted = false;
   });
@@ -160,6 +160,38 @@ describe("useWorld", () => {
     useWorld.setState({ activeIsland: "workshop", workshopOpen: false });
     openWorkshopAtLectern();
     expect(useWorld.getState().workshopOpen).toBe(true);
+  });
+
+  it("Window view: entering from Play leaves for the tour and closes the map, the bot and the Workshop panel", () => {
+    useWorld.setState({ ready: true, mode: "play", mapOpen: true, botOpen: true, workshopOpen: true });
+    useWorld.getState().setWindowView(true);
+    expect(useWorld.getState()).toMatchObject({ windowView: true, mode: "tour", mapOpen: false, botOpen: false, workshopOpen: false });
+  });
+
+  it("Window view: Play is ignored while it is on (the move keys ask for Play), and leaving keeps the tour", () => {
+    useWorld.setState({ ready: true });
+    useWorld.getState().setWindowView(true);
+    useWorld.getState().setMode("play");
+    expect(useWorld.getState().mode).toBe("tour");
+    useWorld.getState().setWindowView(false);
+    expect(useWorld.getState()).toMatchObject({ windowView: false, mode: "tour" });
+    // once it is off, Play works again
+    useWorld.getState().setMode("play");
+    expect(useWorld.getState().mode).toBe("play");
+  });
+
+  it("setWindowView is change-guarded both ways", () => {
+    const listener = vi.fn();
+    const unsub = useWorld.subscribe(listener);
+    useWorld.getState().setWindowView(false);
+    expect(listener).not.toHaveBeenCalled();
+    useWorld.getState().setWindowView(true);
+    useWorld.getState().setWindowView(true);
+    expect(listener).toHaveBeenCalledTimes(1);
+    useWorld.getState().setWindowView(false);
+    useWorld.getState().setWindowView(false);
+    expect(listener).toHaveBeenCalledTimes(2);
+    unsub();
   });
 
   it("setCloseup is change-guarded", () => {
