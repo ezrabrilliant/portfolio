@@ -1,9 +1,9 @@
 import type { BuildResult, Status } from "./buildApi";
 import type { Source } from "./model";
 
-// What the Workshop panel shows (spec §3, the states table), as a pure reducer: WorkshopPanel.tsx renders the state and
-// performs the effects a transition asks for (a request on entering `asking` or `improving`, the model on a result). Only
-// types are imported, so the server's tests can load this file to hold validWords to the server's own prompt rule.
+// What the Workshop panel shows (spec §3, the states table), as a pure reducer: panelRuntime.ts performs the effects a
+// transition asks for (a request on entering `asking` or `improving`, the model on a result) and WorkshopPanel.tsx renders
+// the state. Only types are imported, so the server's tests can load this file to hold validWords to the server's rule.
 
 /** One row of the spec's states table. */
 export type View = "idle" | "asking" | "assembling" | "done" | "improving" | "declined" | "failed" | "resting";
@@ -65,6 +65,17 @@ export function restingLine(until: string, now: number): string {
     return `Back in ${m} ${m === 1 ? "minute" : "minutes"}`;
   }
   return wait <= 36 * HOUR ? "Back tomorrow" : "Back next month";
+}
+
+/**
+ * How long until the panel asks again whether a short rest (the seconds between one visitor's builds) is over: just after
+ * it ends, and never sooner than a second, so a clock running ahead of the server's polls gently. Null for a daily or
+ * monthly rest, or a time that cannot be read: those are not waited out with the panel open.
+ */
+export function restRecheck(until: string, now: number): number | null {
+  const wait = Date.parse(until) - now;
+  if (!(wait < MINUTE)) return null;
+  return Math.max(wait + 300, 1000);
 }
 
 /** A request is out or a model is flying in: nothing else may start until it lands. */

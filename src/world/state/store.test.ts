@@ -23,7 +23,7 @@ vi.mock("@/world/engine/audio/core", () => ({
 }));
 
 import { setMuted } from "@/world/engine/audio/core";
-import { useWorld } from "./store";
+import { closesWorkshop, useWorld } from "./store";
 
 // what the store started with: the engine's restored choice (on, with nothing saved)
 const startedMuted = useWorld.getState().muted;
@@ -117,6 +117,36 @@ describe("useWorld", () => {
     useWorld.getState().setWorkshopOpen(false);
     expect(useWorld.getState().workshopOpen).toBe(false);
     unsub();
+  });
+
+  it("closesWorkshop: the open panel closes when the visitor arrives anywhere but the Workshop", () => {
+    expect(closesWorkshop("workshop", "pedulipasal", true)).toBe(true);
+    expect(closesWorkshop("workshop", "hero", true)).toBe(true);
+    // a panel somehow open elsewhere closes on the next arrival too
+    expect(closesWorkshop("web-plaza", "pedulipasal", true)).toBe(true);
+    // nothing to close, nothing changed, or arriving at the Workshop itself
+    expect(closesWorkshop("workshop", "pedulipasal", false)).toBe(false);
+    expect(closesWorkshop("workshop", "workshop", true)).toBe(false);
+    expect(closesWorkshop("pedulipasal", "workshop", true)).toBe(false);
+  });
+
+  it("leaving the Workshop by any means (tour stop, map, on foot: all set the active island) closes its panel", () => {
+    useWorld.setState({ activeIsland: "workshop", workshopOpen: true });
+    const seen: { island: string; open: boolean }[] = [];
+    const unsub = useWorld.subscribe((s) => seen.push({ island: s.activeIsland, open: s.workshopOpen }));
+    useWorld.getState().setActiveIsland("pedulipasal");
+    // one change: there is never a moment on the next island with the panel still open
+    expect(seen).toEqual([{ island: "pedulipasal", open: false }]);
+    unsub();
+  });
+
+  it("the panel stays open while the active island stays the Workshop, and arriving there opens nothing", () => {
+    useWorld.setState({ activeIsland: "workshop", workshopOpen: true });
+    useWorld.getState().setActiveIsland("workshop");
+    expect(useWorld.getState().workshopOpen).toBe(true);
+    useWorld.setState({ activeIsland: "pedulipasal", workshopOpen: false });
+    useWorld.getState().setActiveIsland("workshop");
+    expect(useWorld.getState()).toMatchObject({ activeIsland: "workshop", workshopOpen: false });
   });
 
   it("setCloseup is change-guarded", () => {

@@ -11,11 +11,9 @@ import { stepTour, swipeDir } from "./tour/tourStep";
 export function useTourNav(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
-    const idle = () => {
-      const s = useWorld.getState();
-      // the Workshop panel is not a modal, but the tour stays at the Workshop while it is open
-      return s.mode === "tour" && !runtime.closeup && !s.mapOpen && !s.botOpen && !s.workshopOpen;
-    };
+    // the Workshop panel does not hold the tour: stepping away closes it (store closesWorkshop). Keys typed in it and
+    // swipes that start on it never get here (WorkshopPanel stops them)
+    const idle = () => useWorld.getState().mode === "tour" && !runtime.closeup && !useWorld.getState().mapOpen && !useWorld.getState().botOpen;
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== "ArrowLeft" && e.code !== "ArrowRight") return;
       if (!idle() || isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;

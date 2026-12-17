@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BuildResult } from "./buildApi";
 import { duck } from "./fixtures";
-import { initialPanel, panelStep, restingLine, validWords, type PanelEvent, type PanelState, type View } from "./flow";
+import { initialPanel, panelStep, restingLine, restRecheck, validWords, type PanelEvent, type PanelState, type View } from "./flow";
 
 const UNTIL = "2026-12-18T00:00:00.000Z";
 const built: BuildResult = { kind: "built", recipe: duck, left: 4 };
@@ -52,6 +52,36 @@ describe("restingLine", () => {
     expect(restingLine(new Date(now - 1).toISOString(), now)).toBe("Try again now");
     expect(restingLine(new Date(now).toISOString(), now)).toBe("Try again now");
     expect(restingLine("soon", now)).toBe("Try again now");
+  });
+});
+
+describe("restRecheck (when a short rest is over, the panel asks again)", () => {
+  const now = Date.parse("2026-12-17T10:30:00.000Z");
+  const ahead = (ms: number) => new Date(now + ms).toISOString();
+
+  it("asks just after a short wait ends", () => {
+    expect(restRecheck(ahead(8_000), now)).toBe(8_300);
+    expect(restRecheck(ahead(59_000), now)).toBe(59_300);
+  });
+
+  it("waits at least a second, so a clock running ahead of the server's polls gently instead of at once", () => {
+    expect(restRecheck(ahead(200), now)).toBe(1_000);
+    expect(restRecheck(ahead(-5_000), now)).toBe(1_000);
+  });
+
+  it("does not poll through a daily or monthly rest, or an unreadable time", () => {
+    expect(restRecheck(ahead(60_000), now)).toBeNull();
+    expect(restRecheck(UNTIL, now)).toBeNull();
+    expect(restRecheck("soon", now)).toBeNull();
+  });
+
+  it("each closed answer is a new resting object, even with the same time, so the panel's timer re-arms (finding 4)", () => {
+    const closed: PanelEvent = { type: "status", status: { open: false, scope: "you", until: UNTIL } };
+    const first = panelStep(initialPanel, closed);
+    const second = panelStep(first, closed);
+    expect(second.view).toBe("resting");
+    expect(second.resting).toEqual(first.resting);
+    expect(second.resting).not.toBe(first.resting);
   });
 });
 

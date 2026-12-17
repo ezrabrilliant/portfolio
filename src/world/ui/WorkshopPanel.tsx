@@ -3,78 +3,14 @@ import { playSfx } from "@/world/engine/audio/sfx";
 import { sharedKeyboard } from "@/world/input/keyboard";
 import { resetTouch } from "@/world/input/touch";
 import { useWorld } from "@/world/state/store";
-import { requestBuild, requestImprove, requestStatus, type BuildResult } from "@/world/scene/islands/workshop/buildApi";
-import { initialPanel, panelStep, restingLine, validWords, type PanelEvent, type PanelState } from "@/world/scene/islands/workshop/flow";
-import { addMine, loadMine, type Mine } from "@/world/scene/islands/workshop/mine";
+import { requestBuild, requestImprove, requestStatus } from "@/world/scene/islands/workshop/buildApi";
+import { restingLine, restRecheck, validWords } from "@/world/scene/islands/workshop/flow";
+import { addMine, loadMine } from "@/world/scene/islands/workshop/mine";
 import { modelState, show, stopThinking, subscribeModel, think, type Source } from "@/world/scene/islands/workshop/model";
+import { createPanelRuntime } from "@/world/scene/islands/workshop/panelRuntime";
 import { PAIR, paintPair } from "@/world/scene/islands/workshop/picture";
-import type { Cell, Recipe } from "@/world/scene/islands/workshop/recipe";
+import type { Cell } from "@/world/scene/islands/workshop/recipe";
 import { SHELF } from "@/world/scene/islands/workshop/shelf";
-
-// The panel's state and its requests live here, outside the component, for the page's life: closing the panel mid-request
-// loses nothing (the answer still lands on the plinth), and reopening it shows where things are.
-let panel: PanelState = initialPanel;
-/** The visitor's own objects, read from storage on first use and replaced by what addMine returns. */
-let mine: Mine[] | null = null;
-/** When the current request went out (performance.now()), so a reopened panel's progress bar carries on where it was. */
-let askedAt = 0;
-const listeners = new Set<() => void>();
-
-const subscribe = (l: () => void) => {
-  listeners.add(l);
-  return () => {
-    listeners.delete(l);
-  };
-};
-const panelNow = () => panel;
-const mineNow = () => (mine ??= loadMine());
-const modelName = () => modelState().name;
-
-/**
- * Applies one event to the panel and performs what its transition asks for. Returns whether anything changed, so a caller
- * acts only on a transition it caused: a request starts only on entering `asking` or `improving`, so a double submit (or
- * a submit then Improve it) can only ever make one.
- */
-function dispatch(e: PanelEvent): boolean {
-  const prev = panel;
-  const next = panelStep(prev, e);
-  if (next === prev) return false;
-  const asks = next.view === "asking" && prev.view !== "asking";
-  const improves = next.view === "improving" && prev.view !== "improving";
-  if (asks || improves) askedAt = performance.now();
-  panel = next;
-  for (const l of listeners) l();
-  if (asks) void ask(next.words);
-  if (improves) void improve(next.words);
-  return true;
-}
-
-// The model store tells us when the fly-in is over, whether or not the panel is open.
-subscribeModel(() => {
-  if (panel.view === "assembling" && modelState().phase === "standing") dispatch({ type: "assembled" });
-});
-
-/** Asks how things stand (builds left, or resting); it counts nothing on the server. */
-function refreshStatus(): void {
-  void requestStatus().then((status) => dispatch({ type: "status", status }));
-}
-
-/** An AI answer lands: a recipe flies in and is kept as one of the visitor's own; anything else lets the plinth be. */
-function land(result: BuildResult, words: string): void {
-  if (result.kind === "built") {
-    show(result.recipe, "ai", words);
-    mine = addMine({ words, recipe: result.recipe, at: Date.now() });
-  } else {
-    stopThinking();
-  }
-  dispatch({ type: "result", result });
-}
-
-/** `asking`: the ghosts circle and the board shows the words while the AI works. */
-async function ask(words: string): Promise<void> {
-  think(words);
-  land(await requestBuild(words), words);
-}
 
 /** The model as the AI sees it for Improve it: paintPair's two views, a PNG in base64 without its `data:` prefix. */
 function pictureOf(cells: readonly Cell[]): string | null {
@@ -93,22 +29,25 @@ function pictureOf(cells: readonly Cell[]): string | null {
   }
 }
 
-/** `improving`: the AI is shown a picture of what stands on the plinth (which stays while it works) and builds it again. */
-async function improve(words: string): Promise<void> {
-  const { recipe, cells } = modelState();
-  const picture = recipe ? pictureOf(cells) : null;
-  if (!recipe || !picture) {
-    dispatch({ type: "result", result: { kind: "failed" } });
-    return;
-  }
-  think(words);
-  land(await requestImprove(words, recipe, picture), words);
-}
-
-/** A shelf item or one of the visitor's own objects: built at once from its stored recipe, with no request. */
-function build(source: "shelf" | "mine", recipe: Recipe, words: string): void {
-  if (dispatch({ type: "pick", source })) show(recipe, source, words);
-}
+// The panel's state and requests (panelRuntime.ts) live for the page's life, apart from this component: closing the panel
+// mid-request loses nothing, and reopening it shows where things are.
+const panel = createPanelRuntime({
+  requestBuild: (words) => requestBuild(words),
+  requestImprove: (words, recipe, picture) => requestImprove(words, recipe, picture),
+  requestStatus: () => requestStatus(),
+  model: modelState,
+  subscribeModel,
+  think,
+  show,
+  stopThinking,
+  loadMine,
+  addMine,
+  picture: pictureOf,
+  now: () => performance.now(),
+  date: () => Date.now(),
+});
+const refreshStatus = () => void panel.refreshStatus();
+const modelName = () => modelState().name;
 
 const SOURCE_LABEL: Record<Source, string> = { ai: "built just now", shelf: "from the shelf", mine: "built earlier" };
 const leftLine = (n: number) => (n === 0 ? "No builds left today" : `${n} ${n === 1 ? "build" : "builds"} left today`);
@@ -120,7 +59,7 @@ const finePointer = () => window.matchMedia("(pointer: fine)").matches;
  * request went out, so a panel reopened mid-request picks the bar up where it was (and a re-render never moves it).
  */
 function Progress() {
-  const [delay] = useState(() => -Math.round(performance.now() - askedAt));
+  const [delay] = useState(() => -Math.round(performance.now() - panel.askedAt()));
   return (
     <div className="workshop-progress" aria-hidden="true">
       <span style={{ animationDelay: `${delay}ms` }} />
@@ -132,13 +71,14 @@ function Progress() {
  * The Workshop's build panel (spec §3), opened from the lectern: type a few words and the AI builds them on the plinth,
  * or take a ready-made object from the shelf or one of your own. Not a modal: the world stays visible and live, the panel
  * sits bottom-left (a bottom sheet on phones) clear of the plinth, and keys are swallowed only while the focus is inside
- * it, so a Play visitor can click the world and walk around the model. Esc or × closes it; a request goes on regardless.
+ * it, so a Play visitor can click the world and walk around the model. Esc or × closes it, and so does leaving the Workshop
+ * (store closesWorkshop); a request goes on regardless.
  */
 export function WorkshopPanel() {
   const open = useWorld((s) => s.workshopOpen);
   const setOpen = useWorld((s) => s.setWorkshopOpen);
-  const state = useSyncExternalStore(subscribe, panelNow);
-  const kept = useSyncExternalStore(subscribe, mineNow);
+  const state = useSyncExternalStore(panel.subscribe, panel.state);
+  const kept = useSyncExternalStore(panel.subscribe, panel.mine);
   const name = useSyncExternalStore(subscribeModel, modelName);
   const [draft, setDraft] = useState("");
   const root = useRef<HTMLElement>(null);
@@ -171,7 +111,17 @@ export function WorkshopPanel() {
       if (e.target instanceof Node && root.current?.contains(e.target)) e.stopPropagation();
     };
     window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
+    // a touch that starts on the panel is the visitor using it (the phone sheet's chips scroll sideways): the tour's swipe
+    // (useTourNav, on window) never sees it. Its scrolls stay in it too: the panel is an overscroll-contained scroller (CSS)
+    const el = root.current;
+    const keep = (e: TouchEvent) => e.stopPropagation();
+    el?.addEventListener("touchstart", keep, { passive: true });
+    el?.addEventListener("touchend", keep, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      el?.removeEventListener("touchstart", keep);
+      el?.removeEventListener("touchend", keep);
+    };
   }, [open, setOpen]);
 
   // a view change can take away the focused control (the form, once a build lands): keep the focus in the panel, so the
@@ -183,15 +133,17 @@ export function WorkshopPanel() {
     (input.current && finePointer() ? input.current : root.current)?.focus({ preventScroll: true });
   }, [open, state.view]);
 
-  // a short rest (the seconds between one visitor's builds) ends by itself: ask again once it is over
-  const until = state.view === "resting" ? state.resting?.until : undefined;
+  // a short rest (the seconds between one visitor's builds) ends by itself: ask again once it is over. Keyed on the resting
+  // object, not its time: a server still saying "resting" with the same time (this clock runs ahead of its) is a new
+  // object, so the timer re-arms instead of leaving the visitor on a panel with no input
+  const resting = state.view === "resting" ? state.resting : null;
   useEffect(() => {
-    if (!open || !until) return;
-    const wait = Date.parse(until) - Date.now();
-    if (!(wait < 60_000)) return;
-    const id = window.setTimeout(refreshStatus, Math.max(0, wait) + 300);
+    if (!open || !resting) return;
+    const delay = restRecheck(resting.until, Date.now());
+    if (delay === null) return;
+    const id = window.setTimeout(refreshStatus, delay);
     return () => window.clearTimeout(id);
-  }, [open, until]);
+  }, [open, resting]);
 
   if (!open) return null;
 
@@ -202,7 +154,7 @@ export function WorkshopPanel() {
   const words = thinking ? state.words : draft;
   const valid = validWords(draft) !== null;
   const again = () => {
-    if (!dispatch({ type: "again" })) return;
+    if (!panel.dispatch({ type: "again" })) return;
     setDraft("");
     refreshStatus();
   };
@@ -236,7 +188,7 @@ export function WorkshopPanel() {
             className="workshop-ask"
             onSubmit={(e) => {
               e.preventDefault();
-              dispatch({ type: "submit", words: draft });
+              panel.dispatch({ type: "submit", words: draft });
             }}
           >
             <input
@@ -260,7 +212,7 @@ export function WorkshopPanel() {
         {view === "done" && (
           <div className="workshop-actions">
             {state.source === "ai" && !state.improved && (
-              <button type="button" className="workshop-btn workshop-btn--go" onClick={() => dispatch({ type: "improve" })}>
+              <button type="button" className="workshop-btn workshop-btn--go" onClick={() => panel.dispatch({ type: "improve" })}>
                 Improve it
               </button>
             )}
@@ -274,7 +226,7 @@ export function WorkshopPanel() {
             <span className="workshop-label">From the shelf:</span>
             <div className="workshop-chips">
               {SHELF.map((item) => (
-                <button key={item.id} type="button" className="workshop-chip" onClick={() => build("shelf", item.recipe, item.label)}>
+                <button key={item.id} type="button" className="workshop-chip" onClick={() => panel.pick("shelf", item.recipe, item.label)}>
                   <span className="workshop-swatch" style={{ background: item.chip }} aria-hidden="true" />
                   {item.label}
                 </button>
@@ -287,7 +239,7 @@ export function WorkshopPanel() {
             <span className="workshop-label">Yours:</span>
             <div className="workshop-chips">
               {kept.map((m, i) => (
-                <button key={`${m.at}-${i}`} type="button" className="workshop-chip workshop-chip--mine" onClick={() => build("mine", m.recipe, m.words)}>
+                <button key={`${m.at}-${i}`} type="button" className="workshop-chip workshop-chip--mine" onClick={() => panel.pick("mine", m.recipe, m.words)}>
                   {m.words}
                 </button>
               ))}

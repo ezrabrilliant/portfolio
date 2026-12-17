@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { isMuted, restoreSoundPref, setMuted, subscribeAudio } from "@/world/engine/audio/core";
+import { WORKSHOP_ID } from "@/world/engine/gen/layout";
 import { pickQuality, readDevice } from "./quality";
 
 export type Mode = "tour" | "play";
@@ -33,10 +34,19 @@ export interface WorldState {
   setBotOpen(open: boolean): void;
   /**
    * The Workshop's build panel (WorkshopPanel) is open. Unlike the map and the bot chat it is not a modal: the world stays
-   * live behind it, but world clicks, the E prompt and tour navigation wait while it is open.
+   * live behind it, but world clicks and the E prompt wait while it is open. Leaving the Workshop closes it (closesWorkshop).
    */
   workshopOpen: boolean;
   setWorkshopOpen(open: boolean): void;
+}
+
+/**
+ * The Workshop panel belongs to the Workshop: when the active island becomes any other (a tour step by scroll, ‹ ›, the
+ * arrows or a swipe, a map pick, or Ezra walking onto another island in Play), an open panel closes. A build it asked for
+ * goes on and lands on the plinth all the same.
+ */
+export function closesWorkshop(from: string, to: string, open: boolean): boolean {
+  return open && from !== to && to !== WORKSHOP_ID;
 }
 
 const inBrowser = typeof window !== "undefined" && typeof window.matchMedia === "function";
@@ -53,7 +63,10 @@ export const useWorld = create<WorldState>()((set, get) => ({
   },
   activeIsland: "hero",
   setActiveIsland: (activeIsland) => {
-    if (get().activeIsland !== activeIsland) set({ activeIsland });
+    const s = get();
+    if (s.activeIsland === activeIsland) return;
+    // one change, so nothing ever sees the next island with the Workshop's panel still open over it
+    set(closesWorkshop(s.activeIsland, activeIsland, s.workshopOpen) ? { activeIsland, workshopOpen: false } : { activeIsland });
   },
   // on unless the visitor switched it off; it starts on their first click, key or touch (core.restoreSoundPref)
   muted: restoreSoundPref(),
