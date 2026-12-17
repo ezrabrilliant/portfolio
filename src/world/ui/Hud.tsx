@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { playJingle, playSfx, whenAudioReady } from "@/world/engine/audio/sfx";
 import { useWorld } from "@/world/state/store";
 import { runtime } from "@/world/state/runtime";
@@ -11,6 +11,7 @@ import { GoldCounter } from "./GoldCounter";
 import { isTypingTarget } from "@/world/input/keyboard";
 import { stepTour } from "@/world/scene/tour/tourStep";
 import { CLOSEUP_HINT_S, HINTS, PLAY_HINT, hintShown, promptPill, type HintSeen } from "./hudHints";
+import { canOfferWindowView } from "./windowOffer";
 
 /** Re-reads the viewport on resize and rotation (the pan hint follows a phone turned during a closeup). */
 function onViewportChange(cb: () => void) {
@@ -35,27 +36,43 @@ const back = (e: MouseEvent<HTMLButtonElement>) => closeFromBack(e.currentTarget
 /** What the hints have taught, for the page's life (a reload teaches again). */
 const seen: HintSeen = { tour: false, play: false, closeup: false };
 
+/**
+ * Play's fast travel or respawn fade is under way. Window view pauses PlayerController, which then never clears the fade,
+ * so entering now would leave the screen dimmed until leaving. The fade layer is the HUD's own (#world-fade, below): it
+ * is there whenever its buttons are.
+ */
+const fading = () => runtime.travel || +document.getElementById("world-fade")!.style.opacity > 0;
+
+/** A HUD icon: 20 px, drawn on a 24 grid. One wrapper for all of them keeps the first load small. */
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      {children}
+    </svg>
+  );
+}
+
 /** A folded map. */
 function MapIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <Icon>
       <path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
       <path d="M9 4v13.5M15 6.5V20" stroke="currentColor" strokeWidth="2" />
-    </svg>
+    </Icon>
   );
 }
 
 /** A speaker, with sound waves when on and a slash when muted. */
 function SoundIcon({ on }: { on: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <Icon>
       <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
       {on ? (
         <path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
       ) : (
         <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
       )}
-    </svg>
+    </Icon>
   );
 }
 
@@ -116,6 +133,10 @@ export function Hud() {
   const [help, setHelp] = useState(false);
   const mapOpen = useWorld((s) => s.mapOpen);
   const setMapOpen = useWorld((s) => s.setMapOpen);
+  const windowView = useWorld((s) => s.windowView);
+  const setWindowView = useWorld((s) => s.setWindowView);
+  // desktops only; the screen and the pointer are read once
+  const [offerWindow] = useState(canOfferWindowView);
   // M opens the island map from anywhere (MapOverlay closes it again, and owns the keys while open)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -184,6 +205,14 @@ export function Hud() {
         <button type="button" className={mapOpen ? "hud-icon hud-icon--on" : "hud-icon"} aria-label="Island map" aria-pressed={mapOpen} title="Island map (M)" disabled={!ready || !!closeupId} onMouseDown={keepFocus} onClick={() => setMapOpen(!mapOpen)}>
           <MapIcon />
         </button>
+        {offerWindow && (
+          // two window frames, one over the other. Leaving always works; entering waits out a fast travel or a respawn fade
+          <button type="button" className={windowView ? "hud-icon hud-icon--on" : "hud-icon"} aria-label="Window view" aria-pressed={windowView} title="Window view" disabled={!ready || !!closeupId} onMouseDown={keepFocus} onClick={() => (windowView || !fading()) && setWindowView(!windowView)}>
+            <Icon>
+              <path d="M3 4h12v9H3zm6 7h12v9H9z" fill="none" stroke="currentColor" strokeWidth="2" />
+            </Icon>
+          </button>
+        )}
         <button type="button" className="hud-icon" aria-label="Sound" aria-pressed={!muted} title={muted ? "Sound off" : "Sound on"} onMouseDown={keepFocus} onClick={toggleSound}>
           <SoundIcon on={!muted} />
         </button>

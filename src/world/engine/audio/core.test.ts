@@ -45,6 +45,26 @@ describe("the sound switch", () => {
     expect(core.isMuted()).toBe(false);
   });
 
+  it("a switch made for this window only (a Window view popup) leaves the visitor's saved choice alone", async () => {
+    const b = installFakeBrowser({ "voxel.sound": "1" });
+    const core = await load();
+    expect(core.restoreSoundPref()).toBe(false);
+    const heard = vi.fn();
+    core.subscribeAudio(heard);
+    core.setMuted(true, false);
+    expect(core.isMuted()).toBe(true);
+    expect(b.store.get("voxel.sound")).toBe("1");
+    expect(heard).toHaveBeenCalled();
+  });
+
+  it("a switch by default is kept in this browser", async () => {
+    const b = installFakeBrowser({ "voxel.sound": "1" });
+    const core = await load();
+    core.restoreSoundPref();
+    core.setMuted(true);
+    expect(b.store.get("voxel.sound")).toBe("0");
+  });
+
   it("is on when this browser blocks storage", async () => {
     installFakeBrowser();
     vi.stubGlobal("localStorage", {

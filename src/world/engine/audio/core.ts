@@ -199,12 +199,16 @@ export function restoreSoundPref(): boolean {
   return muted;
 }
 
-/** The sound switch. Call it from the click itself: switching on wakes the context in that gesture. */
-export function setMuted(next: boolean): void {
+/**
+ * The sound switch. Call it from the click itself: switching on wakes the context in that gesture. `persist` false
+ * switches this window only and leaves the visitor's saved choice alone (a Window view popup keeps quiet without
+ * muting the site for their next visit).
+ */
+export function setMuted(next: boolean, persist = true): void {
   if (next === muted && (next || mixer)) return;
   muted = next;
   try {
-    if (inBrowser()) localStorage.setItem(SOUND_KEY, next ? "0" : "1");
+    if (persist && inBrowser()) localStorage.setItem(SOUND_KEY, next ? "0" : "1");
   } catch {
     // storage blocked: it holds for this visit
   }
