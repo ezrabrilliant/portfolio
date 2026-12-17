@@ -295,3 +295,83 @@ html.world-playing, html.world-playing body { overflow: hidden; }
 .bot-send:disabled { opacity: 0.6; cursor: default; }
 .bot-error { margin: 0; color: #f23f43; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .bot-overlay, .bot-typing span { animation: none; } }
+
+/* the Workshop's build panel (WorkshopPanel): not a modal, so no backdrop and the world stays live. Bottom-left on a
+   desktop, clear of the plinth in the middle of the frame; a bottom sheet on phones. Every control is at least 44 px */
+.workshop-panel {
+  position: fixed; left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 11;
+  display: flex; flex-direction: column; box-sizing: border-box;
+  width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - 104px); overflow-y: auto; overscroll-behavior: contain;
+  background: rgba(244, 243, 239, 0.95); color: #13212b; border-radius: 12px; outline: none;
+  box-shadow: 0 8px 28px rgba(13, 20, 24, 0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  font: 500 14px/1.4 "Schibsted Grotesk", system-ui, sans-serif;
+  animation: workshop-in 0.2s ease both;
+}
+@keyframes workshop-in { from { opacity: 0; transform: translateY(8px); } }
+.workshop-head { display: flex; align-items: center; padding: 4px 4px 0 16px; }
+.workshop-title { font: 600 18px/1 "Pixelify Sans", ui-monospace, monospace; letter-spacing: 0.02em; }
+.workshop-close {
+  margin-left: auto; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #13212b;
+  font: 700 24px/1 "Schibsted Grotesk", system-ui, sans-serif; cursor: pointer;
+}
+.workshop-close:hover { background: rgba(19, 33, 43, 0.08); }
+.workshop-body { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 16px; }
+.workshop-lead { margin: 0; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.workshop-name { font: 600 22px/1.15 "Pixelify Sans", ui-monospace, monospace; }
+.workshop-name::first-letter { text-transform: uppercase; }
+.workshop-tag { margin: 2px 0 0; font-size: 13px; color: rgba(19, 33, 43, 0.65); }
+/* fills over 10 s to most of its length, then waits there for the answer */
+.workshop-progress { height: 6px; border-radius: 3px; background: rgba(19, 33, 43, 0.1); overflow: hidden; }
+.workshop-progress span {
+  display: block; width: 92%; height: 100%; border-radius: 3px; background: #13212b; transform-origin: left;
+  animation: workshop-fill 10s cubic-bezier(0.25, 0.6, 0.35, 1) both;
+}
+@keyframes workshop-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.workshop-ask { display: flex; gap: 8px; }
+/* 16 px: a phone does not zoom into a field it focuses at that size */
+.workshop-ask input {
+  flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 8px;
+  border: 1px solid rgba(19, 33, 43, 0.25); background: #ffffff; color: #13212b;
+  font: 500 16px/1 "Schibsted Grotesk", system-ui, sans-serif;
+}
+.workshop-ask input:read-only { background: rgba(255, 255, 255, 0.5); color: rgba(19, 33, 43, 0.7); }
+.workshop-btn {
+  min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid rgba(19, 33, 43, 0.25); background: #ffffff;
+  color: #13212b; font: 700 15px/1 "Schibsted Grotesk", system-ui, sans-serif; cursor: pointer;
+}
+.workshop-btn--go { background: #13212b; border-color: #13212b; color: #f4f3ef; }
+.workshop-btn:disabled { opacity: 0.45; cursor: default; }
+.workshop-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.workshop-hint { margin: -4px 0 0; font-size: 12px; color: #9a3b32; }
+.workshop-group { display: flex; flex-direction: column; gap: 6px; }
+.workshop-label { font-size: 12px; font-weight: 700; color: rgba(19, 33, 43, 0.6); }
+.workshop-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.workshop-chip {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; max-width: 100%; box-sizing: border-box;
+  padding: 0 14px; border-radius: 22px; border: 1px solid rgba(19, 33, 43, 0.2); background: #ffffff; color: #13212b;
+  font: 700 14px/1 "Schibsted Grotesk", system-ui, sans-serif; white-space: nowrap; cursor: pointer;
+}
+.workshop-chip:hover { border-color: rgba(19, 33, 43, 0.5); }
+/* a visitor's own words can be long: one line, cut with an ellipsis */
+.workshop-chip--mine { display: block; max-width: 220px; line-height: 42px; overflow: hidden; text-overflow: ellipsis; }
+.workshop-swatch { flex: none; width: 12px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(19, 33, 43, 0.25); }
+.workshop-note { margin: 0; font-size: 12px; line-height: 1.35; color: rgba(19, 33, 43, 0.65); }
+.workshop-left { margin: 0; font-size: 12px; font-weight: 700; color: rgba(19, 33, 43, 0.8); }
+.workshop-ask input:focus-visible, .workshop-btn:focus-visible, .workshop-chip:focus-visible, .workshop-close:focus-visible {
+  outline: 2px solid #13212b; outline-offset: 2px;
+}
+/* phones: a bottom sheet the width of the screen, kept low enough to leave the plinth in view at 390 x 844 (the tour
+   frames it at about 45-63% of the height): each group is one row, its label first and its chips scrolling sideways */
+@media (max-width: 600px) {
+  .workshop-panel {
+    left: 0; right: 0; bottom: 0; width: auto; max-height: 46dvh; border-radius: 14px 14px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .workshop-head { padding-top: 0; }
+  .workshop-body { gap: 6px; padding-bottom: 10px; }
+  .workshop-group { flex-direction: row; align-items: center; gap: 8px; }
+  .workshop-label { flex: none; }
+  .workshop-chips { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
+  .workshop-chip { flex: none; }
+}
+@media (prefers-reduced-motion: reduce) { .workshop-panel { animation: none; } }

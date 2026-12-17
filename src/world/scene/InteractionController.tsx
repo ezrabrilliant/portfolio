@@ -37,9 +37,11 @@ export function InteractionController() {
       // a closeup owns the pointer (CloseupController): no hover on the world behind it
       if (e.pointerType !== "mouse" || runtime.closeup) return;
       // Play: only what is in reach shows the hand (a click uses it); never while a drag turns the camera
-      const play = useWorld.getState().mode === "play";
+      const s = useWorld.getState();
+      const play = s.mode === "play";
       if (play && e.buttons !== 0) return;
-      const found = pick(e);
+      // the Workshop panel is open: nothing in the world can be clicked, so nothing shows the hand
+      const found = s.workshopOpen ? null : pick(e);
       const id = found && (!play || inReach(found, runtime.player.pos)) ? found.id : null;
       if (id === runtime.hoverId) return;
       runtime.hoverId = id;
@@ -61,6 +63,8 @@ export function InteractionController() {
       if (downInCloseup || runtime.closeup) return;
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
       const s = useWorld.getState();
+      // the Workshop panel is open (not a modal, so the world stays in view): world clicks wait, in the tour and in Play
+      if (s.workshopOpen) return;
       if (s.mode === "tour") {
         pick(e)?.onActivate();
         return;
@@ -122,9 +126,10 @@ export function InteractionController() {
     const s = useWorld.getState();
     if (s.mode !== "play") return;
     if (runtime.hoverId) runtime.hoverId = null;
-    if (runtime.closeup || runtime.travel) {
+    if (runtime.closeup || runtime.travel || s.workshopOpen) {
       // the closeup has the input: no E prompt or interaction behind it (Ezra stays where he is); a fast travel neither
-      // (an E between the puffs would reopen the departure board, or open the destination's screen mid-arrival)
+      // (an E between the puffs would reopen the departure board, or open the destination's screen mid-arrival); nor the
+      // open Workshop panel (Ezra may still walk, but E would only reopen it, or use something else behind it)
       sharedKeyboard.consume("KeyE");
       consumeTouch("interact");
       if (runtime.focusId !== null) {

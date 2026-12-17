@@ -31,6 +31,12 @@ export interface WorldState {
   /** Ezra Bot's chat (BotChat) is open: world input waits behind it. */
   botOpen: boolean;
   setBotOpen(open: boolean): void;
+  /**
+   * The Workshop's build panel (WorkshopPanel) is open. Unlike the map and the bot chat it is not a modal: the world stays
+   * live behind it, but world clicks, the E prompt and tour navigation wait while it is open.
+   */
+  workshopOpen: boolean;
+  setWorkshopOpen(open: boolean): void;
 }
 
 const inBrowser = typeof window !== "undefined" && typeof window.matchMedia === "function";
@@ -81,6 +87,10 @@ export const useWorld = create<WorldState>()((set, get) => ({
   mapOpen: false,
   setMapOpen: (mapOpen) => {
     if (get().mapOpen !== mapOpen) set({ mapOpen });
+  },
+  workshopOpen: false,
+  setWorkshopOpen: (workshopOpen) => {
+    if (get().workshopOpen !== workshopOpen) set({ workshopOpen });
   },
 }));
 

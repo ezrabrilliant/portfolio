@@ -1,6 +1,8 @@
 import express from "express";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createBuildProxy, registerBuildRoutes } from "./buildProxy.js";
+// The panel checks the visitor's words before it sends them, with its own copy of the rule; the last describe holds the two together.
+import { validWords } from "../src/world/scene/islands/workshop/flow.ts";
 
 const KEY = "test-key";
 const LEAK = "UPSTREAM-SECRET-TEXT"; // planted in upstream answers to prove none of it reaches a visitor
@@ -406,6 +408,19 @@ describe("build proxy: status", () => {
   it("is closed for the workshop when the ledger throws", async () => {
     const { proxy } = setup({ ledger: fakeLedger({ peek: async () => { throw new Error(KEY); } }) });
     expect(await proxy.status("visitor-1")).toEqual({ status: 200, body: { open: false, scope: "workshop", until: MIDNIGHT } });
+  });
+});
+
+describe("the panel's validWords (flow.ts) and the server's prompt rule", () => {
+  it("accept and refuse the same words, and tidy them the same way", async () => {
+    const words = ["ab", "abc", "  ab  ", "   ", "  a   red  dragon ", "a\nred\tdragon", "x".repeat(60), "x".repeat(61), ` ${"x".repeat(60)} `, "<b>", `say "hi"`, "a;b", "a:b", "a/b", "#1 fan", "dragon \u{1F409}", "Bob's red & blue (big) car, no. 2 - ok?!", "naïve café", "龍の置物", "a_b", "100%", "a red dragon"];
+    for (const prompt of words) {
+      const { proxy, fetchImpl } = setup();
+      const { status } = await build(proxy, prompt);
+      const tidy = validWords(prompt);
+      expect(status === 400, JSON.stringify(prompt)).toBe(tidy === null);
+      if (tidy !== null) expect(sentBody(fetchImpl).contents[0].parts[0].text, JSON.stringify(prompt)).toBe(`Build: ${tidy}`);
+    }
   });
 });
 

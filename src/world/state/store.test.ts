@@ -30,7 +30,7 @@ const startedMuted = useWorld.getState().muted;
 
 describe("useWorld", () => {
   beforeEach(() => {
-    useWorld.setState({ mode: "tour", activeIsland: "hero", muted: false, hoveredId: null, prompt: null, ready: false, closeupId: null });
+    useWorld.setState({ mode: "tour", activeIsland: "hero", muted: false, hoveredId: null, prompt: null, ready: false, closeupId: null, workshopOpen: false });
     vi.mocked(setMuted).mockClear();
     audio.s.muted = false;
   });
@@ -101,6 +101,21 @@ describe("useWorld", () => {
     useWorld.getState().setPrompt({ id: "gtid-board", label: "Show price chart" });
     expect(listener).toHaveBeenCalledTimes(1);
     expect(useWorld.getState().prompt).toEqual({ id: "gtid-board", label: "Show price chart" });
+    unsub();
+  });
+
+  it("setWorkshopOpen opens and closes the Workshop panel, change-guarded", () => {
+    expect(useWorld.getState().workshopOpen).toBe(false);
+    const listener = vi.fn();
+    const unsub = useWorld.subscribe(listener);
+    useWorld.getState().setWorkshopOpen(false);
+    expect(listener).not.toHaveBeenCalled();
+    useWorld.getState().setWorkshopOpen(true);
+    useWorld.getState().setWorkshopOpen(true);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(useWorld.getState().workshopOpen).toBe(true);
+    useWorld.getState().setWorkshopOpen(false);
+    expect(useWorld.getState().workshopOpen).toBe(false);
     unsub();
   });
 

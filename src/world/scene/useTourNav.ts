@@ -11,7 +11,11 @@ import { stepTour, swipeDir } from "./tour/tourStep";
 export function useTourNav(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
-    const idle = () => useWorld.getState().mode === "tour" && !runtime.closeup && !useWorld.getState().mapOpen && !useWorld.getState().botOpen;
+    const idle = () => {
+      const s = useWorld.getState();
+      // the Workshop panel is not a modal, but the tour stays at the Workshop while it is open
+      return s.mode === "tour" && !runtime.closeup && !s.mapOpen && !s.botOpen && !s.workshopOpen;
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== "ArrowLeft" && e.code !== "ArrowRight") return;
       if (!idle() || isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
