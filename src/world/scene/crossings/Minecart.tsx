@@ -13,7 +13,7 @@ import { islandTitle } from "../islands/shared/project";
 import { scrollToIsland } from "../tour/scrollToIsland";
 import { stopProgresses } from "../tour/tourMath";
 import { cartTourTable, sampleTable } from "./cartFollow";
-import { SIGN_OFFSET, SIGN_WIDTH, STATION_SIZE, minecartRail, railEnds, railLength } from "./geometry";
+import { SIGN_OFFSET, SIGN_WIDTH, STATION_SIZE, cartDuration, cartRail, railEnds, railLength } from "./geometry";
 import { PLANK, WOOD, ironMat, mergeParts, paintMat, unitBox, woodMat } from "./materials";
 
 const cartBody = new THREE.BoxGeometry(1.0, 0.56, 1.3);
@@ -28,9 +28,10 @@ export function Minecart({ crossing }: { crossing: Crossing }) {
   const from = runtime.islandById(crossing.from);
   const to = runtime.islandById(crossing.to);
   const ends = useMemo(() => railEnds(crossing, from, to), [crossing, from, to]);
-  // laid against the islands' real terrain (World builds the grid before its children render)
-  const rail = useMemo(() => minecartRail(ends, runtime.built?.blocked ?? (() => false)), [ends]);
-  const duration = useMemo(() => Math.min(6, Math.max(4, railLength(rail) / 6)), [rail]);
+  // laid against the islands' real terrain (World builds the grid before its children render); the shared rail object,
+  // so the cart also follows Window view's ride, which finds it by identity
+  const rail = useMemo(() => cartRail(crossing, from, to, runtime.built?.blocked ?? (() => false)), [crossing, from, to]);
+  const duration = useMemo(() => cartDuration(rail), [rail]);
   const cast = useWorld((s) => s.quality === "high");
   const wood = useRef<THREE.InstancedMesh>(null); // sleepers, then trestle legs
   const rails = useRef<THREE.InstancedMesh>(null);

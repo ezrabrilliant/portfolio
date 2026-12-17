@@ -160,6 +160,27 @@ export function minecartRail(
   return { points };
 }
 
+/** The last rail laid per crossing, and the solidity test it was laid against. */
+const cartRails = new WeakMap<Crossing, { isSolid: IsSolid; rail: Rail }>();
+
+/**
+ * The minecart's rail for crossing `c`: one object per crossing and solidity test, so the Minecart and Window view
+ * share it. The cart follows a ride by rail identity (`ride.rail === rail`), so a second rail with the same points would
+ * leave the cart parked while Ezra rides.
+ */
+export function cartRail(c: Crossing, from: IslandPlacement, to: IslandPlacement, isSolid: IsSolid): Rail {
+  const hit = cartRails.get(c);
+  if (hit && hit.isSolid === isSolid) return hit.rail;
+  const rail = minecartRail(railEnds(c, from, to), isSolid);
+  cartRails.set(c, { isSolid, rail });
+  return rail;
+}
+
+/** How long a cart ride takes, in seconds: about 6 blocks a second, never under 4 s nor over 6 s. */
+export function cartDuration(rail: Rail): number {
+  return Math.min(6, Math.max(4, railLength(rail) / 6));
+}
+
 export function railLength(rail: Rail, samples = 64): number {
   let len = 0;
   let prev = railPoint(rail, 0);

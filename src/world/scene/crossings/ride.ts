@@ -5,9 +5,9 @@ import type { CharacterState } from "@/world/engine/physics/character";
 import type { Ride } from "@/world/state/runtime";
 
 /** Ezra's feet sit this far above the rail while he rides in the cart. */
-const SEAT = 0.35;
-/** The hop out of the cart peaks this far above the seat. */
-const HOP_APEX = 0.5;
+export const SEAT = 0.35;
+/** The hop out of the cart peaks this far above the seat (Window view's hop in uses it too). */
+export const HOP_APEX = 0.5;
 
 /**
  * Advances a locked ride; returns true on the frame it finishes (player placed at the exit).

@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { rampHeight } from "@/world/engine/physics/ramps";
-import { worldProjects } from "@/config/portfolio";
+import { milestones, worldProjects } from "@/config/portfolio";
 import { buildLayout } from "@/world/engine/gen/layout";
 import type { IslandPlacement } from "@/world/engine/gen/layout";
 import { buildRail, railPoint, railTangent } from "@/world/engine/traversal/rail";
 import { buildWorld } from "@/world/engine/worldBuild";
 import { characterCollides, createCharacter, stepCharacter } from "@/world/engine/physics/character";
 import type { Vec3 } from "@/world/engine/types";
-import { bridgeCells, bridgeDeck, bridgePlanks, bridgeRamp, inset, minecartRail, padPair, railEnds, railLength, steppingStones } from "./geometry";
+import { ISLANDS } from "@/world/scene/islands";
+import { islandColliders } from "@/world/scene/islands/colliders";
+import { stampMilestones } from "@/world/scene/milestones/stamp";
+import { milestoneSpotsFor, pillarCollider } from "@/world/scene/milestones/placement";
+import {
+  bridgeCells, bridgeDeck, bridgePlanks, bridgeRamp, cartDuration, cartRail, inset, minecartRail, padPair, railEnds, railLength, steppingStones,
+} from "./geometry";
 import { stampCrossings } from "./stamp";
 
 const a = { x: 0, y: 1, z: 0 };
@@ -178,6 +184,51 @@ describe("every minecart in the world", () => {
       }
     });
   }
+});
+
+describe("cartRail / cartDuration: one rail per crossing, shared by the Minecart and Window view", () => {
+  // the world as World.tsx builds it (gold.test.ts does the same)
+  const layout = buildLayout(worldProjects);
+  const years = milestones.map((m) => m.year);
+  const built = buildWorld(
+    layout,
+    [...layout.islands.map((p) => (g: Parameters<NonNullable<(typeof ISLANDS)[string]["stamp"]>>[0]) => ISLANDS[p.id]?.stamp?.(g, p)), (g) => stampCrossings(g, layout), (g) => stampMilestones(g, layout, years)],
+    [...layout.islands.flatMap((p) => islandColliders(p.id, p)), ...milestoneSpotsFor(layout, years).map(pillarCollider)],
+    layout.crossings.filter((c) => c.kind === "bridge").map((c) => bridgeRamp(c.a, c.b)),
+  );
+  const byId = (id: string) => layout.islands.find((i) => i.id === id)!;
+  const cart = (from: string) => layout.crossings.find((c) => c.kind === "minecart" && c.from === from)!;
+
+  it("hands back the same rail object for the same crossing and solidity test (the cart follows a ride by identity)", () => {
+    for (const c of layout.crossings.filter((x) => x.kind === "minecart")) {
+      const first = cartRail(c, byId(c.from), byId(c.to), built.blocked);
+      expect(cartRail(c, byId(c.from), byId(c.to), built.blocked)).toBe(first);
+    }
+  });
+
+  it("lays the rail exactly as minecartRail does, so the cart in Play rides the same track as before", () => {
+    for (const c of layout.crossings.filter((x) => x.kind === "minecart")) {
+      const rail = cartRail(c, byId(c.from), byId(c.to), built.blocked);
+      expect(rail.points).toEqual(minecartRail(railEnds(c, byId(c.from), byId(c.to)), built.blocked).points);
+    }
+  });
+
+  it("lays a new rail when the solidity test changes", () => {
+    const c = cart("petak-umpet");
+    const first = cartRail(c, byId(c.from), byId(c.to), built.blocked);
+    const other = cartRail(c, byId(c.from), byId(c.to), built.grid.isSolid);
+    expect(other).not.toBe(first);
+    expect(cartRail(c, byId(c.from), byId(c.to), built.grid.isSolid)).toBe(other);
+  });
+
+  it("times the ride as Play always has: 4 s for Petak Umpet → Orbit Store (17.1 blocks), 5.25 s for Ezra Bot → the plaza (31.5)", () => {
+    const short = cartRail(cart("petak-umpet"), byId("petak-umpet"), byId("orbit-store"), built.blocked);
+    const long = cartRail(cart("ezra-bot"), byId("ezra-bot"), byId("web-plaza"), built.blocked);
+    expect(railLength(short)).toBeCloseTo(17.1, 1);
+    expect(railLength(long)).toBeCloseTo(31.5, 1);
+    expect(cartDuration(short)).toBeCloseTo(4, 2);
+    expect(cartDuration(long)).toBeCloseTo(5.25, 2);
+  });
 });
 
 describe("bridges as ramps on the stamped world", () => {
