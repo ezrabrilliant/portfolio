@@ -16,7 +16,7 @@
     "serve": "npm run build && PORT=3000 node server.js",
     "shots": "node scripts/shoot-stops.mjs",
     "draw-calls": "node scripts/draw-calls.mjs",
-    "deploy": "npm run build && npx wrangler deploy",
+    "deploy": "npm run build && npm run deploy:ledger && npx wrangler deploy",
     "deploy:ledger": "npx wrangler deploy -c worker/ledger/wrangler.jsonc"
   },
   "dependencies": {

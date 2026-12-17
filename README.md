@@ -36,8 +36,12 @@ npm run lint
 ## Deploy
 
 ```sh
-npm run deploy       # build + wrangler deploy: beta.ezrabrilliant.com, ezrabrilliant.com and www
+npm run deploy       # build, the ledger Worker, then the site: beta.ezrabrilliant.com, ezrabrilliant.com and www
 ```
+
+The Workshop's ledger Worker (below) goes first every time: the site's Worker binds to it, so the site cannot be uploaded
+before it exists, and a change to the ledger's rules must not reach the site without reaching the ledger that enforces
+them.
 
 ## Workshop
 
@@ -51,10 +55,11 @@ It is off until it has a key and a ledger: until then typed requests answer "res
 still works. To turn it on:
 
 ```sh
-npm run deploy:ledger                  # once, before the site: the ledger Worker and its Durable Object
-npx wrangler secret put GEMINI_API_KEY # the site's own Gemini key
-npm run deploy
+npx wrangler secret put GEMINI_API_KEY # once, by hand: the site's own Gemini key
+npm run deploy                         # the ledger Worker and its Durable Object, then the site
 ```
+
+`npm run deploy:ledger` deploys the ledger alone (to change its limits, below).
 
 The limits are variables of the ledger Worker (in `worker/ledger/wrangler.jsonc`, not the site's `wrangler.jsonc`),
 because the ledger is what enforces them. Unset, they are the defaults:

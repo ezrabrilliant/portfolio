@@ -1,7 +1,8 @@
 // The Workshop's ledger, its own Worker: one SQLite-backed Durable Object, BuildLedger (index.js), that counts every build
 // and holds the site's AI spend under its caps. It is separate from the site's Worker (../../wrangler.jsonc) because
 // Cloudflare does not generate per-version preview URLs for a Worker that implements a Durable Object, and the site keeps
-// those on; the site binds to this class with script_name. Deploy it once, before the site: `npm run deploy:ledger`.
+// those on; the site binds to this class with script_name. `npm run deploy` deploys it before the site, every time;
+// `npm run deploy:ledger` deploys it alone.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "portfolio-ledger",

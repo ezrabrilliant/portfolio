@@ -209,8 +209,8 @@ File and function names, the exact prop layout and camera framing of the island,
 wording of small UI text, and how the many island tests are extended.
 
 ## Not part of the build: turning it on (needs Ezra)
-1. Deploy the ledger Worker once (`npm run deploy:ledger`).
-2. `npx wrangler secret put GEMINI_API_KEY` with the site's own key, then `npm run deploy`.
+1. `npx wrangler secret put GEMINI_API_KEY` with the site's own key.
+2. `npm run deploy`: it builds, deploys the ledger Worker, then the site, in that order, every time.
 3. Optional: change the three limits as Worker variables.
 Until then the island and the shelf work, and typed requests answer "resting".
 

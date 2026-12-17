@@ -300,8 +300,9 @@ beberapa kata, Gemini merancang bendanya, lalu benda itu tersusun blok demi blok
 - Bunyinya: belum ada orang yang mendengarkannya.
 
 **Cara menyalakannya (tugas Ezra).**
-1. `npm run deploy:ledger`. Sekali saja, sebelum situsnya: memasang ledger, pencatat yang menjaga batas pemakaian.
-2. `npx wrangler secret put GEMINI_API_KEY` (masukkan kunci Gemini milik situs), lalu `npm run deploy`.
+1. `npx wrangler secret put GEMINI_API_KEY` (masukkan kunci Gemini milik situs). Sekali saja, diketik sendiri.
+2. `npm run deploy`. Perintah ini membuat build, memasang ledger (pencatat yang menjaga batas pemakaian), lalu memasang
+   situsnya, berurutan. Ledger selalu ikut dipasang lebih dulu, jadi tidak ada langkah yang bisa terlupa.
 3. Bila perlu: ubah tiga batas sebagai variabel Worker ledger (`worker/ledger/wrangler.jsonc`). Bawaannya 6 benda per
    pengunjung per hari (`BUILD_PER_VISITOR_DAY`), 25 per hari untuk semua orang (`BUILD_PER_DAY`), dan $0,80 per bulan
    (`BUILD_MONTH_USD`). Permintaan yang ditolak AI atau gagal tidak memotong jatah benda, tetapi tetap dihitung sebagai
