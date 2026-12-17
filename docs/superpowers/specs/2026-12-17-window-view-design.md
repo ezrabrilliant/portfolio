@@ -85,7 +85,13 @@ between windows") and the rest a builder would otherwise guess.
 15. **Cost**: the Window view code loads on first entry (a lazy chunk, like the Workshop panel). While a window is
     hidden (`document.hidden`) it stops rendering. Quality is the site's existing setting; a second window renders the
     whole world again, so on a weak GPU the visitor may see a lower frame rate. Accepted.
-16. **The island tour UI** (the ‹ › buttons, scroll hint, island labels, Play button) is hidden in Window view; the map
+16. **The backdrop agrees across windows too.** In Window view the daylight cycle and the cloud drift are driven by
+    the same wall clock as Ezra (not each window's own load time), so a window opened a minute later shows the same
+    sky colour, sun and clouds, and side-by-side windows join without a seam. The shadow box covers the whole
+    archipelago instead of following the active island. Fog and the cloud fade are pushed out to suit the far camera
+    (the preview used fog 120–300 past the fit distance), so distant islands do not dissolve into sky. Small per-window
+    motion (critters, particles, grass sway, fireflies) may differ between windows: accepted.
+17. **The island tour UI** (the ‹ › buttons, scroll hint, island labels, Play button) is hidden in Window view; the map
     and sound buttons stay.
 
 ## Constraints
@@ -97,7 +103,10 @@ between windows") and the rest a builder would otherwise guess.
   monitor as the "full" view and the window's content rectangle as the "sub" view, as in the preview.
 - No new runtime dependency.
 - Nothing is sent to any server. Window rectangles stay in the visitor's browser.
-- The entry chunk grows by at most 1 kB raw (measure against `main`'s 93.36 kB).
+- Size, measured against `main` built the same way (same `.env.local`: 93.36 kB raw without the EmailJS values,
+  97.26 kB with them): the entry chunk `index-*.js` grows by at most 1 kB raw; the `WorldCanvas-*.js` chunk, which every
+  visitor also downloads, grows by at most 6 kB raw. Everything else (the journey builder, the panel, the map, the
+  window finder) lives in the lazy Window view chunk; the shared scene files get only small switches.
 - Tour and Play behave exactly as today when Window view was never opened, and after leaving it.
 
 ## Approaches considered
