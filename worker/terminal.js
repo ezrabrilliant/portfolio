@@ -3,12 +3,15 @@
 // proved it (docs/previews/15-14/index.html, module CURL) with the same picture, timing, text and links. The generator
 // uses no DOM and no I/O, so it runs in the Worker as it did in the page; worker/index.js streams its frames.
 //
-// Three differences from the preview, each deliberate. Colours are 256-colour only (nearly every terminal has them;
+// Four differences from the preview, each deliberate. Colours are 256-colour only (nearly every terminal has them;
 // 24-bit is a non-goal). The preview's frames also hid the cursor before the first frame and showed it after the last;
-// they are gone, because a visitor who presses Ctrl-C mid-stream would be left with no cursor at all. And frames are
-// only { wait, data }: the preview's debugging tag per frame is dropped.
+// they are gone, because a visitor who presses Ctrl-C mid-stream would be left with no cursor at all. Frames are only
+// { wait, data }: the preview's debugging tag per frame is dropped. And the cursor moves differently, so that a window
+// shorter than the picture crops it instead of piling the frames up (see buildFrames).
 
 const E = "\x1b[";
+// DECSC and DECRC: remember where the cursor is, and go back there. Every terminal since the VT100 has them.
+const SAVE = "\x1b7", CORNER = "\x1b8";
 
 // The site's colours, each as the xterm 256-colour index it is sent as.
 const COL = {
@@ -148,17 +151,27 @@ function buildFrames() {
   const push = (wait, data) => { frames.push({ wait: wait + carry, data }); carry = 0; };
   const shown = Array(ROWS).fill("");
   const v = { sky: 0, blocks: 0, pose: null, ezY: EY, hi: false };
-  // redraw only the rows that changed: go up to each, clear it, write it, then come back down below the picture.
-  // Every frame ends with a newline, so a line-buffered terminal shows it at once.
+  // Redraw only the rows that changed: jump to the picture's top-left corner, step down to the row, clear it, write it.
+  // Nothing here may scroll the screen. The preview climbed back up with "cursor up" and came down with newlines, which
+  // is only right while the whole picture fits in the window: in a shorter one the climb stops at the top edge, the
+  // newlines scroll, and every frame lands under the last (seen on the live site, 17 Dec 2026). So the corner is saved
+  // once (DECSC) and each row is reached from it with "cursor down", which stops at the bottom edge and never scrolls:
+  // a short window shows the top of the picture, standing still.
+  // Every frame still carries a newline after its drawing, because curl on Unix writes to a terminal line by line and
+  // would hold the frame back without one. It is written on the corner's row, the one place it cannot scroll; the
+  // cursor then goes to rest under the picture, so Ctrl-C leaves the prompt there.
+  const down = (n) => (n ? E + n + "B" : "");
   const update = (wait) => {
     const g = compose(v), rows = [];
     for (let r = 0; r < ROWS; r++) { const s = rowAnsi(g, r, v.hi ? HI : null); if (s !== shown[r]) { shown[r] = s; rows.push(r); } }
     if (!rows.length) { carry += wait; return; }
-    let data = E + (ROWS - rows[0]) + "A", at = rows[0];
-    for (const r of rows) { data += "\n".repeat(r - at) + "\r" + E + "0m" + E + "2K" + shown[r]; at = r; }
-    push(wait, data + "\n".repeat(ROWS - at));
+    let data = "";
+    for (const r of rows) data += CORNER + down(r) + E + "0m" + E + "2K" + shown[r];
+    push(wait, data + CORNER + "\n" + down(ROWS - 1));
   };
-  push(0, "\n" + "\n".repeat(ROWS)); // a blank line, then room for the picture
+  // a blank line and room for the picture (this is the only scrolling, and it happens before anything is drawn), then
+  // back up to where the picture starts, and remember that corner
+  push(0, "\n" + "\n".repeat(ROWS) + "\r" + E + ROWS + "A" + SAVE);
   for (let r = 2; r <= ROWS + 1; r += 2) { v.sky = Math.min(ROWS, r); update(40); }
   for (let i = 2; i <= ISLAND_BLOCKS + 1; i += 2) { v.blocks = Math.min(ISLAND_BLOCKS, i); update(45); }
   for (let i = ISLAND_BLOCKS + 1; i <= blocks.length; i++) { v.blocks = i; update(i === ISLAND_BLOCKS + 1 ? 120 : 70); }
@@ -172,7 +185,8 @@ function buildFrames() {
   const lines = ["", "  " + E + "1m" + NAME + E + "22m" + D(" · " + PLACE), "  " + LINE, ""];
   for (const [k, url] of LINKS) lines.push("  " + D(k.padEnd(11)) + url + (k === "web" ? D("  ← open it in a browser") : ""));
   lines.push("");
-  lines.forEach((l, i) => push(i ? 70 : 380, l + "\n"));
+  // the text goes under the picture and flows on from there like any output
+  lines.forEach((l, i) => push(i ? 70 : 380, (i ? "" : CORNER + down(ROWS) + "\r" + E + "0m") + l + "\n"));
   return frames;
 }
 
