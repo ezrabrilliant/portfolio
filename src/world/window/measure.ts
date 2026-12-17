@@ -76,17 +76,21 @@ export function nearlyFills(r: Rect, mon: Rect): boolean {
 /**
  * Work out what this window shows. `watch` remembers, across calls, that a real position has been seen:
  * some browsers report `screenX` and `screenY` as 0 whatever the window does, and a window can also really start at
- * (0, 0), so (0, 0) counts as unknown until a non-zero position (or a window that nearly fills the screen) shows
- * otherwise, and then as known for good. While it is unknown the whole archipelago is fitted inside the window.
+ * (0, 0), so (0, 0) counts as unknown until a non-zero position shows otherwise, and then as known for good (a window
+ * that nearly fills the screen counts as known only while it does). While it is unknown the whole archipelago is fitted
+ * inside the window.
  * The debug overrides replace the monitor and the rectangle for headless checks.
  */
 export function readView(s: WindowSample, watch: { known: boolean }, debug: WindowDebug): View {
   const measured = monitorOf(s);
-  watch.known ||= s.screenX !== 0 || s.screenY !== 0 || nearlyFills(contentRect(s, measured), measured);
+  // only a non-zero position is proof, so only it is remembered; a window that nearly fills the screen is at (0, 0)
+  // whatever the browser can see, and counts as known only while it does
+  if (s.screenX !== 0 || s.screenY !== 0) watch.known = true;
+  const known = watch.known || nearlyFills(contentRect(s, measured), measured);
 
   let mon: Monitor = measured;
   let rect = contentRect(s, measured);
-  if (!watch.known) {
+  if (!known) {
     mon = { key: `window ${s.innerWidth}x${s.innerHeight}`, x: 0, y: 0, w: s.innerWidth, h: s.innerHeight };
     rect = { x: 0, y: 0, w: s.innerWidth, h: s.innerHeight };
   }
@@ -95,7 +99,7 @@ export function readView(s: WindowSample, watch: { known: boolean }, debug: Wind
 
   return {
     mon, rect,
-    posKnown: watch.known || debug.at !== null,
+    posKnown: known || debug.at !== null,
     zoomOff: debug.at === null && debug.screen === null && zoomLooksOff(s),
     fills: nearlyFills(rect, mon),
   };

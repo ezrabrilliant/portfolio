@@ -86,6 +86,15 @@ describe("readView", () => {
     const maximised = s({ screenX: 0, screenY: 0, innerWidth: 1920, innerHeight: 1009, outerWidth: 1920, outerHeight: 1080 });
     expect(readView(maximised, { known: false }, readDebug("")).posKnown).toBe(true);
   });
+  it("does not keep a maximised window's (0, 0) as known once the window is smaller again", () => {
+    const watch = { known: false };
+    const maximised = s({ screenX: 0, screenY: 0, innerWidth: 1920, innerHeight: 1009, outerWidth: 1920, outerHeight: 1080 });
+    expect(readView(maximised, watch, readDebug("")).posKnown).toBe(true);
+    expect(watch.known).toBe(false);   // only a non-zero position is proof
+    expect(readView(s({ screenX: 0, screenY: 0 }), watch, readDebug(""))).toMatchObject({
+      posKnown: false, mon: { key: "window 1200x760", x: 0, y: 0, w: 1200, h: 760 }, rect: { x: 0, y: 0, w: 1200, h: 760 },
+    });
+  });
   it("flags a window that nearly fills the monitor", () => {
     expect(readView(s(), { known: false }, readDebug("")).fills).toBe(false);
     const maximised = s({ screenX: 0, screenY: 0, innerWidth: 1920, innerHeight: 1009, outerWidth: 1920, outerHeight: 1080 });
