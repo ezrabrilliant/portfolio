@@ -9,7 +9,7 @@ import { RenderStats } from "./RenderStats";
 import { FpsMeter } from "./FpsMeter";
 import { FPS_METER } from "@/world/state/fpsFlag";
 import { World } from "./World";
-import { enterFromDeepLink } from "./windowSwitch";
+import { closeCloseupOnEntry, enterFromDeepLink } from "./windowSwitch";
 
 /**
  * The 3D world: everything that needs three / R3F / drei. WorldApp loads it lazily, so the page shell (HUD,
@@ -28,9 +28,12 @@ export default function WorldCanvas() {
     if (perfStep(policy.current, event)) setQuality("low");
     setSlow(policy.current.slow);
   };
-  // the ?window deep link (ignored where Window view is not offered)
+  // entering Window view closes a closeup (listening before the ?window deep link, which is ignored where Window view is
+  // not offered, can enter)
   useEffect(() => {
+    const off = closeCloseupOnEntry();
     enterFromDeepLink(window.location.search);
+    return off;
   }, []);
   return (
     <Canvas

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CLOSEUP_GLIDE, closeupWeight } from "@/world/engine/camera/closeup";
 import { stepTravel } from "../travel";
-import { EZRA_HIDE_WEIGHT, closeupHidesEzra, ezraCloseupHidden, stepBlendClock, travelCutsCloseup } from "./closeupBlend";
+import { EZRA_HIDE_WEIGHT, closeupHidesEzra, cutBlendClock, ezraCloseupHidden, stepBlendClock, travelCutsCloseup } from "./closeupBlend";
 import type { BlendClock, EzraCloseupHold } from "./closeupBlend";
 
 const DT = 1 / 60;
@@ -75,6 +75,21 @@ describe("stepBlendClock (CloseupCamera's blend)", () => {
   it("the puff-away phase alone does not cut (the fade hides the departure island's glide)", () => {
     const c = { k: 1, id: "map-web-plaza" };
     expect(stepBlendClock(c, null, board, { phase: "out" }, DT, false)).toBeGreaterThan(0.99);
+  });
+});
+
+describe("cutBlendClock (Window view takes the camera)", () => {
+  it("cuts an open closeup's blend to 0 at once: Ezra shows again, and after leaving nothing glides back out", () => {
+    const c = { k: 1, id: "map-web-plaza" };
+    const hold: EzraCloseupHold = { open: false, held: false };
+    // the closeup fully in: he is hidden
+    expect(ezraCloseupHidden(hold, true, true, stepBlendClock(c, open, board, null, DT, false))).toBe(true);
+    // entering Window view closes it (windowSwitch) and CloseupCamera, paused there, cuts its blend instead of freezing it
+    expect(cutBlendClock(c)).toBe(0);
+    expect(c).toEqual({ k: 0, id: null });
+    expect(ezraCloseupHidden(hold, false, false, 0)).toBe(false);
+    // back in the tour: the base camera's, unblended
+    expect(stepBlendClock(c, null, board, null, DT, false)).toBe(0);
   });
 });
 

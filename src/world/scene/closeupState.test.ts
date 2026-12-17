@@ -26,7 +26,7 @@ describe("closeupState", () => {
     runtime.closeups.clear();
     runtime.closeup = null;
     runtime.hoverId = null;
-    useWorld.setState({ closeupId: null, hoveredId: null });
+    useWorld.setState({ closeupId: null, hoveredId: null, windowView: false });
     runtime.closeups.set("pos-screen", target("pos-screen"));
   });
   afterEach(() => {
@@ -58,6 +58,13 @@ describe("closeupState", () => {
 
   it("ignores ids without a registered target", () => {
     openCloseup("nope");
+    expect(runtime.closeup).toBeNull();
+    expect(useWorld.getState().closeupId).toBeNull();
+  });
+
+  it("opens nothing in Window view (its camera is paused there: the closeup would hold the pointer and Esc)", () => {
+    useWorld.setState({ windowView: true });
+    openCloseup("pos-screen");
     expect(runtime.closeup).toBeNull();
     expect(useWorld.getState().closeupId).toBeNull();
   });

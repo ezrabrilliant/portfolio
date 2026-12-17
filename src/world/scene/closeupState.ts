@@ -21,7 +21,8 @@ export const closeupPan = { offset: 0, limit: 0, perPx: 0 };
  * shell (HUD, mode keys, Tab cycling) can import it; CloseupController.tsx re-exports it for the master contract.
  */
 export function openCloseup(id: string): void {
-  if (!runtime.closeups.has(id) || runtime.closeup?.id === id) return;
+  // Window view pauses the closeup camera: nothing opens there (the ?closeup debug hook could, after ?window)
+  if (!runtime.closeups.has(id) || runtime.closeup?.id === id || useWorld.getState().windowView) return;
   runtime.closeup = { id };
   playSfx("uiOpen");
   closeupPan.offset = 0;

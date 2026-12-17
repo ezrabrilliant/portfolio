@@ -9,7 +9,7 @@ const FACE_RIM = 0.12;
 import type { Vec3 } from "@/world/engine/types";
 import { runtime } from "@/world/state/runtime";
 import { useWorld } from "@/world/state/store";
-import { closeupBlend, stepBlendClock } from "./camera/closeupBlend";
+import { closeupBlend, cutBlendClock, stepBlendClock } from "./camera/closeupBlend";
 import type { BlendClock } from "./camera/closeupBlend";
 import { closeupPan } from "./closeupState";
 
@@ -58,8 +58,13 @@ export function CloseupCamera() {
   );
 
   useFrame((state, rawDt) => {
-    // Window view owns the camera, near plane included (this would put it back to 0.1 every frame)
-    if (useWorld.getState().windowView) return;
+    // Window view owns the camera, near plane included (this would put it back to 0.1 every frame). A closeup open on
+    // entry was closed then (windowSwitch): its blend is cut, not frozen, so it neither hides Ezra nor clears the face
+    if (useWorld.getState().windowView) {
+      closeupBlend.weight = cutBlendClock(st.clock);
+      seeThroughUniforms.uFace.value = 0;
+      return;
+    }
     const dt = Math.min(rawDt, 1 / 30);
     const reduced = useWorld.getState().reducedMotion;
     const w = stepBlendClock(st.clock, runtime.closeup, runtime.closeups, runtime.travel, dt, reduced);

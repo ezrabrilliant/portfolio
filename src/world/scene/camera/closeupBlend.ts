@@ -60,6 +60,17 @@ export function stepBlendClock(
   return closeupWeight(clock.k);
 }
 
+/**
+ * Cuts the blend to the base camera at once, as an unmounted target does. Window view takes the camera on entry, so there
+ * is no glide out to show, and CloseupCamera's frame is paused there: a weight left past EZRA_HIDE_WEIGHT would keep Ezra
+ * hidden for the whole visit. Mutates `clock`; returns the weight, 0.
+ */
+export function cutBlendClock(clock: BlendClock): number {
+  clock.k = 0;
+  clock.id = null;
+  return 0;
+}
+
 /** Ezra is hidden past EZRA_HIDE_WEIGHT: the camera is on its way to the screen he stands in front of. */
 export function closeupHidesEzra(weight: number): boolean {
   return weight > EZRA_HIDE_WEIGHT;

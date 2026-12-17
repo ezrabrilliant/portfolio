@@ -12,6 +12,7 @@ import { resetFeed, windowFeed } from "./feed";
 import { applyFit, fitMonitor, frontHeading, restoreCamera, snapshotCamera, toMonitor, windowForward } from "./fit";
 import type { Fit } from "./fit";
 import { windowFrameFor } from "./frame";
+import { switchFrameloop } from "./frameloop";
 import { buildJourney, restPose, sampleJourney } from "./journey";
 import type { Journey } from "./journey";
 import { easeRect, readView, sampleWindow } from "./measure";
@@ -53,7 +54,6 @@ function islandsOn(fit: Fit): typeof windowFeed.islands {
  */
 export function WindowScene() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
-  const setFrameloop = useThree((s) => s.setFrameloop);
   const get = useThree((s) => s.get);
   const st = useMemo(
     () => ({
@@ -77,8 +77,9 @@ export function WindowScene() {
     st.debug = readDebug(window.location.search);
     st.rides.clear();
     st.frame = undefined;
-    // a hidden page draws nothing (browsers also slow a hidden page's frames, but a minimised window may keep them)
-    const onVisibility = () => setFrameloop(document.hidden ? "never" : "always");
+    // a hidden page draws nothing (browsers also slow a hidden page's frames, but a minimised window may keep them). The
+    // switch keeps R3F's clock, which its own setFrameloop would put back to 0 (frameloop.ts)
+    const onVisibility = () => switchFrameloop(get(), document.hidden ? "never" : "always");
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
@@ -88,9 +89,10 @@ export function WindowScene() {
       restoreEzra(runtime, ezra);
       runtime.windowFrame = null;
       resetFeed();
-      setFrameloop("always");
+      // back to drawing only if the page was hidden; otherwise the loop and its clock are left as they are
+      switchFrameloop(get(), "always");
     };
-  }, [camera, get, setFrameloop, st]);
+  }, [camera, get, st]);
 
   useFrame((_, dt) => {
     const j = st.j;
