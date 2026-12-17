@@ -12,9 +12,14 @@ React + TypeScript, React Three Fiber / three.js, zustand, Vite, Vitest. The sit
 (`wrangler.jsonc`): `dist/` as static assets, and `worker/index.js` answering `/api/gtid/*` (a cached proxy to
 gtid.pro) and the terminal card.
 
-`curl -L ezrabrilliant.com` (or `curl https://ezrabrilliant.com`; also Wget, HTTPie and xh) prints a small animated voxel
+`curl ezrabrilliant.com` (also Wget, HTTPie and xh) prints a small animated voxel
 island and the links instead of the page source: `worker/terminal.js`, streamed frame by frame by `worker/index.js`.
 `ezrabrilliant.com/plain` is the same card with no escape codes, for any client; browsers still get the site at `/`.
+
+The bare command (plain http, no `-L`) depends on two settings of the Cloudflare zone that are not in this repository
+(set 17 Dec 2026): "Always Use HTTPS" is **off**, and a Redirect Rule named `http to https, except the curl card` sends
+every plain-http request to https except curl, Wget, HTTPie and xh asking for `/` or `/plain` on the apex and `www`.
+If "Always Use HTTPS" is switched back on, the bare command gets a 301 again and needs `-L`.
 
 ## Develop
 

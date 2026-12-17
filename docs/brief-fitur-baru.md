@@ -174,8 +174,9 @@ Chrome (butuh internet untuk three.js dan font). Ezra belum mencoba satu pun; re
 | 21 | `docs/previews/21/index.html` | Fisika miring/goyang/balik lewat kendali di layar; sensor tiruan Chrome | HP sungguhan sama sekali (butuh alamat https sendiri) | Uji di HP, simpan "balik" atau tidak, celah pagar |
 | 15 + 14 | `docs/previews/15-14/index.html` | Ikon tab asli berkedip/tidur bila dibuka sebagai file; aliran teks ANSI untuk terminal | Tampilan di tab asli, Safari/Firefox, terminal sungguhan | `curl` tanpa `-L` kini hanya mendapat "301" dari Cloudflare; email di daftar link; Windows lama |
 
-Catatan nomor 14: `curl ezrabrilliant.com` (tanpa https) saat ini dijawab Cloudflare dengan pengalihan 301 sebelum
-kode situs tersentuh, jadi perintahnya harus `curl -L ezrabrilliant.com` atau aturan pengalihannya diubah.
+Catatan nomor 14: **sudah tayang (17 Des 2026).** `curl ezrabrilliant.com` dan `curl ezrabrilliant.com/plain` berjalan
+tanpa `-L`, karena di Cloudflare "Always Use HTTPS" dimatikan dan diganti satu Redirect Rule yang mengecualikan
+terminal (rincian di `README.md` dan `docs/superpowers/specs/2026-12-17-curl-terminal-card-design.md`).
 
 ## 9. Hasil uji AI untuk nomor 23 (16 Des 2026)
 

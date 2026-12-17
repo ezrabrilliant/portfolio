@@ -76,6 +76,19 @@ list of links. Ezra asked (17 Dec) to deploy it so he can test it for real, incl
 - Real: `npm run build`, `npx wrangler dev`, then real `curl.exe` against it: bytes, seconds, first and last lines;
   a browser `User-Agent` gets the page; an asset under `/assets/` still loads.
 
+## After the build (17 Dec 2026)
+
+- Deployed by Claude at Ezra's instruction; a display fault in short windows was found by Ezra and fixed the same day
+  (the card no longer scrolls while it draws: `worker/terminal.js`).
+- Ezra made the zone change below, so the bare `curl ezrabrilliant.com` works without `-L`. Measured after it: the bare
+  command and `/plain` return the cards over http; a browser over http, any other path, and `beta.` still get a 301
+  to https.
+- The rule's expression: `(not ssl and not (http.host in {"ezrabrilliant.com" "www.ezrabrilliant.com"} and
+  http.request.uri.path in {"/" "/plain"} and (starts_with(http.user_agent, "curl/") or
+  starts_with(http.user_agent, "Wget/") or starts_with(http.user_agent, "HTTPie/") or
+  starts_with(http.user_agent, "xh/"))))`, redirecting to `concat("https://", http.host, http.request.uri.path)`,
+  301, query string kept.
+
 ## Not part of the build (needs Ezra)
 
 1. Deploying: `npm run deploy` (needs `wrangler login` on this machine).
