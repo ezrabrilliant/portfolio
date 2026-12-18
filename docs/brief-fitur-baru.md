@@ -43,6 +43,8 @@ Bank ide lengkap (56 ide bernomor) ada di `docs/ideas.md`; nomor di dokumen ini 
 - **Tiap fitur dirancang dan dibangun sendiri-sendiri**, tidak sekaligus.
 - **Urutan membangun** (nanti, setelah contoh disetujui): 15 dan 14, lalu 13, lalu 23, lalu 1 + 19, terakhir 34. Nomor 21
   kecil dan bisa diselipkan kapan saja.
+- **Urutan baru untuk sisanya (diputuskan Ezra 18 Des 2026):** 21, lalu 34, lalu 1 + 19, terakhir 15. Yang sudah tayang:
+  14, 23 dan 13.
 - **Semua tulisan di situs berbahasa Inggris.** Penjelasan ke Ezra berbahasa Inggris (diminta Ezra 16 Des).
 - **Nomor 23, cara kerja AI-nya (diputuskan Ezra 16 Des setelah melihat hasil uji di bagian 9):**
   - AI membangun langsung saat diminta, memakai `gemini-3.5-flash-lite` dengan thinking menyala dan format "resep".
@@ -265,11 +267,10 @@ tombol "Improve it" yang ditekan pengunjung bila hasil pertama kurang, jadi biay
 
 Berkas uji ada di folder sementara dan bisa hilang saat komputer dinyalakan ulang.
 
-## 10. Nomor 23 sudah dibangun, belum tayang (17 Des 2026)
+## 10. Nomor 23 sudah dibangun (17 Des 2026), tayang di ezrabrilliant.com sejak 17 Des 2026
 
-Fitur nomor 23 ("ketik apa saja, dunia membangunnya") sudah selesai dibuat di cabang kerja `feat/workshop`.
-**Belum tayang.** Situs yang dibuka orang sekarang belum memuatnya; bagi pengunjung tidak ada yang berubah sampai Ezra
-menyalakannya.
+Fitur nomor 23 ("ketik apa saja, dunia membangunnya") sudah selesai dibuat di cabang kerja `feat/workshop`, digabung ke
+`main`, dan **sudah tayang** di ezrabrilliant.com sejak 17 Des 2026.
 
 **Isinya.** Pulau terakhir tur, "Workshop": mimbar kecil, papan tulis, dan alas tempat benda berdiri. Pengunjung mengetik
 beberapa kata, Gemini merancang bendanya, lalu benda itu tersusun blok demi blok di atas alas. Ada juga:
@@ -314,10 +315,10 @@ Sebelum langkah itu dijalankan, pulau dan raknya tetap jalan; kata yang diketik 
 **Penting saat deploy:** build harus dibuat dengan tiga nilai `VITE_EMAILJS_*` terisi, kalau tidak formulir kontak di
 chat Ezra Bot rusak.
 
-## 11. Nomor 13 sudah dibangun, belum tayang (17 Des 2026)
+## 11. Nomor 13 sudah dibangun (17 Des 2026), tayang di ezrabrilliant.com sejak 18 Des 2026
 
-Fitur nomor 13 ("jendela sebagai teropong") sudah selesai dibuat di cabang kerja `feat/window-view`. **Belum tayang.**
-Situs yang dibuka orang sekarang belum memuatnya; bagi pengunjung tidak ada yang berubah sampai Ezra menyalakannya.
+Fitur nomor 13 ("jendela sebagai teropong") sudah selesai dibuat di cabang kerja `feat/window-view`, digabung ke `main`,
+dan **sudah tayang** di ezrabrilliant.com sejak 18 Des 2026.
 
 **Isinya.** Mode baru bernama "Window view", hanya untuk komputer. Seluruh kepulauan (sepuluh pulau, jembatan, kereta
 tambang, awan dan langit) seolah ditempel diam di layar monitor, dan jendela browser hanyalah bingkai untuk
@@ -327,7 +328,7 @@ seperti di Play. Satu putaran lamanya 93,7 detik. Kalau Ezra sedang di luar jend
 menunjuk ke arahnya: "Ezra", atau "Ezra is in your other window" bila jendela lain sedang menampilkannya. Semua jendela
 sepakat di mana Ezra berada karena posisinya dihitung dari jam, bukan dari pesan antarjendela.
 
-Cara mencobanya, setelah tayang (komputer saja, bukan HP):
+Cara mencobanya (komputer saja, bukan HP):
 1. Di pojok kanan atas, di antara tombol peta dan tombol suara, ada tombol baru bergambar dua bingkai: "Window view".
 2. Klik. Muncul kartu kecil di kiri atas. Kecilkan jendela browser (jangan layar penuh), lalu geser-geser jendelanya.
 3. Klik "Open a second window" di kartu itu: jendela kedua terbuka di sebelahnya, tanpa suara. Tunggu Ezra berjalan dari
@@ -405,9 +406,7 @@ dan mudah diganti:
 - Tombol Window view tidak bisa diklik selama sebuah closeup terbuka.
 - Empat kalimat yang tidak ditetapkan spesifikasi ditulis pembangun, misalnya "Window view couldn't load".
 
-**Cara menyalakannya (tugas Ezra).**
-1. Gabungkan (merge) cabang `feat/window-view` ke `main`, lewat pull request di GitHub (dari browser).
-2. `npm run deploy`.
+**Cara memasangnya ulang.** `npm run deploy` dari `main`.
 
 **Penting saat deploy:** build harus dibuat dengan tiga nilai `VITE_EMAILJS_*` terisi, kalau tidak formulir kontak di
 chat Ezra Bot rusak.
