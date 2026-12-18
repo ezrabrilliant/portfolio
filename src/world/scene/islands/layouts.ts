@@ -96,6 +96,10 @@ export const HERO = {
   // title hid one); two blocks from the 2022 milestone. z −4.25 keeps its post (0.2 behind the face) in row −4: at
   // −4.4 it stood in (0, −5), past 78 % of the radius
   map: { x: -0.4, z: -4.25, ry: 0 },
+  // the plaza ball's twin (feature #21: phone visitors start here, and tilting needs something loose): on the grass left
+  // of the info board and below the title, 3.1 blocks from Ezra's seat and 3.4 from Play's landing column, so neither
+  // sits or lands on it, and in frame at the first stop on a desktop and on a phone (ball.test.ts)
+  ball: { x: -2.6, z: 2.2 },
 } as const;
 
 export const GTID = {
@@ -214,6 +218,8 @@ export const PLAZA = {
   ],
   // x 0.15: at 0 the bezel's left end stood in (−1, 0), on the minecart station
   map: { x: 0.15, z: 0.25, ry: -0.6 },
+  // where the kickable ball waits (polish #12), and comes back to after a fall
+  ball: { x: 1.6, z: 1.6 },
 } as const;
 
 /**

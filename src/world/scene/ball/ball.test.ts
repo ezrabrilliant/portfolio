@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { blockId } from "@/world/engine/voxel/blocks";
 import { VoxelGrid } from "@/world/engine/voxel/grid";
 import { createBall, kickBall, stepBall } from "./ball";
@@ -113,21 +113,92 @@ describe("the ball on a slope (tilt)", () => {
   });
 });
 
-describe("the plaza ball in the built world", () => {
-  it("rests at home on the plaza, clear of every prop", async () => {
+describe("the island balls in the built world", () => {
+  // the world as World.tsx builds it (islands, crossings, milestones, their colliders and the bridges' ramps), with the
+  // seat it finds for Ezra; built once, in seconds
+  let world: Awaited<ReturnType<typeof buildRealWorld>>;
+  beforeAll(async () => {
+    world = await buildRealWorld();
+  }, 30_000);
+
+  async function buildRealWorld() {
     const { buildLayout } = await import("@/world/engine/gen/layout");
-    const { worldProjects } = await import("@/config/portfolio");
+    const { milestones, worldProjects } = await import("@/config/portfolio");
     const { buildWorld } = await import("@/world/engine/worldBuild");
     const { ISLANDS } = await import("@/world/scene/islands");
     const { islandColliders } = await import("@/world/scene/islands/colliders");
-    const { worldOf } = await import("@/world/scene/islands/shared/local");
+    const { stampCrossings } = await import("@/world/scene/crossings/stamp");
+    const { bridgeRamp } = await import("@/world/scene/crossings/geometry");
+    const { stampMilestones } = await import("@/world/scene/milestones/stamp");
+    const { milestoneSpotsFor, pillarCollider } = await import("@/world/scene/milestones/placement");
+    const { islandTop } = await import("@/world/scene/islands/types");
+    const { tourStopFor } = await import("@/world/scene/islands/framing");
+    const { findSeat } = await import("@/world/scene/ezra/seat");
     const layout = buildLayout(worldProjects);
-    const built = buildWorld(layout, layout.islands.map((p) => (g: VoxelGrid) => ISLANDS[p.id]?.stamp?.(g, p)), layout.islands.flatMap((p) => islandColliders(p.id, p)));
-    const plaza = layout.islands.find((i) => i.id === "web-plaza")!;
-    const home = worldOf(plaza, 1.6, 0.25, 1.6);
+    const years = milestones.map((m) => m.year);
+    const built = buildWorld(
+      layout,
+      [...layout.islands.map((p) => (g: VoxelGrid) => ISLANDS[p.id]?.stamp?.(g, p)), (g: VoxelGrid) => stampCrossings(g, layout), (g: VoxelGrid) => stampMilestones(g, layout, years)],
+      [...layout.islands.flatMap((p) => islandColliders(p.id, p)), ...milestoneSpotsFor(layout, years).map(pillarCollider)],
+      layout.crossings.filter((c) => c.kind === "bridge").map((c) => bridgeRamp(c.a, c.b)),
+    );
+    const island = (id: string) => layout.islands.find((i) => i.id === id)!;
+    const hero = island("hero");
+    const top = islandTop(hero);
+    const cam = tourStopFor(hero).camera;
+    const seat = findSeat(built.shapes.hero!, hero.origin, { x: cam.x - top.x, z: cam.z - top.z }, built.blocked);
+    return { built, island, seat };
+  }
+
+  /** The ball at `at` (island-local) after `seconds` of physics from its home, as IslandBall places and steps it. */
+  async function settle(id: string, at: { x: number; z: number }, seconds: number) {
+    const { worldOf } = await import("@/world/scene/islands/shared/local");
+    const { built, island } = world;
+    const home = worldOf(island(id), at.x, 0.25, at.z);
     const b = createBall(home);
-    for (let i = 0; i < 240; i++) stepBall(b, { isSolid: built.grid.isSolid, props: built.props, killY: -60 }, 1 / 60);
+    const w = { isSolid: built.grid.isSolid, props: built.props, ramps: built.ramps, killY: -60 };
+    for (let i = 0; i < seconds * 60; i++) stepBall(b, w, 1 / 60);
+    return { b, home };
+  }
+
+  it("rests at home on the plaza, clear of every prop", async () => {
+    const { PLAZA } = await import("@/world/scene/islands/layouts");
+    const { b, home } = await settle("web-plaza", PLAZA.ball, 4);
     expect(Math.hypot(b.pos.x - home.x, b.pos.z - home.z)).toBeLessThan(0.05);
     expect(b.pos.y).toBeCloseTo(home.y, 1);
-  }, 30_000); // builds the whole world: seconds under a full parallel run
+  });
+
+  it("rests at home on the hero island, clear of Ezra's seat and landing, in view at the first stop, and kickable", async () => {
+    const THREE = await import("three");
+    const { HERO } = await import("@/world/scene/islands/layouts");
+    const { TOUR_FOV, portraitStop, tourStopFor } = await import("@/world/scene/islands/framing");
+    const { islandFrame } = await import("@/world/scene/islands/shared/local");
+    const { landingColumn } = await import("@/world/scene/modes");
+    const hero = world.island("hero");
+    const { b, home } = await settle("hero", HERO.ball, 4);
+    expect(Math.hypot(b.pos.x - home.x, b.pos.z - home.z)).toBeLessThan(0.05);
+    expect(b.pos.y).toBeCloseTo(home.y, 1);
+
+    // where Ezra sits (the tour) and where he lands (Play): the ball is not underfoot
+    const seat = world.seat.pos;
+    const landing = landingColumn(world.built.blocked, hero, { x: hero.origin.x + 0.5, z: hero.origin.z + 0.5 });
+    expect(Math.hypot(home.x - seat.x, home.z - seat.z), "from the seat").toBeGreaterThanOrEqual(2.5);
+    expect(Math.hypot(home.x - landing.x, home.z - landing.z), "from the landing").toBeGreaterThanOrEqual(2.5);
+
+    // the first tour stop shows it, on a desktop and on a phone
+    const base = tourStopFor(hero);
+    for (const [view, stop, aspect] of [["desktop", base, 16 / 9], ["phone", portraitStop(hero, base, 520 / 940), 520 / 940]] as const) {
+      const camera = new THREE.PerspectiveCamera(TOUR_FOV, aspect, 0.1, 600);
+      camera.position.set(stop.camera.x, stop.camera.y, stop.camera.z);
+      camera.lookAt(stop.target.x, stop.target.y, stop.target.z);
+      camera.updateMatrixWorld();
+      const ndc = new THREE.Vector3(b.pos.x, b.pos.y, b.pos.z).project(camera);
+      expect(Math.abs(ndc.x), `${view} x`).toBeLessThanOrEqual(0.8);
+      expect(Math.abs(ndc.y), `${view} y`).toBeLessThanOrEqual(0.8);
+    }
+
+    // in Play, Ezra running into it kicks it, as on the plaza
+    const frameY = islandFrame(hero)[1];
+    expect(kickBall(b, { x: home.x - 0.45, y: frameY, z: home.z }, { x: 4.5, y: 0, z: 0 })).toBe(true);
+  });
 });
