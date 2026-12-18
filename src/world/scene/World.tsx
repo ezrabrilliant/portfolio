@@ -1,12 +1,14 @@
-import { Suspense, lazy, useEffect, useMemo } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { milestones } from "@/config/portfolio";
 import { buildWorld } from "@/world/engine/worldBuild";
 import type { BuiltWorld } from "@/world/engine/worldBuild";
 import type { VoxelGrid } from "@/world/engine/voxel/grid";
 import { runtime } from "@/world/state/runtime";
 import { useWorld } from "@/world/state/store";
+import { canTilt } from "@/world/state/tilt";
 import { ISLANDS } from "./islands";
 import { VIEW_F, islandTop } from "./islands/types";
+import { HERO, PLAZA } from "./islands/layouts";
 import { Ezra } from "./Ezra";
 import { ReadySignal } from "./ReadySignal";
 import { findSeat } from "./ezra/seat";
@@ -36,7 +38,7 @@ import { Ambient } from "./critters/Ambient";
 import { BlobShadow } from "./ezra/BlobShadow";
 import { Soundscape } from "./Soundscape";
 import { Gold } from "./gold/Gold";
-import { PlazaBall } from "./ball/PlazaBall";
+import { IslandBall } from "./ball/IslandBall";
 import { stampMilestones } from "./milestones/stamp";
 import { milestoneSpotsFor, pillarCollider } from "./milestones/placement";
 import { islandColliders } from "./islands/colliders";
@@ -45,6 +47,28 @@ import { windowViewFailed } from "./windowSwitch";
 
 // Window view's scene loads on first entry, in a chunk of its own (src/world/window)
 const WindowScene = lazy(() => import("@/world/window/WindowScene"));
+// Tilt's scene and the iPhone's chip (feature #21) load only on a phone with a motion sensor, in a chunk of their own
+// (src/world/tilt)
+const TiltScene = lazy(() => import("@/world/tilt/Tilt"));
+const TiltChip = lazy(() => import("@/world/tilt/Tilt").then((m) => ({ default: m.TiltChip })));
+const noop = () => {};
+
+/**
+ * The phone's tilt, once the world is ready and where canTilt allows it (asked once: a phone does not grow a sensor):
+ * its scene, inside the Canvas, or with `chip` the chip WorldCanvas mounts beside it, only where the browser asks before
+ * sharing motion (iPhone, iPad). Its own small host, so the world becoming ready re-renders this and not its parent. A
+ * chunk that fails to load just means no tilt.
+ */
+export function TiltSlot({ chip }: { chip?: boolean }) {
+  const ready = useWorld((s) => s.ready);
+  const [kind] = useState(canTilt);
+  if (!ready || !kind || (chip && kind !== "ask")) return null;
+  return (
+    <WorldBoundary onError={noop}>
+      <Suspense fallback={null}>{chip ? <TiltChip /> : <TiltScene kind={kind} />}</Suspense>
+    </WorldBoundary>
+  );
+}
 
 function build(): BuiltWorld {
   const stamps: Array<(grid: VoxelGrid) => void> = runtime.layout.islands.map(
@@ -122,7 +146,8 @@ export function World() {
       <BlobShadow />
       <Soundscape />
       <Gold />
-      <PlazaBall />
+      <IslandBall island="web-plaza" at={PLAZA.ball} />
+      <IslandBall island="hero" at={HERO.ball} />
       <ParticlesRenderer />
       <InteractionController />
       <CloseupController />
@@ -158,6 +183,9 @@ export function World() {
           </Suspense>
         </WorldBoundary>
       )}
+      {/* last: at priority −1 it makes this frame's tilt signal before anything reads it, and whatever it does at
+          priority 0 runs after every camera */}
+      <TiltSlot />
     </>
   );
 }

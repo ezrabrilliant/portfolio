@@ -1,16 +1,14 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { playSfx } from "@/world/engine/audio/sfx";
 import { runtime } from "@/world/state/runtime";
 import { useWorld } from "@/world/state/store";
+import { tilt } from "@/world/state/tilt";
 import { bakeBoxes } from "@/world/scene/shared/bake";
 import { paintMat } from "@/world/scene/crossings/materials";
 import { worldOf } from "@/world/scene/islands/shared/local";
 import { createBall, kickBall, stepBall } from "./ball";
-
-/** Where the ball waits on the plaza (island-local), and comes back to after a fall. */
-const HOME = { x: 1.6, z: 1.6 };
 
 /** A blocky ball: a cube with its edges cut back, white with two orange bands, half a block across. */
 const BALL_GEO = bakeBoxes(
@@ -21,18 +19,27 @@ const BALL_GEO = bakeBoxes(
     [0.52, 0.1, 0.38, 0, 0, 0, "#f08a4b"],
     [0.38, 0.1, 0.52, 0, 0, 0, "#f08a4b"],
   ],
-  "the plaza ball",
+  "an island ball",
 );
 
-/** The plaza ball (ball.ts): kick it by running into it; it pops back home if it rolls off an island. */
-export function PlazaBall() {
+/**
+ * A ball on island `island`, waiting at `at` (island-local) and coming back there after a fall (ball.ts): kick it by
+ * running into it, and a tilted phone rolls it downhill (feature #21). It joins `tilt.balls` as it mounts, before the
+ * phone's scene can float anything, so a float always finds it at rest.
+ */
+export function IslandBall({ island, at }: { island: string; at: { x: number; z: number } }) {
   const ref = useRef<THREE.Mesh>(null);
-  const home = useMemo(() => {
-    const p = runtime.islandById("web-plaza");
-    return worldOf(p, HOME.x, 0.25, HOME.z);
-  }, []);
+  const home = useMemo(() => worldOf(runtime.islandById(island), at.x, 0.25, at.z), [island, at.x, at.z]);
   const ball = useMemo(() => createBall(home), [home]);
   const st = useMemo(() => ({ axis: new THREE.Vector3(1, 0, 0), q: new THREE.Quaternion(), lastKick: 0 }), []);
+  useEffect(() => {
+    const entry = { ball, home };
+    tilt.balls.push(entry);
+    return () => {
+      const i = tilt.balls.indexOf(entry);
+      if (i >= 0) tilt.balls.splice(i, 1);
+    };
+  }, [ball, home]);
   useFrame(({ clock }, dt) => {
     const mesh = ref.current;
     const built = runtime.built;
@@ -46,7 +53,7 @@ export function PlazaBall() {
     }
     const before = { x: ball.pos.x, z: ball.pos.z };
     const v0 = { x: ball.vel.x, y: ball.vel.y, z: ball.vel.z };
-    if (stepBall(ball, { isSolid: built.grid.isSolid, props: built.props, ramps: built.ramps, killY: runtime.killY }, dt) === "fell") {
+    if (stepBall(ball, { isSolid: built.grid.isSolid, props: built.props, ramps: built.ramps, killY: runtime.killY, slope: tilt }, dt) === "fell") {
       Object.assign(ball, createBall(home));
       runtime.particles.burst({ x: home.x, y: home.y + 0.3, z: home.z }, "dust", { count: 10 });
       playSfx("poof", { at: home });

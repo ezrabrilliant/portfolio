@@ -9,7 +9,7 @@ import { TOUR_FOV } from "./islands/framing";
 import { RenderStats } from "./RenderStats";
 import { FpsMeter } from "./FpsMeter";
 import { FPS_METER } from "@/world/state/fpsFlag";
-import { World } from "./World";
+import { TiltSlot, World } from "./World";
 import { closeCloseupOnEntry, enterFromDeepLink, windowViewFailed } from "./windowSwitch";
 
 // Window view's panel, map and marker load on first entry, in a chunk of their own (src/world/window)
@@ -76,6 +76,8 @@ export default function WorldCanvas() {
         </Suspense>
       </Canvas>
       <WindowViewSlot />
+      {/* the iPhone's tilt chip (feature #21): it portals itself to <body> and shows only while the phone is asking */}
+      <TiltSlot chip />
     </>
   );
 }

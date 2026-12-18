@@ -1,0 +1,9 @@
+/* the iPhone's tilt chip (Tilt.tsx, feature #21): the HUD's chip and icon, bottom centre, above the tour's arrows and
+   the Play joystick and buttons, and under the map and the panels */
+.tilt-chip {
+  position: fixed; left: 50%; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 128px); z-index: 11;
+  transform: translateX(-50%);
+  display: flex; gap: 6px; max-width: calc(100vw - 32px);
+}
+.tilt-chip .hud-chip { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.tilt-chip svg, .tilt-chip .hud-icon { flex: none; }

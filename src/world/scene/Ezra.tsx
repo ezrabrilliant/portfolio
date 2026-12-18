@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { runtime } from "@/world/state/runtime";
 import { useWorld } from "@/world/state/store";
+import { ezraLean, tilt } from "@/world/state/tilt";
 import { INTRO_TIME } from "./tour/tourMotion";
 import { LEG, blendPose, createIdleClock, idleEventPose, neutralPose, pickAnim, poseFor, stepEase, stepIdle, takeoffStretch, withStepTuck } from "./ezra/anim";
 import { EZRA_CAP, EZRA_FIT, EZRA_HEAD, EZRA_REACH } from "@/world/engine/physics/ezraModel";
@@ -25,6 +26,8 @@ const SHOW_FAR = 0.7;
 
 /** How long the opening wave lasts (it fades in and out over its ends). */
 const INTRO_WAVE = INTRO_TIME + 0.8;
+/** His lean toward a tilted phone's downhill (feature #21), reused every frame. */
+const lean = { x: 0, z: 0 };
 
 export function Ezra() {
   const cast = useWorld((s) => s.quality === "high");
@@ -109,7 +112,10 @@ export function Ezra() {
     body.current.position.y = pose.bodyY;
     body.current.position.z = pose.bodyZ;
     body.current.scale.y = pose.squash * (anim === "jump" ? takeoffStretch(runtime.airTime, reduced) : 1);
-    body.current.rotation.x = pose.lean;
+    // a tilted phone leans him a little toward the downhill side, purely visually (state/tilt.ts ezraLean)
+    ezraLean(tilt.leanX, tilt.leanZ, root.current.rotation.y, lean);
+    body.current.rotation.x = pose.lean + lean.x;
+    body.current.rotation.z = lean.z;
     legL.current.rotation.x = pose.legL;
     legR.current.rotation.x = pose.legR;
     kneeL.current.rotation.x = pose.kneeL;

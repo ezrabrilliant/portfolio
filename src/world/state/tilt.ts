@@ -42,9 +42,10 @@ export interface TiltEnv {
 function browserEnv(): TiltEnv | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as { DeviceMotionEvent?: TiltEnv["motion"]; DeviceOrientationEvent?: TiltEnv["orientation"] };
+  // every browser that runs the world has both (the bytes count: this sits in the world's chunk)
   return {
-    coarse: typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches,
-    secure: window.isSecureContext === true,
+    coarse: matchMedia("(pointer: coarse)").matches,
+    secure: isSecureContext,
     reduced: useWorld.getState().reducedMotion,
     motion: w.DeviceMotionEvent,
     orientation: w.DeviceOrientationEvent,

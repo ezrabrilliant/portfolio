@@ -7,6 +7,11 @@ export const WIND = { amp: 0.06, speed: 1.6 } as const;
 export const windUniform = { value: 1 };
 /** Ezra's feet (far away outside Play): what sways bends away from him as he walks through it. */
 export const ezraUniform = { value: new THREE.Vector3(0, -1000, 0) };
+/**
+ * The world's lean from a tilted phone (feature #21), radians in world x and z; Sky sets it, and it is 0 on a still
+ * phone and everywhere else. Low swaying blocks (flowers, grass tufts) shear toward it in proportion to their height.
+ */
+export const leanUniform = { value: new THREE.Vector2() };
 
 /** The props' material with the wind's sway (for meshes that have any swaying block). */
 export const WIND_MATERIAL = (() => {
@@ -15,8 +20,9 @@ export const WIND_MATERIAL = (() => {
     shader.uniforms.uTime = seeThroughUniforms.uTime;
     shader.uniforms.uWind = windUniform;
     shader.uniforms.uEzra = ezraUniform;
+    shader.uniforms.uLean = leanUniform;
     shader.vertexShader =
-      "attribute float aSway;\nuniform float uTime;\nuniform float uWind;\nuniform vec3 uEzra;\n" +
+      "attribute float aSway;\nuniform float uTime;\nuniform float uWind;\nuniform vec3 uEzra;\nuniform vec2 uLean;\n" +
       shader.vertexShader.replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
@@ -32,6 +38,15 @@ export const WIND_MATERIAL = (() => {
           float near = (1.0 - smoothstep(0.25, 0.95, length(away))) * (1.0 - smoothstep(0.6, 1.4, abs(wp.y - uEzra.y - 0.3)));
           transformed.xz += normalize(away + vec2(1e-4)) * near * 0.22 * aSway * lift;
         }`,
+      ).replace(
+        "#include <project_vertex>",
+        // after instancing, mvPosition.y is the height above the island's grass: a swaying block whose centre is below
+        // one block (a flower, not a crown) shears by the lean times that height. The lean is in world xz, which is the
+        // mesh's own: every PropBlocks sits in its island's unrotated frame
+        THREE.ShaderChunk.project_vertex.replace(
+          "mvPosition = modelViewMatrix",
+          "mvPosition.xz += uLean * mvPosition.y * step(0.01, aSway) * step(instanceMatrix[3].y, 1.0);\nmvPosition = modelViewMatrix",
+        ),
       );
   };
   m.customProgramCacheKey = () => "prop-wind";

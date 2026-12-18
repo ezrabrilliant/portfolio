@@ -9,6 +9,7 @@ import { footfalls } from "@/world/scene/ezra/footfall";
 import { Interactable } from "@/world/scene/Interactable";
 import { runtime } from "@/world/state/runtime";
 import { useWorld } from "@/world/state/store";
+import { tilt } from "@/world/state/tilt";
 import { PETAK } from "./layouts";
 import { CANVAS_FONTS } from "./shared/canvasFonts";
 import { InfoBoard } from "./shared/InfoBoard";
@@ -32,7 +33,10 @@ function Lanterns() {
   useFrame(({ clock }) => {
     const still = useWorld.getState().reducedMotion;
     refs.current.forEach((g, i) => {
-      if (g) g.rotation.z = still ? 0 : Math.sin(clock.elapsedTime * 0.7 + i * 1.7) * 0.05;
+      if (!g) return;
+      // a tilted phone (feature #21) swings the bottom toward the downhill side, on top of the sway
+      g.rotation.z = (still ? 0 : Math.sin(clock.elapsedTime * 0.7 + i * 1.7) * 0.05) + tilt.leanX;
+      g.rotation.x = -tilt.leanZ;
     });
   });
   return (

@@ -6,9 +6,10 @@ import { useWorld } from "@/world/state/store";
 import { VIEW_R } from "./islands/types";
 import { DAY, daylight, daylightK, mixColor } from "./daylight";
 import { seeThroughUniforms } from "./seeThroughShader";
-import { ezraUniform, windUniform } from "./islands/shared/wind";
+import { ezraUniform, leanUniform, windUniform } from "./islands/shared/wind";
 import { glowMaterials } from "./daylight";
 import { runtime } from "@/world/state/runtime";
+import { tilt } from "@/world/state/tilt";
 
 // Spec sky: #8ab3d1 → #cbdce4. THREE.Color holds linear values; the shaders mix in linear space and
 // convert to the output colour space themselves, so these hexes reach the screen untouched (no tone mapping).
@@ -85,6 +86,7 @@ const CLOUD_FADE_NEAR = 60;
 const CLOUD_FADE_FAR = 200;
 const CLOUD_BASE_Y = -18;
 const WIND_SPEED = 0.35;                    // blocks per second, drifting toward the tour's right
+const TILT_DRIFT = 1.5;                     // blocks per second per unit of the tilt signal's slope (feature #21)
 const CLOUD_TINTS = ["#f7f8f6", "#f1f4f4", "#eaf0f2"];
 
 const wrapTile = (v: number) => ((v % (2 * CLOUD_HALF)) + 2 * CLOUD_HALF) % (2 * CLOUD_HALF);
@@ -217,10 +219,11 @@ function CloudSea() {
     // reduced motion: the sea holds still (and resumes from the same place when motion is allowed again)
     if (useWorld.getState().reducedMotion) return;
     // each axis wraps by the tile period, which the GPU wrap makes invisible; Window view's drift is the wall clock's,
-    // so a window opened later shows the clouds where the first one does
+    // so a window opened later shows the clouds where the first one does. A tilted phone (feature #21) adds a drift
+    // downhill to the tour's
     const w = uniforms.uCloudWind.value;
     if (f) w.set(wrapTile(VIEW_R.x * WIND_SPEED * f.now), wrapTile(VIEW_R.z * WIND_SPEED * f.now));
-    else w.copy(tourWind.set(wrapTile(tourWind.x + VIEW_R.x * WIND_SPEED * delta), wrapTile(tourWind.y + VIEW_R.z * WIND_SPEED * delta)));
+    else w.copy(tourWind.set(wrapTile(tourWind.x + (VIEW_R.x * WIND_SPEED + tilt.x * TILT_DRIFT) * delta), wrapTile(tourWind.y + (VIEW_R.z * WIND_SPEED + tilt.z * TILT_DRIFT) * delta)));
   });
   return <instancedMesh ref={ref} args={[geometry, material, boxes.length]} frustumCulled={false} userData={{ noSeeThrough: true }} />;
 }
@@ -246,6 +249,7 @@ function Daylight() {
     seeThroughUniforms.uTime.value = clock.elapsedTime;
     const world = useWorld.getState();
     windUniform.value = world.reducedMotion ? 0 : 1;
+    leanUniform.value.set(tilt.leanX, tilt.leanZ);
     seeThroughUniforms.uShadeOn.value = world.quality === "high" ? 1 : 0;
     const pp = runtime.player.pos;
     if (world.mode === "play") ezraUniform.value.set(pp.x, pp.y, pp.z);
