@@ -35,6 +35,9 @@
  *   settleMs          real-time wait after the world is ready
  *   timeoutMs         hard limit for the whole shot (default 60000)
  *   contextOptions    extra Playwright browser-context options, e.g. { hasTouch: true }
+ *   after             async (page) => void, awaited after the screenshot while the page is still open, e.g. to read
+ *                     the state the picture was taken in (inside the timeout)
+ * openCapture() also returns `browser`, for checks that drive pages themselves.
  * Options for capture()/openCapture():
  *   chrome            Chrome executable (default: CHROME env var, else the standard Windows path)
  */
@@ -45,10 +48,11 @@ import { chromium } from "playwright-core";
 const DEFAULT_CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const ARGS = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"];
 
-/** Launch Chrome once; returns { shot(opts), close() }. */
+/** Launch Chrome once; returns { browser, shot(opts), close() }. */
 export async function openCapture({ chrome = process.env.CHROME ?? DEFAULT_CHROME } = {}) {
   const browser = await chromium.launch({ executablePath: chrome, headless: true, args: ARGS });
   return {
+    browser,
     shot: (opts) => shoot(browser, opts),
     close: () => browser.close().catch(() => {}),
   };
@@ -73,6 +77,7 @@ async function shoot(browser, opts) {
     settleMs = Number(process.env.SHOT_SETTLE_MS ?? 2500),
     timeoutMs = 60000,
     contextOptions = {},
+    after,
   } = opts;
   if (!url || !out) throw new Error("capture: `url` and `out` are required");
   const file = resolve(out);
@@ -110,6 +115,10 @@ async function shoot(browser, opts) {
       await page.waitForTimeout(settleMs);
       step = "taking the screenshot";
       await page.screenshot({ path: file });
+      if (after) {
+        step = "running the after-shot check";
+        await after(page);
+      }
     };
     const deadline = new Promise((_, reject) => {
       timer = setTimeout(

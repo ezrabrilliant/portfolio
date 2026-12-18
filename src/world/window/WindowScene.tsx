@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { PerspectiveCamera } from "three";
+import type { Vec3 } from "@/world/engine/types";
 import type { BuiltWorld } from "@/world/engine/worldBuild";
 import { runtime } from "@/world/state/runtime";
 import type { Ride, WindowFrame } from "@/world/state/runtime";
@@ -22,6 +23,14 @@ import type { Rect } from "./measure";
 const HEAD = 1.9;
 /** An island's reach on the map, in radii (the generator wobbles rims out to 1.2 radii). */
 const REACH = 1.25;
+
+/** Ezra's head on the monitor, in px, with his feet at `p`; nowhere before the first fit. */
+function headOn(fit: Fit | null, p: Vec3): { x: number; y: number } {
+  return fit ? toMonitor(fit, { x: p.x, y: p.y + HEAD, z: p.z }) : { x: NaN, y: NaN };
+}
+
+/** What the headless checks (scripts/window-shots.mjs) read: where the journey puts Ezra's head, and where he is drawn. */
+interface Probe { duration: number; ezraAt(t: number): { x: number; y: number }; ezraNow(): { x: number; y: number } }
 
 /** The journey, built once per world (about 40 ms): opening Window view again, or in a second window, reuses it. */
 const journeys = new WeakMap<BuiltWorld, Journey>();
@@ -77,11 +86,25 @@ export function WindowScene() {
     st.debug = readDebug(window.location.search);
     st.rides.clear();
     st.frame = undefined;
+    // with the debug rectangle only: the checks find the moment Ezra crosses a seam, and where he stands, from the maths
+    // rather than from pixels
+    const host = window as Window & { __windowView?: Probe };
+    const j = st.j;
+    const probe: Probe | null =
+      st.debug.at && j
+        ? {
+            duration: j.duration,
+            ezraAt: (t) => headOn(st.fit, sampleJourney(j, t).pos),
+            ezraNow: () => headOn(st.fit, runtime.player.pos),
+          }
+        : null;
+    if (probe) host.__windowView = probe;
     // a hidden page draws nothing (browsers also slow a hidden page's frames, but a minimised window may keep them). The
     // switch keeps R3F's clock, which its own setFrameloop would put back to 0 (frameloop.ts)
     const onVisibility = () => switchFrameloop(get(), document.hidden ? "never" : "always");
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      if (probe && host.__windowView === probe) delete host.__windowView;
       document.removeEventListener("visibilitychange", onVisibility);
       const { size } = get();
       // the canvas's aspect, not the monitor's: the window may have been resized meanwhile
@@ -125,8 +148,7 @@ export function WindowScene() {
     feed.posKnown = view.posKnown;
     feed.zoomOff = view.zoomOff;
     feed.fills = view.fills;
-    const p = runtime.player.pos;
-    const head = toMonitor(fit, { x: p.x, y: p.y + HEAD, z: p.z });
+    const head = headOn(fit, runtime.player.pos);
     feed.ezra.x = head.x;
     feed.ezra.y = head.y;
     feed.live = true;
