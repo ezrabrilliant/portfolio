@@ -355,13 +355,17 @@ sebagai rata-rata beda warna per titik, dari 0 (sama persis) sampai 255.
   suaranya mati, dan menawarkan "Close this window", yang memang menutupnya. Pilihan suara pengunjung di jendela
   pertama tidak berubah. Bila browser memblokir jendela baru, kartu menulis "Your browser blocked the new window. Allow
   pop-ups for this site, then try again."
-- **Tur dan Play tidak berubah.** Pemeriksaan akhir ini (dua puluh gambar tur dibandingkan dengan `main`) **tidak
-  sempat dijalankan** di putaran terakhir. Pemeriksaan sebelumnya, saat tombolnya dibuat: masuk Window view lalu keluar
-  lagi di pulau keempat memberi selisih 1,33 (batas 3), dan sesudahnya tombol W masih masuk Play, Esc keluar lagi.
+- **Tur dan Play tidak berubah.** Kesepuluh pulau tur difoto di desktop dan HP (dua puluh gambar), lalu dibandingkan
+  dengan `main`: selisih 0,13 sampai 4,67 per gambar. Dua yang selisihnya paling besar (pulau pertama di HP, pulau
+  ketiga di desktop) dilihat langsung berdampingan: adegannya sama. Satu-satunya perubahan adalah tombol Window view
+  baru, yang hanya muncul di desktop. Selisih lainnya berasal dari gerakan awan dan penduduk Petak Umpet yang sedang
+  berada di tempat lain. Pemeriksaan sebelumnya, saat tombolnya dibuat: masuk Window view lalu keluar lagi di pulau
+  keempat memberi selisih 1,33 (batas 3), dan sesudahnya tombol W masih masuk Play, Esc keluar lagi.
 - **Kurangi gerakan.** Dengan pengaturan "kurangi gerakan", Ezra berdiri diam di tengah pulau pertama (tidak bergeser
   sama sekali dalam 2 detik).
 - **HP.** Di HP (ditiru, 520 × 940, layar sentuh) tombolnya tidak muncul, dan alamat `?window` diabaikan.
-- **Ukuran unduhan.** Unduhan pertama setiap pengunjung bertambah 908 byte (batas 1.000), bagian dunia 3D bertambah
+- **Ukuran unduhan.** Unduhan pertama setiap pengunjung bertambah 928 byte (908 di berkas utama dan 20 di berkas
+  React; batas 1.000), bagian dunia 3D bertambah
   2.973 byte (batas 6.000), dan tampilannya (CSS) tidak bertambah. Sisa Window view, sekitar 33 kB, baru diunduh saat
   tombolnya diklik.
 
@@ -372,7 +376,10 @@ sebagai rata-rata beda warna per titik, dari 0 (sama persis) sampai 255.
 - dua monitor;
 - Firefox;
 - Safari;
-- jendela kedua saat tidak ada ruang di samping jendela pertama (ia dibuka di separuh kanan layar dengan catatan).
+- jendela kedua saat tidak ada ruang di samping jendela pertama (ia dibuka di separuh kanan layar dengan catatan);
+- laptop dengan grafis bawaan. Saat situs terasa berat, ia menurunkan mutu gambarnya sendiri. Window view, apalagi
+  dengan dua jendela, bisa memicu penurunan itu, dan setelah keluar tur tetap memakai mutu rendah sampai halaman dimuat
+  ulang. Ini belum diukur.
 
 **Keputusan pembangun yang boleh Ezra ubah.** Spesifikasi menyerahkan hal-hal ini kepada pembangun; masing-masing kecil
 dan mudah diganti:
