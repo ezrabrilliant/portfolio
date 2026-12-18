@@ -55,8 +55,10 @@ with it on purpose.
 ## Constraints
 
 - **First load:** the entry chunk adds at most 1 kB raw, measured against `main` built the same way (with the EmailJS
-  values). The sensor reading, the chip and the reactions load lazily, only on a phone (`pointer: coarse`) that has a
-  motion sensor. Desktop downloads none of it.
+  values). The world chunk (`WorldCanvas`, which every visitor downloads, desktop included) adds at most 3 kB raw
+  (*my call*). The sensor reading, the chip and the effect logic load lazily, only on a phone (`pointer: coarse`) that
+  has a motion sensor. The world chunk gets only small hooks: objects read a shared tilt value that stays at zero when
+  nothing is sensed. Desktop downloads none of the lazy part.
 - **Off under reduced motion** (`world.reducedMotion`): no listening, no chip.
 - **Off while hidden:** stop listening when the tab is hidden; start again when it is visible.
 - **Tour and Play unchanged** when the phone is still, and unchanged on desktop. The tour screenshots against `main`
@@ -96,8 +98,11 @@ The how was handed to me ("your pick seems reasonable"); these are the ones I we
 - **A visitor who allowed it before (iPhone)** still has to tap once per page load, because Apple requires a tap. The
   builder decides how: the chip again, or asking on the visitor's first tap anywhere only when they have already allowed
   it once, so no popup appears.
-- **Rest angle:** follows the phone slowly, a time constant of about 2 seconds. Tilt is the difference from it, clamped.
-  The preview's model (`docs/previews/21/index.html`: `pitch0`, recalibration, sign vote) is a starting point.
+- **Rest angle (*my call*):** follows the phone slowly, a time constant of about 8 to 10 seconds, so a deliberately held
+  tilt keeps the ball rolling for several seconds while a change of posture (sitting down, lying back) settles to calm
+  on its own. Tilt is the difference from it, clamped. A flip resets it. The preview's model
+  (`docs/previews/21/index.html`: `pitch0`, recalibration, sign vote) is a starting point; it never follows on its own,
+  which suits a demo but not an always-on world. The real-phone test judges the feel.
 - **Screen rotation:** sensor axes are mapped through the screen's current orientation, so "downhill" on screen is
   downhill in the world in portrait and in landscape.
 - **Shake:** acceleration peaks, a few within a short window. There is a cooldown between quakes. Walking with the phone
@@ -105,6 +110,11 @@ The how was handed to me ("your pick seems reasonable"); these are the ones I we
 - **Upside down:** the top of the phone points at the floor for about a quarter of a second. Floated things rise slowly
   and float; they come back when the phone is upright, or after a time limit at most.
 - **While a closeup, panel or the Workshop sheet is open:** no quake and no flip. Tilt stays subtle.
+- **What reacts, island by island:** the ball is on the plaza (web-plaza). Hanging lanterns are only on Petak Umpet,
+  where they already sway, so tilt adds to their swing; the plaza and Workshop lamps are fixed posts and stay fixed. The
+  hero's flowers are baked into one merged mesh with the tree and flagpole, so leaning them means splitting them out
+  (or bending them in the shared wind material), the builder's choice. Clouds, Ezra's lean, falling leaves, birds and
+  the title letters cover the rest.
 - **In Play:** Ezra leans by at most a small angle, purely visually; his movement and collisions are unchanged. The ball
   can still roll off an island; the existing "comes back after a fall" handles it.
 
