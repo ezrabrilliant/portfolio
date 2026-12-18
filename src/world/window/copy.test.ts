@@ -15,7 +15,7 @@ describe("COPY", () => {
       close: "Close this window",
       blocked: "Your browser blocked the new window. Allow pop-ups for this site, then try again.",
       squeezed: "There was no room beside this window, so the new one is on the right half of your screen. Line the two up side by side.",
-      zoom: "Set the page zoom to 100% to line the windows up.",
+      zoom: "If the windows don't line up, set the page zoom to 100%.",
       markerOther: "Ezra is in your other window",
       marker: "Ezra",
     });

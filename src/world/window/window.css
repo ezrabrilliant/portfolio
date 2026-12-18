@@ -3,7 +3,7 @@
 
 /* the world is pinned to the screen: the page does not scroll, and the tour's buttons, hint and island titles go */
 html.world-window, html.world-window body { overflow: hidden; }
-html.world-window .hud-bar, html.world-window .hud-steps, html.world-window .hud-hint, html.world-window .title-card { display: none; }
+html.world-window .hud-bar, html.world-window .hud-steps, html.world-window .hud-hint, html.world-window .hud-prompt, html.world-window .title-card { display: none; }
 /* ?bare (headless checks): the world alone, pixel for pixel */
 html.world-window-bare .hud, html.world-window-bare .wv { display: none; }
 
