@@ -46,6 +46,73 @@ describe("the plaza ball", () => {
   });
 });
 
+describe("the ball on a slope (tilt)", () => {
+  const g2 = ground();
+  const settled = (): ReturnType<typeof createBall> => {
+    const b = createBall({ x: 0.5, y: 1.25, z: 0.5 });
+    for (let i = 0; i < 120; i++) stepBall(b, { isSolid: g2.isSolid, killY: -20 }, 1 / 60);
+    return b;
+  };
+  const roll = (slope: { x: number; z: number }, dt: number, seconds: number) => {
+    const b = settled();
+    const w = { isSolid: g2.isSolid, killY: -20, slope };
+    const from = { ...b.pos };
+    for (let t = 0; t < seconds - 1e-9; t += dt) stepBall(b, w, dt);
+    return { b, dx: b.pos.x - from.x, dz: b.pos.z - from.z };
+  };
+
+  it("rolls downhill, the same at 60 and 120 fps", () => {
+    const a = roll({ x: 0, z: -0.3 }, 1 / 60, 1);
+    const c = roll({ x: 0, z: -0.3 }, 1 / 120, 1);
+    // a = 22 * 0.5 * 0.3 = 3.3, friction 1.6: 1.03 blocks in the first second
+    expect(-a.dz).toBeGreaterThan(0.85);
+    expect(-a.dz).toBeLessThan(1.2);
+    expect(Math.abs(a.dx)).toBeLessThan(0.01);
+    expect(Math.abs(c.dz / a.dz - 1)).toBeLessThan(0.05);
+  });
+
+  it("stays put on a slope below the start", () => {
+    const b = settled();
+    const before = { ...b.pos };
+    const w = { isSolid: g2.isSolid, killY: -20, slope: { x: 0.06, z: 0 } };
+    for (let i = 0; i < 120; i++) stepBall(b, w, 1 / 60);
+    expect(b.pos).toEqual(before);
+  });
+
+  it("starts from rest on a slope at the start value", () => {
+    const { dx } = roll({ x: 0.08, z: 0 }, 1 / 60, 2);
+    expect(dx).toBeGreaterThan(0.3);
+  });
+
+  it("runs out of speed uphill on a slope too gentle to start it", () => {
+    const b = settled();
+    b.vel.x = -1; // kicked uphill
+    const w = { isSolid: g2.isSolid, killY: -20, slope: { x: 0.06, z: 0 } };
+    for (let i = 0; i < 600; i++) stepBall(b, w, 1 / 60);
+    expect(b.vel.x).toBe(0);
+    expect(b.pos.x).toBeLessThan(0.5 - 0.1);
+    expect(b.pos.x).toBeGreaterThan(0.5 - 1.5);
+  });
+
+  it("does not roll in the air", () => {
+    const b = createBall({ x: 0.5, y: 4, z: 0.5 });
+    const w = { isSolid: g2.isSolid, killY: -20, slope: { x: 0.5, z: 0 } };
+    stepBall(b, w, 1 / 60);
+    expect(b.vel.x).toBe(0); // the previous step was not on the ground
+  });
+
+  it("holds still while held", () => {
+    const b = settled();
+    b.held = true;
+    b.vel.x = 3;
+    const before = { ...b.pos };
+    for (let i = 0; i < 60; i++) expect(stepBall(b, { isSolid: g2.isSolid, killY: -20, slope: { x: 0.5, z: 0 } }, 1 / 60)).toBeNull();
+    expect(b.pos).toEqual(before);
+    expect(kickBall(b, { x: b.pos.x - 0.1, y: b.pos.y - 0.25, z: b.pos.z }, { x: 4, y: 0, z: 0 })).toBe(false);
+    expect(createBall({ x: 0, y: 1, z: 0 }).held).toBe(false);
+  });
+});
+
 describe("the plaza ball in the built world", () => {
   it("rests at home on the plaza, clear of every prop", async () => {
     const { buildLayout } = await import("@/world/engine/gen/layout");

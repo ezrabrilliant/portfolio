@@ -4,15 +4,19 @@ import type { RampSet } from "@/world/engine/physics/ramps";
 
 /**
  * The plaza's ball (polish #12): a blocky ball Ezra kicks by running into it. It rolls, bounces off walls and props,
- * comes to rest on the grass, rides the bridges' ramps, and if it rolls off an island it pops back home.
+ * comes to rest on the grass, rides the bridges' ramps, and if it rolls off an island it pops back home. A tilted phone
+ * (feature #21) gives the world a slope that rolls it: `roll` is the share of gravity that pulls along the ground, and a
+ * ball at rest stays put on a slope below `rollStart` (about 4.6 degrees), whatever the frame rate.
  */
-export const BALL = { r: 0.25, gravity: 22, bounce: 0.5, wall: 0.55, friction: 1.6, kickUp: 3.2, kickPush: 2.2, kickCarry: 1.3 } as const;
+export const BALL = { r: 0.25, gravity: 22, bounce: 0.5, wall: 0.55, friction: 1.6, kickUp: 3.2, kickPush: 2.2, kickCarry: 1.3, roll: 0.5, rollStart: 0.08 } as const;
 
-export interface Ball { pos: Vec3; vel: Vec3; onGround: boolean; spin: number }
-export interface BallWorld { isSolid: IsSolid; props?: ColliderSet; ramps?: RampSet; killY: number }
+/** `held`: something else (the float, when the phone is upside down) is carrying the ball, so physics and kicks leave it alone. */
+export interface Ball { pos: Vec3; vel: Vec3; onGround: boolean; spin: number; held: boolean }
+/** `slope` is the tilt signal's world slope (unit downhill xz times sin angle); leave it out for a flat world. */
+export interface BallWorld { isSolid: IsSolid; props?: ColliderSet; ramps?: RampSet; killY: number; slope?: { x: number; z: number } }
 
 export function createBall(at: Vec3): Ball {
-  return { pos: { ...at }, vel: { x: 0, y: 0, z: 0 }, onGround: false, spin: 0 };
+  return { pos: { ...at }, vel: { x: 0, y: 0, z: 0 }, onGround: false, spin: 0, held: false };
 }
 
 const box = { x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0 };
@@ -29,6 +33,7 @@ function blocked(w: BallWorld, x: number, y: number, z: number): boolean {
  * Returns true when it kicked.
  */
 export function kickBall(b: Ball, feet: Vec3, vel: Vec3): boolean {
+  if (b.held) return false;
   const dx = b.pos.x - feet.x, dz = b.pos.z - feet.z;
   const d = Math.hypot(dx, dz);
   if (d > BALL.r + 0.35 || b.pos.y < feet.y - 0.3 || b.pos.y > feet.y + 1.6) return false;
@@ -44,9 +49,18 @@ export function kickBall(b: Ball, feet: Vec3, vel: Vec3): boolean {
   return true;
 }
 
-/** One physics step. Returns "fell" when it dropped below the world (the caller sends it home). */
+/** One physics step. Returns "fell" when it dropped below the world (the caller sends it home). A held ball does not move. */
 export function stepBall(b: Ball, w: BallWorld, dt: number): "fell" | null {
+  if (b.held) return null;
   const h = Math.min(dt, 1 / 30);
+  // The slope pulls along the ground only: it needs last step's contact, so a ball in the air is not dragged sideways.
+  // A ball at rest needs a real slope to start (rollStart); once it moves, any slope keeps acting on it.
+  const sx = w.slope?.x ?? 0, sz = w.slope?.z ?? 0;
+  const steep = Math.hypot(sx, sz) >= BALL.rollStart;
+  if (b.onGround && (steep || Math.hypot(b.vel.x, b.vel.z) >= 0.03)) {
+    b.vel.x += BALL.gravity * BALL.roll * sx * h;
+    b.vel.z += BALL.gravity * BALL.roll * sz * h;
+  }
   b.vel.y -= BALL.gravity * h;
   // sideways, axis by axis: a wall or a prop sends it back, slower
   for (const axis of ["x", "z"] as const) {
@@ -74,7 +88,7 @@ export function stepBall(b: Ball, w: BallWorld, dt: number): "fell" | null {
     const f = Math.exp(-BALL.friction * h);
     b.vel.x *= f;
     b.vel.z *= f;
-    if (Math.hypot(b.vel.x, b.vel.z) < 0.03) b.vel.x = b.vel.z = 0;
+    if (!steep && Math.hypot(b.vel.x, b.vel.z) < 0.03) b.vel.x = b.vel.z = 0;
   }
   b.spin += (Math.hypot(b.vel.x, b.vel.z) * h) / BALL.r;
   return b.pos.y < w.killY ? "fell" : null;
