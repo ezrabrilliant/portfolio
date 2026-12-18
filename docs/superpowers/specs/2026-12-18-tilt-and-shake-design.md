@@ -19,11 +19,15 @@ with it on purpose.
   the visitor taps Allow on Apple's own popup, and that popup can only follow a tap. So iPhone visitors see a small chip,
   "Tilt your phone — tap to turn on". Tapping it brings up Apple's popup. The chip can be dismissed, and it never surprises
   anyone with a popup they didn't ask for.
+- **A ball on the first island, for everyone** (option 2, 18 Dec). Phone visitors start on the hero island, where
+  nothing could roll; the only ball was on the plaza, six stops later. The hero island gets a small ball of its own, the
+  plaza ball's twin, on desktop and phone alike. Where it sits is the builder's call: on the grass, in view at the first
+  stop, clear of Ezra's landing spot and the signs.
 - **Build order:** #21 comes next, then #34, then #1 + #19, then #15.
 
 ## Goals
 
-1. **Tilt.** The plaza ball rolls downhill, the hero island's flowers lean, hanging lanterns swing, clouds drift a little,
+1. **Tilt.** The balls on the hero island and the plaza roll downhill, the hero island's flowers lean, hanging lanterns swing, clouds drift a little,
    and Ezra leans.
 2. **Shake.** A small quake: the camera trembles briefly, leaves fall from the trees, birds take off, and the hero
    island's title letters ("EZRA BRILLIANT") tumble and then rebuild themselves.
@@ -38,8 +42,7 @@ with it on purpose.
 
 - Desktop, and anything without a motion sensor: nothing changes there. Window view stays desktop-only.
 - Steering with tilt. Ezra leans but never slides; in Play the joystick still moves him.
-- New loose objects added only for this feature. It uses what is already in the world. (A builder may add a few small
-  things if an island has nothing loose to react, but that is not the point.)
+- New loose objects beyond the hero island's ball (decided above). Otherwise it uses what is already in the world.
 - A physics engine.
 
 ## Anti-goals (a failure even if it technically works)
@@ -61,8 +64,9 @@ with it on purpose.
   nothing is sensed. Desktop downloads none of the lazy part.
 - **Off under reduced motion** (`world.reducedMotion`): no listening, no chip.
 - **Off while hidden:** stop listening when the tab is hidden; start again when it is visible.
-- **Tour and Play unchanged** when the phone is still, and unchanged on desktop. The tour screenshots against `main`
-  must show the same scenes.
+- **Tour and Play unchanged** when the phone is still, and unchanged on desktop, except the hero island's new ball.
+  The tour screenshots against `main` must show the same scenes, apart from that ball at the first stop. On desktop,
+  in Play, the new ball can be kicked like the plaza ball.
 - **No way to get stuck:** a quake or a flip never leaves a panel, the camera or Ezra in a broken state, and every
   floated object comes back.
 - **Cheap:** no allocations per frame, and on the low quality tier fewer effects (the builder decides which).
@@ -110,7 +114,7 @@ The how was handed to me ("your pick seems reasonable"); these are the ones I we
 - **Upside down:** the top of the phone points at the floor for about a quarter of a second. Floated things rise slowly
   and float; they come back when the phone is upright, or after a time limit at most.
 - **While a closeup, panel or the Workshop sheet is open:** no quake and no flip. Tilt stays subtle.
-- **What reacts, island by island:** the ball is on the plaza (web-plaza). Hanging lanterns are only on Petak Umpet,
+- **What reacts, island by island:** a ball on the hero island (new) and one on the plaza (web-plaza). Hanging lanterns are only on Petak Umpet,
   where they already sway, so tilt adds to their swing; the plaza and Workshop lamps are fixed posts and stay fixed. The
   hero's flowers are baked into one merged mesh with the tree and flagpole, so leaning them means splitting them out
   (or bending them in the shared wind material), the builder's choice. Clouds, Ezra's lean, falling leaves, birds and
