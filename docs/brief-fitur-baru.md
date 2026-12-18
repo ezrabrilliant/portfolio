@@ -314,6 +314,97 @@ Sebelum langkah itu dijalankan, pulau dan raknya tetap jalan; kata yang diketik 
 **Penting saat deploy:** build harus dibuat dengan tiga nilai `VITE_EMAILJS_*` terisi, kalau tidak formulir kontak di
 chat Ezra Bot rusak.
 
+## 11. Nomor 13 sudah dibangun, belum tayang (17 Des 2026)
+
+Fitur nomor 13 ("jendela sebagai teropong") sudah selesai dibuat di cabang kerja `feat/window-view`. **Belum tayang.**
+Situs yang dibuka orang sekarang belum memuatnya; bagi pengunjung tidak ada yang berubah sampai Ezra menyalakannya.
+
+**Isinya.** Mode baru bernama "Window view", hanya untuk komputer. Seluruh kepulauan (sepuluh pulau, jembatan, kereta
+tambang, awan dan langit) seolah ditempel diam di layar monitor, dan jendela browser hanyalah bingkai untuk
+mengintipnya. Geser jendela ke kanan, terlihat pulau di sebelah kanan; perbesar jendela, terlihat lebih banyak. Ezra
+berjalan sendiri dari pulau pertama sampai Workshop lalu kembali, naik kereta tambang dan melompat di bantalan pantul
+seperti di Play. Satu putaran lamanya 93,7 detik. Kalau Ezra sedang di luar jendela, label kecil di tepi jendela
+menunjuk ke arahnya: "Ezra", atau "Ezra is in your other window" bila jendela lain sedang menampilkannya. Semua jendela
+sepakat di mana Ezra berada karena posisinya dihitung dari jam, bukan dari pesan antarjendela.
+
+Cara mencobanya, setelah tayang (komputer saja, bukan HP):
+1. Di pojok kanan atas, di antara tombol peta dan tombol suara, ada tombol baru bergambar dua bingkai: "Window view".
+2. Klik. Muncul kartu kecil di kiri atas. Kecilkan jendela browser (jangan layar penuh), lalu geser-geser jendelanya.
+3. Klik "Open a second window" di kartu itu: jendela kedua terbuka di sebelahnya, tanpa suara. Tunggu Ezra berjalan dari
+   satu jendela ke jendela lain.
+4. Keluar dengan "Back to the tour", tombol yang sama, atau Esc. Tur kembali ke pulau tempat ia ditinggalkan.
+
+Menambahkan `?window` di belakang alamat situs langsung membuka mode ini.
+
+**Yang benar-benar diuji.** Semuanya di Chrome otomatis tanpa layar, dengan monitor 1920 × 1080 yang ditiru. Posisi
+jendela juga ditiru (lewat alamat khusus untuk uji), bukan jendela sungguhan yang digeser. Selisih gambar diukur
+sebagai rata-rata beda warna per titik, dari 0 (sama persis) sampai 255.
+- **Sambungan antarjendela.** Tiga jendela selebar sepertiga layar, gambarnya ditempel berdampingan, dibandingkan
+  dengan satu jendela selebar layar: selisih 0,07 (batas 2). Tepat di dua garis sambungan: 0,22 dan
+  0,04 (batas 4). Jendela kecil 800 × 600 di tengah layar: 0,05 (batas 2). Sisa selisihnya pohon
+  yang bergoyang dan kunang-kunang, yang memang boleh berbeda per jendela. Di gambar tidak terlihat sambungan.
+- **Ezra menyeberang.** Pada detik 27,14 putaran, kepala Ezra tepat di garis tengah layar. Dua jendela
+  setengah layar ditempel, dibandingkan dengan jendela penuh, di kotak sekitar Ezra: selisih 0,16 (batas 4).
+  Di gambar yang diperbesar, Ezra terbelah garis sambungan dan kedua bagiannya menyambung rapi.
+- **Dua jendela saling menemukan.** Keduanya menulis "2 windows, one world" 0,2 sampai 1,2 detik setelah keduanya
+  berjalan (batas 3 detik; empat kali dicoba). Catatan: Chrome otomatis kadang macet 6 sampai 14 detik saat mulai
+  menggambar dua dunia sekaligus tanpa kartu grafis, jadi waktunya dihitung sejak kedua jendela benar-benar berjalan.
+  Label di jendela kiri berbunyi "Ezra is in your other window"; jendela kanan, tempat Ezra terlihat, tidak berlabel.
+  Setelah jendela kanan ditutup, jendela kiri menulis "Only this window" dalam 0,3 sampai 0,6 detik (batas 3,5 detik).
+- **Jendela kedua.** Tombol "Open a second window" membuka jendela yang langsung masuk Window view, kartunya terlipat,
+  suaranya mati, dan menawarkan "Close this window", yang memang menutupnya. Pilihan suara pengunjung di jendela
+  pertama tidak berubah. Bila browser memblokir jendela baru, kartu menulis "Your browser blocked the new window. Allow
+  pop-ups for this site, then try again."
+- **Tur dan Play tidak berubah.** Pemeriksaan akhir ini (dua puluh gambar tur dibandingkan dengan `main`) **tidak
+  sempat dijalankan** di putaran terakhir. Pemeriksaan sebelumnya, saat tombolnya dibuat: masuk Window view lalu keluar
+  lagi di pulau keempat memberi selisih 1,33 (batas 3), dan sesudahnya tombol W masih masuk Play, Esc keluar lagi.
+- **Kurangi gerakan.** Dengan pengaturan "kurangi gerakan", Ezra berdiri diam di tengah pulau pertama (tidak bergeser
+  sama sekali dalam 2 detik).
+- **HP.** Di HP (ditiru, 520 × 940, layar sentuh) tombolnya tidak muncul, dan alamat `?window` diabaikan.
+- **Ukuran unduhan.** Unduhan pertama setiap pengunjung bertambah 908 byte (batas 1.000), bagian dunia 3D bertambah
+  2.973 byte (batas 6.000), dan tampilannya (CSS) tidak bertambah. Sisa Window view, sekitar 33 kB, baru diunduh saat
+  tombolnya diklik.
+
+**Yang belum diuji.** Hal-hal ini tidak bisa diuji di Chrome otomatis, jadi perlu dicoba oleh orang:
+- menggeser jendela sungguhan;
+- dua jendela sungguhan berdampingan di layar;
+- zoom halaman selain 100% (mode ini menampilkan peringatan, tapi belum dicoba);
+- dua monitor;
+- Firefox;
+- Safari;
+- jendela kedua saat tidak ada ruang di samping jendela pertama (ia dibuka di separuh kanan layar dengan catatan).
+
+**Keputusan pembangun yang boleh Ezra ubah.** Spesifikasi menyerahkan hal-hal ini kepada pembangun; masing-masing kecil
+dan mudah diganti:
+- Seluruh kepulauan muat di satu monitor, dengan sedikit langit di sekelilingnya (di 1920 × 1080 satu blok sekitar
+  8,5 titik layar).
+- Ezra memang keluar dari jendela. Celah antara dua jendela adalah bagian dunia yang tidak dilihat siapa pun; Ezra
+  berjalan melewatinya.
+- Kamera Window view berdiri sendiri. Tur dan Play berhenti sementara, lalu lanjut di tempat yang sama.
+- Tombol hanya muncul di komputer: ada mouse, bukan layar sentuh, dan layar minimal 1024 × 700.
+- Jendela kedua terbuka di kanan jendela pertama (di kiri bila tidak muat), tanpa suara, kartunya terlipat.
+- Jendela-jendela saling memberi tahu letaknya hanya di dalam browser; tidak ada yang dikirim ke server.
+- Zoom halaman selain 100%: satu baris peringatan. Pindah monitor: dunia dipasang ulang di monitor itu.
+- Browser yang tidak memberi tahu letak jendelanya (sebagian Linux): seluruh kepulauan dimuatkan di dalam jendela, tanpa
+  ajakan menggeser.
+- "Kurangi gerakan": tanpa gerakan halus dan Ezra berdiri diam.
+- Langit, cahaya matahari dan awan mengikuti jam yang sama di semua jendela, jadi sambungannya tidak terlihat.
+- Di Window view, label pulau, tombol ‹ ›, petunjuk gulir dan tombol Play disembunyikan; tombol peta dan suara tetap.
+- Memilih pulau di peta saat Window view: keluar dulu, lalu terbang ke pulau itu. Jendela kedua menutup dirinya sendiri
+  begitu ia keluar dari Window view, dengan cara apa pun.
+- Setelah masuk lewat `?window`, "Back to the tour" memutar adegan pembuka tur, karena turnya belum pernah dimulai.
+- Ezra melompat masuk ke kereta tambang (di Play ia langsung masuk).
+- Kabut dibuat tipis, supaya pulau terjauh tetap jelas (paling banyak 18% berkabut).
+- Tombol Window view tidak bisa diklik selama sebuah closeup terbuka.
+- Empat kalimat yang tidak ditetapkan spesifikasi ditulis pembangun, misalnya "Window view couldn't load".
+
+**Cara menyalakannya (tugas Ezra).**
+1. Gabungkan (merge) cabang `feat/window-view` ke `main`, lewat pull request di GitHub (dari browser).
+2. `npm run deploy`.
+
+**Penting saat deploy:** build harus dibuat dengan tiga nilai `VITE_EMAILJS_*` terisi, kalau tidak formulir kontak di
+chat Ezra Bot rusak.
+
 ## 8. Setelah semua contoh dinilai
 
 Untuk tiap fitur yang lolos: tulis rancangan penuh di `docs/superpowers/specs/`, minta persetujuan Ezra, baru susun
