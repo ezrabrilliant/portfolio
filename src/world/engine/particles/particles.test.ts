@@ -74,4 +74,19 @@ describe("particle pool", () => {
     a.step(0.2); b.step(0.2);
     expect(Array.from(a.positions)).toEqual(Array.from(b.positions));
   });
+
+  it("takes a gravity of its own: leaves that float up while the world is upside down (feature #21)", () => {
+    const up = createParticlePool(10, mulberry32(1)), down = createParticlePool(10, mulberry32(1));
+    const origin = { x: 0, y: 0, z: 0 };
+    up.burst(origin, "leaves", { count: 1, gravity: -3 });
+    down.burst(origin, "leaves", { count: 1 });
+    for (let i = 0; i < 60; i++) {
+      up.step(1 / 60);
+      down.step(1 / 60);
+    }
+    expect(up.alive).toBe(1);
+    expect(down.alive).toBe(1);
+    expect(up.positions[1]).toBeGreaterThan(down.positions[1]);
+    expect(up.positions[1]).toBeGreaterThan(0);
+  });
 });

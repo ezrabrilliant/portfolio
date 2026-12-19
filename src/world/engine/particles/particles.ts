@@ -10,7 +10,8 @@ export interface ParticlePool {
   positions: Float32Array;
   scales: Float32Array;
   colors: Float32Array;
-  burst(at: Vec3, preset: ParticlePreset, opts?: { color?: string; count?: number; ring?: boolean; speedScale?: number }): void;
+  /** `gravity` overrides the preset's (negative rises: leaves floating up while a phone is upside down, feature #21). */
+  burst(at: Vec3, preset: ParticlePreset, opts?: { color?: string; count?: number; ring?: boolean; speedScale?: number; gravity?: number }): void;
   step(dt: number): void;
 }
 
@@ -87,7 +88,7 @@ export function createParticlePool(capacity = 800, rng: Rng = mulberry32(7)): Pa
         const L = range(P.life);
         life[i] = L; maxLife[i] = L;
         base[i] = range(P.size); scales[i] = base[i];
-        grav[i] = P.gravity; drag[i] = P.drag;
+        grav[i] = opts.gravity ?? P.gravity; drag[i] = P.drag;
         const [r, g, b] = hexToRgb(palette[Math.floor(rng() * palette.length)]);
         colors[i * 3] = r; colors[i * 3 + 1] = g; colors[i * 3 + 2] = b;
       }

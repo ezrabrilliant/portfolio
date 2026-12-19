@@ -69,17 +69,23 @@ export function createTitleSim(cells: readonly { x: number; y: number }[], size:
   };
 }
 
-/** Punch: every block flies up and out of the title's front (+z, the side kept clear of props). */
-export function scatterTitle(sim: TitleSim, rng: Rng): void {
+/** A quake's share of a punch (feature #21): the letters tumble off gently and rebuild as after a punch. */
+export const QUAKE = 0.45;
+
+/**
+ * Punch: every block flies up and out of the title's front (+z, the side kept clear of props). `power` (default 1)
+ * scales every velocity and spin: a quake passes `QUAKE`.
+ */
+export function scatterTitle(sim: TitleSim, rng: Rng, power = 1): void {
   for (let i = 0; i < sim.count; i++) {
     const j = i * 3;
     for (let a = j; a < j + 3; a++) sim.off[a] = sim.ang[a] = 0;
-    sim.vel[j] = (rng() - 0.5) * 6;
-    sim.vel[j + 1] = 2 + rng() * 5;
-    sim.vel[j + 2] = 1 + rng() * 3;
-    sim.spin[j] = (rng() - 0.5) * 8;
-    sim.spin[j + 1] = (rng() - 0.5) * 8;
-    sim.spin[j + 2] = (rng() - 0.5) * 8;
+    sim.vel[j] = (rng() - 0.5) * 6 * power;
+    sim.vel[j + 1] = (2 + rng() * 5) * power;
+    sim.vel[j + 2] = (1 + rng() * 3) * power;
+    sim.spin[j] = (rng() - 0.5) * 8 * power;
+    sim.spin[j + 1] = (rng() - 0.5) * 8 * power;
+    sim.spin[j + 2] = (rng() - 0.5) * 8 * power;
   }
   sim.launch.fill(-1);
   sim.grounded.fill(0);

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mulberry32 } from "@/world/engine/gen/rng";
 import { GTID, HERO } from "./layouts";
 import { layoutLines } from "./voxelFont";
-import { SQUASH, createTitleSim, scatterTitle, squashTitle, stepTitle } from "./voxelTitleSim";
+import { QUAKE, SQUASH, createTitleSim, scatterTitle, squashTitle, stepTitle } from "./voxelTitleSim";
 
 const TITLES = [HERO.title, GTID.title];
 const SEEDS = [1, 2, 3, 4];
@@ -105,5 +105,37 @@ describe("voxel title punch", () => {
     expect(sim.phase).toBe("rest");
     expect(sim.scaleY).toBe(1);
     expect(sim.t).toBeGreaterThanOrEqual(SQUASH);
+  });
+});
+
+describe("voxel title quake (feature #21)", () => {
+  it("tumbles gently on a quake", () => {
+    const cells = layoutLines(HERO.title.lines).cells;
+    const a = createTitleSim(cells, HERO.title.cell);
+    const b = createTitleSim(cells, HERO.title.cell);
+    scatterTitle(a, mulberry32(5), QUAKE);
+    scatterTitle(b, mulberry32(5));
+    expect(QUAKE).toBe(0.45);
+    expect(a.phase).toBe("scatter");
+    for (let k = 0; k < a.count * 3; k++) {
+      expect(Math.abs(a.vel[k] - QUAKE * b.vel[k])).toBeLessThanOrEqual(1e-6);
+      expect(Math.abs(a.spin[k] - QUAKE * b.spin[k])).toBeLessThanOrEqual(1e-6);
+    }
+  });
+
+  it("rebuilds after a quake", () => {
+    for (const title of TITLES) {
+      for (const seed of SEEDS) {
+        const sim = createTitleSim(layoutLines(title.lines).cells, title.cell);
+        scatterTitle(sim, mulberry32(seed), QUAKE);
+        const dt = 1 / 60;
+        const frames = run(sim, dt, title.cell / 2, () => {});
+        const what = `${title.lines.join(" ")} seed ${seed}`;
+        expect(sim.phase, what).toBe("rest");
+        expect(frames * dt, what).toBeLessThanOrEqual(2.2);
+        expect(sim.off.every((v) => v === 0), what).toBe(true);
+        expect(sim.ang.every((v) => v === 0), what).toBe(true);
+      }
+    }
   });
 });
