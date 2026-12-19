@@ -4,16 +4,11 @@ import * as THREE from "three";
 import { runtime } from "@/world/state/runtime";
 import { useWorld } from "@/world/state/store";
 import { daylight } from "@/world/scene/daylight";
-import { HERO, PETAK, PLAZA } from "@/world/scene/islands/layouts";
+import { PETAK, PLAZA } from "@/world/scene/islands/layouts";
 import { worldOf } from "@/world/scene/islands/shared/local";
+import { leafTrees } from "./places";
 
-/** Trees that drop a leaf now and then: island, crown centre (island-local, y = crown middle). */
-const LEAF_TREES: { island: string; x: number; z: number; h: number }[] = [
-  { island: "hero", ...HERO.tree },
-  ...PETAK.trees.map((t) => ({ island: "petak-umpet", ...t })),
-  { island: "web-plaza", ...PLAZA.tree },
-];
-/** Seconds between leaves from a tree (random in this range). */
+/** Seconds between leaves from a tree (random in this range); the trees are `leafTrees()`. */
 const LEAF_EVERY = [1.6, 3.6] as const;
 
 /** Fireflies over the lanterns and lamps at golden hour: where, and how many round each. */
@@ -27,14 +22,7 @@ const FLY_MAT = new THREE.MeshBasicMaterial({ color: "#fff1a6", toneMapped: fals
 
 /** Leaves dropping from the crowns, and fireflies round the lights as the day turns golden. */
 export function Ambient() {
-  const leaves = useMemo(
-    () =>
-      LEAF_TREES.map((t) => {
-        const p = runtime.islandById(t.island);
-        return { at: worldOf(p, t.x, t.h + 0.6, t.z), next: Math.random() * LEAF_EVERY[1] };
-      }),
-    [],
-  );
+  const leaves = useMemo(() => leafTrees().map((at) => ({ at, next: Math.random() * LEAF_EVERY[1] })), []);
   const flies = useMemo(
     () =>
       FIREFLY_SPOTS.flatMap((s) => {

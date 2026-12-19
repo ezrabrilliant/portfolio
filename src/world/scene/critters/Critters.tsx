@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { runtime } from "@/world/state/runtime";
 import { useWorld } from "@/world/state/store";
+import { tilt } from "@/world/state/tilt";
 import { playSfx } from "@/world/engine/audio/sfx";
 import { Interactable } from "@/world/scene/Interactable";
 import { bakeBoxes } from "@/world/scene/shared/bake";
@@ -132,6 +133,8 @@ function Butterflies() {
       fl.z += ((push * dz) / (d || 1) - fl.z) * k;
       fl.y += (push * 0.8 - fl.y) * k;
       pos.x += fl.x; pos.y += fl.y; pos.z += fl.z;
+      // an upside-down phone (feature #21) floats them up, each to its own height
+      pos.y += tilt.lift * (4 + (i % 3));
       let yaw = Math.atan2(ahead.x - pos.x, ahead.z - pos.z);
       let flap = wingFlap(t, f.phase);
       if (i === st.lander && st.land > 0.001) {
@@ -180,9 +183,13 @@ function Birds() {
   // one bird on a post cap at each bridge's first end, facing along the bridge; it flies off away from the island
   const birds = useMemo(() => birdPerches().map((b) => ({ ...b, perch: new THREE.Vector3(b.perch.x, b.perch.y, b.perch.z), state: createBird() as Bird })), []);
   const off = useMemo(() => ({ x: 0, y: 0, z: 0 }), []);
+  // the quake count last reacted to (feature #21): a new one sends every perched bird off, as Ezra coming close does
+  const seen = useRef(tilt.quakes);
   useFrame(({ clock }, dt) => {
     const b = bodies.current, w = wings.current;
     if (!b || !w) return;
+    const shook = seen.current !== tilt.quakes;
+    seen.current = tilt.quakes;
     const t = clock.elapsedTime;
     const play = useWorld.getState().mode === "play";
     const reduced = useWorld.getState().reducedMotion;
@@ -190,7 +197,7 @@ function Birds() {
     birds.forEach((bird, i) => {
       const d = play ? Math.hypot(p.x - bird.perch.x, p.z - bird.perch.z) + Math.max(0, bird.perch.y - p.y - 2) : 99;
       const was = bird.state.mode;
-      if (!reduced) stepBird(bird.state, d, Math.min(dt, 0.1));
+      if (!reduced) stepBird(bird.state, shook ? 0 : d, Math.min(dt, 0.1));
       if (was === "perch" && bird.state.mode === "away") playSfx("chirp", { at: bird.perch });
       const shown = birdOffset(bird.state, bird.dir, off);
       const flying = bird.state.mode !== "perch";
