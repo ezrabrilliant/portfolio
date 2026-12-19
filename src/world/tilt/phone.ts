@@ -218,7 +218,8 @@ export function createPhone(kind: TiltKind, env: PhoneEnv = browserPhoneEnv()): 
         }
         asking = null;
         if (!yes) return stop(true);
-        if (disposed) return;
+        // gone, or readings came in while the popup was up (it kept listening): it is on already, with no wait to start
+        if (disposed || phone.state !== "ask") return;
         waitMs = PHONE.noDataMs;
         waitThen = "off";
         set("waiting");

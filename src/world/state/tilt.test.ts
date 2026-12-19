@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { canTilt, ezraLean, tilt, type TiltEnv } from "./tilt";
 
 const env = (o: Partial<TiltEnv> = {}): TiltEnv => ({ coarse: true, secure: true, reduced: false, motion: {}, orientation: {}, ...o });
@@ -18,6 +18,32 @@ describe("who gets tilt", () => {
 
   it("is off outside a browser", () => {
     expect(canTilt()).toBeNull();
+  });
+
+  // it runs outside the world's error boundary: a throw here would take the whole world down
+  it("is off, without throwing, in a browser that has no matchMedia", () => {
+    vi.stubGlobal("window", { DeviceMotionEvent: {}, DeviceOrientationEvent: {} });
+    vi.stubGlobal("isSecureContext", true);
+    try {
+      expect(() => canTilt()).not.toThrow();
+      expect(canTilt()).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("reads the browser's own touch screen, page and sensors", () => {
+    const ctors = { DeviceMotionEvent: {}, DeviceOrientationEvent: {} };
+    vi.stubGlobal("window", ctors);
+    vi.stubGlobal("isSecureContext", true);
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(pointer: coarse)" }));
+    try {
+      expect(canTilt()).toBe("listen");
+      vi.stubGlobal("window", { ...ctors, DeviceMotionEvent: { requestPermission: () => {} } });
+      expect(canTilt()).toBe("ask");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

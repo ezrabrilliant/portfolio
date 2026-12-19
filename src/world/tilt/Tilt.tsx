@@ -13,38 +13,10 @@ import { worldOf } from "@/world/scene/islands/shared/local";
 import { checkFlip } from "./sensor";
 import { createTiltState, resetSignal, stepTilt, viewAxes } from "./motion";
 import type { TiltState, ViewAxes } from "./motion";
-import { CHIP_COPY, browserPhoneEnv, chipShown, createPhone } from "./phone";
+import { CHIP_COPY, chipShown } from "./phone";
 import type { Phone, PhoneState } from "./phone";
+import { getPhone, phoneHost } from "./phoneHost";
 import "./tilt.css";
-
-/**
- * The one phone, shared by the scene and the chip: made on first use, and dropped when the scene unmounts, so a scene
- * mounted again (React's strict mode does it at once) starts a fresh one.
- */
-let shared: Phone | null = null;
-/**
- * Who shows the phone's state (the chip), told on every change of whichever phone is current, and when a new one
- * replaces it. Subscribing to one phone would not do: the chip would keep the old one when the scene swaps it, because
- * React drops a re-render that finds the same state, and the re-subscription with it.
- */
-const watchers = new Set<() => void>();
-const tell = () => {
-  for (const fn of [...watchers]) fn();
-};
-const watch = (fn: () => void) => {
-  watchers.add(fn);
-  return () => void watchers.delete(fn);
-};
-const phoneState = (): PhoneState => shared?.state ?? "off";
-
-function getPhone(kind: TiltKind): Phone {
-  if (!shared) {
-    shared = createPhone(kind, browserPhoneEnv());
-    shared.subscribe(tell);
-    tell();
-  }
-  return shared;
-}
 
 /** Reused every frame: the camera's forward and its ground-plane axes. */
 const forward = new THREE.Vector3();
@@ -98,7 +70,7 @@ export default function TiltScene({ kind }: { kind: TiltKind }): null {
     return () => {
       live.current = null;
       phone.dispose();
-      if (shared === phone) shared = null;
+      phoneHost.drop(phone);
       resetSignal(tilt);
       if (probe && host.__tilt === probe) delete host.__tilt;
     };
@@ -122,12 +94,12 @@ export default function TiltScene({ kind }: { kind: TiltKind }): null {
  * phone is asking and nothing else is open; × turns tilt off for good. It follows the phone the scene starts.
  */
 export function TiltChip() {
-  const state = useSyncExternalStore(watch, phoneState);
+  const state = useSyncExternalStore(phoneHost.watch, phoneHost.state);
   const shown = useWorld((s) => chipShown(state, s));
   if (!shown) return null;
   return createPortal(
     <div className="tilt-chip">
-      <button type="button" className="hud-chip" onClick={() => void shared?.allow()}>
+      <button type="button" className="hud-chip" onClick={() => void phoneHost.current()?.allow()}>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
           <path
             d="M5.5 1.5h5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 4 13V3a1.5 1.5 0 0 1 1.5-1.5zM7 12h2"
@@ -138,9 +110,9 @@ export function TiltChip() {
             strokeLinecap="round"
           />
         </svg>
-        {CHIP_COPY.text}
+        <span>{CHIP_COPY.text}</span>
       </button>
-      <button type="button" className="hud-icon" aria-label={CHIP_COPY.close} title={CHIP_COPY.close} onClick={() => shared?.dismiss()}>
+      <button type="button" className="hud-icon" aria-label={CHIP_COPY.close} title={CHIP_COPY.close} onClick={() => phoneHost.current()?.dismiss()}>
         ×
       </button>
     </div>,

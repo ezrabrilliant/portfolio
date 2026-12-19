@@ -213,6 +213,26 @@ describe("a phone that asks first (iPhone)", () => {
     await p.allow(); // no chip any more: nothing to ask
     expect(f.ask).toHaveBeenCalledTimes(1);
   });
+
+  it("stays on when readings arrive while Apple's popup is up", async () => {
+    let answer: (yes: boolean) => void = () => {};
+    const f = fakeEnv({ ask: () => new Promise<boolean>((r) => (answer = r)) });
+    const p = createPhone("ask", f.env);
+    const seen: PhoneState[] = [];
+    p.subscribe(() => seen.push(p.state));
+    p.start();
+    vi.advanceTimersByTime(PHONE.chipDelayMs);
+    const tap = p.allow();
+    f.fire("deviceorientation", ori(40, 0)); // it was still listening: the grant lets readings through at once
+    expect(p.state).toBe("on");
+    answer(true);
+    await tap;
+    expect(p.state).toBe("on");
+    vi.advanceTimersByTime(PHONE.noDataMs + 1000); // and no wait was started that could turn it off
+    expect(p.state).toBe("on");
+    expect(p.listening).toBe(true);
+    expect(seen).toEqual(["ask", "on"]);
+  });
 });
 
 describe("a hidden tab", () => {
