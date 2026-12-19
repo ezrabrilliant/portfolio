@@ -411,6 +411,131 @@ dan mudah diganti:
 **Penting saat deploy:** build harus dibuat dengan tiga nilai `VITE_EMAILJS_*` terisi, kalau tidak formulir kontak di
 chat Ezra Bot rusak.
 
+## 12. Nomor 21 sudah dibangun, belum tayang (18 Des 2026)
+
+Fitur nomor 21 ("miringkan dan goyang HP") sudah selesai dibuat di cabang kerja `feat/tilt-shake`. Ia **belum digabung
+ke `main` dan belum tayang**. Sebelum tayang, Ezra perlu mencobanya sekali di HP sungguhan (lihat "Cara mencobanya"),
+karena sensor gerak HP tidak bisa diuji di komputer.
+
+**Isinya.** Di HP, dunia ikut merasakan HP di tangan pengunjung, tanpa tombol apa pun di Android. Di komputer tidak ada
+yang berubah, kecuali satu bola baru.
+- **Miringkan HP:** bola menggelinding ke arah yang rendah, bunga di pulau pertama condong, lentera di Petak Umpet
+  berayun, awan bergeser sedikit, dan Ezra ikut condong sedikit. Ezra tidak tergelincir; joystick tetap yang
+  mengendalikannya. Yang dihitung adalah kemiringan *dari cara HP sedang dipegang*, bukan sudut mentahnya, jadi HP yang
+  dipegang diam saat membaca membuat dunia tenang.
+- **Goyang HP:** gempa kecil. Bunyi "duk" pelan, kamera bergetar sebentar (kurang dari 1 detik), daun rontok dari pohon
+  di dekat kamera, burung di jembatan terbang, bola melompat kecil, dan huruf "EZRA BRILLIANT" runtuh lalu tersusun
+  lagi. Gempa berikutnya paling cepat 3 detik kemudian.
+- **Balik HP** (bagian atas layar menghadap lantai): bola, kupu-kupu dan daun melayang naik. Saat HP tegak lagi,
+  semuanya turun perlahan dan bola kembali ke tempatnya. Kalau HP dibiarkan terbalik, semuanya turun sendiri setelah
+  12 detik.
+- **iPhone:** Apple hanya mengizinkan situs membaca sensor gerak setelah pengunjung menekan Allow di jendela izin milik
+  Apple, dan jendela itu hanya boleh muncul setelah sebuah ketukan. Jadi di iPhone muncul tombol kecil di bawah layar:
+  "Tilt your phone — tap to turn on". Diketuk, muncul jendela izin Apple. Tanda × di sebelahnya menyembunyikan tombol
+  itu untuk seterusnya. Tombol juga sembunyi selama peta, closeup atau panel terbuka.
+- **Bola baru di pulau pertama, untuk semua pengunjung** (keputusan Ezra 18 Des): di rumput, di kiri papan info dan di
+  bawah judul. Di komputer, saat Play, bola ini bisa ditendang seperti bola di Plaza.
+- Semuanya mati bila pengaturan "kurangi gerakan" menyala, dan sensor berhenti dibaca selama tab tidak dilihat. Data
+  sensor tidak dikirim ke mana pun.
+
+**Cara mencobanya.** Sensor gerak hanya jalan di alamat https, jadi cara termudah adalah versi pratinjau di Cloudflare:
+1. Di cabang `feat/tilt-shake`, `npm run build`, dengan tiga nilai `VITE_EMAILJS_*` terisi seperti biasa.
+2. `npx wrangler versions upload`. Perintah ini mengunggah versi baru tanpa memasangnya, jadi situs yang tayang tidak
+   berubah, lalu mencetak alamat pratinjau ("Version Preview URL"; `wrangler.jsonc` sudah mengizinkannya lewat
+   `preview_urls`). Langkah ini belum pernah dijalankan pembangun.
+3. Buka alamat pratinjau itu di HP Ezra.
+   - **Android:** cukup buka. Tunggu dunia selesai dimuat, lalu miringkan, goyang, dan balik HP.
+   - **iPhone:** tunggu tombol "Tilt your phone — tap to turn on" (muncul sekitar 1 detik setelah dunia siap), ketuk,
+     lalu pilih Allow di jendela Apple. Setelah itu sama seperti Android. Tombolnya muncul lagi setiap kali halaman
+     dibuka, kecuali Safari sudah mengingat izinnya.
+   - Kalau ingin mengulang setelah menekan × atau Don't Allow: hapus data situs itu di pengaturan Safari (tanda "jangan
+     tampilkan lagi" disimpan di HP).
+4. Kalau sudah puas: gabung `feat/tilt-shake` ke `main`, lalu `npm run deploy` seperti biasa.
+
+**Yang benar-benar diuji.** Semuanya di Chrome otomatis di komputer ini, dengan HP tiruan (520 × 940, layar sentuh) dan
+sensor tiruan yang mengirim sudut HP 20 kali per detik. Gambarnya dibuat kartu grafis laptop ini, sekitar 60 gambar per
+detik seperti HP. Cara gambar tanpa kartu grafis yang biasa dipakai untuk foto tur hanya mencapai 2 sampai 3 gambar per
+detik di halaman ini, terlalu lambat untuk menguji waktu, jadi tidak dipakai di sini. Selisih gambar diukur sebagai
+rata-rata beda warna per titik, dari 0 (sama persis) sampai 255.
+- **Komputer:** bagian tilt tidak diunduh sama sekali. **"Kurangi gerakan"** di iPhone tiruan: tidak diunduh, tidak
+  ada tombol.
+- **Android:** menyala 7 milidetik setelah dunia siap. HP dimiringkan 20° ke kanan: dalam 1 detik bola sudah
+  menggelinding 0,58 blok, 18 titik layar ke kanan (batas 0,5 blok dan 10 titik), dan dalam 2 detik 1,70 blok. Ujung
+  atas HP diturunkan 12°: bola menggelinding menjauh, 27 titik ke atas di layar (batas 10).
+- **HP dipegang diam, tangan sedikit gemetar** (±1,5° acak, 6 detik): dunia diam sama sekali (120 kali diukur, semua
+  nilai tepat 0) dan bola tidak bergeser (0,012 blok dari tempatnya, sama seperti sebelum gemetar; batas 0,02).
+- **HP tanpa sensor:** 2,5 detik kemudian berhenti mendengarkan dan tidak ada tombol.
+- **Goyang:** tiga hentakan kuat. Gempa terjadi 17 milidetik setelah hentakan ketiga (229 milidetik sejak hentakan
+  pertama; batas 300). Di kotak sekitar judul, selisih gambar 11,2 pada detik ke-1,2 (batas paling sedikit 4: hurufnya
+  runtuh) dan 0,6 pada detik ke-8 (batas paling banyak 3: judulnya utuh lagi). Gambarnya juga dilihat langsung: pada
+  detik ke-1,2 huruf-hurufnya tergeletak di rumput, pada detik ke-8 terbaca lagi "EZRA BRILLIANT". Goyangan kedua 1
+  detik kemudian tidak membuat gempa (jeda 3 detik). Ketukan kecil (6 m/s²) tiap setengah detik selama 5 detik tidak
+  membuat gempa. Goyangan saat peta terbuka tidak membuat gempa; setelah peta ditutup, goyangan berikutnya membuat gempa
+  lagi.
+- **Balik:** terdeteksi 0,31 detik setelah HP dibalik (batas 0,5). 2 detik kemudian kedua bola melayang 3 blok (batas
+  2,9). HP tegak lagi: 4 detik kemudian kedua bola sudah di tempatnya (0,012 blok; batas 0,05). Dibiarkan terbalik:
+  mulai turun sendiri pada detik ke-12,3 (batas 12,5) dan sudah di bawah pada detik ke-15,3 (batas 15,8), padahal HP
+  masih terbalik.
+- **iPhone:** tombol muncul 1 detik setelah dunia siap, dengan kata-kata persis, tanpa jendela izin sebelum diketuk.
+  Tombol tidak menutupi joystick (jaraknya 8 titik) atau tombol Jump (40 titik), di Tour maupun Play, dan di Play
+  ketukan di tengahnya memang mengenai tombol itu. Tombol hilang saat peta dibuka dan muncul lagi saat peta ditutup.
+  - Diketuk: izin diminta (untuk dua sensor sekaligus), tombol hilang, dunia menyala.
+  - Ditolak: tombol hilang, dan tidak muncul lagi setelah halaman dimuat ulang.
+  - ×: sama, tanpa meminta izin.
+  - Tidak dijawab: tombol muncul lagi setelah halaman dimuat ulang.
+  - Izin yang sudah diingat Safari: tombol tidak pernah muncul, dunia langsung menyala.
+  - Di layar selebar 320 titik (iPhone SE lama), kata-katanya dipotong "…" supaya × tetap di dalam layar.
+- **Tab disembunyikan:** sensor berhenti dibaca, dan dibaca lagi saat tab terlihat.
+- **Tur tidak berubah:** kesepuluh pulau tur difoto di desktop dan HP (dua puluh gambar, dengan cara gambar biasa tanpa
+  kartu grafis) dan dibandingkan dengan foto `main` tanggal 18 Des: selisih 0,5 sampai 4,3; 16 dari 20 di bawah batas
+  3. Empat yang di atas batas (3,3; 4,3; 3,3; 3,6) dilihat langsung berdampingan: adegannya sama, hanya letak awan di
+  bawah pulau yang berbeda (dan ayam di pulau POS sedang mematuk di tempat lain). Awan bergerak terus, dan letaknya saat
+  difoto tergantung berapa lama halaman dimuat, jadi angkanya berubah setiap kali difoto: cabang ini sendiri, difoto dua
+  kali, berselisih sampai 5,8 dengan dirinya sendiri, dan `main` yang difoto ulang hari ini berselisih sampai 6,8 dengan
+  foto `main` 18 Des. Di pulau pertama, satu-satunya perubahan adalah bola baru.
+- **Ukuran unduhan:** unduhan pertama setiap pengunjung bertambah 11 byte (batas 1.000), bagian dunia 3D bertambah
+  2.499 byte (batas 3.000), dan tampilannya (CSS) tidak bertambah. Bagian tilt sendiri (11.514 byte, plus 387 byte
+  tampilan) hanya diunduh di HP yang punya sensor gerak.
+- **Tes otomatis:** 1.550 lulus.
+
+**Yang belum diuji, dan harus dicoba di HP sungguhan:**
+- Jendela izin Apple yang asli. Di uji, jawabannya ditiru.
+- Rasanya memiringkan: apakah bola terlalu cepat atau terlalu lambat, dan seberapa cepat dunia "tenang" mengikuti cara
+  HP dipegang. Sekarang 9 detik: HP yang dimiringkan lalu ditahan membuat bola menggelinding beberapa detik, lalu
+  dunia tenang lagi. Itu disengaja, supaya orang yang berganti posisi duduk tidak melihat dunia terus miring.
+- Apakah berjalan sambil memegang HP, atau menggulir halaman, memicu gempa. Batasnya tiga hentakan di atas 12 m/s²
+  dalam 0,9 detik.
+- HP diputar mendatar (landscape).
+- HP Android murah. Bila terasa berat, situs menurunkan mutu gambarnya sendiri (lalu daun gempa lebih sedikit), tetapi
+  ini belum diukur.
+- Catatan Android: Chrome versi baru juga punya fitur "minta izin" seperti iPhone. Di HP yang sensornya mengirim data,
+  tombol tidak muncul (diuji dengan sensor tiruan). Kalau tombol itu muncul di HP Android Ezra, artinya HP itu tidak
+  mengirim data sensor ke situs. Mengetuknya tidak merusak apa pun: tombolnya hilang dan dunia tetap diam.
+
+**Keputusan pembangun yang boleh Ezra ubah.** Spesifikasi menyerahkan semua angka kepada pembangun; masing-masing mudah
+diganti:
+- Miring: getaran tangan di bawah 2,5° diabaikan, miring penuh dicapai 26° di atasnya, dan dunia mengikuti cara HP
+  dipegang dalam kira-kira 9 detik. Bola diam baru mulai menggelinding bila dunia miring lebih dari sekitar 4,6°.
+- Ezra condong paling banyak sekitar 6°, hanya tampilan.
+- Goyang: tiga hentakan di atas 12 m/s² dalam 0,9 detik; paling cepat satu gempa tiap 3 detik.
+- Gempa: kamera bergetar 0,8 detik, paling jauh 0,12 blok. Bunyinya memakai bunyi yang sudah ada (awan menangkap Ezra),
+  agak pelan. Huruf judul runtuh dengan 45% kekuatan pukulan, tanpa bunyi pukulan dan tanpa serpihan, dan utuh lagi
+  paling lama 1,7 detik kemudian. 6 daun per pohon. Bola melompat kecil ke arah acak dan diam di tempat jatuhnya, tidak
+  kembali ke tempat asal.
+- Balik: HP harus terbalik 0,25 detik. Benda naik selama 1,5 detik (bola 3 blok, kupu-kupu 4 sampai 6 blok) dan turun
+  selama 3 detik; paling lama 12 detik melayang. Di udara, satu daun naik dari tiap pohon dekat setiap 0,3 detik; saat
+  turun, 3 daun jatuh dari atas tiap pohon.
+- Mutu gambar rendah: 3 daun gempa per pohon (bukan 6), dan tidak ada daun naik saat HP terbalik.
+- Saat closeup, peta, Ezra Bot atau panel Workshop terbuka: miring hanya 35%, tanpa gempa dan tanpa balik.
+- iPhone: tombol muncul lagi setiap kunjungan sampai dijawab. Situs menunggu 1 detik dulu, karena Safari kadang mengingat
+  izin, dan bila data sudah datang tombol tidak perlu muncul.
+- Bentuk tombol: gaya tombol HUD yang sudah ada, ikon HP miring, × berlabel "Don't show this again".
+- Letak bola baru: di rumput kiri papan info, di bawah judul, jauh dari tempat duduk Ezra.
+- Bunga condong lewat bahan angin yang dipakai bersama; awan bergeser sedikit ke arah miring.
+
+**Penting saat deploy:** build harus dibuat dengan tiga nilai `VITE_EMAILJS_*` terisi, kalau tidak formulir kontak di
+chat Ezra Bot rusak.
+
 ## 8. Setelah semua contoh dinilai
 
 Untuk tiap fitur yang lolos: tulis rancangan penuh di `docs/superpowers/specs/`, minta persetujuan Ezra, baru susun
