@@ -40,6 +40,9 @@
  * openCapture() also returns `browser`, for checks that drive pages themselves.
  * Options for capture()/openCapture():
  *   chrome            Chrome executable (default: CHROME env var, else the standard Windows path)
+ *   gpu               true: draw on the machine's own GPU instead of SwiftShader (default false). For checks that need
+ *                     a phone's frame rate (SwiftShader draws a phone-sized world at 2-3 fps) rather than the same
+ *                     pixels on every machine; pictures compared with SwiftShader baselines must not use it.
  */
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -49,8 +52,8 @@ const DEFAULT_CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.e
 const ARGS = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"];
 
 /** Launch Chrome once; returns { browser, shot(opts), close() }. */
-export async function openCapture({ chrome = process.env.CHROME ?? DEFAULT_CHROME } = {}) {
-  const browser = await chromium.launch({ executablePath: chrome, headless: true, args: ARGS });
+export async function openCapture({ chrome = process.env.CHROME ?? DEFAULT_CHROME, gpu = false } = {}) {
+  const browser = await chromium.launch({ executablePath: chrome, headless: true, args: gpu ? [] : ARGS });
   return {
     browser,
     shot: (opts) => shoot(browser, opts),
