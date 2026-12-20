@@ -459,9 +459,10 @@ detik di halaman ini, terlalu lambat untuk menguji waktu, jadi tidak dipakai di 
 rata-rata beda warna per titik, dari 0 (sama persis) sampai 255.
 - **Komputer:** bagian tilt tidak diunduh sama sekali. **"Kurangi gerakan"** di iPhone tiruan: tidak diunduh, tidak
   ada tombol.
-- **Android:** menyala 7 milidetik setelah dunia siap. HP dimiringkan 20° ke kanan: dalam 1 detik bola sudah
-  menggelinding 0,58 blok, 18 titik layar ke kanan (batas 0,5 blok dan 10 titik), dan dalam 2 detik 1,70 blok. Ujung
-  atas HP diturunkan 12°: bola menggelinding menjauh, 27 titik ke atas di layar (batas 10).
+- **Android:** menyala 4 sampai 39 milidetik setelah dunia siap (diukur empat kali; batas 2 detik). Sensor tiruan
+  mengirim sudut tiap 50 milidetik, jadi angkanya tergantung kapan sudut pertama datang. HP dimiringkan 20° ke kanan:
+  dalam 1 detik bola sudah menggelinding 0,58 blok, 18 titik layar ke kanan (batas 0,5 blok dan 10 titik), dan dalam 2
+  detik 1,70 blok. Ujung atas HP diturunkan 12°: bola menggelinding menjauh, 27 titik ke atas di layar (batas 10).
 - **HP dipegang diam, tangan sedikit gemetar** (±1,5° acak, 6 detik): dunia diam sama sekali (120 kali diukur, semua
   nilai tepat 0) dan bola tidak bergeser (0,012 blok dari tempatnya, sama seperti sebelum gemetar; batas 0,02).
 - **HP tanpa sensor:** 2,5 detik kemudian berhenti mendengarkan dan tidak ada tombol.

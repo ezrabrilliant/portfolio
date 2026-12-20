@@ -13,6 +13,8 @@
 //   - Android: Chrome's own `requestPermission` is deleted from both constructors (Chrome has it too, which would
 //     make the page ask, as on an iPhone); iPhone: both get one that counts calls in `__asked` and answers `__answer`.
 //     One tap asks both, so one tap counts 2.
+//   - `__marks`: the page time the probe appeared, and when the sensor was first "on" and the chip first showed. The
+//     "ms from the probe" checks are these, so a sleep in the script before it asks cannot hide a slow start.
 //
 // The phone pages draw on this machine's GPU (openCapture({ gpu: true })), at a phone's frame rate. SwiftShader draws
 // this page at 2-3 fps with stalls of several seconds, and the world's motion counts at most 0.1 s a frame, so every
@@ -83,7 +85,7 @@ function watch(page, tag) {
   });
 }
 
-/** In the page, before its own scripts: the fake sensor, a recorder of the probe, and a frame counter. */
+/** In the page, before its own scripts: the fake sensor, a recorder of the probe, the probe's marks, and a frame counter. */
 const fakeSensor = ({ iphone, on, answer }) => {
   // not on the about:blank a new page starts on, which is no secure page and so has no sensor events
   if (!window.DeviceOrientationEvent) return;
@@ -123,6 +125,27 @@ const fakeSensor = ({ iphone, on, answer }) => {
         }
       }, 50);
     });
+  // The moment the probe appears, and the first moment after it that the sensor is on or the chip shows, all in page
+  // time. The timed checks read these, so whatever the script does before it asks (open's frame-rate note sleeps 1 s)
+  // cannot hide a slow start. Tilt.tsx deletes __tilt on unmount; `configurable` lets it, and a later set is plain.
+  const marks = (window.__marks = {});
+  let probeValue;
+  Object.defineProperty(window, "__tilt", {
+    configurable: true,
+    enumerable: true,
+    get: () => probeValue,
+    set(v) {
+      probeValue = v;
+      if (!v || marks.probe !== undefined) return;
+      marks.probe = performance.now();
+      const id = setInterval(() => {
+        const t = performance.now();
+        if (marks.on === undefined && probeValue?.sensor().state === "on") marks.on = t;
+        if (marks.chip === undefined && document.querySelector(".tilt-chip")) marks.chip = t;
+        if (marks.on !== undefined || marks.chip !== undefined || t - marks.probe > 10000) clearInterval(id);
+      }, 2);
+    },
+  });
   window.__frames = 0;
   const tick = () => {
     window.__frames++;
@@ -166,6 +189,17 @@ const state = (page) => page.evaluate(() => window.__tilt.sensor().state);
 async function within(page, fn, arg, ms) {
   const t0 = Date.now();
   return page.waitForFunction(fn, arg, { polling: 10, timeout: ms }).then(() => Date.now() - t0, () => Infinity);
+}
+/**
+ * Page milliseconds from the moment the probe appeared until the page first saw `mark` ("on" or "chip"), from
+ * fakeSensor's marks; Infinity if it had not come 10 s after the probe. Waits for it, but measures nothing itself.
+ */
+function sinceProbe(page, mark) {
+  return page.evaluate(async (mark) => {
+    const m = window.__marks;
+    while (m[mark] === undefined && performance.now() - m.probe <= 10000) await new Promise((r) => setTimeout(r, 10));
+    return m[mark] === undefined ? Infinity : m[mark] - m.probe;
+  }, mark);
 }
 const chipShown = (page) => page.evaluate(() => !!document.querySelector(".tilt-chip"));
 
@@ -289,7 +323,7 @@ try {
     const { ctx, page } = await phone(cam, "android");
     try {
       await open(page);
-      atMost('android: ms from the probe until the state is "on"', await within(page, () => window.__tilt.sensor().state === "on", null, 2000), 2000);
+      atMost('android: ms from the probe until the state is "on" (page time)', await sinceProbe(page, "on"), 2000);
       await sleep(1000); // the rest: beta 45, gamma 0
       const roll = await page.evaluate(rollFor, [{ gamma: 20 }, 2000]);
       const hit = roll.find((r) => r.moved >= 0.5 && r.dx >= 10 && r.slope > 0.15);
@@ -481,7 +515,7 @@ try {
       const { ctx, page } = await phone(cam, "iphone", { iphone: true, on: false });
       try {
         await open(page);
-        atMost("iphone: ms from the probe until .tilt-chip shows", await within(page, () => !!document.querySelector(".tilt-chip"), null, 2000), 2000);
+        atMost("iphone: ms from the probe until .tilt-chip shows (page time)", await sinceProbe(page, "chip"), 2000);
         equals("iphone: the chip's words", await page.evaluate(() => document.querySelector(".tilt-chip .hud-chip")?.textContent), CHIP);
         equals("iphone: __asked before any tap", await page.evaluate(() => window.__asked), 0);
         clearOf("in the tour", await page.evaluate(boxes));
@@ -551,7 +585,7 @@ try {
         await page.waitForSelector(".tilt-chip", { timeout: 5000 });
         await page.reload({ waitUntil: "load" });
         await probe(page);
-        atMost("iphone: unanswered: after a reload, ms from the probe until .tilt-chip shows again", await within(page, () => !!document.querySelector(".tilt-chip"), null, 3000), 3000);
+        atMost("iphone: unanswered: after a reload, ms from the probe until .tilt-chip shows again (page time)", await sinceProbe(page, "chip"), 3000);
       } finally {
         await ctx.close().catch(() => {});
       }
