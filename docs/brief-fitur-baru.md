@@ -45,6 +45,11 @@ Bank ide lengkap (56 ide bernomor) ada di `docs/ideas.md`; nomor di dokumen ini 
   kecil dan bisa diselipkan kapan saja.
 - **Urutan baru untuk sisanya (diputuskan Ezra 18 Des 2026):** 21, lalu 34, lalu 1 + 19, terakhir 15. Yang sudah tayang:
   14, 23 dan 13.
+- **Tindak lanjut sebelum nomor 34** (dari pemeriksaan nomor 21, 20 Des 2026): buat foto tur sama persis setiap kali
+  diambil. Caranya: bekukan waktu awan saat memotret (freeze cloud time) atau tutupi pita awan (mask the cloud band),
+  lalu foto ulang pembandingnya di `.shots/main/`. Sekarang awan terus bergerak, jadi `main` yang sama berselisih sampai
+  6,8 dengan fotonya sendiri, dan pemeriksaan tur (batas 3) bisa gagal padahal tidak ada yang berubah (rincian di
+  bagian 12).
 - **Semua tulisan di situs berbahasa Inggris.** Penjelasan ke Ezra berbahasa Inggris (diminta Ezra 16 Des).
 - **Nomor 23, cara kerja AI-nya (diputuskan Ezra 16 Des setelah melihat hasil uji di bagian 9):**
   - AI membangun langsung saat diminta, memakai `gemini-3.5-flash-lite` dengan thinking menyala dan format "resep".
@@ -465,7 +470,11 @@ rata-rata beda warna per titik, dari 0 (sama persis) sampai 255.
   detik 1,70 blok. Ujung atas HP diturunkan 12°: bola menggelinding menjauh, 27 titik ke atas di layar (batas 10).
 - **HP dipegang diam, tangan sedikit gemetar** (±1,5° acak, 6 detik): dunia diam sama sekali (120 kali diukur, semua
   nilai tepat 0) dan bola tidak bergeser (0,012 blok dari tempatnya, sama seperti sebelum gemetar; batas 0,02).
-- **HP tanpa sensor:** 2,5 detik kemudian berhenti mendengarkan dan tidak ada tombol.
+- **HP tanpa sensor:** 2,5 detik kemudian berhenti mendengarkan dan tidak ada tombol, kapan pun dilihat. Diuji dua kali:
+  sebagai Chrome versi baru (yang punya fitur "minta izin" seperti iPhone, tetapi tanpa jendela izin), dan sebagai
+  Android lama atau Firefox (tanpa fitur itu). Yang pertama mewakili Android dengan sensor gerak diblokir dan laptop
+  layar sentuh tanpa sensor. Sebelum diperbaiki 20 Des, di sana tombol iPhone muncul setiap kunjungan; uji yang sama
+  pada versi lama memang menunjukkan tombol itu.
 - **Goyang:** tiga hentakan kuat. Gempa terjadi 17 milidetik setelah hentakan ketiga (229 milidetik sejak hentakan
   pertama; batas 300). Di kotak sekitar judul, selisih gambar 11,2 pada detik ke-1,2 (batas paling sedikit 4: hurufnya
   runtuh) dan 0,6 pada detik ke-8 (batas paling banyak 3: judulnya utuh lagi). Gambarnya juga dilihat langsung: pada
@@ -495,9 +504,9 @@ rata-rata beda warna per titik, dari 0 (sama persis) sampai 255.
   kali, berselisih sampai 5,8 dengan dirinya sendiri, dan `main` yang difoto ulang hari ini berselisih sampai 6,8 dengan
   foto `main` 18 Des. Di pulau pertama, satu-satunya perubahan adalah bola baru.
 - **Ukuran unduhan:** unduhan pertama setiap pengunjung bertambah 11 byte (batas 1.000), bagian dunia 3D bertambah
-  2.499 byte (batas 3.000), dan tampilannya (CSS) tidak bertambah. Bagian tilt sendiri (11.514 byte, plus 387 byte
+  2.499 byte (batas 3.000), dan tampilannya (CSS) tidak bertambah. Bagian tilt sendiri (11.690 byte, plus 387 byte
   tampilan) hanya diunduh di HP yang punya sensor gerak.
-- **Tes otomatis:** 1.550 lulus.
+- **Tes otomatis:** 1.557 lulus.
 
 **Yang belum diuji, dan harus dicoba di HP sungguhan:**
 - Jendela izin Apple yang asli. Di uji, jawabannya ditiru.
@@ -509,9 +518,16 @@ rata-rata beda warna per titik, dari 0 (sama persis) sampai 255.
 - HP diputar mendatar (landscape).
 - HP Android murah. Bila terasa berat, situs menurunkan mutu gambarnya sendiri (lalu daun gempa lebih sedikit), tetapi
   ini belum diukur.
-- Catatan Android: Chrome versi baru juga punya fitur "minta izin" seperti iPhone. Di HP yang sensornya mengirim data,
-  tombol tidak muncul (diuji dengan sensor tiruan). Kalau tombol itu muncul di HP Android Ezra, artinya HP itu tidak
-  mengirim data sensor ke situs. Mengetuknya tidak merusak apa pun: tombolnya hilang dan dunia tetap diam.
+- Bunyi "duk" saat gempa belum pernah didengar siapa pun. Uji otomatis tidak bersuara.
+- Belum ada yang melihat langsung bunga condong, lentera berayun, Ezra condong dan awan bergeser saat HP dimiringkan.
+  Arah gerak keempatnya hanya diperiksa di kode, tidak di layar. Yang dilihat di gambar hanya bola (menggelinding dan
+  melayang), huruf judul, burung, dan daun.
+- Situs mengenali iPhone dan iPad dari cara browser memperkenalkan dirinya. iPad baru memperkenalkan diri sebagai Mac,
+  jadi dikenali dari layar sentuhnya. Ini belum dicoba di iPhone atau iPad sungguhan. Kalau di iPad tombolnya tidak
+  muncul, dunia di iPad itu tetap diam, tanpa kerusakan lain.
+- Android: Chrome versi baru juga punya fitur "minta izin" seperti iPhone, tetapi tidak menampilkan jendela izin.
+  Situs memperlakukannya seperti Android biasa: tidak ada tombol, dan dunia langsung ikut bergerak bila sensornya
+  mengirim data. Ini diuji dengan Chrome otomatis (yang memang punya fitur itu), belum di HP Android sungguhan.
 
 **Keputusan pembangun yang boleh Ezra ubah.** Spesifikasi menyerahkan semua angka kepada pembangun; masing-masing mudah
 diganti:
