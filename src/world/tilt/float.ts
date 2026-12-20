@@ -70,3 +70,19 @@ export function stepBallLift(st: BallLift, ball: Ball, home: Vec3, lift: number,
   ball.pos.y = home.y + (st.from.y - home.y) * f;
   ball.pos.z = home.z + (st.from.z - home.z) * f;
 }
+
+/**
+ * When tilt stops (the scene unmounts): every held ball goes to its home, still, and is let go, as `stepBallLift`'s own
+ * landing does. A free ball is left where it is.
+ */
+export function releaseBalls(balls: ReadonlyArray<{ ball: Ball; home: Vec3 }>): void {
+  for (const { ball, home } of balls) {
+    if (!ball.held) continue;
+    ball.pos.x = home.x;
+    ball.pos.y = home.y;
+    ball.pos.z = home.z;
+    ball.vel.x = ball.vel.y = ball.vel.z = 0;
+    ball.held = false;
+    ball.onGround = false; // physics settles it again
+  }
+}

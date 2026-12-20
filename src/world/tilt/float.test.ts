@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createBall } from "@/world/scene/ball/ball";
-import { createBallLift, LIFT_H, stepBallLift } from "./float";
+import { createBallLift, LIFT_H, releaseBalls, stepBallLift } from "./float";
 
 const home = { x: 0, y: 1.25, z: 0 };
 const N = 20;
@@ -112,5 +112,23 @@ describe("a ball's float", () => {
     expect(ball.pos).toEqual(home);
     expect(ball.held).toBe(false);
     expect(st.phase).toBe("free");
+  });
+});
+
+describe("letting the balls go when tilt stops", () => {
+  it("puts a held ball home, still and free, and leaves a free ball alone", () => {
+    const { ball: up } = raised(); // floating: held, 3 blocks up
+    const free = createBall({ x: 4, y: 1.25, z: -2 });
+    free.vel.x = 2;
+    free.onGround = true;
+    const freeHome = { x: 5, y: 1.25, z: 5 };
+    releaseBalls([{ ball: up, home }, { ball: free, home: freeHome }]);
+    expect(up.pos).toEqual(home);
+    expect(up.vel).toEqual({ x: 0, y: 0, z: 0 });
+    expect(up.held).toBe(false);
+    expect(up.onGround).toBe(false); // physics settles it again
+    expect(free.pos).toEqual({ x: 4, y: 1.25, z: -2 });
+    expect(free.vel.x).toBe(2);
+    expect(free.onGround).toBe(true);
   });
 });

@@ -14,7 +14,7 @@ import { worldOf } from "@/world/scene/islands/shared/local";
 import { leafTrees } from "@/world/scene/critters/places";
 import type { Ball } from "@/world/scene/ball/ball";
 import { checkFlip } from "./sensor";
-import { createBallLift, stepBallLift } from "./float";
+import { createBallLift, releaseBalls, stepBallLift } from "./float";
 import type { BallLift } from "./float";
 import { createTiltState, resetSignal, stepTilt, tremble, viewAxes } from "./motion";
 import type { TiltState, ViewAxes } from "./motion";
@@ -121,15 +121,7 @@ export default function TiltScene({ kind }: { kind: TiltKind }): null {
       resetSignal(tilt);
       get().camera.position.sub(applied);
       applied.set(0, 0, 0);
-      for (const { ball, home } of tilt.balls) {
-        if (!ball.held) continue;
-        ball.pos.x = home.x;
-        ball.pos.y = home.y;
-        ball.pos.z = home.z;
-        ball.vel.x = ball.vel.y = ball.vel.z = 0;
-        ball.held = false;
-        ball.onGround = false; // physics settles it again
-      }
+      releaseBalls(tilt.balls);
       if (probe && host.__tilt === probe) delete host.__tilt;
     };
   }, [kind, get]);
