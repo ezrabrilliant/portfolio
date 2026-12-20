@@ -32,6 +32,12 @@ export interface PhoneEnv {
   storage: Pick<Storage, "getItem" | "setItem"> | null;
   /** Both `requestPermission()`s, where they exist: true when every answer is "granted". Call it only from a tap. */
   ask(): Promise<boolean>;
+  /**
+   * Asking shows Apple's popup, so the chip is needed: an iPhone, iPad or iPod (`applePrompts`). Chrome has
+   * `requestPermission` too, but its sensors send without a tap and it shows no popup, so there an `ask` phone listens
+   * as Android does.
+   */
+  prompts: boolean;
 }
 
 /** One phone's sensors: listening, asking, a hidden tab, and what the chip shows. */
@@ -55,6 +61,14 @@ export interface Phone {
 type MotionValues = DeviceMotionEventAcceleration | null | undefined;
 type PermissionCtor = { requestPermission?: () => Promise<string> } | undefined;
 
+/**
+ * Whether this browser shows Apple's sensor popup: an iPhone, iPad or iPod in any browser (every one there is Safari
+ * underneath), or an iPad that calls itself a Mac, which a real Mac's zero or one touch points give away.
+ */
+export function applePrompts(userAgent: string, maxTouchPoints: number): boolean {
+  return /iP(hone|ad|od)/.test(userAgent) || (userAgent.includes("Macintosh") && maxTouchPoints > 1);
+}
+
 /** The browser's own env. `localStorage` itself can throw on access, so it is read once, carefully. */
 export function browserPhoneEnv(): PhoneEnv {
   let storage: PhoneEnv["storage"] = null;
@@ -75,6 +89,7 @@ export function browserPhoneEnv(): PhoneEnv {
       for (const C of [w.DeviceOrientationEvent, w.DeviceMotionEvent]) if (typeof C?.requestPermission === "function") asks.push(C.requestPermission());
       return Promise.all(asks).then((answers) => answers.every((a) => a === "granted"));
     },
+    prompts: applePrompts(navigator.userAgent, navigator.maxTouchPoints),
   };
 }
 
@@ -85,8 +100,10 @@ const whole = (v: MotionValues): v is DeviceMotionEventAcceleration & Vec3 => !!
 
 /**
  * A phone's sensors over a page's life. `listen` (Android) waits `noDataMs` for a first reading; `ask` (iPhone) waits
- * `chipDelayMs`, in case Safari remembers a grant, then shows the chip and asks only when it is tapped. A hidden tab
- * stops listening and starts afresh when it is visible again, and its hidden time does not count toward a wait.
+ * `chipDelayMs`, in case Safari remembers a grant, then shows the chip and asks only when it is tapped. An `ask` phone
+ * whose browser shows no popup (`env.prompts` false: Chrome, which has `requestPermission` too) waits as `listen` does,
+ * so it never shows the chip and never asks. A hidden tab stops listening and starts afresh when it is visible again,
+ * and its hidden time does not count toward a wait.
  */
 export function createPhone(kind: TiltKind, env: PhoneEnv = browserPhoneEnv()): Phone {
   const sensor = createSensor();
@@ -95,9 +112,11 @@ export function createPhone(kind: TiltKind, env: PhoneEnv = browserPhoneEnv()): 
   const accG: Vec3 = { x: 0, y: 0, z: 0 };
   const acc: Vec3 = { x: 0, y: 0, z: 0 };
   let timer: ReturnType<typeof setTimeout> | undefined;
-  // what the current wait leads to, and how long it is, so a tab coming back can start it again
-  let waitMs: number = kind === "ask" ? PHONE.chipDelayMs : PHONE.noDataMs;
-  let waitThen: PhoneState = kind === "ask" ? "ask" : "off";
+  // what the current wait leads to, and how long it is, so a tab coming back can start it again; only a browser with
+  // Apple's popup ever reaches the chip
+  const chip = kind === "ask" && env.prompts;
+  let waitMs: number = chip ? PHONE.chipDelayMs : PHONE.noDataMs;
+  let waitThen: PhoneState = chip ? "ask" : "off";
   let started = false;
   let disposed = false;
   let asking: Promise<void> | null = null;

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CHIP_COPY, PHONE, chipShown, createPhone, type PhoneEnv, type PhoneState } from "./phone";
+import { CHIP_COPY, PHONE, applePrompts, browserPhoneEnv, chipShown, createPhone, type PhoneEnv, type PhoneState } from "./phone";
 
 type Listener = (e: unknown) => void;
 
@@ -24,14 +24,17 @@ const throwing = {
   },
 };
 
-/** A phone's world without a browser: the clock is the fake timers', the screen upright, the answer whatever the test says. */
-function fakeEnv(o: { storage?: "map" | null | typeof throwing; ask?: () => Promise<boolean> } = {}) {
+/**
+ * A phone's world without a browser: the clock is the fake timers', the screen upright, the answer whatever the test
+ * says. `prompts` (Apple's popup) defaults to true, as on the iPhone the "ask" tests stand for.
+ */
+function fakeEnv(o: { storage?: "map" | null | typeof throwing; ask?: () => Promise<boolean>; prompts?: boolean } = {}) {
   const target = host();
   const doc = Object.assign(host(), { hidden: false });
   const store = new Map<string, string>();
   const storage = o.storage === undefined || o.storage === "map" ? { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } : o.storage;
   const ask = vi.fn(o.ask ?? (() => Promise.resolve(true)));
-  const env = { target, doc, now: () => Date.now(), angle: () => 0, storage, ask } as unknown as PhoneEnv;
+  const env = { target, doc, now: () => Date.now(), angle: () => 0, storage, ask, prompts: o.prompts ?? true } as unknown as PhoneEnv;
   return { env, target, doc, store, ask, fire: target.fire };
 }
 
@@ -232,6 +235,86 @@ describe("a phone that asks first (iPhone)", () => {
     expect(p.state).toBe("on");
     expect(p.listening).toBe(true);
     expect(seen).toEqual(["ask", "on"]);
+  });
+});
+
+describe("a browser that has requestPermission but no popup (Chrome on Android, a Chromium touch laptop)", () => {
+  it("listens like Android and goes quiet without data, never showing the chip", () => {
+    const f = fakeEnv({ prompts: false });
+    const p = createPhone("ask", f.env);
+    const seen: PhoneState[] = [];
+    p.subscribe(() => seen.push(p.state));
+    p.start();
+    expect(p.state).toBe("waiting");
+    expect([...f.target.on.keys()].sort()).toEqual(["devicemotion", "deviceorientation"]);
+    vi.advanceTimersByTime(PHONE.chipDelayMs);
+    expect(p.state).toBe("waiting"); // an iPhone would show the chip here
+    vi.advanceTimersByTime(PHONE.noDataMs - PHONE.chipDelayMs - 1);
+    expect(p.state).toBe("waiting");
+    vi.advanceTimersByTime(1);
+    expect(p.state).toBe("off");
+    expect(seen).toEqual(["off"]);
+    expect(f.target.on.size).toBe(0);
+    expect(f.doc.on.size).toBe(0);
+    expect(f.ask).not.toHaveBeenCalled();
+    expect(f.store.size).toBe(0); // nothing remembered: it is quiet again next visit, by itself
+  });
+
+  it("turns on with readings and never asks", async () => {
+    const f = fakeEnv({ prompts: false });
+    const p = createPhone("ask", f.env);
+    const seen: PhoneState[] = [];
+    p.subscribe(() => seen.push(p.state));
+    p.start();
+    vi.advanceTimersByTime(PHONE.chipDelayMs + 500); // past the iPhone's chip delay
+    f.fire("deviceorientation", ori(40, 0));
+    expect(p.state).toBe("on");
+    await p.allow(); // nothing to tap, and nothing to ask
+    vi.advanceTimersByTime(5000);
+    expect(p.state).toBe("on");
+    expect(seen).toEqual(["on"]);
+    expect(f.ask).not.toHaveBeenCalled();
+  });
+});
+
+describe("which browsers show Apple's popup", () => {
+  const ua = {
+    iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+    iphoneChrome: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
+    oldIpad: "Mozilla/5.0 (iPad; CPU OS 12_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1 Mobile/15E148 Safari/604.1",
+    ipod: "Mozilla/5.0 (iPod touch; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1",
+    mac: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+    android: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+    windows: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  };
+
+  it("is an iPhone, iPad or iPod, in any of their browsers", () => {
+    for (const k of ["iphone", "iphoneChrome", "oldIpad", "ipod"] as const) expect(applePrompts(ua[k], 5), k).toBe(true);
+  });
+
+  it("is an iPad that says it is a Mac: a Mac with a touch screen", () => {
+    expect(applePrompts(ua.mac, 5)).toBe(true);
+    expect(applePrompts(ua.mac, 0)).toBe(false); // a real Mac
+    expect(applePrompts(ua.mac, 1)).toBe(false);
+  });
+
+  it("is not Android or a Windows touch laptop", () => {
+    expect(applePrompts(ua.android, 5)).toBe(false);
+    expect(applePrompts(ua.windows, 10)).toBe(false);
+    expect(applePrompts("", 0)).toBe(false);
+  });
+
+  it("is read from the browser's own navigator", () => {
+    vi.stubGlobal("window", {});
+    vi.stubGlobal("document", {});
+    vi.stubGlobal("navigator", { userAgent: ua.iphone, maxTouchPoints: 5 });
+    try {
+      expect(browserPhoneEnv().prompts).toBe(true);
+      vi.stubGlobal("navigator", { userAgent: ua.android, maxTouchPoints: 5 });
+      expect(browserPhoneEnv().prompts).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

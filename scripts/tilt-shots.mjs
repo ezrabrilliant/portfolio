@@ -10,9 +10,11 @@
 // before the page's own scripts:
 //   - `__fake = { on, beta, gamma, jitter }` sends a deviceorientation every 50 ms while `on` (each angle ± `jitter`);
 //   - `__shake(peaks, gapMs, a)` sends devicemotion peaks of linear acceleration (a, 0, 0), gravity (a, 9.8, 0);
-//   - Android: Chrome's own `requestPermission` is deleted from both constructors (Chrome has it too, which would
-//     make the page ask, as on an iPhone); iPhone: both get one that counts calls in `__asked` and answers `__answer`.
-//     One tap asks both, so one tap counts 2.
+//   - Android (`perm: "chrome"`, the default): `requestPermission` stays on both constructors, as in Chrome today,
+//     wrapped to count calls in `__asked` (or added, answering "granted", where this Chrome lacks it). The page sees an
+//     "ask" browser, but not Apple's (no iPhone user agent), so it must listen without a chip. `perm: "none"` deletes it,
+//     as on an older Android or Firefox (the "listen" path). iPhone: an iPhone user agent, and both constructors get one
+//     that counts calls in `__asked` and answers `__answer`. One tap asks both, so one tap counts 2.
 //   - `__marks`: the page time the probe appeared, and when the sensor was first "on" and the chip first showed. The
 //     "ms from the probe" checks are these, so a sleep in the script before it asks cannot hide a slow start.
 //
@@ -40,6 +42,8 @@ const URL = `${BASE}?stop=0&tiltprobe`;
 const OUT = ".shots/tilt";
 const PAGE_TIMEOUT = 120000;
 const PHONE = { viewport: { width: 520, height: 940 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true };
+/** Safari on an iPhone: the page shows Apple's chip only to an Apple user agent (src/world/tilt/phone.ts, applePrompts). */
+const IPHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
 /** The chip's words, as the spec has them (src/world/tilt/phone.ts, CHIP_COPY). */
 const CHIP = "Tilt your phone — tap to turn on";
 
@@ -86,12 +90,13 @@ function watch(page, tag) {
 }
 
 /** In the page, before its own scripts: the fake sensor, a recorder of the probe, the probe's marks, and a frame counter. */
-const fakeSensor = ({ iphone, on, answer }) => {
+const fakeSensor = ({ iphone, on, answer, perm }) => {
   // not on the about:blank a new page starts on, which is no secure page and so has no sensor events
   if (!window.DeviceOrientationEvent) return;
   const f = (window.__fake = { on, beta: 45, gamma: 0, jitter: 0 });
   window.__asked = 0;
   window.__answer = answer;
+  window.__permOwn = typeof window.DeviceOrientationEvent.requestPermission === "function";
   for (const C of [window.DeviceOrientationEvent, window.DeviceMotionEvent]) {
     if (!C) continue;
     if (iphone) {
@@ -99,7 +104,14 @@ const fakeSensor = ({ iphone, on, answer }) => {
         window.__asked++;
         return Promise.resolve(window.__answer);
       };
-    } else delete C.requestPermission;
+    } else if (perm === "none") delete C.requestPermission;
+    else {
+      const own = C.requestPermission;
+      C.requestPermission = () => {
+        window.__asked++;
+        return typeof own === "function" ? own.call(C) : Promise.resolve("granted");
+      };
+    }
   }
   const j = () => (Math.random() * 2 - 1) * f.jitter;
   setInterval(() => {
@@ -155,10 +167,10 @@ const fakeSensor = ({ iphone, on, answer }) => {
 };
 
 /** A phone page with the fake sensor; it records any request for the lazy Tilt chunk. */
-async function phone(cam, tag, { iphone = false, on = true, answer = "granted", context = {} } = {}) {
-  const ctx = await cam.browser.newContext({ ...PHONE, ...context });
+async function phone(cam, tag, { iphone = false, on = true, answer = "granted", perm = "chrome", context = {} } = {}) {
+  const ctx = await cam.browser.newContext({ ...PHONE, ...(iphone ? { userAgent: IPHONE_UA } : {}), ...context });
   ctx.setDefaultTimeout(PAGE_TIMEOUT);
-  await ctx.addInitScript(fakeSensor, { iphone, on, answer });
+  await ctx.addInitScript(fakeSensor, { iphone, on, answer, perm });
   const page = await ctx.newPage();
   watch(page, tag);
   const tiltReq = [];
@@ -319,10 +331,11 @@ try {
 
   // 3. Android: on at once; a roll to the right rolls the hero ball right, and the top edge down rolls it away.
   if (want("android")) {
-    console.log("\n== 3. android: a phone that does not ask ==");
+    console.log("\n== 3. android: Chrome, with requestPermission and no popup ==");
     const { ctx, page } = await phone(cam, "android");
     try {
       await open(page);
+      note(`requestPermission on the page: ${await page.evaluate(() => typeof DeviceOrientationEvent.requestPermission)} (Chrome's own: ${await page.evaluate(() => window.__permOwn)})`);
       atMost('android: ms from the probe until the state is "on" (page time)', await sinceProbe(page, "on"), 2000);
       await sleep(1000); // the rest: beta 45, gamma 0
       const roll = await page.evaluate(rollFor, [{ gamma: 20 }, 2000]);
@@ -338,8 +351,22 @@ try {
       const tip = await page.evaluate(rollFor, [{ beta: 33 }, 2000]);
       atMost("android: after a reload, beta 45 then 33 (the top edge down): the hero ball's screen y change within 2 s, px", least(tip, "dy"), -10);
       note(`peaks: moved ${show(most(tip, "moved"))} blocks, slope ${show(most(tip, "slope"))}`);
+      equals("android: .tilt-chip elements, 3 s after the reload's probe", await page.locator(".tilt-chip").count(), 0);
+      equals("android: requestPermission calls (no popup asked)", await page.evaluate(() => window.__asked), 0);
     } finally {
       await ctx.close().catch(() => {});
+    }
+    {
+      // an older Android or Firefox: no requestPermission at all, so the page takes the "listen" path
+      const { ctx, page } = await phone(cam, "android-listen", { perm: "none" });
+      try {
+        await open(page);
+        atMost('android, no requestPermission: ms from the probe until the state is "on" (page time)', await sinceProbe(page, "on"), 2000);
+        await sleep(1500);
+        equals("android, no requestPermission: .tilt-chip elements 1.5 s after it is on", await page.locator(".tilt-chip").count(), 0);
+      } finally {
+        await ctx.close().catch(() => {});
+      }
     }
   }
 
@@ -375,17 +402,23 @@ try {
   // 5. A phone that sends nothing goes quiet.
   if (want("nodata")) {
     console.log("\n== 5. nodata: no readings ==");
-    const { ctx, page } = await phone(cam, "nodata", { on: false });
-    try {
-      await page.goto(URL, { waitUntil: "load" });
-      await probe(page);
-      await sleep(2500);
-      const s = await page.evaluate(() => window.__tilt.sensor());
-      equals("nodata: 2.5 s after the probe, the state", s.state, "off");
-      equals("nodata: listening", s.listening, false);
-      equals("nodata: .tilt-chip elements", await page.locator(".tilt-chip").count(), 0);
-    } finally {
-      await ctx.close().catch(() => {});
+    // Chrome with its sensors blocked, or a Chromium touch laptop with none: requestPermission, no popup, no data. It
+    // must do nothing and show nothing, at any moment. Then the same without requestPermission (the "listen" path).
+    for (const [perm, who] of [["chrome", "nodata"], ["none", "nodata, no requestPermission"]]) {
+      const { ctx, page } = await phone(cam, `nodata-${perm}`, { on: false, perm });
+      try {
+        await page.goto(URL, { waitUntil: "load" });
+        await probe(page);
+        await sleep(2500);
+        const s = await page.evaluate(() => window.__tilt.sensor());
+        equals(`${who}: 2.5 s after the probe, the state`, s.state, "off");
+        equals(`${who}: listening`, s.listening, false);
+        equals(`${who}: .tilt-chip elements`, await page.locator(".tilt-chip").count(), 0);
+        equals(`${who}: the chip ever shown since the probe`, await page.evaluate(() => window.__marks.chip !== undefined), false);
+        equals(`${who}: requestPermission calls`, await page.evaluate(() => window.__asked), 0);
+      } finally {
+        await ctx.close().catch(() => {});
+      }
     }
   }
 
