@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffc531'/%3E%3Cpath d='M0 12h16v4H0z' fill='%23d9920f'/%3E%3Cpath d='M0 0h16v3H0z' fill='%23ffe38a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700;800&family=Lilita+One&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700;800&family=Lilita+One&family=Onest:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: one ordinary page of cream sheets floating in the voxel world's sky. Depth comes from one live 3D island
    in the hero, voxel cubes drifting behind the sheets, and small voxel ornaments standing on the sheets' edges. */
@@ -95,8 +95,8 @@ h2 { font: 600 clamp(32px, 3.4vw, 48px)/1.08 var(--display); letter-spacing: -0.
 /* a desktop: every section is one or two whole screens, so one screen shows one section */
 @media (min-width: 1024px) and (min-height: 700px) {
   main > section { padding: 124px 0 56px; }
-  #gtid, #orbit, #ezrabot, #monosuko, #work, #about { min-height: 100svh; display: flex; }
-  #gtid, #orbit, #ezrabot, #monosuko { padding-bottom: 40px; align-items: center; }
+  #gtid, #orbit, #ezrabot, #monosuko, #pedulipasal, #work, #about { min-height: 100svh; display: flex; }
+  #gtid, #orbit, #ezrabot, #monosuko, #pedulipasal { padding-bottom: 40px; align-items: center; }
   #about > .wrap { display: flex; }
   #about .sheet { flex: 1; align-content: center; }
 }
@@ -223,7 +223,7 @@ main > section.gb { padding: 0; }
 /* ---------- the Orbit Store chapter: orbitstore.cc's pale dotted ground, black outlines with hard shadows, Lilita One
    and its blue; the order flow on the right works, with sample products ---------- */
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-#zone-orbit, #zone-ezrabot, #zone-monosuko { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .55s ease; }
+#zone-orbit, #zone-ezrabot, #zone-monosuko, #zone-pedulipasal { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .55s ease; }
 #zone-orbit { background-color: #eef1fa; background-image: radial-gradient(#d5dbee 1.2px, transparent 1.3px); background-size: 22px 22px; }
 #zone-ezrabot { background: #15191d; }
 body.in-orbit #zone-orbit, body.in-ezrabot #zone-ezrabot { opacity: 1; }
@@ -639,6 +639,78 @@ html.js .mk { background: none; }
   .mk-veil { align-items: flex-end; padding: 10px; } .mk-dialog { max-height: min(100%, 86vh); } .mk-methods { grid-template-columns: repeat(2, 1fr); } .mk-presets button { min-height: 44px; }
 }
 
+/* ---------- the PeduliPasal chapter: the Android app's chat screen in a phone. The colours, sizes, hint and suggestions are the
+   app's own (activity_message.xml, item_message_*.xml, colors.xml); the page takes its blue ---------- */
+#zone-pedulipasal { background: #415f91; }
+body.in-pedulipasal #zone-pedulipasal { opacity: 1; }
+body.in-pedulipasal .nav { background: #415f91; border-color: #2c477a; color: #fff; }
+body.in-pedulipasal .nav .btn--gold { background: #d6e3ff; color: #001b3e; box-shadow: inset 0 -5px 0 #a9c1ee, inset 0 3px 0 #fff; }
+body.in-pedulipasal .nav .btn--icon { background: #2c477a; box-shadow: inset 0 -5px 0 #1d3360, inset 0 3px 0 #5877ab; }
+body.in-pedulipasal .nav-links a { background-image: linear-gradient(#d6e3ff, #d6e3ff); }
+body.in-pedulipasal :focus-visible { outline-color: #fff; }
+
+.pp { --p-ink: #191c20; --p-mute: #44474e; --p-pri: #415f91; --p-bg: #f9f9ff; --p-sans: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif; background: #415f91; }
+html.js .pp { background: none; }
+.pp .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: center; }
+.pp-text { grid-column: span 6; --t-ink: #fff; --t-mute: #d6e3ff; color: var(--t-ink); transition: color .45s ease; }
+html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(--ink-soft); } /* still on the sky: the ink of the page */
+.pp-mark { display: inline-flex; align-items: center; gap: 12px; font: 500 20px/1 var(--p-sans); }
+.pp-mark img { width: 56px; height: 56px; border-radius: 14px; }
+.pp h2 { margin-top: 18px; max-width: 13ch; font: 500 clamp(34px, 3.9vw, 56px)/1.05 var(--p-sans); letter-spacing: -0.02em; }
+.pp-lead { margin-top: 18px; max-width: 42ch; font-size: 18px; line-height: 1.55; color: var(--t-mute); transition: color .45s ease; }
+.pp-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.pp-facts li { padding: 7px 11px 8px; border-radius: 9px; border: 1.5px solid color-mix(in srgb, currentColor 40%, transparent); font: 500 14px/1 var(--p-sans); }
+.pp .btn-row { justify-content: flex-start; margin-top: 24px; }
+.pp .btn--gold { font: 500 16px/1 var(--p-sans); background: #d6e3ff; color: #001b3e; box-shadow: inset 0 -5px 0 #a9c1ee, inset 0 3px 0 #fff; }
+.pp .btn--gold:hover { background: #e8efff; }
+
+.pp-stage { grid-column: span 6; min-width: 0; display: flex; justify-content: center; }
+.pp-phone { display: flex; flex: 0 1 372px; min-width: 0; height: 690px; padding: 10px; border-radius: 46px; background: #10131a; box-shadow: inset 0 0 0 2px #2b303b, 0 10px 0 #2c477a, 0 40px 70px -30px rgba(0, 16, 48, 0.85); }
+.pp-screen { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 36px; background: var(--p-bg); color: var(--p-ink); font: 400 14px/20px var(--p-sans); }
+.pp-screen :focus-visible { outline: 2px solid var(--p-pri); outline-offset: 2px; }
+.pp-status { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 4px 20px 0 24px; font: 500 13px/1 var(--p-sans); }
+.pp-status::before { content: ""; position: absolute; left: 50%; top: 10px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #10131a; }
+.pp-status span:last-child { display: inline-flex; align-items: center; gap: 5px; }
+.pp-bar { flex: none; display: flex; align-items: center; height: 56px; padding: 0 4px; }
+.pp-bar span { flex: none; display: grid; place-items: center; width: 48px; height: 48px; }
+.pp-bar h3 { flex: 1; min-width: 0; margin: 0 0 0 12px; font: 500 20px/1.2 var(--p-sans); letter-spacing: 0; color: var(--p-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-progress { flex: none; height: 4px; background: #c9d6ef; overflow: hidden; visibility: hidden; }
+.pp-progress.on { visibility: visible; }
+.pp-progress::before { content: ""; display: block; width: 40%; height: 100%; background: var(--p-pri); animation: pp-run 1.1s ease-in-out infinite; }
+@keyframes pp-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.pp-logwrap { position: relative; flex: 1; min-height: 0; display: flex; }
+.pp-log { flex: 1; min-width: 0; overflow-y: auto; padding: 16px; overscroll-behavior: contain; scrollbar-width: none; }
+.pp-log:focus-visible { outline-offset: -4px; }
+.pp-msg { display: flex; align-items: flex-end; gap: 8px; padding: 8px; }
+.pp-msg.me { flex-direction: row-reverse; }
+.pp-msg p { min-width: 0; max-width: 250px; padding: 12px; border-radius: 8px; background: #e0e2ec; white-space: pre-line; overflow-wrap: anywhere; }
+.pp-msg.me p { background: #d6e3ff; }
+.pp-msg time { flex: none; font-size: 12px; line-height: 16px; color: var(--p-mute); font-variant-numeric: tabular-nums; }
+.pp-msg.new { animation: pp-in .2s ease both; }
+@keyframes pp-in { from { opacity: 0; transform: translateY(6px); } }
+.pp-fab { position: absolute; right: 16px; bottom: 24px; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: #565f71; color: #fff; box-shadow: 0 6px 10px rgba(0, 0, 0, 0.22), 0 1px 18px rgba(0, 0, 0, 0.12); cursor: pointer; }
+.pp-fab[hidden] { display: none; }
+.pp-chips { flex: none; display: flex; padding: 0 4px; overflow-x: auto; scrollbar-width: none; }
+.pp-chips button { flex: none; max-width: 270px; min-height: 44px; margin: 4px; padding: 8px 10px; border: 2px solid #000; border-radius: 100px; background: transparent; font: 400 16px/20px var(--p-sans); color: var(--p-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition: background-color .15s ease; }
+.pp-chips button:hover { background: rgba(65, 95, 145, 0.1); }
+.pp-chips button:active { background: rgba(65, 95, 145, 0.2); }
+.pp-input { flex: none; display: flex; align-items: flex-end; padding: 8px; }
+.pp-field { position: relative; flex: 1; min-width: 0; border-radius: 4px 4px 0 0; background: #e9ebf2; box-shadow: inset 0 -1px 0 #74777f; transition: box-shadow .15s ease; }
+.pp-field:focus-within { box-shadow: inset 0 -2px 0 var(--p-pri); }
+.pp-field textarea { display: block; width: 100%; height: 56px; max-height: 116px; padding: 26px 12px 8px; border: 0; outline: 0; resize: none; background: none; font: 400 16px/20px var(--p-sans); color: var(--p-ink); scrollbar-width: none; }
+.pp-field label { position: absolute; left: 12px; top: 18px; font: 400 16px/20px var(--p-sans); color: var(--p-mute); pointer-events: none; transform-origin: left top; transition: transform .15s ease, color .15s ease; }
+.pp-field textarea:focus + label, .pp-field textarea:not(:placeholder-shown) + label { transform: translateY(-11px) scale(0.75); }
+.pp-field textarea:focus + label { color: var(--p-pri); }
+.pp-send { flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin: 0 0 4px 4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--p-pri); cursor: pointer; transition: background-color .15s ease; }
+.pp-send:hover { background: rgba(65, 95, 145, 0.12); }
+.pp-send:active { background: rgba(65, 95, 145, 0.24); }
+.pp-toast { position: absolute; left: 50%; bottom: 150px; z-index: 2; padding: 10px 18px; border-radius: 24px; background: #2e3036; color: #f0f0f7; font: 400 14px/20px var(--p-sans); white-space: nowrap; transform: translateX(-50%); animation: pp-in .2s ease both; }
+.pp-toast[hidden] { display: none; }
+.pp-home { flex: none; height: 20px; }
+.pp-home::after { content: ""; display: block; width: 108px; height: 4px; margin: 6px auto 0; border-radius: 2px; background: #191c20; }
+@media (max-width: 1023px) { .pp-text, .pp-stage { grid-column: span 12; } .pp-stage { margin-top: 22px; } .pp h2 { max-width: 16ch; } }
+@media (max-width: 639px) { .pp-phone { height: 640px; padding: 8px; border-radius: 40px; } .pp-screen { border-radius: 32px; } .pp-log { padding: 12px; } .pp-msg p { max-width: 216px; } }
+
 /* ---------- project cards ---------- */
 .cards { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-top: 36px; }
 .card { grid-column: span 6; display: flex; flex-direction: column; text-decoration: none; background: var(--cream); border-radius: 20px; overflow: hidden; box-shadow: 0 5px 0 var(--rule); transition: transform .18s ease, box-shadow .18s ease; }
@@ -748,6 +820,7 @@ html.js .mk { background: none; }
 <div id="zone-orbit" aria-hidden="true"></div>
 <div id="zone-ezrabot" aria-hidden="true"></div>
 <div id="zone-monosuko" aria-hidden="true"></div>
+<div id="zone-pedulipasal" aria-hidden="true"></div>
 <canvas id="drift" aria-hidden="true"></canvas>
 
 <header class="nav">
@@ -988,15 +1061,53 @@ html.js .mk { background: none; }
     </div>
   </section>
 
+  <section id="pedulipasal" class="pp" aria-labelledby="pedulipasal-title">
+    <div class="wrap">
+      <div class="pp-text">
+        <p class="pp-mark"><img src="media/pedulipasal/icon.png" alt="" width="56" height="56">PeduliPasal</p>
+        <h2 id="pedulipasal-title">Describe an offence, get the article that fits</h2>
+        <p class="pp-lead">An Android chatbot for lawyers and law students in Indonesia. It names the article of criminal law, the sentence and the fine.</p>
+        <ul class="pp-facts"><li>Bangkit Academy team project</li><li>My part: the Android app</li></ul>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="https://ezrabrilliant.com/work/pedulipasal/">Read about PeduliPasal</a>
+        </div>
+      </div>
+      <div class="pp-stage">
+        <div class="pp-phone" id="pp-phone" lang="id">
+          <div class="pp-screen">
+            <div class="pp-status" aria-hidden="true"><span id="pp-clock">09.41</span><span><svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 11.5 15.6 3A11 11 0 0 0 .4 3z" fill="currentColor"/></svg><svg viewBox="0 0 14 12" width="14" height="12"><path d="M13 .5v11H.6z" fill="currentColor"/></svg><svg viewBox="0 0 9 14" width="9" height="14"><path d="M3 0h3v1.4h2a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V2.4a1 1 0 0 1 1-1h2z" fill="currentColor"/></svg></span></div>
+            <div class="pp-bar">
+              <span aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z" fill="currentColor"/></svg></span>
+              <h3>Kasus pencurian</h3>
+              <span aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z" fill="currentColor"/></svg></span>
+            </div>
+            <div class="pp-progress" id="pp-progress" aria-hidden="true"></div>
+            <div class="pp-logwrap">
+              <div class="pp-log" id="pp-log" role="log" aria-label="Percakapan" tabindex="0"></div>
+              <button class="pp-fab" id="pp-jump" type="button" aria-label="Ke pesan terbaru" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 4c4.41 0 8 3.59 8 8s-3.59 8-8 8-8-3.59-8-8 3.59-8 8-8m0-2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 10V8h-2v4H8l4 4 4-4h-3z" fill="currentColor"/></svg></button>
+            </div>
+            <div class="pp-chips" id="pp-chips" role="group" aria-label="Saran pertanyaan"></div>
+            <form class="pp-input" id="pp-form">
+              <div class="pp-field"><textarea id="pp-text" rows="1" placeholder=" " enterkeyhint="send" autocomplete="off"></textarea><label for="pp-text">ketik pesan anda disini</label></div>
+              <button class="pp-send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z" fill="currentColor"/></svg></button>
+            </form>
+            <p class="pp-toast" id="pp-toast" role="status" hidden></p>
+            <div class="pp-home" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="work" aria-labelledby="work-title">
     <div class="wrap">
       <div class="sheet">
         <canvas class="orn" data-orn="tree" style="right: 64px; bottom: calc(100% - 20px);" aria-hidden="true"></canvas>
         <canvas class="orn" data-orn="gold" style="left: 52px; bottom: calc(100% - 16px);" aria-hidden="true"></canvas>
-        <h2 id="work-title">Three more projects</h2>
-        <p class="lede">A Roblox game with 3.1M+ visits, a furniture maker's CRM and an Android chatbot.</p>
+        <h2 id="work-title">Two more projects</h2>
+        <p class="lede">A Roblox game with 3.1M+ visits and a furniture maker's CRM.</p>
         <div class="cards">
-          <a class="card card--third" href="https://ezrabrilliant.com/work/petak-umpet/">
+          <a class="card" href="https://ezrabrilliant.com/work/petak-umpet/">
             <div class="card-pic"><img src="media/petak-umpet.jpg" alt="Petak Umpet's island: a wooden village house on stilts" width="1280" height="720" loading="lazy"></div>
             <div class="card-body">
               <div class="card-head"><h3>Petak Umpet</h3><span class="card-year">2026</span></div>
@@ -1005,7 +1116,7 @@ html.js .mk { background: none; }
               <span class="card-go">Read about Petak Umpet <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </div>
           </a>
-          <a class="card card--third" href="https://ezrabrilliant.com/work/bee-furniture-crm/">
+          <a class="card" href="https://ezrabrilliant.com/work/bee-furniture-crm/">
             <div class="card-pic"><img src="media/bee-furniture-crm.jpg" alt="Bee Furniture CRM's island: a workshop with a dashboard on a board" width="1280" height="720" loading="lazy"></div>
             <div class="card-body">
               <div class="card-head"><h3>Bee Furniture CRM</h3><span class="card-year">2025</span></div>
@@ -1014,14 +1125,7 @@ html.js .mk { background: none; }
               <span class="card-go">Read about Bee Furniture CRM <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </div>
           </a>
-          <a class="card card--third" href="https://ezrabrilliant.com/work/pedulipasal/">
-            <div class="card-pic"><img src="media/pedulipasal.jpg" alt="PeduliPasal's island: a bookcase booth with a phone showing a chat" width="1280" height="720" loading="lazy"></div>
-            <div class="card-body">
-              <div class="card-head"><h3>PeduliPasal</h3><span class="card-year">2024</span></div>
-              <p>An Android chatbot that names the article of Indonesian criminal law that fits a described offence.</p>
-              <ul class="chips"><li>Kotlin</li><li>TensorFlow</li><li>Gemini</li></ul>
-              <span class="card-go">Read about PeduliPasal <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            </div>
+        </div>
           </a>
         </div>
       </div>
@@ -1280,6 +1384,7 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
     orbit: ["#3d62f8", "#ffffff", "#3d62f8", "#ffc93c", "#9fb2fb", "#ffffff", "#9fb2fb"],
     ezrabot: ["#cfd3cf", "#e3e6e2", "#3d4954", "#8fbf6a", "#cfd3cf", "#e2a24a", "#3d4954"],
     monosuko: ["#1f7a4d", "#ffffff", "#87d0a5", "#f6c453", "#ffffff", "#b3202a", "#2d9760"],
+    pedulipasal: ["#d6e3ff", "#ffffff", "#2c477a", "#a9c1ee", "#ffffff", "#e0e2ec", "#2c477a"],
   };
   const zoneNow = () => Object.keys(PAL).find((z) => document.body.classList.contains("in-" + z)) || "";
   // The cubes rise in lanes so two can never touch: a lane is wider than its widest cube plus its sway and the pointer's
@@ -1971,6 +2076,60 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   veil.addEventListener("click", (e) => { if (e.target === veil && S.pay && S.pay.step !== "done") closePay(); });
   search.addEventListener("input", () => { S.q = search.value.trim().toLowerCase(); drawGrid(); });
   draw();
+}
+
+/* ============ the PeduliPasal chapter: the app's chat screen. The suggestions, the hint, the "HH.mm" times, the bar that runs while
+   an answer is on its way and the toast are the app's own (MessageActivity.kt). In the app a classifier and Gemini write the answer in
+   the form "Pasal X: …, Ancaman: …, Denda: …"; no model runs here, so the answers are fixed ones in that form, taken from the text of
+   the law the app was built on. The first is the example in the app's own prompt (chatController.js) ============ */
+{
+  zoneOf("pedulipasal");
+  const $ = (id) => document.getElementById(id);
+  const log = $("pp-log"), chips = $("pp-chips"), form = $("pp-form"), field = $("pp-text"), progress = $("pp-progress"), jump = $("pp-jump"), toastEl = $("pp-toast");
+  const two = (n) => String(n).padStart(2, "0"), hhmm = (d) => two(d.getHours()) + "." + two(d.getMinutes());
+  const SUGGEST = ["Apa pasal yang sesuai dengan kasus pencurian motor", "Sengketa tanah termasuk dalam pasal apa", "Jelaskan pasal yang mengatur tentang kasus harta warisan"];
+  const ANSWERS = [
+    [/curi|maling/, "Pasal 362: Barang siapa mengambil barang milik orang lain dengan maksud untuk dimiliki secara melawan hukum, diancam dengan pidana penjara paling lama 5 tahun atau denda paling banyak Rp900.000.\nPasal 363: Pencurian yang disertai pemberatan (misalnya dilakukan pada malam hari atau oleh dua orang atau lebih), Ancaman: 7 Tahun Penjara."],
+    [/tipu|nipu/, "Pasal 378: Menguntungkan diri sendiri secara melawan hukum dengan nama palsu, tipu muslihat atau rangkaian kebohongan sehingga orang lain menyerahkan barang (penipuan), Ancaman: 4 Tahun Penjara."],
+    [/bunuh/, "Pasal 338: Dengan sengaja merampas nyawa orang lain (pembunuhan), Ancaman: 15 Tahun Penjara."],
+    [/gelap/, "Pasal 372: Dengan sengaja dan melawan hukum memiliki barang milik orang lain yang ada padanya bukan karena kejahatan (penggelapan), Ancaman: 4 Tahun Penjara, Denda: Rp900.000."],
+    [/palsu/, "Pasal 263: Membuat surat palsu atau memalsukan surat yang dapat menimbulkan hak, perikatan atau pembebasan utang (pemalsuan surat), Ancaman: 6 Tahun Penjara."],
+    [/tanah/, "Pasal 385: Menjual, menukarkan atau membebani hak atas tanah milik orang lain secara melawan hukum (penyerobotan tanah), Ancaman: 4 Tahun Penjara."],
+    [/waris/, "Pasal 830 KUHPerdata: Pewarisan hanya terjadi karena kematian.\nPasal 832 KUHPerdata: Yang berhak menjadi ahli waris ialah keluarga sedarah dan suami atau istri yang hidup terlama."],
+  ];
+  // the app's prompt tells the model to ask for more when the message does not say enough
+  const ASK = "Mohon jelaskan kasusnya lebih rinci: apa yang terjadi, dan apa yang diambil atau dirugikan?";
+  const answer = (text) => (ANSWERS.find(([re]) => re.test(text.toLowerCase())) || [0, ASK])[1];
+
+  const toEnd = (smooth) => log.scrollTo({ top: log.scrollHeight, behavior: smooth && motion.on ? "smooth" : "auto" });
+  const add = (text, me, at = new Date(), fresh = true) => {
+    const el = document.createElement("div"), p = document.createElement("p"), t = document.createElement("time");
+    el.className = "pp-msg" + (me ? " me" : "") + (fresh ? " new" : ""); p.textContent = text; t.textContent = hhmm(at);
+    el.append(p, t); log.append(el); toEnd(fresh);
+  };
+  let toastTimer = 0, waiting = 0;
+  const toast = (text) => { toastEl.textContent = text; toastEl.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (toastEl.hidden = true), 2000); };
+  const grow = () => { field.style.height = "56px"; field.style.height = Math.min(116, Math.max(56, field.scrollHeight)) + "px"; };
+  const send = () => {
+    const text = field.value.trim();
+    if (!text) { toast("There is no message"); return; }
+    field.value = ""; grow(); add(text, true);
+    waiting++; progress.classList.add("on");
+    setTimeout(() => { add(answer(text), false); if (!--waiting) progress.classList.remove("on"); }, 1300);
+  };
+
+  for (const s of SUGGEST) { const b = document.createElement("button"); b.type = "button"; b.textContent = s; chips.append(b); }
+  // a suggestion fills the field; it is sent only by the send button, as in the app
+  chips.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; field.value = b.textContent; grow(); field.focus({ preventScroll: true }); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); send(); });
+  field.addEventListener("input", grow);
+  field.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+  log.addEventListener("scroll", () => { jump.hidden = log.scrollHeight - log.scrollTop - log.clientHeight < 24; }, { passive: true });
+  jump.addEventListener("click", () => { toEnd(true); log.focus({ preventScroll: true }); });
+
+  const now = new Date(), before = new Date(now - 3 * 60000);
+  $("pp-clock").textContent = hhmm(now);
+  add(SUGGEST[0], true, before, false); add(answer(SUGGEST[0]), false, before, false);
 }
 
 /* ============ build notes: on a desktop the sheet holds still while the three chapters open in turn ============ */
