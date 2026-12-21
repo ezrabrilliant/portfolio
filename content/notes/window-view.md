@@ -8,7 +8,7 @@ A web page normally behaves as if its window were the whole world. Window view d
 are laid out across your monitor and stay there; the browser window only uncovers the part it is sitting on. Drag the
 window to the right and you see the islands to the right. Make it bigger and you see more.
 
-[Try it](/?window) on a computer, with the browser window made small. It is not offered on phones. Or try the idea
+[Try it](/world/?window) on a computer, with the browser window made small. It is not offered on phones. Or try the idea
 here first:
 
 ::windows /media/notes/window-world.jpg

@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
-import { writtenPages } from './pages/plugin'
+import { homePage, writtenPages } from './pages/plugin'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -12,6 +12,8 @@ export default defineConfig({
     tailwindcss(),
     // the written pages (/work/, /notes/): static HTML built from content/, beside the world's own bundle
     writtenPages(),
+    // the home page (/): the flat one-page portfolio in prototypes/flat; the React app below is the 3D world at /world/
+    homePage(),
   ],
   resolve: {
     alias: {
@@ -27,6 +29,8 @@ export default defineConfig({
     // vendor-three (~755 kB minified, 195 kB gzip) is lazy-loaded with the 3D world, not part of the page shell
     chunkSizeWarningLimit: 800,
     rollupOptions: {
+      // the only page Vite bundles is the world; / comes from homePage() and /work/, /notes/ from writtenPages()
+      input: { world: path.resolve(__dirname, 'world/index.html') },
       output: {
         // function form: the object form only names entry modules, so react/jsx-runtime, react-dom/client,
         // scheduler and zustand ended up in vendor-r3f. The 3D world is lazy-loaded (WorldCanvas), so vendor-three

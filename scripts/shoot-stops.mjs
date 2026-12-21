@@ -25,7 +25,7 @@ try {
     for (const [name, width, height] of sizes) {
       const out = `.shots/stop-${stop}-${name}.png`;
       try {
-        console.log(`shot ${await cam.shot({ url: `http://localhost:${PORT}/?stop=${stop}`, out, width, height })}`);
+        console.log(`shot ${await cam.shot({ url: `http://localhost:${PORT}/world/?stop=${stop}`, out, width, height })}`);
       } catch (err) {
         console.error(`MISSING ${out}: ${err.message}`);
         process.exitCode = 1;

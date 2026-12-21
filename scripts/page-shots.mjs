@@ -36,13 +36,13 @@ try {
   cam = await openCapture();
   if (want("work")) {
     for (const [id, stop] of Object.entries(STOPS)) {
-      await picture(cam, { url: `http://localhost:${PORT}/?stop=${stop}`, out: `public/media/work/${id}.jpg`, width: 1280, height: 720 });
+      await picture(cam, { url: `http://localhost:${PORT}/world/?stop=${stop}`, out: `public/media/work/${id}.jpg`, width: 1280, height: 720 });
     }
   }
   if (want("window")) {
     // t=27.14: the moment of the journey used in the Window view checks (Ezra at the middle of the screen)
     await picture(cam, {
-      url: `http://localhost:${PORT}/?window&at=0,0,1600,900&screen=1600x900&t=27.14&bare`,
+      url: `http://localhost:${PORT}/world/?window&at=0,0,1600,900&screen=1600x900&t=27.14&bare`,
       out: "public/media/notes/window-world.jpg", width: 1600, height: 900,
       contextOptions: { screen: { width: 1600, height: 900 } },
     });
