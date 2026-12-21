@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ezra Brilliant portfolio prototype</title>
-<meta name="claude:search" content="A one-page developer portfolio prototype for Ezra Brilliant: projects, build notes, an about section and contact links on cream sheets over a blue sky. A live 3D voxel island floats in the hero and small voxel cubes drift behind the page; the motion can be paused. Also called a personal site, landing page or portfolio mock-up with a voxel, blocky, 3D particle look.">
+<meta name="claude:search" content="A one-page developer portfolio prototype for Ezra Brilliant: projects, build notes, an about section and contact links on cream sheets over a blue sky. A live 3D voxel island floats in the hero and small voxel cubes drift behind the page; the motion can be paused. Four projects have a chapter in their own look: GTID's price board, the playable Glyph Blade game, an Orbit Store order to walk through, and a chat with Ezra Bot. Also called a personal site, landing page or portfolio mock-up with a voxel, blocky, 3D particle look.">
 <meta name="description" content="Bots, games and web tools by Ezra Brilliant, a developer in Surabaya, Indonesia.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffc531'/%3E%3Cpath d='M0 12h16v4H0z' fill='%23d9920f'/%3E%3Cpath d='M0 0h16v3H0z' fill='%23ffe38a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;700;800&family=Lilita+One&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: one ordinary page of cream sheets floating in the voxel world's sky. Depth comes from one live 3D island
    in the hero, voxel cubes drifting behind the sheets, and small voxel ornaments standing on the sheets' edges. */
@@ -95,8 +95,8 @@ h2 { font: 600 clamp(32px, 3.4vw, 48px)/1.08 var(--display); letter-spacing: -0.
 /* a desktop: every section is one or two whole screens, so one screen shows one section */
 @media (min-width: 1024px) and (min-height: 700px) {
   main > section { padding: 124px 0 56px; }
-  #gtid, #work, #builds, #about { min-height: 100svh; display: flex; }
-  #gtid { padding-bottom: 40px; align-items: center; }
+  #gtid, #orbit, #ezrabot, #work, #about { min-height: 100svh; display: flex; }
+  #gtid, #orbit, #ezrabot { padding-bottom: 40px; align-items: center; }
   #about > .wrap { display: flex; }
   #about .sheet { flex: 1; align-content: center; }
 }
@@ -220,6 +220,179 @@ main > section.gb { padding: 0; }
 .gb-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 @media (max-width: 639px) { .gb-wrap { padding-bottom: 22px; } .gb-panel { padding: 24px 16px 16px; } .gb-lead { font-size: 13px; } .gb-keys { display: none; } .gb-tag { letter-spacing: 0.18em; } }
 
+/* ---------- the Orbit Store chapter: orbitstore.cc's pale dotted ground, black outlines with hard shadows, Lilita One
+   and its blue; the order flow on the right works, with sample products ---------- */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#zone-orbit, #zone-ezrabot { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .55s ease; }
+#zone-orbit { background-color: #eef1fa; background-image: radial-gradient(#d5dbee 1.2px, transparent 1.3px); background-size: 22px 22px; }
+#zone-ezrabot { background: #15191d; }
+body.in-orbit #zone-orbit, body.in-ezrabot #zone-ezrabot { opacity: 1; }
+body.in-orbit .nav { background: #eef1fa; border-color: #121212; color: #121212; }
+body.in-orbit .nav .btn--gold { background: #3d62f8; color: #fff; box-shadow: inset 0 -5px 0 #2c4fe0, inset 0 3px 0 #7d97fb; }
+body.in-orbit .nav .btn--icon { background: #121212; box-shadow: inset 0 -5px 0 #000, inset 0 3px 0 #3a3a3a; }
+body.in-orbit .nav-links a { background-image: linear-gradient(#3d62f8, #3d62f8); }
+body.in-orbit :focus-visible { outline-color: #121212; }
+body.in-ezrabot .nav { background: #15191d; border-color: #2a333c; color: #e3e6e2; }
+body.in-ezrabot .nav .btn--gold { background: #8fbf6a; color: #15191d; box-shadow: inset 0 -5px 0 #5f8f43, inset 0 3px 0 #b5d99a; }
+body.in-ezrabot .nav .btn--icon { background: #2a333c; box-shadow: inset 0 -5px 0 #101418, inset 0 3px 0 #3d4954; }
+body.in-ezrabot .nav-links a { background-image: linear-gradient(#8fbf6a, #8fbf6a); }
+body.in-ezrabot :focus-visible { outline-color: #e3e6e2; }
+
+.ob { --o-ink: #121212; --o-mute: #4b4e5c; --o-soft: #5f6272; --o-rule: #d9ddea; --o-blue: #3d62f8; --o-yellow: #ffc93c; --o-green: #157a41; --o-disp: "Lilita One", var(--display); --o-text: "Onest", var(--text);
+  color: var(--o-ink); font-family: var(--o-text); background: #eef1fa; }
+html.js .ob { background: none; }
+.ob .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: center; }
+.ob-text { grid-column: span 5; }
+.ob-mark { display: inline-flex; align-items: center; gap: 10px; font: 400 24px/1 var(--o-disp); }
+.ob-mark i { position: relative; width: 24px; height: 24px; border: 3px solid var(--o-ink); border-radius: 50%; }
+.ob-mark i::after { content: ""; position: absolute; right: -6px; top: -5px; width: 11px; height: 11px; border: 2.5px solid var(--o-ink); border-radius: 50%; background: var(--o-yellow); }
+.ob h2 { margin-top: 20px; max-width: 9.5ch; font: 400 clamp(42px, 5vw, 74px)/0.98 var(--o-disp); letter-spacing: 0; }
+.ob-ring { position: relative; display: inline-block; color: var(--o-blue); white-space: nowrap; }
+.ob-ring svg { position: absolute; left: -7%; top: -6%; width: 114%; height: 122%; overflow: visible; color: var(--o-ink); pointer-events: none; transform: rotate(-3deg); }
+.ob-ring i { position: absolute; right: -4%; top: 2%; width: 16px; height: 16px; border: 2.5px solid var(--o-ink); border-radius: 50%; background: var(--o-yellow); }
+.ob-lead { margin-top: 26px; max-width: 42ch; font-size: 18px; line-height: 1.5; color: var(--o-mute); }
+.ob-stats { display: flex; margin-top: 24px; }
+.ob-stats div { display: flex; flex-direction: column-reverse; gap: 4px; padding: 2px 22px; border-left: 2px dashed #b9c0d8; }
+.ob-stats div:first-child { padding-left: 0; border-left: 0; }
+.ob-stats dd { font: 400 clamp(24px, 2.3vw, 32px)/1 var(--o-disp); white-space: nowrap; }
+.ob-stats dt { font-size: 14px; line-height: 1.2; color: var(--o-mute); }
+.ob .btn-row { justify-content: flex-start; margin-top: 28px; gap: 16px; }
+.ob .btn { min-height: 50px; padding: 0 20px; font: 600 16px/1 var(--o-text); background: #fff; color: var(--o-ink); border: 2px solid var(--o-ink); border-radius: 14px; box-shadow: 4px 5px 0 var(--o-ink); transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease; }
+.ob .btn:hover { background: #fff; transform: translate(-1px, -2px); box-shadow: 5px 7px 0 var(--o-ink); }
+.ob .btn:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--o-ink); }
+.ob .btn--gold { background: var(--o-blue); color: #fff; }
+.ob .btn--gold:hover { background: #2c4fe0; }
+
+.ob-shop { grid-column: span 7; display: flex; flex-direction: column; padding: 22px 24px 20px; background: #fff; border: 2.5px solid var(--o-ink); border-radius: 20px; box-shadow: 6px 8px 0 var(--o-ink); }
+.ob-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
+.ob-head h3 { font: 400 26px/1 var(--o-disp); }
+.ob-steps { display: flex; gap: 6px; }
+.ob-steps li { padding: 7px 12px; border: 2px solid var(--o-rule); border-radius: 999px; font: 600 13px/1 var(--o-text); color: var(--o-soft); }
+.ob-steps li.on { border-color: var(--o-ink); background: var(--o-ink); color: #fff; }
+.ob-steps li.done { border-color: var(--o-green); background: #ddf5e6; color: var(--o-green); }
+.ob-stages { display: grid; min-height: 344px; margin-top: 18px; }
+.ob-stage[hidden], .ob-stamp[hidden] { display: none; }
+.ob-list { display: grid; gap: 10px; }
+.ob-item { position: relative; display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "code stock price" "name stock price"; align-items: center; gap: 3px 12px; padding: 11px 14px 12px 16px; border: 2px solid var(--o-ink); border-radius: 14px; background: #fff; transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease; }
+.ob-item input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ob-item:hover { transform: translate(-1px, -1px); box-shadow: 3px 4px 0 var(--o-ink); }
+.ob-item:has(input:checked) { background: #e3e9ff; box-shadow: 3px 4px 0 var(--o-ink); }
+.ob-item:has(input:focus-visible) { outline: 3px solid var(--o-blue); outline-offset: 3px; }
+.ob-item:has(input:disabled) { background: #f4f5f9; color: var(--o-soft); transform: none; box-shadow: none; }
+.ob-item:has(input:disabled) input { cursor: not-allowed; }
+.ob-code { grid-area: code; font: 500 11px/1 var(--mono); letter-spacing: 0.08em; color: var(--o-soft); }
+.ob-name { grid-area: name; font-weight: 600; font-size: 16px; line-height: 1.25; }
+.ob-stock { grid-area: stock; padding: 5px 10px; border-radius: 999px; background: #ddf5e6; color: var(--o-green); font: 600 12px/1 var(--o-text); white-space: nowrap; justify-self: end; }
+.ob-stock.out { background: #ffe1de; color: #a8261c; }
+.ob-price { grid-area: price; min-width: 96px; padding: 7px 12px; border: 2px solid var(--o-ink); border-radius: 999px; background: #fff; font: 700 15px/1 var(--o-text); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+.ob-qty { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 14px; font-weight: 600; font-size: 15px; }
+.ob-stepper { display: inline-flex; align-items: center; border: 2px solid var(--o-ink); border-radius: 12px; overflow: hidden; background: #fff; }
+.ob-stepper button { width: 44px; height: 44px; border: 0; background: #fff; color: var(--o-ink); font: 700 20px/1 var(--o-text); cursor: pointer; }
+.ob-stepper button:hover { background: #e3e9ff; }
+.ob-stepper button[aria-disabled="true"] { color: #b9c0d8; cursor: not-allowed; background: #fff; }
+.ob-stepper button:focus-visible { outline-offset: -4px; }
+.ob-stepper output { min-width: 40px; text-align: center; font: 700 16px/1 var(--o-text); font-variant-numeric: tabular-nums; }
+.ob-tiers { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.ob-tiers li { padding: 6px 10px; border: 2px solid var(--o-rule); border-radius: 999px; font: 600 12px/1 var(--o-text); color: var(--o-mute); font-variant-numeric: tabular-nums; }
+.ob-tiers li.on { border-color: var(--o-ink); background: var(--o-yellow); color: var(--o-ink); }
+.ob-total { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 2px dashed #b9c0d8; }
+.ob-total p, .ob-due { display: flex; flex-direction: column; gap: 5px; font-size: 14px; color: var(--o-mute); }
+.ob-total b, .ob-due b { font: 400 30px/1 var(--o-disp); color: var(--o-ink); font-variant-numeric: tabular-nums; }
+.ob-payrow { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 28px; }
+.ob-qr { display: grid; justify-items: center; gap: 10px; padding: 14px 14px 12px; border: 2px solid var(--o-ink); border-radius: 16px; background: #fff; box-shadow: 4px 5px 0 var(--o-ink); }
+.ob-qr canvas { display: block; width: 176px; height: 176px; image-rendering: pixelated; }
+.ob-qr p { font: 500 11px/1 var(--mono); color: var(--o-soft); }
+.ob-bill { position: relative; display: grid; gap: 10px; align-content: center; }
+.ob-order { font: 500 12px/1 var(--mono); letter-spacing: 0.06em; color: var(--o-soft); }
+.ob-line { font-weight: 600; font-size: 18px; line-height: 1.3; }
+.ob-wait { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--o-mute); }
+.ob-wait::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--o-yellow); border: 2px solid var(--o-ink); animation: ob-pulse 1s ease-in-out infinite; }
+.ob-wait.ok::before { background: var(--o-green); animation: none; }
+@keyframes ob-pulse { 50% { transform: scale(0.6); } }
+.ob-stamp { --r: -8deg; display: inline-block; width: max-content; padding: 7px 16px 8px; border: 3px solid var(--o-ink); border-radius: 10px; background: var(--o-blue); color: #fff; font: 400 26px/1 var(--o-disp); letter-spacing: 0.02em; transform: rotate(var(--r)); animation: ob-stamp .3s cubic-bezier(.2, .9, .3, 1.3) both; }
+.ob-stamp--paid { position: absolute; right: 6px; top: 50%; margin-top: -26px; }
+.ob-stamp--sent { --r: 6deg; position: absolute; right: 18px; bottom: -16px; background: var(--o-green); font-size: 20px; }
+@keyframes ob-stamp { from { transform: rotate(var(--r)) scale(2); opacity: 0; } }
+.ob-dmwrap { display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+.ob-dm { position: relative; padding: 16px 18px 20px; border: 2px solid var(--o-ink); border-radius: 16px; background: #f4f5f9; }
+.ob-dm-head { display: flex; align-items: center; gap: 9px; font-size: 15px; }
+.ob-ava { width: 30px; height: 30px; border: 2px solid var(--o-ink); border-radius: 50%; background: var(--o-blue) radial-gradient(circle at 70% 28%, var(--o-yellow) 0 4px, transparent 4.5px); }
+.ob-bot { padding: 3px 7px 4px; border-radius: 6px; background: var(--o-ink); color: #fff; font: 600 11px/1 var(--o-text); }
+.ob-dm-head time { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--o-soft); }
+.ob-dm-text { margin-top: 12px; font-size: 16px; line-height: 1.45; }
+.ob-file { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; margin-top: 12px; padding: 9px 13px; border: 2px solid var(--o-ink); border-radius: 12px; background: #fff; font: 500 13px/1.2 var(--mono); overflow-wrap: anywhere; }
+.ob-after { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; }
+.ob-after p { font-size: 15px; color: var(--o-mute); }
+.ob-note { margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--o-rule); font-size: 13px; line-height: 1.4; color: var(--o-soft); }
+@media (max-width: 1023px) { .ob-text, .ob-shop { grid-column: span 12; } .ob-shop { margin-top: 14px; } }
+@media (max-width: 639px) {
+  .ob-stats div { padding: 2px 12px; } .ob-shop { padding: 18px 14px 16px; box-shadow: 4px 5px 0 var(--o-ink); }
+  .ob-item { grid-template-columns: 1fr auto; grid-template-areas: "code stock" "name price"; padding: 11px 12px 12px; gap: 8px 10px; }
+  .ob-price { min-width: 0; } .ob-tiers { margin-left: 0; } .ob-payrow { grid-template-columns: 1fr; gap: 22px; justify-items: start; }
+  .ob-qr canvas { width: 132px; height: 132px; } .ob-stamp--paid { position: static; margin: 6px 0 4px; } .ob .btn-row { gap: 14px; }
+}
+
+/* ---------- the Ezra Bot chapter: the bot has no site of its own, it lives in a chat, so the page becomes one. The
+   colours are the island robot's (slate, pale grey, a green light); the answers are written ahead and say so ---------- */
+.eb { background: #15191d; }
+html.js .eb { background: none; }
+.eb .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: center; }
+.eb-text { grid-column: span 5; --t-ink: #e3e6e2; --t-mute: #a4aeb5; color: var(--t-ink); transition: color .45s ease; }
+html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--ink-soft); } /* still on the sky: the ink of the page */
+.eb-mark { display: inline-flex; align-items: center; gap: 10px; font: 600 24px/1 var(--display); }
+.eb-face { position: relative; flex: none; width: 30px; height: 30px; border-radius: 8px; background: #e3e6e2; box-shadow: inset 0 -4px 0 #b9beb9; }
+.eb-face::before, .eb-face::after { content: ""; position: absolute; top: 9px; width: 5px; height: 8px; border-radius: 2px; background: #2a333c; }
+.eb-face::before { left: 7px; } .eb-face::after { right: 7px; }
+.eb h2 { margin-top: 18px; max-width: 15ch; font-size: clamp(34px, 3.9vw, 56px); line-height: 1.04; }
+.eb-lead { margin-top: 16px; max-width: 44ch; font-size: 18px; line-height: 1.55; color: var(--t-mute); transition: color .45s ease; }
+.eb-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.eb-facts li { padding: 7px 11px 8px; border-radius: 9px; border: 1.5px solid color-mix(in srgb, currentColor 34%, transparent); font: 500 14px/1 var(--text); }
+.eb .btn-row { justify-content: flex-start; margin-top: 24px; }
+.eb .btn { background: #2a333c; color: #e3e6e2; box-shadow: inset 0 -5px 0 #101418, inset 0 3px 0 #3d4954; }
+.eb .btn:hover { background: #36414c; }
+.eb .btn--gold { background: #8fbf6a; color: #15191d; box-shadow: inset 0 -5px 0 #5f8f43, inset 0 3px 0 #b5d99a; }
+.eb .btn--gold:hover { background: #a3cf80; }
+
+.eb-chat { grid-column: span 7; position: relative; display: flex; flex-direction: column; height: 540px; background: #1e252b; color: #e3e6e2; border: 1px solid #36414c; border-radius: 20px; box-shadow: 0 10px 0 #0c0f12, 0 40px 70px -30px rgba(0, 0, 0, 0.7); }
+.eb-robot { right: 30px; bottom: calc(100% - 17px); }
+.eb-bar { display: flex; align-items: center; gap: 10px; padding: 15px 20px 14px; border-bottom: 1px solid #36414c; font: 600 17px/1 var(--display); }
+.eb-bar b { color: #7f8b94; font-weight: 600; }
+.eb-bar span { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; font: 500 12px/1 var(--mono); color: #a4aeb5; }
+.eb-bar span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #8fbf6a; }
+.eb-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 18px 20px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #36414c transparent; }
+.eb-log:focus-visible { outline-offset: -4px; }
+.eb-msg { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; }
+.eb-ava { position: relative; width: 38px; height: 38px; border-radius: 10px; background: #36414c; }
+.eb-msg--bot .eb-ava { background: #e3e6e2; box-shadow: inset 0 -5px 0 #b9beb9; }
+.eb-msg--bot .eb-ava::before, .eb-msg--bot .eb-ava::after { content: ""; position: absolute; top: 11px; width: 6px; height: 10px; border-radius: 2px; background: #2a333c; }
+.eb-msg--bot .eb-ava::before { left: 9px; } .eb-msg--bot .eb-ava::after { right: 9px; }
+.eb-msg--you .eb-ava { background: var(--gold); box-shadow: inset 0 -5px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi); }
+.eb-who { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.2; }
+.eb-who b { font-weight: 600; }
+.eb-who time { font-size: 12px; color: #8e99a2; }
+.eb-tag { padding: 2px 6px 3px; border-radius: 5px; background: #8fbf6a; color: #15191d; font: 600 11px/1 var(--text); }
+.eb-say { margin-top: 4px; max-width: 60ch; font-size: 16px; line-height: 1.5; color: #d7dbd8; }
+.eb-pill { padding: 1px 5px 2px; border-radius: 5px; background: rgba(226, 162, 74, 0.2); color: #f1bf75; font-weight: 500; }
+.eb-bars { display: grid; gap: 8px; padding-top: 7px; }
+.eb-bars i { height: 10px; border-radius: 5px; background: #36414c; }
+.eb-dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+.eb-dots i { width: 7px; height: 7px; border-radius: 50%; background: #a4aeb5; animation: eb-dot 1s ease-in-out infinite; }
+.eb-dots i:nth-child(2) { animation-delay: .15s; } .eb-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes eb-dot { 0%, 60%, 100% { transform: none; opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+.eb-step { margin-left: 10px; font: 500 12px/1 var(--mono); color: #a4aeb5; }
+.eb-compose { padding: 14px 20px 16px; border-top: 1px solid #36414c; }
+.eb-compose > p { font-size: 13px; line-height: 1.4; color: #a4aeb5; }
+.eb-asks { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+.eb-asks button { min-height: 44px; padding: 0 14px 3px; border: 0; border-radius: 12px; cursor: pointer; background: #2f3942; color: #e3e6e2; font: 600 15px/1 var(--display); box-shadow: inset 0 -4px 0 #1a2026, inset 0 2px 0 #44505b; transition: transform .12s ease, background-color .12s ease; }
+.eb-asks button:hover { background: #3a4651; transform: translateY(-2px); }
+.eb-asks button:active { transform: translateY(2px); }
+.eb-asks button[aria-disabled="true"] { opacity: .55; cursor: progress; transform: none; }
+.eb-asks:empty { display: none; }
+.eb-compose a { color: #b5d99a; font-weight: 600; }
+@media (min-width: 1024px) { .eb-chat { order: -1; } .eb-text { padding-left: 24px; } }
+@media (max-width: 1023px) { .eb-text, .eb-chat { grid-column: span 12; } .eb-chat { margin-top: 140px; } }
+@media (max-width: 639px) { .eb-chat { height: 580px; border-radius: 16px; } .eb-bar, .eb-log, .eb-compose { padding-left: 14px; padding-right: 14px; } .eb-robot { right: 12px; } .eb-say { font-size: 15px; } }
+
 /* ---------- project cards ---------- */
 .cards { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-top: 36px; }
 .card { grid-column: span 6; display: flex; flex-direction: column; text-decoration: none; background: var(--cream); border-radius: 20px; overflow: hidden; box-shadow: 0 5px 0 var(--rule); transition: transform .18s ease, box-shadow .18s ease; }
@@ -233,6 +406,12 @@ main > section.gb { padding: 0; }
 .card-head { display: flex; align-items: baseline; gap: 12px; }
 .card h3 { font: 600 28px/1.1 var(--display); }
 .card--third h3 { font-size: 24px; }
+.card--quarter { grid-column: span 3; }
+.card--quarter .card-pic { aspect-ratio: 16 / 9; }
+.card--quarter .card-body { padding: 18px 20px 22px; }
+.card--quarter .card-head { flex-wrap: wrap; gap: 4px 10px; }
+.card--quarter h3 { font-size: 21px; }
+.card--quarter p { font-size: 15px; }
 .card-year { font: 500 15px/1 var(--display); color: var(--gold-lo); font-variant-numeric: tabular-nums; }
 .card p { color: var(--ink-soft); font-size: 16px; line-height: 1.5; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -241,7 +420,8 @@ main > section.gb { padding: 0; }
 .card-go { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; gap: 6px; font: 600 16px/1 var(--display); }
 .card-go svg { transition: transform .18s ease; }
 .card:hover .card-go svg { transform: translateX(4px); }
-@media (max-width: 899px) { .card, .card--third { grid-column: span 12; } }
+@media (max-width: 1179px) { .card--quarter { grid-column: span 6; } }
+@media (max-width: 899px) { .card, .card--third, .card--quarter { grid-column: span 12; } }
 
 /* ---------- build notes: three chapters, one frame (pinned on a desktop) ---------- */
 .notes { padding: 48px 0; }
@@ -319,6 +499,8 @@ main > section.gb { padding: 0; }
 <body>
 <a class="skip" href="#top">Skip to content</a>
 <div id="zone-gtid" aria-hidden="true"></div>
+<div id="zone-orbit" aria-hidden="true"></div>
+<div id="zone-ezrabot" aria-hidden="true"></div>
 <canvas id="drift" aria-hidden="true"></canvas>
 
 <header class="nav">
@@ -424,14 +606,117 @@ main > section.gb { padding: 0; }
     </div>
   </section>
 
+  <section id="orbit" class="ob" aria-labelledby="orbit-title">
+    <div class="wrap">
+      <div class="ob-text">
+        <p class="ob-mark"><i aria-hidden="true"></i>Orbit Store</p>
+        <h2 id="orbit-title">Paid to delivered <span class="ob-ring">in seconds.<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M152 9C72 5 9 24 7 52c-2 29 63 43 147 41 84-2 141-19 139-46C291 21 231 7 138 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i aria-hidden="true"></i></span></h2>
+        <p class="ob-lead">A Discord store for Growtopia accounts, scripts and proxies. Pick a product, pay with QRIS or your balance, and the bot sends the items to your Discord DMs.</p>
+        <dl class="ob-stats">
+          <div><dt>orders</dt><dd>2,200+</dd></div>
+          <div><dt>buyers</dt><dd>890+</dd></div>
+          <div><dt>items delivered</dt><dd>61,000+</dd></div>
+        </dl>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="https://orbitstore.cc/">Open orbitstore.cc</a>
+          <a class="btn" href="https://ezrabrilliant.com/work/orbit-store/">Read about Orbit Store</a>
+        </div>
+      </div>
+      <div class="ob-shop" id="ob-shop">
+        <div class="ob-head">
+          <h3>Try an order</h3>
+          <ol class="ob-steps" aria-label="Steps of an order"><li class="on" aria-current="step">Pick</li><li>Pay</li><li>Delivered</li></ol>
+        </div>
+        <p class="vh" role="status" id="ob-live"></p>
+        <div class="ob-stages">
+          <div class="ob-stage" data-stage="pick">
+            <div class="ob-list" role="radiogroup" aria-label="Product">
+              <label class="ob-item"><input type="radio" name="ob-product" value="0" checked><span class="ob-code">SCRIPT</span><span class="ob-name">Starter script pack</span><span class="ob-stock">42 left</span><b class="ob-price">Rp15.000</b></label>
+              <label class="ob-item"><input type="radio" name="ob-product" value="1"><span class="ob-code">PROXY</span><span class="ob-name">Proxy pass, 7 days</span><span class="ob-stock">17 left</span><b class="ob-price">Rp25.000</b></label>
+              <label class="ob-item"><input type="radio" name="ob-product" value="2"><span class="ob-code">GUIDE</span><span class="ob-name">Dirt farm guide</span><span class="ob-stock">8 left</span><b class="ob-price">Rp10.000</b></label>
+            </div>
+            <div class="ob-qty">
+              <span id="ob-qty-label">Quantity</span>
+              <div class="ob-stepper"><button type="button" id="ob-less" aria-label="One fewer" aria-disabled="true">&minus;</button><output id="ob-n" aria-labelledby="ob-qty-label">1</output><button type="button" id="ob-more" aria-label="One more">+</button></div>
+              <ul class="ob-tiers" id="ob-tiers" aria-label="Price each on larger orders"><li>5+ Rp13.500</li><li>10+ Rp12.000</li></ul>
+            </div>
+            <div class="ob-total">
+              <p><span>Total with QRIS</span><b id="ob-sum">Rp15.000</b></p>
+              <button class="btn btn--gold" type="button" id="ob-pay">Pay with QRIS</button>
+            </div>
+          </div>
+          <div class="ob-stage ob-payrow" data-stage="pay" hidden>
+            <div class="ob-qr"><canvas id="ob-qr" width="250" height="250" aria-hidden="true"></canvas><p>Demo code, nothing to scan</p></div>
+            <div class="ob-bill">
+              <p class="ob-order" id="ob-order">Order #2201</p>
+              <p class="ob-line" id="ob-line">1× Starter script pack</p>
+              <p class="ob-due"><span>Total with QRIS</span><b id="ob-due">Rp15.000</b></p>
+              <p class="ob-wait" id="ob-wait">Waiting for the payment. The demo pays itself.</p>
+              <span class="ob-stamp ob-stamp--paid" id="ob-paid" hidden>PAID</span>
+            </div>
+          </div>
+          <div class="ob-stage ob-dmwrap" data-stage="dm" hidden>
+            <div class="ob-dm">
+              <p class="ob-dm-head"><i class="ob-ava" aria-hidden="true"></i><b>Orbit Store</b><span class="ob-bot">bot</span><time id="ob-time">Today</time></p>
+              <p class="ob-dm-text" id="ob-dm-text">Order #2201 is paid. Here are your items.</p>
+              <p class="ob-file"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="ob-file">STARTER-SCRIPT-PACK-x1.txt</span></p>
+              <span class="ob-stamp ob-stamp--sent">SENT TO DM</span>
+            </div>
+            <div class="ob-after">
+              <p id="ob-left">Starter script pack: 41 left in stock.</p>
+              <button class="btn" type="button" id="ob-again">Order again</button>
+            </div>
+          </div>
+        </div>
+        <p class="ob-note">A demo with sample products and prices. Nothing is charged and nothing is sent; real orders run on orbitstore.cc.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ezrabot" class="eb" aria-labelledby="ezrabot-title">
+    <div class="wrap">
+      <div class="eb-text">
+        <p class="eb-mark"><i class="eb-face" aria-hidden="true"></i>Ezra Bot</p>
+        <h2 id="ezrabot-title">A bot that answers from what its server already knows</h2>
+        <p class="eb-lead">An AI bot for a Discord community of 1,000+ members. It keeps what people have written as long-term memory, looks up the notes closest to each question, and answers from them.</p>
+        <ul class="eb-facts"><li>1,000+ members</li><li>Online 24/7</li><li>Gemini + GPT-4o</li><li>ChromaDB memory</li><li>$0.5&ndash;1 a month</li></ul>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="https://discord.com/oauth2/authorize?client_id=1127105994766426122">Add Ezra Bot to Discord</a>
+          <a class="btn" href="https://ezrabrilliant.com/work/ezra-bot/">Read about Ezra Bot</a>
+        </div>
+      </div>
+      <div class="eb-chat">
+        <canvas class="orn eb-robot" id="eb-robot" aria-hidden="true"></canvas>
+        <p class="eb-bar"><b aria-hidden="true">#</b>questions<span>1,000+ members</span></p>
+        <div class="eb-log" id="eb-log" role="log" aria-label="Chat with Ezra Bot" tabindex="0">
+          <div class="eb-msg" aria-hidden="true"><i class="eb-ava"></i><div><p class="eb-bars"><i style="width: 62%"></i><i style="width: 38%"></i></p></div></div>
+          <div class="eb-msg eb-msg--bot"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra Bot</b><span class="eb-tag">bot</span></p><p class="eb-say">Pinned in <span class="eb-pill">#guides</span>, Friday.</p></div></div>
+          <div class="eb-msg" aria-hidden="true"><i class="eb-ava"></i><div><p class="eb-bars"><i style="width: 70%"></i><i style="width: 45%"></i></p></div></div>
+          <div class="eb-msg eb-msg--bot"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra Bot</b><span class="eb-tag">bot</span></p><p class="eb-say">Posted in <span class="eb-pill">#announcements</span></p></div></div>
+        </div>
+        <div class="eb-compose">
+          <p id="eb-hint">Ask it something:</p>
+          <div class="eb-asks" id="eb-asks">
+            <button type="button" data-q="0">What do you do?</button>
+            <button type="button" data-q="1">How do you remember?</button>
+            <button type="button" data-q="2">Which AI are you?</button>
+            <button type="button" data-q="3">What do you cost to run?</button>
+          </div>
+          <p>A scripted demo: these four answers were written ahead. The real bot answers live in Discord.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="work" aria-labelledby="work-title">
     <div class="wrap">
       <div class="sheet">
         <canvas class="orn" data-orn="tree" style="right: 64px; bottom: calc(100% - 20px);" aria-hidden="true"></canvas>
-        <h2 id="work-title">Three more projects with live users</h2>
-        <p class="lede">Open a card to read what it does and how it was built.</p>
+        <canvas class="orn" data-orn="gold" style="left: 52px; bottom: calc(100% - 16px);" aria-hidden="true"></canvas>
+        <h2 id="work-title">Four more projects</h2>
+        <p class="lede">A Roblox game with 3.1M+ visits, a restaurant point-of-sale, a furniture maker's CRM and an Android chatbot.</p>
         <div class="cards">
-          <a class="card card--third" href="https://ezrabrilliant.com/work/petak-umpet/">
+          <a class="card card--quarter" href="https://ezrabrilliant.com/work/petak-umpet/">
             <div class="card-pic"><img src="media/petak-umpet.jpg" alt="Petak Umpet's island: a wooden village house on stilts" width="1280" height="720" loading="lazy"></div>
             <div class="card-body">
               <div class="card-head"><h3>Petak Umpet</h3><span class="card-year">2026</span></div>
@@ -440,37 +725,7 @@ main > section.gb { padding: 0; }
               <span class="card-go">Read about Petak Umpet <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </div>
           </a>
-          <a class="card card--third" href="https://ezrabrilliant.com/work/orbit-store/">
-            <div class="card-pic"><img src="media/orbit-store.jpg" alt="Orbit Store's island: a market stall with a blue striped awning" width="1280" height="720" loading="lazy"></div>
-            <div class="card-body">
-              <div class="card-head"><h3>Orbit Store</h3><span class="card-year">2024</span></div>
-              <p>A Discord store that takes QRIS payments and delivers every order automatically.</p>
-              <ul class="chips"><li class="stat">2,200+ orders</li><li class="stat">890+ buyers</li><li>Discord.js</li><li>Midtrans</li><li>QRIS</li></ul>
-              <span class="card-go">Read about Orbit Store <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            </div>
-          </a>
-          <a class="card card--third" href="https://ezrabrilliant.com/work/ezra-bot/">
-            <div class="card-pic"><img src="media/ezra-bot.jpg" alt="Ezra Bot's island: a white robot beside floating chat messages" width="1280" height="720" loading="lazy"></div>
-            <div class="card-body">
-              <div class="card-head"><h3>Ezra Bot</h3><span class="card-year">2026</span></div>
-              <p>An AI bot that answers from its own community's knowledge.</p>
-              <ul class="chips"><li class="stat">1,000+ members</li><li>Discord.js</li><li>Gemini</li><li>GPT-4o</li></ul>
-              <span class="card-go">Read about Ezra Bot <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            </div>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="builds" aria-labelledby="builds-title">
-    <div class="wrap">
-      <div class="sheet">
-        <canvas class="orn" data-orn="gold" style="left: 52px; bottom: calc(100% - 16px);" aria-hidden="true"></canvas>
-        <h2 id="builds-title">Three smaller builds</h2>
-        <p class="lede">A point-of-sale for a restaurant, a CRM for a furniture maker and an Android chatbot.</p>
-        <div class="cards">
-          <a class="card card--third" href="https://ezrabrilliant.com/work/pos-monosuko/">
+          <a class="card card--quarter" href="https://ezrabrilliant.com/work/pos-monosuko/">
             <div class="card-pic"><img src="media/pos-monosuko.jpg" alt="POS Monosuko's island: a food stall with a screen of dishes" width="1280" height="720" loading="lazy"></div>
             <div class="card-body">
               <div class="card-head"><h3>POS Monosuko</h3><span class="card-year">2026</span></div>
@@ -479,7 +734,7 @@ main > section.gb { padding: 0; }
               <span class="card-go">Read about POS Monosuko <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </div>
           </a>
-          <a class="card card--third" href="https://ezrabrilliant.com/work/bee-furniture-crm/">
+          <a class="card card--quarter" href="https://ezrabrilliant.com/work/bee-furniture-crm/">
             <div class="card-pic"><img src="media/bee-furniture-crm.jpg" alt="Bee Furniture CRM's island: a workshop with a dashboard on a board" width="1280" height="720" loading="lazy"></div>
             <div class="card-body">
               <div class="card-head"><h3>Bee Furniture CRM</h3><span class="card-year">2025</span></div>
@@ -488,7 +743,7 @@ main > section.gb { padding: 0; }
               <span class="card-go">Read about Bee Furniture CRM <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </div>
           </a>
-          <a class="card card--third" href="https://ezrabrilliant.com/work/pedulipasal/">
+          <a class="card card--quarter" href="https://ezrabrilliant.com/work/pedulipasal/">
             <div class="card-pic"><img src="media/pedulipasal.jpg" alt="PeduliPasal's island: a bookcase booth with a phone showing a chat" width="1280" height="720" loading="lazy"></div>
             <div class="card-body">
               <div class="card-head"><h3>PeduliPasal</h3><span class="card-year">2024</span></div>
@@ -628,6 +883,8 @@ const motion = { on: !reduced, listeners: [] };
 const pointer = { x: 0, y: 0 }; // -1..1 from the middle of the window
 addEventListener("pointermove", (e) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+/** The page takes a chapter's look (body.in-<id>) while that chapter covers the middle of the window. */
+const zoneOf = (id) => new IntersectionObserver(([en]) => { document.body.classList.toggle("in-" + id, en.isIntersecting); dispatchEvent(new Event("zonechange")); }, { rootMargin: "-46% 0px -46% 0px" }).observe(document.getElementById(id));
 /** A fixed pseudo-random number in 0..1 for a pair of whole numbers, so every load draws the same world. */
 function hash(a, b) {
   let h = Math.imul(a * 73856093 ^ b * 19349663, 374761393);
@@ -747,7 +1004,12 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
 {
   const canvas = document.getElementById("drift"), g = canvas.getContext("2d");
   const COLOURS = ["#ffffff", "#ffffff", "#fff3dc", "#ffc531", "#7cc35e", "#bfe0f7", "#f2832b"];
-  const GT = ["#fa5d19", "#fa5d19", "#3a3a3a", "#f2f2f2", "#8a3410", "#2a2a2a", "#fa5d19"];
+  const PAL = {
+    gtid: ["#fa5d19", "#fa5d19", "#3a3a3a", "#f2f2f2", "#8a3410", "#2a2a2a", "#fa5d19"],
+    orbit: ["#3d62f8", "#ffffff", "#3d62f8", "#ffc93c", "#9fb2fb", "#ffffff", "#9fb2fb"],
+    ezrabot: ["#cfd3cf", "#e3e6e2", "#3d4954", "#8fbf6a", "#cfd3cf", "#e2a24a", "#3d4954"],
+  };
+  const zoneNow = () => Object.keys(PAL).find((z) => document.body.classList.contains("in-" + z)) || "";
   // The cubes rise in lanes so two can never touch: a lane is wider than its widest cube plus its sway and the pointer's
   // push, and the cubes in one lane share a speed and a sway, so none catches up with the one above it.
   const PER = 3;
@@ -762,12 +1024,12 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
       for (let k = 0; k < PER; k++) {
         const i = l * PER + k;
         cubes.push({ lane: (l + 0.5) / lanes, nudge: (hash(i, 1) - 0.5) * 12, y: (k + hash(i, 2) * 0.5) / PER, z, size: (8 + z * z * 34) * (small ? 0.55 : 1) * (0.7 + 0.3 * hash(i, 5)),
-          speed: 5 + z * 22, sway: hash(l, 3) * 6.28, c: COLOURS[Math.floor(hash(i, 4) * COLOURS.length)], c2: GT[i % GT.length] });
+          speed: 5 + z * 22, sway: hash(l, 3) * 6.28, c: COLOURS[Math.floor(hash(i, 4) * COLOURS.length)], k: i % 7 });
       }
     }
     cubes.sort((a, b) => a.z - b.z);
   }
-  let w = 0, h = 0, dpr = 1, last = 0, t = 0, raf = 0, zone = 0;
+  let w = 0, h = 0, dpr = 1, last = 0, t = 0, raf = 0, cur = "", amt = 1; // the chapter whose colours are drawn, and how far the cubes have faded in
   function size() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; build(w); draw(); }
   function draw() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
@@ -775,17 +1037,17 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
       const span = h + 160;
       const y = ((c.y * span - t * c.speed) % span + span) % span - 80;
       const x = c.lane * w + c.nudge + Math.sin(t * 0.25 + c.sway) * swayPx * c.z - pointer.x * 26 * c.z;      // on the way into a chapter each cube fades out in its own colour and back in in the chapter's
-      cube(g, x, y - pointer.y * 14 * c.z, c.size, zone < 0.5 ? c.c : c.c2, (0.3 + c.z * 0.45) * Math.abs(1 - 2 * zone) * (zone < 0.5 ? 1 : 0.45)); // quieter in a chapter, where the text has no sheet under it
+      cube(g, x, y - pointer.y * 14 * c.z, c.size, cur ? PAL[cur][c.k] : c.c, (0.3 + c.z * 0.45) * amt * (cur ? 0.45 : 1)); // quieter in a chapter, where the text has no sheet under it
     }
   }
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t += dt;
-    const want = document.body.classList.contains("in-gtid") ? 1 : 0; zone += clamp(want - zone, -dt * 2.2, dt * 2.2);
+    if (zoneNow() !== cur) { amt -= dt * 4.4; if (amt <= 0) { amt = 0; cur = zoneNow(); } } else amt = Math.min(1, amt + dt * 4.4);
     draw(); raf = motion.on && !document.hidden ? requestAnimationFrame(frame) : 0;
   }
   const start = () => { if (!raf && motion.on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   // paused: no fade to run, so the colours change at once
-  addEventListener("zonechange", () => { if (!motion.on) { zone = document.body.classList.contains("in-gtid") ? 1 : 0; draw(); } });
+  addEventListener("zonechange", () => { if (!motion.on) { cur = zoneNow(); amt = 1; draw(); } });
   addEventListener("resize", size); document.addEventListener("visibilitychange", start); motion.listeners.push(start);
   size(); start();
 }
@@ -951,6 +1213,136 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
   exitBtn.addEventListener("click", () => { left = true; game.exit(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && game && game.mode() === "playing") left = true; }, true);
   if (matchMedia("(pointer: coarse)").matches) { dashBtn.hidden = false; dashBtn.addEventListener("click", () => game && game.dash()); }
+}
+
+/* ============ the Orbit Store chapter: the page takes orbitstore.cc's look, and an order can be walked through ============ */
+const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+{
+  zoneOf("orbit");
+  // sample products, never the live stock: the names come from the receipt the store's island prints in the 3D world
+  const PRODUCTS = [
+    { name: "Starter script pack", file: "STARTER-SCRIPT-PACK", price: 15000, tiers: [[5, 13500], [10, 12000]], stock: 42 },
+    { name: "Proxy pass, 7 days", file: "PROXY-PASS-7-DAYS", price: 25000, tiers: [[5, 22500], [10, 20000]], stock: 17 },
+    { name: "Dirt farm guide", file: "DIRT-FARM-GUIDE", price: 10000, tiers: [[5, 9000], [10, 8000]], stock: 8 },
+  ];
+  const rp = (n) => "Rp" + String(n).replace(/\B(?=(\d{3})+$)/g, ".");
+  const $ = (id) => document.getElementById(id), shop = $("ob-shop");
+  const items = [...shop.querySelectorAll(".ob-item")], radios = items.map((el) => el.querySelector("input"));
+  const stages = [...shop.querySelectorAll(".ob-stage")], steps = [...shop.querySelectorAll(".ob-steps li")], ORDER = ["pick", "pay", "dm"];
+  const less = $("ob-less"), more = $("ob-more"), live = $("ob-live"), wait = $("ob-wait"), paid = $("ob-paid");
+  let stock = PRODUCTS.map((p) => p.stock), pick = 0, qty = 1, orderNo = 2201, busy = false;
+  const unit = (p, n) => p.tiers.reduce((u, [min, price]) => (n >= min ? price : u), p.price);
+  function render() {
+    const p = PRODUCTS[pick]; qty = clamp(qty, 1, Math.max(1, stock[pick]));
+    items.forEach((el, i) => {
+      const pill = el.querySelector(".ob-stock"); pill.textContent = stock[i] ? stock[i] + " left" : "Sold out"; pill.classList.toggle("out", !stock[i]);
+      radios[i].disabled = !stock[i]; radios[i].checked = i === pick;
+    });
+    $("ob-n").textContent = qty; less.setAttribute("aria-disabled", String(qty <= 1)); more.setAttribute("aria-disabled", String(qty >= stock[pick]));
+    const u = unit(p, qty);
+    $("ob-tiers").innerHTML = p.tiers.map(([min, price]) => `<li${u === price ? ' class="on"' : ""}>${min}+ ${rp(price)}</li>`).join("");
+    $("ob-sum").textContent = rp(u * qty);
+  }
+  function show(name) {
+    const at = ORDER.indexOf(name);
+    stages.forEach((s) => (s.hidden = s.dataset.stage !== name));
+    steps.forEach((li, i) => { li.classList.toggle("on", i === at); li.classList.toggle("done", i < at); if (i === at) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+  }
+  /** A square of blocks that looks like a payment code and reads as nothing. */
+  function drawCode(no) {
+    const g = $("ob-qr").getContext("2d"), N = 25, s = 10;
+    g.fillStyle = "#fff"; g.fillRect(0, 0, 250, 250); g.fillStyle = "#121212";
+    const eye = (x, y) => x < 7 && y < 7 ? [x, y] : x >= N - 7 && y < 7 ? [x - (N - 7), y] : x < 7 && y >= N - 7 ? [x, y - (N - 7)] : null;
+    const gap = (x, y) => (x < 8 && y < 8) || (x >= N - 8 && y < 8) || (x < 8 && y >= N - 8);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const e = eye(x, y);
+      const on = e ? (e[0] === 0 || e[0] === 6 || e[1] === 0 || e[1] === 6 || (e[0] > 1 && e[0] < 5 && e[1] > 1 && e[1] < 5)) : !gap(x, y) && hash(x + no * 31, y + 7) > 0.52;
+      if (on) g.fillRect(x * s, y * s, s, s);
+    }
+  }
+  radios.forEach((r, i) => r.addEventListener("change", () => { pick = i; qty = 1; render(); }));
+  less.addEventListener("click", () => { if (qty > 1) { qty--; render(); } });
+  more.addEventListener("click", () => { if (qty < stock[pick]) { qty++; render(); } });
+  $("ob-pay").addEventListener("click", () => {
+    if (busy) return; busy = true;
+    const p = PRODUCTS[pick], n = qty, total = unit(p, n) * n, no = orderNo++, quick = !motion.on;
+    $("ob-order").textContent = "Order #" + no; $("ob-line").textContent = `${n}× ${p.name}`; $("ob-due").textContent = rp(total);
+    paid.hidden = true; wait.classList.remove("ok"); wait.textContent = "Waiting for the payment. The demo pays itself."; drawCode(no);
+    show("pay"); live.textContent = `Order #${no}, ${rp(total)}. Waiting for the payment.`;
+    setTimeout(() => {
+      paid.hidden = false; wait.classList.add("ok"); wait.textContent = "Payment received."; live.textContent = "Paid.";
+      setTimeout(() => {
+        stock[pick] -= n;
+        $("ob-time").textContent = todayAt(new Date()); $("ob-dm-text").textContent = `Order #${no} is paid. Here are your items.`; $("ob-file").textContent = `${p.file}-x${n}.txt`;
+        $("ob-left").textContent = stock[pick] ? `${p.name}: ${stock[pick]} left in stock.` : `${p.name} is now sold out.`;
+        show("dm"); live.textContent = "Sent to your DMs."; busy = false; $("ob-again").focus({ preventScroll: true });
+      }, quick ? 500 : 1200);
+    }, quick ? 400 : 1500);
+  });
+  $("ob-again").addEventListener("click", () => {
+    if (stock.every((s) => !s)) stock = PRODUCTS.map((p) => p.stock); // everything sold: the shelf is filled again
+    if (!stock[pick]) pick = stock.findIndex((s) => s > 0);
+    qty = 1; render(); show("pick"); radios[pick].focus({ preventScroll: true });
+  });
+  render();
+}
+
+/* ============ the Ezra Bot chapter: the page becomes the chat it lives in; its robot stands on the window ============ */
+{
+  zoneOf("ezrabot");
+  const log = document.getElementById("eb-log"), asks = document.getElementById("eb-asks"), hint = document.getElementById("eb-hint"), canvas = document.getElementById("eb-robot");
+  // the island's robot, in blocks: pale body, a slate screen for a face, a light on its antenna
+  const BODY = "#cfd3cf", LIGHT = "#e3e6e2", SLATE = "#2a333c";
+  function robot(eyes, lit, arm) {
+    const v = [{ x: 0, y: 0, z: 1, c: "#8d9590" }, { x: 2, y: 0, z: 1, c: "#8d9590" }];
+    for (let x = 0; x < 3; x++) for (let y = 1; y < 3; y++) for (let z = 0; z < 2; z++) v.push({ x, y, z, c: BODY });
+    v.push({ x: -1, y: 1, z: 1, c: LIGHT }, { x: 3, y: arm ? 2 : 1, z: 1, c: LIGHT }); // the right arm lifts while it answers
+    // a head one block deeper than the body, so the screen stands proud of the chest
+    for (let x = 0; x < 3; x++) for (let y = 3; y < 6; y++) for (let z = 0; z < 3; z++) {
+      const face = z === 2 && y < 5;
+      v.push({ x, y, z, c: !face ? LIGHT : eyes && y === 4 && x !== 1 ? "#bff0d2" : SLATE });
+    }
+    v.push({ x: 1, y: 6, z: 1, c: lit ? "#e2a24a" : "#6fae4a" });
+    return v;
+  }
+  let thinking = false, arm = false;
+  const draw = (eyes) => drawIso(canvas, robot(eyes, thinking, arm), 17);
+  draw(true);
+  setInterval(() => { if (!motion.on || document.hidden || !document.body.classList.contains("in-ezrabot")) return; draw(false); setTimeout(() => draw(true), 140); }, 3400);
+
+  // what it says about itself, from the project's own record
+  const QA = [
+    ["What do you do?", "I answer questions in a Discord server of 1,000+ members, day and night. Most answers are already written somewhere in the server, so I find them and point to them, like the note pinned in #guides."],
+    ["How do you remember?", "Long-term memory. What the community writes is stored in ChromaDB as embeddings, numbers that stand for what a message means. For each question I pull the closest notes and answer from those instead of guessing."],
+    ["Which AI are you?", "Two of them: a hybrid of Gemini and GPT-4o. Around that I am Node.js and Discord.js, with MongoDB and ChromaDB for what I keep."],
+    ["What do you cost to run?", "About $0.5 to $1 a month. I started on Ezra's own PC; now I run in a Docker container on an Ubuntu VPS, which is how I stay online 24/7."],
+  ];
+  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const rich = (t) => esc(t).replace(/#[a-z0-9-]+/gi, '<span class="eb-pill">$&</span>');
+  function say(who, html, quiet) {
+    const el = document.createElement("div"); el.className = "eb-msg eb-msg--" + who; if (quiet) el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `<i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>${who === "bot" ? "Ezra Bot" : "You"}</b>${who === "bot" ? '<span class="eb-tag">bot</span>' : ""}${quiet ? "" : `<time>${todayAt(new Date())}</time>`}</p><p class="eb-say">${html}</p></div>`;
+    log.append(el); log.scrollTop = log.scrollHeight; return el;
+  }
+  const STEPS = ["reading the question", "searching its memory", "writing the answer"];
+  let busy = false;
+  asks.addEventListener("click", (e) => {
+    const btn = e.target.closest("button"); if (!btn || busy) return;
+    busy = true; thinking = true; arm = true; draw(true);
+    const [q, a] = QA[Number(btn.dataset.q)], pace = motion.on ? 700 : 260;
+    btn.remove(); [...asks.children].forEach((b) => b.setAttribute("aria-disabled", "true"));
+    say("you", esc(q));
+    const typing = say("bot", `<span class="eb-dots"><i></i><i></i><i></i></span><span class="eb-step">${STEPS[0]}</span>`, true), step = typing.querySelector(".eb-step");
+    STEPS.forEach((s, i) => i && setTimeout(() => (step.textContent = s), pace * i));
+    setTimeout(() => {
+      typing.remove(); say("bot", rich(a));
+      busy = false; thinking = false; arm = false; draw(true);
+      const rest = [...asks.children]; rest.forEach((b) => b.removeAttribute("aria-disabled"));
+      if (rest.length) rest[0].focus({ preventScroll: true });
+      else { hint.innerHTML = 'That is the whole demo. <a href="https://discord.com/oauth2/authorize?client_id=1127105994766426122">Ask the real one in Discord</a>'; hint.querySelector("a").focus({ preventScroll: true }); }
+    }, pace * STEPS.length);
+  });
+  log.scrollTop = log.scrollHeight;
 }
 
 /* ============ build notes: on a desktop the sheet holds still while the three chapters open in turn ============ */
