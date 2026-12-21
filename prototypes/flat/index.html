@@ -51,7 +51,7 @@ a { color: inherit; }
 .skip:focus { left: 10px; }
 
 /* the cubes that drift behind everything */
-#drift { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#drift, #drift3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 main, footer { position: relative; z-index: 1; }
 
 /* ---------- top bar ---------- */
@@ -823,6 +823,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
 <div id="zone-monosuko" aria-hidden="true"></div>
 <div id="zone-pedulipasal" aria-hidden="true"></div>
 <canvas id="drift" aria-hidden="true"></canvas>
+<canvas id="drift3d" aria-hidden="true"></canvas>
 
 <header class="nav">
   <div class="wrap">
@@ -1376,18 +1377,114 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
   document.getElementById("cloud-sea").innerHTML = blocks;
 }
 
-/* ============ the cubes that drift behind the page ============ */
+/* ============ what drifts behind the page: plain blocks, and in a chapter that project's own things ============ */
 {
   const canvas = document.getElementById("drift"), g = canvas.getContext("2d");
   const COLOURS = ["#ffffff", "#ffffff", "#fff3dc", "#ffc531", "#7cc35e", "#bfe0f7", "#f2832b"];
-  const PAL = {
-    gtid: ["#fa5d19", "#fa5d19", "#3a3a3a", "#f2f2f2", "#8a3410", "#2a2a2a", "#fa5d19"],
-    orbit: ["#3d62f8", "#ffffff", "#3d62f8", "#ffc93c", "#9fb2fb", "#ffffff", "#9fb2fb"],
-    ezrabot: ["#cfd3cf", "#e3e6e2", "#3d4954", "#8fbf6a", "#cfd3cf", "#e2a24a", "#3d4954"],
-    monosuko: ["#1f7a4d", "#ffffff", "#87d0a5", "#f6c453", "#ffffff", "#b3202a", "#2d9760"],
-    pedulipasal: ["#d6e3ff", "#ffffff", "#2c477a", "#a9c1ee", "#ffffff", "#e0e2ec", "#2c477a"],
-  };
-  const zoneNow = () => Object.keys(PAL).find((z) => document.body.classList.contains("in-" + z)) || "";
+  // Behind a chapter turn small 3D models of what that project is about, in place of the page's plain blocks.
+  const ZONES = { gtid: "#0d0d0d", orbit: "#eef1fa", ezrabot: "#15191d", monosuko: "#ddf3e5", pedulipasal: "#415f91" }; // each chapter's ground
+  function things3d(el) {
+    let renderer = null;
+    try { if (window.THREE) renderer = new THREE.WebGLRenderer({ canvas: el, alpha: true, antialias: true }); } catch (e) { renderer = null; }
+    if (!renderer) { el.remove(); return null; }
+    const T = THREE, scene = new T.Scene(), camera = new T.OrthographicCamera(0, 1, 0, -1, 1, 700); // one unit is one pixel
+    camera.position.z = 300;
+    scene.add(new T.HemisphereLight(0xffffff, 0x8a93a6, 0.8));
+    const sun = new T.DirectionalLight(0xffffff, 0.7); sun.position.set(-0.6, 1, 0.9); scene.add(sun);
+    scene.fog = new T.Fog(0xffffff, 215, 640); // the far ones sink into the chapter's ground
+
+    const mats = {};
+    const mat = (c, o) => (o ? new T.MeshStandardMaterial({ color: c, roughness: 0.62, side: T.DoubleSide, ...o }) : mats[c] || (mats[c] = new T.MeshStandardMaterial({ color: c, roughness: 0.62, side: T.DoubleSide })));
+    const put = (geo, c, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1], o) => { const m = new T.Mesh(geo, mat(c, o)); m.position.set(...p); m.rotation.set(...r); m.scale.set(...s); return m; };
+    const lathe = (pts) => new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), 28); // a profile turned round its axis
+    const cyl = (a, b, h, n = 24) => new T.CylinderGeometry(a, b, h, n);
+    const ball = (r) => new T.SphereGeometry(r, 24, 16);
+    const box = (w, h, d) => new T.BoxGeometry(w, h, d);
+    // a flat outline pushed out into a slab with rounded edges
+    const slab = (shape, depth, bevel = 0.08) => { const geo = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 10 }); geo.translate(0, 0, -depth / 2); return geo; };
+    const round = (w, h, r) => { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
+    const poly = (pts) => { const s = new T.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s; };
+    const rod = (a, b, r, c) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), m = new T.Mesh(cyl(r, r, A.distanceTo(B), 10), mat(c)); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), B.sub(A).normalize()); return m; };
+    const LEAN = 0.2; // how far a thing leans to either side as it turns
+    const turned = (angle, part) => { const gr = new T.Group(); gr.rotation.y = angle; gr.add(part); return gr; };
+    // A model is put in the middle and sized so that, turning about its upright and leaning as far as it ever does, it
+    // reaches no further than 1 to either side: it then stays inside the space its lane gives it. A tall one may reach 1.6 up.
+    const model = (...parts) => {
+      const inner = new T.Group(); parts.flat(Infinity).forEach((p) => inner.add(p)); inner.updateMatrixWorld(true);
+      const mid = new T.Box3().setFromObject(inner).getCenter(new T.Vector3()), v = new T.Vector3(); let side = 0, far = 0;
+      inner.traverse((m) => {
+        if (!m.isMesh) return; const pos = m.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).sub(mid); side = Math.max(side, Math.hypot(Math.abs(v.x) + Math.abs(v.y) * LEAN, v.z)); far = Math.max(far, v.length()); }
+      });
+      const k = Math.min(1 / side, 1.6 / far); inner.scale.setScalar(k); inner.position.copy(mid).multiplyScalar(-k);
+      const gr = new T.Group(); gr.add(inner); return gr;
+    };
+    const facing = (...parts) => { const gr = model(...parts); gr.userData.facing = true; return gr; }; // flat: it swings to and fro, never edge-on
+    const H = Math.PI / 2, facets = { flatShading: true, roughness: 0.3 }, lit = { emissive: "#2c4a1c" };
+    const MODELS = {
+      gtid: () => [ // a lock, a gem, a rising price chart
+        facing(put(slab(round(1.5, 1.2, 0.22), 0.5, 0.1), "#5fd0f5"), put(new T.TorusGeometry(0.42, 0.11, 10, 28, Math.PI), "#c4ccd2", [0, 0.68, 0]),
+          put(cyl(0.15, 0.15, 0.08), "#12506b", [0, 0.1, 0.36], [H, 0, 0]), put(box(0.12, 0.32, 0.08), "#12506b", [0, -0.12, 0.36])),
+        model(put(cyl(0.58, 1, 0.42, 8), "#5fd0f5", [0, 0.21, 0], [0, 0, 0], [1, 1, 1], facets), put(new T.ConeGeometry(1, 1.15, 8), "#3fb4e0", [0, -0.575, 0], [Math.PI, 0, 0], [1, 1, 1], facets)),
+        facing(put(box(2.3, 0.14, 0.8), "#5a5a5a", [0, -0.07, 0]), put(box(0.5, 0.7, 0.5), "#fa5d19", [-0.72, 0.35, 0]), put(box(0.5, 1.25, 0.5), "#fa5d19", [0, 0.625, 0]), put(box(0.5, 1.9, 0.5), "#ff9257", [0.72, 0.95, 0])),
+      ],
+      orbit: () => [ // a ringed planet, a rocket, a star
+        model(put(ball(1), "#3d62f8"), put(new T.TorusGeometry(1.55, 0.14, 10, 56), "#ffc93c", [0, 0, 0], [1.25, 0.25, 0], [1, 1, 0.32])),
+        model(put(lathe([[0.02, -0.75], [0.36, -0.75], [0.5, -0.3], [0.55, 0.5], [0.5, 1.2], [0.4, 1.62]]), "#ffffff"), put(lathe([[0.4, 1.62], [0.27, 2.0], [0.12, 2.24], [0.001, 2.32]]), "#f2542d"),
+          put(cyl(0.3, 0.36, 0.16), "#3a4258", [0, -0.82, 0]), put(new T.ConeGeometry(0.24, 0.62, 16), "#ffc93c", [0, -1.2, 0], [Math.PI, 0, 0]),
+          put(cyl(0.2, 0.2, 0.08), "#8ea4fc", [0, 0.85, 0.52], [H, 0, 0]), put(new T.TorusGeometry(0.2, 0.05, 8, 24), "#3d62f8", [0, 0.85, 0.53]),
+          [0, 1, 2].map((k) => turned(k * 2.094 + H, put(slab(poly([[0.45, 0.05], [1.0, -0.75], [1.0, -1.05], [0.42, -0.7]]), 0.06, 0.03), "#3d62f8")))),
+        facing(put(slab(poly(Array.from({ length: 10 }, (_, i) => { const a = H + (i * Math.PI) / 5, r = i % 2 ? 0.46 : 1; return [Math.cos(a) * r, Math.sin(a) * r]; })), 0.26, 0.12), "#ffc93c")),
+      ],
+      ezrabot: () => [ // a bot's head, a channel sign, a message
+        facing(put(slab(round(1.7, 1.35, 0.3), 0.9, 0.14), "#cfd3cf"), [-0.4, 0.4].map((x) => put(cyl(0.2, 0.2, 0.1), "#8fbf6a", [x, 0.08, 0.6], [H, 0, 0], [1, 1, 1], lit)),
+          put(box(0.5, 0.08, 0.06), "#566370", [0, -0.36, 0.6]), [-0.99, 0.99].map((x) => put(cyl(0.16, 0.16, 0.2), "#566370", [x, 0, 0], [0, 0, H])),
+          put(cyl(0.05, 0.05, 0.4), "#566370", [0, 0.87, 0]), put(ball(0.14), "#8fbf6a", [0, 1.12, 0], [0, 0, 0], [1, 1, 1], lit)),
+        facing([-0.4, 0.4].map((x) => put(box(0.26, 2, 0.3), "#e3e6e2", [x, 0, 0], [0, 0, -0.14])), [-0.4, 0.4].map((y) => put(box(2, 0.26, 0.29), "#e3e6e2", [0, y, 0]))),
+        facing(put(slab(round(2, 1.35, 0.35), 0.3, 0.1), "#8fbf6a"), put(slab(poly([[-0.6, -0.6], [-0.15, -0.6], [-0.75, -1.15]]), 0.3, 0.05), "#8fbf6a"),
+          [-0.48, 0, 0.48].map((x) => put(ball(0.13), "#15191d", [x, 0, 0.25], [0, 0, 0], [1, 1, 0.5]))),
+      ],
+      monosuko: () => [ // a drumstick, a bowl of rice, a glass of iced tea
+        model(put(lathe([[0.001, -0.78], [0.17, -0.74], [0.34, -0.55], [0.62, -0.25], [0.8, 0.15], [0.76, 0.55], [0.5, 0.88], [0.001, 1.0]]), "#c8622a"),
+          put(cyl(0.11, 0.13, 0.85, 14), "#fff4dc", [0, -1.15, 0]), [-0.13, 0.13].map((x) => put(ball(0.19), "#fff4dc", [x, -1.6, 0]))),
+        model(put(lathe([[0.001, -0.62], [0.46, -0.62], [0.5, -0.5], [0.82, -0.12], [1, 0.3], [0.93, 0.3], [0.001, 0.2]]), "#b3202a"), put(ball(0.9), "#ffffff", [0, 0.28, 0], [0, 0, 0], [1, 0.55, 1])),
+        model(put(cyl(0.66, 0.48, 1.6), "#b5561a", [0, -0.1, 0]), put(cyl(0.7, 0.66, 0.3), "#f3e3cd", [0, 0.85, 0]),
+          put(box(0.34, 0.34, 0.34), "#ffffff", [-0.2, 1.0, 0.1], [0.4, 0.5, 0.2]), put(box(0.3, 0.3, 0.3), "#ffffff", [0.22, 1.02, -0.12], [0.2, 0.3, 0.6]),
+          rod([0.1, 0.2, 0], [0.55, 1.75, 0], 0.05, "#1f7a4d"), put(cyl(0.34, 0.34, 0.07), "#ffd23f", [-0.66, 1.0, 0], [H, 0, 0])),
+      ],
+      pedulipasal: () => [ // a law book, the scales, a gavel
+        facing([-0.215, 0.215].map((z) => put(box(1.5, 2, 0.07), "#1d3360", [0, 0, z])), put(box(0.08, 2, 0.5), "#1d3360", [-0.75, 0, 0]), put(box(1.4, 1.88, 0.36), "#ffffff"),
+          put(box(0.9, 0.13, 0.03), "#f2c14e", [0, 0.55, 0.26]), put(box(0.9, 0.07, 0.03), "#f2c14e", [0, 0.36, 0.26])),
+        facing(put(cyl(0.55, 0.65, 0.14), "#f2c14e", [0, -1.1, 0]), put(cyl(0.06, 0.08, 2.1, 12), "#f2c14e", [0, -0.05, 0]), put(ball(0.13), "#f2c14e", [0, 1.05, 0]), put(box(2.3, 0.09, 0.09), "#f2c14e", [0, 0.9, 0]),
+          [-1.1, 1.1].map((x) => [rod([x, 0.9, 0], [x - 0.38, 0.1, 0], 0.025, "#d6e3ff"), rod([x, 0.9, 0], [x + 0.38, 0.1, 0], 0.025, "#d6e3ff"),
+            put(new T.SphereGeometry(0.42, 20, 8, 0, Math.PI * 2, H, H), "#f2c14e", [x, 0.1, 0], [0, 0, 0], [1, 0.45, 1])])),
+        model(put(cyl(0.42, 0.42, 1.3), "#9a6a3e", [0, 0.8, 0], [0, 0, H]), [-0.4, 0.4].map((x) => put(cyl(0.455, 0.455, 0.14), "#f2c14e", [x, 0.8, 0], [0, 0, H])), put(cyl(0.11, 0.09, 1.9, 14), "#b98552", [0, -0.3, 0])),
+      ],
+    };
+    const built = {};
+    let made = "", from = null, items = [];
+    return {
+      size(w, h, dpr) { renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.right = w; camera.bottom = -h; camera.updateProjectionMatrix(); },
+      // one model for each thing that drifts
+      show(zone, cubes) {
+        if (zone === made && from === cubes) return;
+        items.forEach((o) => scene.remove(o)); made = zone; from = cubes; items = [];
+        if (!zone) return;
+        const set = built[zone] || (built[zone] = MODELS[zone]());
+        scene.fog.color.set(ZONES[zone]);
+        items = cubes.map((c) => { const o = set[c.k % set.length].clone(); scene.add(o); return o; });
+      },
+      // it turns about its own upright, leaning a little as it goes; it grows as it fades in
+      place(i, x, y, c, t, amt) {
+        const o = items[i]; o.position.set(x, -y, -(1 - c.z) * 160); o.scale.setScalar(c.size * (0.6 + 0.4 * amt));
+        const turn = o.userData.facing ? Math.sin(t * (0.45 + c.spin * 0.3) + c.spin * 12) * 0.8 : t * (0.3 + c.spin * 0.35) + c.spin * 12;
+        o.rotation.set(0.32 + Math.sin(t * 0.4 + c.spin * 6) * 0.2, turn, Math.sin(t * 0.33 + c.spin * 9) * LEAN);
+      },
+      render(amt) { el.style.opacity = made ? amt : 0; if (made) renderer.render(scene, camera); },
+    };
+  }
+  const gl = things3d(document.getElementById("drift3d"));
+  const zoneNow = () => (gl && Object.keys(ZONES).find((z) => document.body.classList.contains("in-" + z))) || "";
   // The cubes rise in lanes so two can never touch: a lane is wider than its widest cube plus its sway and the pointer's
   // push, and the cubes in one lane share a speed and a sway, so none catches up with the one above it.
   const PER = 3;
@@ -1402,21 +1499,26 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
       for (let k = 0; k < PER; k++) {
         const i = l * PER + k;
         cubes.push({ lane: (l + 0.5) / lanes, nudge: (hash(i, 1) - 0.5) * 12, y: (k + hash(i, 2) * 0.5) / PER, z, size: (8 + z * z * 34) * (small ? 0.55 : 1) * (0.7 + 0.3 * hash(i, 5)),
-          speed: 5 + z * 22, sway: hash(l, 3) * 6.28, c: COLOURS[Math.floor(hash(i, 4) * COLOURS.length)], k: i % 7 });
+          speed: 5 + z * 22, sway: hash(l, 3) * 6.28, c: COLOURS[Math.floor(hash(i, 4) * COLOURS.length)], k: i % 7, spin: hash(i, 6) });
       }
     }
     cubes.sort((a, b) => a.z - b.z);
   }
-  let w = 0, h = 0, dpr = 1, last = 0, t = 0, raf = 0, cur = "", amt = 1; // the chapter whose colours are drawn, and how far the cubes have faded in
-  function size() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; build(w); draw(); }
+  let w = 0, h = 0, dpr = 1, last = 0, t = 0, raf = 0, cur = "", amt = 1; // the chapter whose things are drawn, and how far they have faded in
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; if (gl) gl.size(w, h, dpr); build(w); draw(); }
   function draw() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-    for (const c of cubes) {
+    if (gl) gl.show(cur, cubes);
+    cubes.forEach((c, i) => {
       const span = h + 160;
       const y = ((c.y * span - t * c.speed) % span + span) % span - 80;
-      const x = c.lane * w + c.nudge + Math.sin(t * 0.25 + c.sway) * swayPx * c.z - pointer.x * 26 * c.z;      // on the way into a chapter each cube fades out in its own colour and back in in the chapter's
-      cube(g, x, y - pointer.y * 14 * c.z, c.size, cur ? PAL[cur][c.k] : c.c, (0.3 + c.z * 0.45) * amt * (cur ? 0.45 : 1)); // quieter in a chapter, where the text has no sheet under it
-    }
+      const x = c.lane * w + c.nudge + Math.sin(t * 0.25 + c.sway) * swayPx * c.z - pointer.x * 26 * c.z;
+      const top = y - pointer.y * 14 * c.z;
+      // on the way into a chapter the blocks fade out and the chapter's things fade in; a thing is no wider than the block
+      // it replaces, so the lanes still keep two things apart
+      if (cur) gl.place(i, x, top, c, t, amt); else cube(g, x, top, c.size, c.c, (0.3 + c.z * 0.45) * amt);
+    });
+    if (gl) gl.render(amt);
   }
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t += dt;
@@ -1424,7 +1526,7 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
     draw(); raf = motion.on && !document.hidden ? requestAnimationFrame(frame) : 0;
   }
   const start = () => { if (!raf && motion.on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-  // paused: no fade to run, so the colours change at once
+  // paused: no fade to run, so the things change at once
   addEventListener("zonechange", () => { if (!motion.on) { cur = zoneNow(); amt = 1; draw(); } });
   addEventListener("resize", size); document.addEventListener("visibilitychange", start); motion.listeners.push(start);
   size(); start();
