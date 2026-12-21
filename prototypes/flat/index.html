@@ -37,6 +37,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--nav) + 16px); }
+/* a section leaves room for the top bar itself, so a jump to one lands on its very top, not short of it */
+main > section { scroll-margin-top: calc(0px - var(--nav) - 16px); }
+@media (max-width: 639px) { #notes { scroll-margin-top: -48px; } }
 body {
   margin: 0; color: var(--ink); font: 400 17px/1.6 var(--text); -webkit-font-smoothing: antialiased;
   background: linear-gradient(var(--sky-top), var(--sky-mid) 55%, var(--horizon)) fixed; overflow-x: hidden;
@@ -1263,8 +1266,24 @@ const motion = { on: !reduced, listeners: [] };
 const pointer = { x: 0, y: 0 }; // -1..1 from the middle of the window
 addEventListener("pointermove", (e) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-/** The page takes a chapter's look (body.in-<id>) while that chapter covers the middle of the window. */
-const zoneOf = (id) => new IntersectionObserver(([en]) => { document.body.classList.toggle("in-" + id, en.isIntersecting); dispatchEvent(new Event("zonechange")); }, { rootMargin: "-46% 0px -46% 0px" }).observe(document.getElementById(id));
+/** The page takes a chapter's look (body.in-<id>) while that chapter lies across the middle of the window. One place
+    decides it, from where the chapters are right now, so two looks are never on together and none is left on. */
+{
+  const chapters = ["gtid", "glyph", "orbit", "ezrabot", "monosuko", "pedulipasal"].map((id) => document.getElementById(id));
+  let now = "", asked = 0;
+  const check = () => {
+    asked = 0;
+    const mid = innerHeight / 2, at = chapters.find((s) => { const b = s.getBoundingClientRect(); return b.top <= mid && b.bottom > mid; }), id = at ? at.id : "";
+    if (id === now) return;
+    if (now) document.body.classList.remove("in-" + now);
+    if (id) document.body.classList.add("in-" + id);
+    now = id; dispatchEvent(new Event("zonechange"));
+  };
+  const soon = () => { if (!asked) asked = requestAnimationFrame(check); };
+  addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); addEventListener("load", soon);
+  new ResizeObserver(soon).observe(document.querySelector("main")); // a chapter that grows or shrinks moves the ones below it
+  check();
+}
 /** A fixed pseudo-random number in 0..1 for a pair of whole numbers, so every load draws the same world. */
 function hash(a, b) {
   let h = Math.imul(a * 73856093 ^ b * 19349663, 374761393);
@@ -1619,7 +1638,7 @@ const THINGS = window.THREE ? (() => {
     function frame(now) { const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t += dt; draw(); raf = motion.on && seen && !document.hidden ? requestAnimationFrame(frame) : 0; }
     const start = () => { if (!raf && motion.on && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
     new ResizeObserver(fit).observe(hero);
-    new IntersectionObserver(([en]) => { seen = en.isIntersecting; start(); }).observe(hero);
+    new IntersectionObserver((all) => { seen = all[all.length - 1].isIntersecting; start(); }).observe(hero); // the newest report, should several arrive together
     document.addEventListener("visibilitychange", start); motion.listeners.push(start);
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); });
     t = 2; fit(); start();
@@ -1632,8 +1651,6 @@ const DL_HISTORY = [810,810,805,805,800,800,800,800,800,800,800,800,800,800,800,
 /* ============ the GTID chapter: the page takes its look, with its own character figures and price chart ============ */
 {
   const sec = document.getElementById("gtid");
-  // the page takes GTID's look while the chapter covers the middle of the window
-  new IntersectionObserver(([en]) => { document.body.classList.toggle("in-gtid", en.isIntersecting); dispatchEvent(new Event("zonechange")); }, { rootMargin: "-46% 0px -46% 0px" }).observe(sec);
 
   const HISTORY = DL_HISTORY;
 
@@ -1660,7 +1677,6 @@ const DL_HISTORY = [810,810,805,805,800,800,800,800,800,800,800,800,800,800,800,
 {
   const sec = document.getElementById("glyph"), stage = document.getElementById("gb-stage"), status = document.getElementById("gb-status");
   const playBtn = document.getElementById("gb-play"), exitBtn = document.getElementById("gb-exit"), dashBtn = document.getElementById("gb-dash");
-  new IntersectionObserver(([en]) => document.body.classList.toggle("in-glyph", en.isIntersecting), { rootMargin: "-46% 0px -46% 0px" }).observe(sec);
   let game = null, asked = false, inView = false, left = false;
   // the game runs while its chapter is on screen; with the page's motion paused it holds one frame until someone presses Play
   function sync() {
@@ -1682,7 +1698,7 @@ const DL_HISTORY = [810,810,805,805,800,800,800,800,800,800,800,800,800,800,800,
     document.head.append(s);
   }
   new IntersectionObserver(([en]) => { if (en.isIntersecting) load(); }, { rootMargin: "120% 0px" }).observe(sec);
-  new IntersectionObserver(([en]) => { inView = en.isIntersecting; sync(); }, { threshold: 0.35 }).observe(sec); // scrolling away hands the keyboard back
+  new IntersectionObserver((all) => { inView = all[all.length - 1].isIntersecting; sync(); }, { threshold: 0.35 }).observe(sec); // scrolling away hands the keyboard back
   document.addEventListener("visibilitychange", sync); motion.listeners.push(sync);
   playBtn.addEventListener("click", () => { if (!game) return; game.play(); sync(); });
   exitBtn.addEventListener("click", () => { left = true; game.exit(); });
@@ -1693,7 +1709,6 @@ const DL_HISTORY = [810,810,805,805,800,800,800,800,800,800,800,800,800,800,800,
 /* ============ the Orbit Store chapter: the page takes orbitstore.cc's look, and an order can be walked through ============ */
 const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
 {
-  zoneOf("orbit");
   // sample products, never the live stock: the names come from the receipt the store's island prints in the 3D world
   const PRODUCTS = [
     { name: "Starter script pack", file: "STARTER-SCRIPT-PACK", price: 15000, tiers: [[5, 13500], [10, 12000]], stock: 42 },
@@ -1764,7 +1779,6 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
 
 /* ============ the Ezra Bot chapter: the bot's channels in a server; the posts follow the bot's own code (modCheckerService.js, dlPriceService.js) ============ */
 {
-  zoneOf("ezrabot");
   const $ = (id) => document.getElementById(id);
   const app = $("eb-app"), pane = $("eb-pane"), title = $("eb-chan-name"), toast = $("eb-toast"), live = $("eb-live");
   const tabs = [...app.querySelectorAll(".eb-chans button")], noteTab = tabs.find((b) => b.dataset.ch === "mod-notification");
@@ -1935,7 +1949,6 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
    the receipt follow the app's own code (MenuGrid.tsx, CartPanel.tsx, PaymentModal.tsx, receipt.ts); the stock counts, the cashier
    and the order already on table 3 are samples ============ */
 {
-  zoneOf("monosuko");
   const $ = (id) => document.getElementById(id);
   const app = $("mk-app"), grid = $("mk-grid"), cartEl = $("mk-cart"), tabs = $("mk-tabs"), search = $("mk-q"), veil = $("mk-veil"), toasts = $("mk-toasts"), live = $("mk-live");
   const money = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
@@ -2178,7 +2191,6 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
    the form "Pasal X: …, Ancaman: …, Denda: …"; no model runs here, so the answers are fixed ones in that form, taken from the text of
    the law the app was built on. The first is the example in the app's own prompt (chatController.js) ============ */
 {
-  zoneOf("pedulipasal");
   const $ = (id) => document.getElementById(id);
   const log = $("pp-log"), chips = $("pp-chips"), form = $("pp-form"), field = $("pp-text"), progress = $("pp-progress"), jump = $("pp-jump"), toastEl = $("pp-toast");
   const two = (n) => String(n).padStart(2, "0"), hhmm = (d) => two(d.getHours()) + "." + two(d.getMinutes());
