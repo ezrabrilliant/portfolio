@@ -38,6 +38,17 @@ describe("the tour dock's card", () => {
     expect(dockInfo("workshop").links).toEqual([{ label: "How it was made", href: "/notes/workshop-ai/" }]);
   });
 
+  it("every stop has a written page, also the last of its links: the dock shows it even when folded", () => {
+    for (const id of order) {
+      const info = dockInfo(id);
+      expect(info.page.href, id).toMatch(/^\/(work|notes)\//);
+      expect(info.links.at(-1), id).toEqual(info.page);
+    }
+    expect(dockInfo("hero").page).toEqual({ label: "Build notes", href: "/notes/" });
+    expect(dockInfo("gtid").page).toEqual({ label: "Read about it", href: "/work/gtid/" });
+    expect(dockInfo("workshop").page.href).toBe("/notes/workshop-ai/");
+  });
+
   it("names a link by what pressing it does", () => {
     expect(linkLabel("roblox", "https://www.roblox.com/games/1")).toBe("Play on Roblox");
     expect(linkLabel("discord", "https://discord.com/oauth2/authorize")).toBe("Add to Discord");

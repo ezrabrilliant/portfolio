@@ -7,7 +7,9 @@ export interface DockLink { label: string; href: string }
 
 /**
  * What the dock (TourDock) says about an island: the text of the boards standing on it, at a size a phone can read.
- * `facts` are short figures or tools shown as chips; `links` leave the site; `workshop` offers the build panel.
+ * `facts` are short figures or tools shown as chips; `links` leave the world; `workshop` offers the build panel.
+ * `page` is the island's written page on this site (also the last of `links`): the dock shows it even when folded,
+ * because a folded dock hides the other links and a desktop's dock starts folded.
  */
 export interface DockInfo {
   title: string;
@@ -15,6 +17,7 @@ export interface DockInfo {
   line: string;
   facts: readonly string[];
   links: readonly DockLink[];
+  page: DockLink;
   workshop?: boolean;
 }
 
@@ -22,6 +25,8 @@ export interface DockInfo {
 export const workPage = (id: string): string => `/work/${id}/`;
 /** The build notes: how the odd parts of the site were made. */
 export const NOTES_PAGE = "/notes/";
+/** The list of every project's written page. */
+export const WORK_PAGE = "/work/";
 
 /** A project link's label: what happens when it is pressed. */
 export function linkLabel(key: string, href: string): string {
@@ -38,6 +43,7 @@ export function linkLabel(key: string, href: string): string {
 
 export function dockInfo(id: string): DockInfo {
   if (id === "hero") {
+    const page = { label: "Build notes", href: NOTES_PAGE };
     return {
       title: worldCopy.heroName,
       line: `${worldCopy.heroLine} Based in ${worldCopy.location}.`,
@@ -47,30 +53,36 @@ export function dockInfo(id: string): DockInfo {
         { label: "GitHub", href: config.social.github },
         { label: "LinkedIn", href: config.social.linkedin },
         { label: "Email", href: `mailto:${config.personal.email}` },
-        { label: "Build notes", href: NOTES_PAGE },
+        page,
       ],
+      page,
     };
   }
   if (id === WEB_PLAZA_ID) {
     const minis = worldProjects.filter((p) => p.tier === "mini");
+    const page = { label: "Read about the work", href: WORK_PAGE };
     return {
       title: worldCopy.webDistrict,
       line: "Smaller builds for real clients, one short hop apart.",
       facts: minis.map((p) => p.title),
-      links: [],
+      links: [page],
+      page,
     };
   }
   if (id === WORKSHOP_ID) {
+    const page = { label: "How it was made", href: `${NOTES_PAGE}workshop-ai/` };
     return {
       title: worldCopy.workshop,
       line: "Type a thing. The world builds it out of blocks while you watch.",
       facts: [],
-      links: [{ label: "How it was made", href: `${NOTES_PAGE}workshop-ai/` }],
+      links: [page],
+      page,
       workshop: true,
     };
   }
   const p = worldProjects.find((x) => x.id === id);
-  if (!p) return { title: islandTitle(id), line: "", facts: [], links: [] };
+  const page = { label: "Read about it", href: p ? workPage(p.id) : WORK_PAGE };
+  if (!p) return { title: islandTitle(id), line: "", facts: [], links: [page], page };
   return {
     title: p.title,
     year: p.year,
@@ -81,8 +93,9 @@ export function dockInfo(id: string): DockInfo {
         .filter((e): e is [string, string] => typeof e[1] === "string" && e[1] !== "")
         .map(([key, href]) => ({ label: linkLabel(key, href), href })),
       // last, after the ways out to the project itself: its written page on this site
-      { label: "Read about it", href: workPage(p.id) },
+      page,
     ],
+    page,
   };
 }
 

@@ -65,6 +65,14 @@ export function TourDock({ keys }: { keys: boolean }) {
               </svg>
             </button>
           </header>
+          {/* folded: the details are put away, the island's written page stays in reach */}
+          {folded && (
+            <div className="card-links card-links--folded">
+              <a className="card-link" href={info.page.href}>
+                {info.page.label}
+              </a>
+            </div>
+          )}
           {!folded && (
             <>
               <p className="card-line">{info.line}</p>

@@ -13,6 +13,7 @@ import { scrollToIsland } from "@/world/scene/tour/scrollToIsland";
 import { TourDock } from "./TourDock";
 import { CLOSEUP_HINT_S, HINTS, PLAY_HINT, hintShown, promptPill, type HintSeen } from "./hudHints";
 import { canOfferWindowView } from "./windowOffer";
+import { NOTES_PAGE } from "./dockInfo";
 
 /** Re-reads the viewport on resize and rotation (the pan hint follows a phone turned during a closeup). */
 function onViewportChange(cb: () => void) {
@@ -198,6 +199,16 @@ export function Hud() {
       </div>
       <div className="hud-tools" role="group" aria-label="Map, sound and help">
         <GoldCounter />
+        {/* the written side of the site: how it was made. Wide screens only; a phone's dock carries the same link */}
+        {!closeupId && (
+          <a className="vx-btn vx-btn--ink hud-link" href={NOTES_PAGE} title="How this site was made" onMouseDown={keepFocus}>
+            <Icon>
+              <path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M9 11h7M9 15h7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </Icon>
+            Notes
+          </a>
+        )}
         <button type="button" className={mapOpen ? "vx-btn vx-btn--ink hud-icon hud-icon--on" : "vx-btn vx-btn--ink hud-icon"} aria-label="Island map" aria-pressed={mapOpen} title="Island map (M)" disabled={!ready || !!closeupId} onMouseDown={keepFocus} onClick={() => setMapOpen(!mapOpen)}>
           <MapIcon />
         </button>
