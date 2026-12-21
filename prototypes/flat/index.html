@@ -243,9 +243,8 @@ body.in-ezrabot :focus-visible { outline-color: #e3e6e2; }
 html.js .ob { background: none; }
 .ob .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: center; }
 .ob-text { grid-column: span 5; }
-.ob-mark { display: inline-flex; align-items: center; gap: 10px; font: 400 24px/1 var(--o-disp); }
-.ob-mark i { position: relative; width: 24px; height: 24px; border: 3px solid var(--o-ink); border-radius: 50%; }
-.ob-mark i::after { content: ""; position: absolute; right: -6px; top: -5px; width: 11px; height: 11px; border: 2.5px solid var(--o-ink); border-radius: 50%; background: var(--o-yellow); }
+.ob-mark { display: inline-flex; align-items: center; gap: 16px; font: 400 28px/1 var(--o-disp); }
+.ob-mark img { width: 42px; height: 42px; border-radius: 11px; border: 2.5px solid #fff; outline: 2.5px solid var(--o-ink); box-shadow: 3px 4px 0 2.5px var(--o-ink); }
 .ob h2 { margin-top: 20px; max-width: 9.5ch; font: 400 clamp(42px, 5vw, 74px)/0.98 var(--o-disp); letter-spacing: 0; }
 .ob-ring { position: relative; display: inline-block; color: var(--o-blue); white-space: nowrap; }
 .ob-ring svg { position: absolute; left: -7%; top: -6%; width: 114%; height: 122%; overflow: visible; color: var(--o-ink); pointer-events: none; transform: rotate(-3deg); }
@@ -316,7 +315,7 @@ html.js .ob { background: none; }
 .ob-dmwrap { display: flex; flex-direction: column; justify-content: center; gap: 30px; }
 .ob-dm { position: relative; padding: 16px 18px 20px; border: 2px solid var(--o-ink); border-radius: 16px; background: #f4f5f9; }
 .ob-dm-head { display: flex; align-items: center; gap: 9px; font-size: 15px; }
-.ob-ava { width: 30px; height: 30px; border: 2px solid var(--o-ink); border-radius: 50%; background: var(--o-blue) radial-gradient(circle at 70% 28%, var(--o-yellow) 0 4px, transparent 4.5px); }
+.ob-ava { width: 32px; height: 32px; border: 2px solid var(--o-ink); border-radius: 50%; object-fit: cover; }
 .ob-bot { padding: 3px 7px 4px; border-radius: 6px; background: var(--o-ink); color: #fff; font: 600 11px/1 var(--o-text); }
 .ob-dm-head time { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--o-soft); }
 .ob-dm-text { margin-top: 12px; font-size: 16px; line-height: 1.45; }
@@ -332,8 +331,8 @@ html.js .ob { background: none; }
   .ob-qr canvas { width: 132px; height: 132px; } .ob-stamp--paid { position: static; margin: 6px 0 4px; } .ob .btn-row { gap: 14px; }
 }
 
-/* ---------- the Ezra Bot chapter: the bot has no site of its own, it lives in a chat, so the page becomes one. The
-   colours are the island robot's (slate, pale grey, a green light); the answers are written ahead and say so ---------- */
+/* ---------- the Ezra Bot chapter: the bot has no site of its own, it lives in Discord, so the page becomes a chat. The
+   colours are the island robot's (slate, pale grey, a green light); the commands are the bot's real ones ---------- */
 .eb { background: #15191d; }
 html.js .eb { background: none; }
 .eb .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: center; }
@@ -373,6 +372,14 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
 .eb-tag { padding: 2px 6px 3px; border-radius: 5px; background: #8fbf6a; color: #15191d; font: 600 11px/1 var(--text); }
 .eb-say { margin-top: 4px; max-width: 60ch; font-size: 16px; line-height: 1.5; color: #d7dbd8; }
 .eb-say a { color: #b5d99a; font-weight: 600; }
+.eb-say code { padding: 1px 6px 2px; border-radius: 5px; background: #2a333c; color: #cfeedd; font: 500 13px/1.4 var(--mono); white-space: nowrap; }
+.eb-say ul { display: grid; gap: 5px; margin-top: 8px; }
+.eb-say li { position: relative; padding-left: 16px; }
+.eb-say li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 6px; height: 6px; border-radius: 2px; background: #8fbf6a; }
+.eb-chart { display: block; max-width: 460px; margin-top: 8px; padding: 12px 14px 10px; border: 1px solid #36414c; border-radius: 12px; background: #171c21; }
+.eb-chart b { display: block; font: 600 14px/1.2 var(--text); color: #e3e6e2; }
+.eb-chart svg { display: block; width: 100%; height: auto; margin: 8px 0 6px; }
+.eb-chart span { display: flex; justify-content: space-between; gap: 12px; font: 500 11px/1.3 var(--mono); color: #a4aeb5; }
 .eb-pill { padding: 1px 5px 2px; border-radius: 5px; background: rgba(226, 162, 74, 0.2); color: #f1bf75; font-weight: 500; }
 .eb-bars { display: grid; gap: 8px; padding-top: 7px; }
 .eb-bars i { height: 10px; border-radius: 5px; background: #36414c; }
@@ -384,7 +391,7 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
 .eb-compose { padding: 14px 20px 16px; border-top: 1px solid #36414c; }
 .eb-compose > p { font-size: 13px; line-height: 1.4; color: #a4aeb5; }
 .eb-asks { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
-.eb-asks button { min-height: 44px; padding: 0 14px 3px; border: 0; border-radius: 12px; cursor: pointer; background: #2f3942; color: #e3e6e2; font: 600 15px/1 var(--display); box-shadow: inset 0 -4px 0 #1a2026, inset 0 2px 0 #44505b; transition: transform .12s ease, background-color .12s ease; }
+.eb-asks button { min-height: 44px; padding: 0 16px 3px; border: 0; border-radius: 12px; cursor: pointer; background: #2f3942; color: #e3e6e2; font: 600 15px/1 var(--display); box-shadow: inset 0 -4px 0 #1a2026, inset 0 2px 0 #44505b; transition: transform .12s ease, background-color .12s ease; }
 .eb-asks button:hover { background: #3a4651; transform: translateY(-2px); }
 .eb-asks button:active { transform: translateY(2px); }
 .eb-asks button[aria-disabled="true"] { opacity: .55; cursor: progress; transform: none; }
@@ -610,7 +617,7 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
   <section id="orbit" class="ob" aria-labelledby="orbit-title">
     <div class="wrap">
       <div class="ob-text">
-        <p class="ob-mark"><i aria-hidden="true"></i>Orbit Store</p>
+        <p class="ob-mark"><img src="media/orbit-logo.jpg" alt="" width="42" height="42">Orbit Store</p>
         <h2 id="orbit-title">Paid to delivered <span class="ob-ring">in seconds.<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M152 9C72 5 9 24 7 52c-2 29 63 43 147 41 84-2 141-19 139-46C291 21 231 7 138 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i aria-hidden="true"></i></span></h2>
         <p class="ob-lead">A Discord store for Growtopia accounts, scripts and proxies. Pick a product, pay with QRIS or your balance, and the bot sends the items to your Discord DMs.</p>
         <dl class="ob-stats">
@@ -658,7 +665,7 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
           </div>
           <div class="ob-stage ob-dmwrap" data-stage="dm" hidden>
             <div class="ob-dm">
-              <p class="ob-dm-head"><i class="ob-ava" aria-hidden="true"></i><b>Orbit Store</b><span class="ob-bot">bot</span><time id="ob-time">Today</time></p>
+              <p class="ob-dm-head"><img class="ob-ava" src="media/orbit-logo.jpg" alt="" width="32" height="32"><b>Orbit Store</b><span class="ob-bot">bot</span><time id="ob-time">Today</time></p>
               <p class="ob-dm-text" id="ob-dm-text">Order #2201 is paid. Here are your items.</p>
               <p class="ob-file"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="ob-file">STARTER-SCRIPT-PACK-x1.txt</span></p>
               <span class="ob-stamp ob-stamp--sent">SENT TO DM</span>
@@ -678,9 +685,9 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
     <div class="wrap">
       <div class="eb-text">
         <p class="eb-mark"><i class="eb-face" aria-hidden="true"></i>Ezra Bot</p>
-        <h2 id="ezrabot-title">A bot that answers from what its server already knows</h2>
-        <p class="eb-lead">An AI assistant for a Discord community of 1,000+ members. An ordinary chatbot answers from what it learned in training; this one answers from what its own community has written, at any hour.</p>
-        <ul class="eb-facts"><li>1,000+ members</li><li>Online 24/7</li><li>Lives in Discord</li></ul>
+        <h2 id="ezrabot-title">A Growtopia bot running in 200+ Discord servers</h2>
+        <p class="eb-lead">A verified Discord bot for Growtopia players. Any server can add it and use its slash commands: DL price charts, world scans, and alerts when a game moderator comes online or a ban wave starts.</p>
+        <ul class="eb-facts"><li>216 servers on 21 Dec 2026</li><li>Verified by Discord</li><li>Slash commands</li></ul>
         <div class="btn-row">
           <a class="btn btn--gold" href="https://discord.com/oauth2/authorize?client_id=1127105994766426122">Add Ezra Bot to Discord</a>
           <a class="btn" href="https://ezrabrilliant.com/work/ezra-bot/">Read about Ezra Bot</a>
@@ -688,22 +695,19 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
       </div>
       <div class="eb-chat">
         <canvas class="orn eb-robot" id="eb-robot" aria-hidden="true"></canvas>
-        <p class="eb-bar"><b aria-hidden="true">#</b>questions<span>1,000+ members</span></p>
+        <p class="eb-bar"><b aria-hidden="true">#</b>commands<span>216 servers</span></p>
         <div class="eb-log" id="eb-log" role="log" aria-label="Chat with Ezra Bot" tabindex="0">
-          <div class="eb-msg" aria-hidden="true"><i class="eb-ava"></i><div><p class="eb-bars"><i style="width: 62%"></i><i style="width: 38%"></i></p></div></div>
-          <div class="eb-msg eb-msg--bot"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra Bot</b><span class="eb-tag">bot</span></p><p class="eb-say">Mods online: see <a href="https://gtid.pro">gtid.pro</a></p></div></div>
-          <div class="eb-msg" aria-hidden="true"><i class="eb-ava"></i><div><p class="eb-bars"><i style="width: 70%"></i><i style="width: 45%"></i></p></div></div>
-          <div class="eb-msg eb-msg--bot"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra Bot</b><span class="eb-tag">bot</span></p><p class="eb-say">Posted in <span class="eb-pill">#announcements</span></p></div></div>
+          <div class="eb-msg eb-msg--bot"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra's</b><span class="eb-tag">bot</span></p><div class="eb-say">I am in 216 servers. Run one of my commands below to see what I do there.</div></div></div>
         </div>
         <div class="eb-compose">
-          <p id="eb-hint">Ask it something:</p>
+          <p id="eb-hint">Run a command:</p>
           <div class="eb-asks" id="eb-asks">
-            <button type="button" data-q="0">Where is the guide?</button>
-            <button type="button" data-q="1">What do you do here?</button>
-            <button type="button" data-q="2">How do you know that?</button>
-            <button type="button" data-q="3">What if nobody is awake?</button>
+            <button type="button" data-q="0">/chart</button>
+            <button type="button" data-q="1">/growscan</button>
+            <button type="button" data-q="2">/setup</button>
+            <button type="button" data-q="3">/help</button>
           </div>
-          <p>A scripted demo with sample questions; the answers were written ahead. The real bot answers live in Discord.</p>
+          <p>A demo. The commands are the bot's real ones, as Discord lists them; the replies are written for this page.</p>
         </div>
       </div>
     </div>
@@ -819,7 +823,7 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
         <div><dt class="figure-n"><span class="roll" data-roll>2,600</span></dt><dd class="figure-l">visitors a day on GTID</dd></div>
         <div><dt class="figure-n"><span class="roll" data-roll>3.1M+</span></dt><dd class="figure-l">visits to Petak Umpet on Roblox</dd></div>
         <div><dt class="figure-n"><span class="roll" data-roll>2,200+</span></dt><dd class="figure-l">orders through Orbit Store</dd></div>
-        <div><dt class="figure-n"><span class="roll" data-roll>1,000+</span></dt><dd class="figure-l">members served by Ezra Bot</dd></div>
+        <div><dt class="figure-n"><span class="roll" data-roll>200+</span></dt><dd class="figure-l">Discord servers running Ezra Bot</dd></div>
       </dl>
       </div>
     </div>
@@ -1155,14 +1159,17 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
   }
 }
 
+/** DL buy price, one point every 15 minutes, saved 13 Oct 2026. */
+const DL_HISTORY = [810,810,805,805,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,820,805,805,805,805,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,780,780,780,780,780,780,780,780,780,780,780,780,780,780,780,785];
+
 /* ============ the GTID chapter: the page takes its look, with its own character figures and price chart ============ */
 {
   const sec = document.getElementById("gtid");
   // the page takes GTID's look while the chapter covers the middle of the window
   new IntersectionObserver(([en]) => { document.body.classList.toggle("in-gtid", en.isIntersecting); dispatchEvent(new Event("zonechange")); }, { rootMargin: "-46% 0px -46% 0px" }).observe(sec);
 
-  // DL buy price, one point every 15 minutes
-  const HISTORY = [810,810,805,805,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,820,805,805,805,805,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,780,780,780,780,780,780,780,780,780,780,780,780,780,780,780,785];
+  const HISTORY = DL_HISTORY;
+
   // GTID's own figures, from its own engine (gtid-ascii.js): the fire field that turns into a lock, a chart, a world and
   // the logo, and the price chart drawn in characters. Each one starts when it is first seen; pausing the page stops them.
   const lo = Math.min(...HISTORY), hi = Math.max(...HISTORY);
@@ -1311,36 +1318,40 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   draw(true);
   setInterval(() => { if (!motion.on || document.hidden || !document.body.classList.contains("in-ezrabot")) return; draw(false); setTimeout(() => draw(true), 140); }, 3400);
 
-  // what a member sees: a question in the chat, and an answer that points at where the server keeps it
+  // the bot's own slash commands and what each one is for, as Discord's app directory lists them (read 21 Dec 2026)
+  function chart() {
+    const lo = Math.min(...DL_HISTORY), hi = Math.max(...DL_HISTORY), W = 440, H = 110;
+    const pts = DL_HISTORY.map((v, i) => `${((i / (DL_HISTORY.length - 1)) * W).toFixed(1)},${(8 + ((hi - v) / (hi - lo)) * (H - 16)).toFixed(1)}`).join(" ");
+    return `<span class="eb-chart"><b>DL buy price, 1 day</b><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="A line chart of the DL buy price over one day, between Rp ${lo} and Rp ${hi}"><path d="M0 8H${W}M0 ${H / 2}H${W}M0 ${H - 8}H${W}" stroke="#2a333c" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#8fbf6a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span><i>Rp ${lo} to Rp ${hi}</i><i>saved 13 Oct 2026</i></span></span>`;
+  }
   const QA = [
-    ["Where is the guide?", "Pinned in #guides, Friday."],
-    ["What do you do here?", "I answer members' questions in this server, 1,000+ people. Ask in the chat, the way you just did, and I reply with what the community already has on it."],
-    ["How do you know that?", "From this server. An ordinary chatbot answers from what it learned in training. I answer from what this community has written, and I point to where it is."],
-    ["What if nobody is awake?", "I am. I stay online day and night, so a question at 3 a.m. still gets its answer."],
+    ["/chart period: 1 Day type: Line", () => "The DL price as a chart, as a line or as candlesticks, for any period from 1 hour to 3 months." + chart()],
+    ["/growscan", () => "Give me a world name and I scan that Growtopia world: its blocks, its items and its vending machines. Set <code>private</code> and only you see the result, with a button to save it to your DMs."],
+    ["/setup", () => "I set up ModChecker in this server. An admin picks the channels and I post there:<ul><li>when a game moderator comes online or goes offline</li><li>a board of which moderators are online now</li><li>the player count and the ban rate over time</li><li>an alert when a ban wave starts or the game server goes down, with a role to tag</li></ul>With <code>/setup-roles</code> each member picks which of these to be notified about."],
+    ["/help", () => "The commands used most:<ul><li><code>/chart</code> the DL price chart</li><li><code>/growscan</code> scan a Growtopia world</li><li><code>/setup</code> set up ModChecker's channels</li><li><code>/setup-roles</code> the role picker for mod notifications</li><li><code>/help</code> every command</li></ul>"],
   ];
   const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-  const rich = (t) => esc(t).replace(/#[a-z0-9-]+/gi, '<span class="eb-pill">$&</span>');
   function say(who, html, quiet) {
     const el = document.createElement("div"); el.className = "eb-msg eb-msg--" + who; if (quiet) el.setAttribute("aria-hidden", "true");
-    el.innerHTML = `<i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>${who === "bot" ? "Ezra Bot" : "You"}</b>${who === "bot" ? '<span class="eb-tag">bot</span>' : ""}${quiet ? "" : `<time>${todayAt(new Date())}</time>`}</p><p class="eb-say">${html}</p></div>`;
+    el.innerHTML = `<i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>${who === "bot" ? "Ezra's" : "You"}</b>${who === "bot" ? '<span class="eb-tag">bot</span>' : ""}${quiet ? "" : `<time>${todayAt(new Date())}</time>`}</p><div class="eb-say">${html}</div></div>`;
     log.append(el); log.scrollTop = log.scrollHeight; return el;
   }
-  const STEPS = ["reading the question", "looking through what the server wrote", "writing the answer"];
+  const STEPS = ["running the command", "getting the data"];
   let busy = false;
   asks.addEventListener("click", (e) => {
     const btn = e.target.closest("button"); if (!btn || busy) return;
     busy = true; thinking = true; arm = true; draw(true);
     const [q, a] = QA[Number(btn.dataset.q)], pace = motion.on ? 700 : 260;
     btn.remove(); [...asks.children].forEach((b) => b.setAttribute("aria-disabled", "true"));
-    say("you", esc(q));
+    say("you", `<code>${esc(q)}</code>`);
     const typing = say("bot", `<span class="eb-dots"><i></i><i></i><i></i></span><span class="eb-step">${STEPS[0]}</span>`, true), step = typing.querySelector(".eb-step");
     STEPS.forEach((s, i) => i && setTimeout(() => (step.textContent = s), pace * i));
     setTimeout(() => {
-      typing.remove(); say("bot", rich(a));
+      typing.remove(); say("bot", a());
       busy = false; thinking = false; arm = false; draw(true);
       const rest = [...asks.children]; rest.forEach((b) => b.removeAttribute("aria-disabled"));
       if (rest.length) rest[0].focus({ preventScroll: true });
-      else { hint.innerHTML = 'That is the whole demo. <a href="https://discord.com/oauth2/authorize?client_id=1127105994766426122">Ask the real one in Discord</a>'; hint.querySelector("a").focus({ preventScroll: true }); }
+      else { hint.innerHTML = 'That is the whole demo. <a href="https://discord.com/oauth2/authorize?client_id=1127105994766426122">Add the real one to a server</a>'; hint.querySelector("a").focus({ preventScroll: true }); }
     }, pace * STEPS.length);
   });
   log.scrollTop = log.scrollHeight;
