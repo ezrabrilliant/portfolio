@@ -17,6 +17,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 html.world-playing, html.world-playing body { overflow: hidden; }
+/* the tour: the page's scroll position is still the tour's progress, but only the tour moves it (useTourNav): no
+   scrollbar, no drag, no rubber band. A swipe or a wheel gesture steps one island instead */
+html.world-locked, html.world-locked body { overflow: hidden; overscroll-behavior: none; }
+html.world-locked .world-canvas-wrap { touch-action: none; }
 
 /* 100vw includes the scrollbar, so the canvas keeps its size when Play hides the scrollbar (the tour's
    scrollbar simply draws over its right edge) */

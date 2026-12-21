@@ -30,3 +30,39 @@ export function swipeDir(dx: number, dy: number): 1 | -1 | 0 {
   // a swipe to the left brings the next island in, as a carousel does
   return dx < 0 ? 1 : -1;
 }
+
+/**
+ * Any swipe steps the tour (the page no longer scrolls, 21 Dec 2026): sideways as a carousel (swipeDir), and up or down
+ * the way a feed pages, an upward flick bringing the next island. Returns its direction, or 0 for a tap or a short drag.
+ */
+export function swipeStep(dx: number, dy: number): 1 | -1 | 0 {
+  const side = swipeDir(dx, dy);
+  if (side) return side;
+  if (Math.abs(dy) < 50 || Math.abs(dy) < 1.5 * Math.abs(dx)) return 0;
+  return dy < 0 ? 1 : -1;
+}
+
+/** Wheel travel (px) that counts as one step, and how long (ms) a step holds off the next: a trackpad's glide is one step. */
+export const WHEEL_STEP = { travel: 40, hold: 750 } as const;
+
+/**
+ * One wheel gesture, one island: adds up the wheel's travel and returns a step once it passes WHEEL_STEP.travel, then
+ * ignores the wheel for WHEEL_STEP.hold (a trackpad keeps sending small deltas as it glides to rest).
+ */
+export function createWheelStepper() {
+  let sum = 0;
+  let last = -Infinity;
+  let at = -Infinity;
+  return (deltaY: number, now: number): 1 | -1 | 0 => {
+    if (now - at < WHEEL_STEP.hold) return 0;
+    // a pause, or a change of direction, starts the count again
+    if (now - last > 250 || Math.sign(deltaY) !== Math.sign(sum)) sum = 0;
+    last = now;
+    sum += deltaY;
+    if (Math.abs(sum) < WHEEL_STEP.travel) return 0;
+    const dir = sum > 0 ? 1 : -1;
+    sum = 0;
+    at = now;
+    return dir;
+  };
+}

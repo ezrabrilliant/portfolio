@@ -14,7 +14,7 @@ const external = (href: string) => /^https?:/.test(href);
  * The tour's dock (interface rebuild, 21 Dec 2026): the one place that says where you are, what this island is and where
  * to go next. A trail of every stop (tap one to fly there), the island's card (its boards' text at a readable size, its
  * links) and the three ways on: back, walk around as Ezra, next. It replaces the old hint line, the bare ‹ › arrows and
- * the Tour / Play switch; a swipe, the scroll wheel and ← → still travel.
+ * the Tour / Play switch; a swipe, one wheel gesture and ← → travel too (useTourNav), one island at a time.
  */
 export function TourDock({ keys }: { keys: boolean }) {
   const active = useWorld((s) => s.activeIsland);
@@ -117,7 +117,7 @@ export function TourDock({ keys }: { keys: boolean }) {
             </button>
           )}
         </div>
-        {keys && <p className="dock-keys">Scroll or press ← → to travel</p>}
+        {keys ? <p className="dock-keys">Mouse wheel or ← → for the next island</p> : index === 0 ? <p className="dock-keys">Or swipe to travel</p> : null}
       </div>
     </section>
   );
