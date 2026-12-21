@@ -88,6 +88,8 @@ yang full 3d". Read as: each chapter gets its own background objects, and the he
   try (blocky voxel sprites) ugly, so do not go back to voxels here.
 - [x] Hero (`07760ab`): the island is gone. Ezra's pixel figure waves from a round stand; eight things circle him, one
   per project. Pointing at one names the project, pressing it scrolls there.
+- [x] Two faults Ezra found while looking (`584de07`): jumps stopped 88px short of every section, and two chapter
+  looks could be on at once (Ezra Bot's white text on POS Monosuko's light ground). One function now picks the look.
 - [ ] Waiting for Ezra to look. On `proto/flat-portfolio` and in the artifact only: not merged to `main`, not deployed.
   When he says yes: merge, check the three `VITE_EMAILJS_*` values exist, `npm run deploy`, check live.
 - The hero reading is mine. If he meant the opposite (make the hero match the 3D world), revert `07760ab`.
