@@ -331,16 +331,16 @@ html.js .ob { background: none; }
   .ob-qr canvas { width: 132px; height: 132px; } .ob-stamp--paid { position: static; margin: 6px 0 4px; } .ob .btn-row { gap: 14px; }
 }
 
-/* ---------- the Ezra Bot chapter: the bot has no site of its own, it lives in Discord, so the page becomes a chat. The
-   colours are the island robot's (slate, pale grey, a green light); the commands are the bot's real ones ---------- */
+/* ---------- the Ezra Bot chapter: the bot has no site of its own, it lives in Discord, so the page becomes a small server. The
+   channels and what is posted in them are the real bot's ---------- */
 .eb { background: #15191d; }
 html.js .eb { background: none; }
 .eb .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: center; }
-.eb-text { grid-column: span 5; --t-ink: #e3e6e2; --t-mute: #a4aeb5; color: var(--t-ink); transition: color .45s ease; }
+.eb-text { grid-column: span 4; --t-ink: #e3e6e2; --t-mute: #a4aeb5; color: var(--t-ink); transition: color .45s ease; }
 html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--ink-soft); } /* still on the sky: the ink of the page */
 .eb-mark { display: inline-flex; align-items: center; gap: 10px; font: 600 24px/1 var(--display); }
 .eb-face { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #15191d url("media/ezra-bot-avatar.png") center / cover; }
-.eb h2 { margin-top: 18px; max-width: 15ch; font-size: clamp(34px, 3.9vw, 56px); line-height: 1.04; }
+.eb h2 { margin-top: 18px; font-size: clamp(30px, 3.1vw, 44px); line-height: 1.06; }
 .eb-lead { margin-top: 16px; max-width: 44ch; font-size: 18px; line-height: 1.55; color: var(--t-mute); transition: color .45s ease; }
 .eb-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 .eb-facts li { padding: 7px 11px 8px; border-radius: 9px; border: 1.5px solid color-mix(in srgb, currentColor 34%, transparent); font: 500 14px/1 var(--text); }
@@ -350,52 +350,87 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
 .eb .btn--gold { background: #8fbf6a; color: #15191d; box-shadow: inset 0 -5px 0 #5f8f43, inset 0 3px 0 #b5d99a; }
 .eb .btn--gold:hover { background: #a3cf80; }
 
-.eb-chat { grid-column: span 7; position: relative; display: flex; flex-direction: column; height: 540px; background: #1e252b; color: #e3e6e2; border: 1px solid #36414c; border-radius: 20px; box-shadow: 0 10px 0 #0c0f12, 0 40px 70px -30px rgba(0, 0, 0, 0.7); }
-.eb-robot { right: 30px; bottom: calc(100% - 17px); }
-.eb-bar { display: flex; align-items: center; gap: 10px; padding: 15px 20px 14px; border-bottom: 1px solid #36414c; font: 600 17px/1 var(--display); }
-.eb-bar b { color: #7f8b94; font-weight: 600; }
-.eb-bar span { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; font: 500 12px/1 var(--mono); color: #a4aeb5; }
-.eb-bar span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #8fbf6a; }
-.eb-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 18px 20px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #36414c transparent; }
+/* the bot's server: a channel list on the left, the open channel on the right, each post copied from the real bot */
+.eb-app { grid-column: span 8; position: relative; display: grid; grid-template-columns: 198px minmax(0, 1fr); height: 600px; overflow: hidden; background: #1c1d22; color: #dbdee1; border: 1px solid #2f3037; border-radius: 16px; box-shadow: 0 10px 0 #0c0f12, 0 40px 70px -30px rgba(0, 0, 0, 0.7); font: 400 15px/1.4 var(--text); }
+.eb-side { display: flex; flex-direction: column; min-width: 0; padding: 0 8px 12px; background: #141518; border-right: 1px solid #2f3037; }
+.eb-server { display: flex; align-items: center; flex: none; height: 52px; margin: 0 -8px 12px; padding: 0 16px; border-bottom: 1px solid #2f3037; font: 600 16px/1 var(--text); color: #fff; }
+.eb-cat { padding: 4px 8px 8px; font: 600 12px/1 var(--text); color: #949ba4; }
+.eb-chans { display: grid; gap: 2px; }
+.eb-chans button { position: relative; display: flex; align-items: center; gap: 7px; width: 100%; min-height: 38px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: #949ba4; font: 500 15px/1 var(--text); text-align: left; white-space: nowrap; cursor: pointer; transition: background-color .12s ease, color .12s ease; }
+.eb-chans button i { font: 500 19px/1 var(--text); color: #6d737c; }
+.eb-chans button:hover { background: #22232a; color: #dbdee1; }
+.eb-chans button[aria-current] { background: #2b2c34; color: #fff; }
+.eb-chans button.unread { color: #fff; font-weight: 600; }
+.eb-chans button.unread::before { content: ""; position: absolute; left: -8px; top: 50%; width: 4px; height: 8px; margin-top: -4px; border-radius: 0 4px 4px 0; background: #fff; }
+.eb-chans button:focus-visible, .eb-toast:focus-visible, .eb-votes button:focus-visible, .eb-roles button:focus-visible { outline: 3px solid #e3e6e2; outline-offset: -3px; }
+.eb-badge { margin-left: auto; min-width: 18px; padding: 3px 5px 4px; border-radius: 9px; background: #da373c; color: #fff; font: 700 11px/1 var(--text); text-align: center; }
+.eb-main { display: flex; flex-direction: column; min-width: 0; }
+.eb-bar { display: flex; align-items: center; gap: 8px; flex: none; height: 52px; padding: 0 18px; border-bottom: 1px solid #2f3037; font: 600 16px/1 var(--text); color: #fff; }
+.eb-bar b { font: 500 21px/1 var(--text); color: #6d737c; }
+.eb-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 18px 20px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3a3b44 transparent; }
 .eb-log:focus-visible { outline-offset: -4px; }
-.eb-msg { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; }
-.eb-ava { position: relative; width: 38px; height: 38px; border-radius: 10px; background: #36414c; }
-.eb-msg--bot .eb-ava { border-radius: 50%; background: #15191d url("media/ezra-bot-avatar.png") center / cover; }
-.eb-msg--you .eb-ava { background: var(--gold); box-shadow: inset 0 -5px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi); }
-.eb-who { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.2; }
-.eb-who b { font-weight: 600; }
-.eb-who time { font-size: 12px; color: #8e99a2; }
-.eb-tag { padding: 2px 6px 3px; border-radius: 5px; background: #8fbf6a; color: #15191d; font: 600 11px/1 var(--text); }
-.eb-say { margin-top: 4px; max-width: 60ch; font-size: 16px; line-height: 1.5; color: #d7dbd8; }
-.eb-say a { color: #b5d99a; font-weight: 600; }
-.eb-say code { padding: 1px 6px 2px; border-radius: 5px; background: #2a333c; color: #cfeedd; font: 500 13px/1.4 var(--mono); white-space: nowrap; }
-.eb-say ul { display: grid; gap: 5px; margin-top: 8px; }
-.eb-say li { position: relative; padding-left: 16px; }
-.eb-say li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 6px; height: 6px; border-radius: 2px; background: #8fbf6a; }
-.eb-chart { display: block; max-width: 460px; margin-top: 8px; padding: 12px 14px 10px; border: 1px solid #36414c; border-radius: 12px; background: #171c21; }
-.eb-chart b { display: block; font: 600 14px/1.2 var(--text); color: #e3e6e2; }
-.eb-chart svg { display: block; width: 100%; height: auto; margin: 8px 0 6px; }
-.eb-chart span { display: flex; justify-content: space-between; gap: 12px; font: 500 11px/1.3 var(--mono); color: #a4aeb5; }
-.eb-pill { padding: 1px 5px 2px; border-radius: 5px; background: rgba(226, 162, 74, 0.2); color: #f1bf75; font-weight: 500; }
-.eb-bars { display: grid; gap: 8px; padding-top: 7px; }
-.eb-bars i { height: 10px; border-radius: 5px; background: #36414c; }
-.eb-dots { display: inline-flex; gap: 4px; vertical-align: middle; }
-.eb-dots i { width: 7px; height: 7px; border-radius: 50%; background: #a4aeb5; animation: eb-dot 1s ease-in-out infinite; }
-.eb-dots i:nth-child(2) { animation-delay: .15s; } .eb-dots i:nth-child(3) { animation-delay: .3s; }
-@keyframes eb-dot { 0%, 60%, 100% { transform: none; opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
-.eb-step { margin-left: 10px; font: 500 12px/1 var(--mono); color: #a4aeb5; }
-.eb-compose { padding: 14px 20px 16px; border-top: 1px solid #36414c; }
-.eb-compose > p { font-size: 13px; line-height: 1.4; color: #a4aeb5; }
-.eb-asks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.eb-asks button { min-height: 44px; padding: 0 16px 3px; border: 0; border-radius: 12px; cursor: pointer; background: #2f3942; color: #e3e6e2; font: 600 15px/1 var(--display); box-shadow: inset 0 -4px 0 #1a2026, inset 0 2px 0 #44505b; transition: transform .12s ease, background-color .12s ease; }
-.eb-asks button:hover { background: #3a4651; transform: translateY(-2px); }
-.eb-asks button:active { transform: translateY(2px); }
-.eb-asks button[aria-disabled="true"] { opacity: .55; cursor: progress; transform: none; }
-.eb-asks:empty { display: none; }
-.eb-compose a { color: #b5d99a; font-weight: 600; }
-@media (min-width: 1024px) { .eb-chat { order: -1; } .eb-text { padding-left: 24px; } }
-@media (max-width: 1023px) { .eb-text, .eb-chat { grid-column: span 12; } .eb-chat { margin-top: 140px; } }
-@media (max-width: 639px) { .eb-chat { height: 580px; border-radius: 16px; } .eb-bar, .eb-log, .eb-compose { padding-left: 14px; padding-right: 14px; } .eb-robot { right: 12px; } .eb-say { font-size: 15px; } }
+.eb-msg { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: start; }
+.eb-msg.pinged { margin: -6px -18px; padding: 6px 18px 6px 15px; border-left: 3px solid #f0b232; background: rgba(240, 178, 50, 0.1); }
+.eb-ava { width: 40px; height: 40px; border-radius: 50%; background: #15191d url("media/ezra-bot-avatar.png") center / cover; }
+.eb-who { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.3; }
+.eb-who b { font-weight: 600; color: #fff; }
+.eb-who time { font-size: 12px; color: #949ba4; }
+.eb-tag { padding: 2px 5px 3px; border-radius: 5px; background: #5865f2; color: #fff; font: 700 10px/1 var(--text); }
+.eb-at { padding: 0 4px 1px; border-radius: 4px; background: rgba(88, 101, 242, 0.3); color: #c9cdfb; font-weight: 500; }
+.eb-at--on { background: rgba(35, 165, 90, 0.25); color: #7ee2a8; } .eb-at--idle { background: rgba(240, 178, 50, 0.22); color: #f6c95c; } .eb-at--off { background: rgba(218, 55, 60, 0.25); color: #ff9da0; }
+.eb-embed { display: grid; gap: 9px; max-width: 520px; margin-top: 6px; padding: 12px 14px 14px; border-left: 4px solid var(--edge, #3b9ae8); border-radius: 6px; background: #25262c; font-size: 14px; line-height: 1.45; }
+.eb-embed h3 { font: 700 16px/1.25 var(--text); color: #fff; }
+.eb-embed b { color: #fff; font-weight: 600; }
+.eb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid #34353d; border-bottom: 1px solid #34353d; }
+.eb-foot { font-size: 12px; color: #949ba4; }
+.eb-dot { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: #23a55a; }
+.eb-dot--idle { background: #f0b232; } .eb-dot--off { background: #da373c; }
+.eb-plot { display: block; width: 100%; height: auto; border-radius: 8px; background: #1b1c21; }
+.eb-plot text { font: 500 10px var(--mono); fill: #949ba4; }
+.eb-gantt { display: grid; gap: 7px; padding: 12px 12px 8px; border-radius: 8px; background: #1b1c21; }
+.eb-legend { display: flex; gap: 14px; margin-bottom: 2px; font-size: 12px; color: #b5bac1; }
+.eb-legend i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; }
+.k-o { background: #2ecc71; } .k-i { background: #f1c40f; } .k-u { background: #9b59b6; }
+.eb-row { display: grid; gap: 3px; }
+.eb-row p { display: flex; justify-content: space-between; font: 700 12px/1.1 var(--text); color: #fff; }
+.eb-track { position: relative; height: 12px; overflow: hidden; border-radius: 3px; background: repeating-linear-gradient(90deg, #2a2b31 0 calc(12.5% - 2px), #1b1c21 calc(12.5% - 2px) 12.5%); }
+.eb-track i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.eb-axis { position: relative; height: 16px; }
+.eb-axis span { position: absolute; top: 3px; transform: translateX(-50%); font: 500 10px/1 var(--mono); color: #949ba4; }
+.eb-move { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.5; }
+.eb-move i { flex: none; width: 0; height: 0; border: 6px solid transparent; }
+.eb-move i.up { border-bottom: 9px solid #f0556a; border-top: 0; } .eb-move i.down { border-top: 9px solid #da373c; border-bottom: 0; }
+.eb-move i.flat { width: 12px; height: 3px; border: 0; border-radius: 2px; background: #6d737c; }
+.eb-votes { display: flex; flex-wrap: wrap; gap: 8px; }
+.eb-votes button { min-height: 40px; padding: 0 14px 1px; border: 1px solid #3a3b44; border-radius: 8px; background: #2b2c34; color: #fff; font: 600 14px/1 var(--text); cursor: pointer; transition: background-color .12s ease, transform .12s ease; }
+.eb-votes button:hover { background: #363741; transform: translateY(-1px); }
+.eb-votes button:active { transform: translateY(1px); }
+.eb-votes button[aria-pressed="true"] { border-color: #5865f2; background: #5865f2; }
+.eb-roles { display: grid; max-width: 520px; margin-top: 8px; overflow: hidden; border: 1px solid #3a3b44; border-radius: 8px; background: #1b1c21; }
+.eb-roles button { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 4px; min-height: 52px; padding: 7px 14px 8px; border: 0; border-top: 1px solid #2f3037; background: none; color: #fff; font: 600 14px/1.25 var(--text); text-align: left; cursor: pointer; transition: background-color .12s ease; }
+.eb-roles button:first-child { border-top: 0; }
+.eb-roles button:hover { background: #25262c; }
+.eb-roles button span { grid-column: 2; font: 400 12px/1.2 var(--text); color: #949ba4; }
+.eb-roles button em { grid-column: 3; grid-row: 1 / span 2; padding: 6px 10px 7px; border: 1px solid #3a3b44; border-radius: 7px; font: 600 12px/1 var(--text); color: #dbdee1; }
+.eb-roles button .eb-dot { grid-row: 1 / span 2; }
+.eb-roles button[aria-pressed="true"] { background: #23263a; }
+.eb-roles button[aria-pressed="true"] em { border-color: #5865f2; background: #5865f2; color: #fff; }
+.eb-toast { position: absolute; right: 14px; top: 64px; z-index: 2; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 10px; width: min(300px, calc(100% - 28px)); padding: 10px 12px; border: 1px solid #3a3b44; border-radius: 10px; background: #111214; color: #dbdee1; font: 400 13px/1.35 var(--text); text-align: left; cursor: pointer; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); animation: eb-toast .35s cubic-bezier(.2, .8, .2, 1) both; }
+.eb-toast[hidden] { display: none; }
+.eb-toast .eb-ava { grid-row: 1 / span 2; }
+.eb-toast b { color: #fff; font-weight: 600; }
+.eb-toast strong { color: #7ee2a8; font-weight: 600; }
+@keyframes eb-toast { from { transform: translateY(-12px); opacity: 0; } }
+@media (min-width: 1024px) { .eb-app { order: -1; } .eb-text { padding-left: 24px; } }
+@media (max-width: 1023px) { .eb-text, .eb-app { grid-column: span 12; } .eb-app { margin-top: 18px; } }
+@media (max-width: 639px) {
+  .eb-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 640px; border-radius: 14px; }
+  .eb-side { flex-direction: row; padding: 8px; border-right: 0; border-bottom: 1px solid #2f3037; overflow-x: auto; scrollbar-width: none; }
+  .eb-server, .eb-cat, .eb-bar { display: none; }
+  .eb-chans { display: flex; gap: 4px; } .eb-chans button { flex: none; width: auto; min-height: 44px; padding: 0 12px; } .eb-chans button.unread::before { display: none; } .eb-badge { margin-left: 4px; }
+  .eb-log { padding: 14px 12px 18px; } .eb-msg { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; } .eb-msg.pinged { margin: -6px -12px; padding: 6px 12px 6px 9px; }
+  .eb-ava { width: 34px; height: 34px; } .eb-toast { top: 70px; right: 10px; } .eb-two { grid-template-columns: 1fr; gap: 6px; }
+}
 
 /* ---------- project cards ---------- */
 .cards { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-top: 36px; }
@@ -682,28 +717,32 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
       <div class="eb-text">
         <p class="eb-mark"><i class="eb-face" aria-hidden="true"></i>Ezra Bot</p>
         <h2 id="ezrabot-title">A Growtopia bot running in 200+ Discord servers</h2>
-        <p class="eb-lead">Price charts, world scans and moderator alerts for Growtopia players, as slash commands.</p>
+        <p class="eb-lead">Moderator tracking, price charts and ban wave alerts for Growtopia players.</p>
         <ul class="eb-facts"><li>200+ servers</li><li>Verified by Discord</li></ul>
         <div class="btn-row">
           <a class="btn btn--gold" href="https://discord.com/oauth2/authorize?client_id=1127105994766426122">Add Ezra Bot to Discord</a>
           <a class="btn" href="https://ezrabrilliant.com/work/ezra-bot/">Read about Ezra Bot</a>
         </div>
       </div>
-      <div class="eb-chat">
-        <canvas class="orn eb-robot" id="eb-robot" aria-hidden="true"></canvas>
-        <p class="eb-bar"><b aria-hidden="true">#</b>commands<span>200+ servers</span></p>
-        <div class="eb-log" id="eb-log" role="log" aria-label="Chat with Ezra Bot" tabindex="0">
-          <div class="eb-msg eb-msg--bot"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra's</b><span class="eb-tag">bot</span></p><div class="eb-say">Run a command below.</div></div></div>
+      <div class="eb-app" id="eb-app">
+        <div class="eb-side">
+          <p class="eb-server">GTID</p>
+          <p class="eb-cat">Growtopia information</p>
+          <nav class="eb-chans" aria-label="Channels">
+            <button type="button" data-ch="mod-checker" aria-current="true"><i aria-hidden="true">#</i>mod-checker</button>
+            <button type="button" data-ch="bgl-price"><i aria-hidden="true">#</i>bgl-price</button>
+            <button type="button" data-ch="mod-notification"><i aria-hidden="true">#</i>mod-notification</button>
+            <button type="button" data-ch="banwave-log"><i aria-hidden="true">#</i>banwave-log</button>
+            <button type="button" data-ch="dl-price-log"><i aria-hidden="true">#</i>dl-price-log</button>
+            <button type="button" data-ch="take-role-mod"><i aria-hidden="true">#</i>take-role-mod</button>
+          </nav>
         </div>
-        <div class="eb-compose">
-          <p id="eb-hint">Run a command:</p>
-          <div class="eb-asks" id="eb-asks">
-            <button type="button" data-q="0">/chart</button>
-            <button type="button" data-q="1">/growscan</button>
-            <button type="button" data-q="2">/setup</button>
-            <button type="button" data-q="3">/help</button>
-          </div>
+        <div class="eb-main">
+          <p class="eb-bar"><b aria-hidden="true">#</b><span id="eb-chan-name">mod-checker</span></p>
+          <div class="eb-log" id="eb-pane" role="region" aria-label="#mod-checker" tabindex="0"></div>
         </div>
+        <button class="eb-toast" id="eb-toast" type="button" hidden><i class="eb-ava" aria-hidden="true"></i><span><b>Ezra's</b> in #mod-notification</span><span>Mod Online: <strong>misthios</strong></span></button>
+        <p class="vh" role="status" id="eb-live"></p>
       </div>
     </div>
   </section>
@@ -1290,66 +1329,120 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   render();
 }
 
-/* ============ the Ezra Bot chapter: the page becomes the chat it lives in; its robot stands on the window ============ */
+/* ============ the Ezra Bot chapter: the bot's channels in a server; each post is copied from what the real bot posts ============ */
 {
   zoneOf("ezrabot");
-  const log = document.getElementById("eb-log"), asks = document.getElementById("eb-asks"), hint = document.getElementById("eb-hint"), canvas = document.getElementById("eb-robot");
-  // the island's robot, in blocks: pale body, a slate screen for a face, a light on its antenna
-  const BODY = "#cfd3cf", LIGHT = "#e3e6e2", SLATE = "#2a333c";
-  function robot(eyes, lit, arm) {
-    const v = [{ x: 0, y: 0, z: 1, c: "#8d9590" }, { x: 2, y: 0, z: 1, c: "#8d9590" }];
-    for (let x = 0; x < 3; x++) for (let y = 1; y < 3; y++) for (let z = 0; z < 2; z++) v.push({ x, y, z, c: BODY });
-    v.push({ x: -1, y: 1, z: 1, c: LIGHT }, { x: 3, y: arm ? 2 : 1, z: 1, c: LIGHT }); // the right arm lifts while it answers
-    // a head one block deeper than the body, so the screen stands proud of the chest
-    for (let x = 0; x < 3; x++) for (let y = 3; y < 6; y++) for (let z = 0; z < 3; z++) {
-      const face = z === 2 && y < 5;
-      v.push({ x, y, z, c: !face ? LIGHT : eyes && y === 4 && x !== 1 ? "#bff0d2" : SLATE });
-    }
-    v.push({ x: 1, y: 6, z: 1, c: lit ? "#e2a24a" : "#6fae4a" });
-    return v;
-  }
-  let thinking = false, arm = false;
-  const draw = (eyes) => drawIso(canvas, robot(eyes, thinking, arm), 17);
-  draw(true);
-  setInterval(() => { if (!motion.on || document.hidden || !document.body.classList.contains("in-ezrabot")) return; draw(false); setTimeout(() => draw(true), 140); }, 3400);
+  const $ = (id) => document.getElementById(id);
+  const app = $("eb-app"), pane = $("eb-pane"), title = $("eb-chan-name"), toast = $("eb-toast"), live = $("eb-live");
+  const tabs = [...app.querySelectorAll(".eb-chans button")], noteTab = tabs.find((b) => b.dataset.ch === "mod-notification");
+  const state = { ch: "mod-checker", vote: "", picked: new Set(), mistOn: false, due: 0 };
+  const at = (minsAgo) => todayAt(new Date(Date.now() - minsAgo * 60000));
+  const msg = (time, body, cls = "") => `<div class="eb-msg${cls}"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra's</b><span class="eb-tag">APP</span><time>${time}</time></p>${body}</div></div>`;
+  const dot = (s) => `<i class="eb-dot eb-dot--${s}" aria-hidden="true"></i>`;
+  const EDGE = { on: "#23a55a", idle: "#f0b232", off: "#da373c" };
 
-  // the bot's own slash commands and what each one is for, as Discord's app directory lists them
-  function chart() {
-    const lo = Math.min(...DL_HISTORY), hi = Math.max(...DL_HISTORY), W = 440, H = 110;
-    const pts = DL_HISTORY.map((v, i) => `${((i / (DL_HISTORY.length - 1)) * W).toFixed(1)},${(8 + ((hi - v) / (hi - lo)) * (H - 16)).toFixed(1)}`).join(" ");
-    return `<span class="eb-chart"><b>DL buy price, 1 day</b><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="A line chart of the DL buy price over one day, between Rp ${lo} and Rp ${hi}"><path d="M0 8H${W}M0 ${H / 2}H${W}M0 ${H - 8}H${W}" stroke="#2a333c" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#8fbf6a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span><i>Rp ${lo} to Rp ${hi}</i></span></span>`;
-  }
-  const QA = [
-    ["/chart period: 1 Day", () => "The DL price, as a line or candlesticks." + chart()],
-    ["/growscan", () => "Scans a Growtopia world: its blocks, items and vending machines."],
-    ["/setup", () => "Sets up ModChecker in a server:<ul><li>alerts when a moderator comes online</li><li>a live board of who is online</li><li>ban wave and server down warnings</li></ul>"],
-    ["/help", () => "<ul><li><code>/chart</code> DL price chart</li><li><code>/growscan</code> scan a world</li><li><code>/setup</code> ModChecker</li><li><code>/setup-roles</code> pick your alerts</li></ul>"],
+  // #mod-checker: who is online, and a day of each moderator's time as bars (o online, i idle, u undercover; % of 24 h)
+  const GANTT = [
+    ["misthios", "18h", [[0, 2.5, "u"], [2.5, 5.5, "i"], [9, 73, "o"], [73, 79, "u"]]],
+    ["windyplay", "8.4h", [[0, 3.5, "u"], [41, 43, "o"], [43, 49, "u"], [66, 71, "o"], [85, 88, "u"], [88, 98.8, "o"]]],
+    ["sadilus", "6.2h", [[47, 58, "u"], [58, 72, "o"], [72, 73, "i"]]],
+    ["kailyx", "6.1h", [[0, 3.5, "u"], [8, 14, "u"], [28, 34, "u"], [81, 83, "o"], [83, 84, "i"], [88, 97, "u"]]],
+    ["ubiops", "5.8h", [[30, 47, "o"], [47, 48, "i"], [94, 100, "o"]]],
+    ["krypteos", "5.1h", [[5, 24, "o"], [24, 26, "i"]]],
+    ["jackbowe", "2.9h", [[3, 5, "o"], [5, 6, "i"], [40, 41.5, "i"], [72, 77, "o"], [78, 80.5, "i"]]],
+    ["oilla", "2.8h", [[0, 9, "o"], [9, 10.5, "i"], [98.4, 100, "i"]]],
   ];
-  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-  function say(who, html, quiet) {
-    const el = document.createElement("div"); el.className = "eb-msg eb-msg--" + who; if (quiet) el.setAttribute("aria-hidden", "true");
-    el.innerHTML = `<i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>${who === "bot" ? "Ezra's" : "You"}</b>${who === "bot" ? '<span class="eb-tag">bot</span>' : ""}${quiet ? "" : `<time>${todayAt(new Date())}</time>`}</p><div class="eb-say">${html}</div></div>`;
-    log.append(el); log.scrollTop = log.scrollHeight; return el;
+  function modChecker() {
+    const rows = GANTT.map(([name, hours, segs]) => {
+      const all = name === "misthios" && state.mistOn ? [...segs, [98.6, 100, "o"]] : segs;
+      return `<div class="eb-row"><p><span>${name}</span><span>${hours}</span></p><div class="eb-track">${all.map(([a, b, k]) => `<i class="k-${k}" style="left:${a}%;width:${(b - a).toFixed(1)}%"></i>`).join("")}</div></div>`;
+    }).join("");
+    const axis = ["18:00", "21:00", "00:00", "03:00", "06:00", "09:00", "12:00"].map((t, i) => `<span style="left:${12.5 * (i + 1)}%">${t}</span>`).join("");
+    return msg(at(0), `<div class="eb-embed" style="--edge:#3b9ae8"><h3>Moderator Checker</h3><p><b>Player count</b> 15,712</p><p><b>Developer</b><br>${dot("on")}ubiops (Online)</p><p><b>Moderator</b><br>${state.mistOn ? dot("on") + "misthios (Online)" : dot("off") + "none online"}</p><p><b>Guardian</b><br>${dot("idle")}oilla (Idle)</p>`
+      + `<div class="eb-gantt" role="img" aria-label="A day of each moderator's time, as bars: online, idle or undercover"><p class="eb-legend"><span><i class="k-o"></i>Online</span><span><i class="k-i"></i>Idle</span><span><i class="k-u"></i>Undercover</span></p>${rows}<div class="eb-axis">${axis}</div></div></div>`);
   }
-  const STEPS = ["running the command", "getting the data"];
-  let busy = false;
-  asks.addEventListener("click", (e) => {
-    const btn = e.target.closest("button"); if (!btn || busy) return;
-    busy = true; thinking = true; arm = true; draw(true);
-    const [q, a] = QA[Number(btn.dataset.q)], pace = motion.on ? 700 : 260;
-    btn.remove(); [...asks.children].forEach((b) => b.setAttribute("aria-disabled", "true"));
-    say("you", `<code>${esc(q)}</code>`);
-    const typing = say("bot", `<span class="eb-dots"><i></i><i></i><i></i></span><span class="eb-step">${STEPS[0]}</span>`, true), step = typing.querySelector(".eb-step");
-    STEPS.forEach((s, i) => i && setTimeout(() => (step.textContent = s), pace * i));
-    setTimeout(() => {
-      typing.remove(); say("bot", a());
-      busy = false; thinking = false; arm = false; draw(true);
-      const rest = [...asks.children]; rest.forEach((b) => b.removeAttribute("aria-disabled"));
-      if (rest.length) rest[0].focus({ preventScroll: true });
-      else { hint.innerHTML = '<a href="https://discord.com/oauth2/authorize?client_id=1127105994766426122">Add it to your server</a>'; hint.querySelector("a").focus({ preventScroll: true }); }
-    }, pace * STEPS.length);
+
+  // #bgl-price: today's DL and BGL prices and a year of the DL price
+  const PRICE = [[0, 300], [0.1, 300], [0.2, 285], [0.27, 210], [0.32, 150], [0.37, 175], [0.42, 260], [0.47, 330], [0.51, 300], [0.56, 345], [0.61, 400], [0.66, 480], [0.71, 620], [0.76, 800], [0.81, 900], [0.86, 960], [0.9, 1050], [0.93, 1250], [0.945, 1600], [0.96, 1300], [0.98, 1250], [1, 1200]];
+  function bglPrice() {
+    const X = (t) => 62 + t * 404, Y = (v) => 170 - ((v + 125) / 1950) * 152;
+    const line = (add) => PRICE.map(([t, v]) => `${X(t).toFixed(1)},${Y(v + add(v)).toFixed(1)}`).join(" ");
+    const grid = [[363, "Rp 363"], [850, "Rp 850"], [1338, "Rp 1.338"], [1825, "Rp 1.825"]].map(([v, l]) => `<path d="M62 ${Y(v).toFixed(1)}H466" stroke="#2f3037"/><text x="56" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${l}</text>`).join("");
+    const days = ["31 Dec", "12 Mar", "22 May", "1 Aug", "11 Oct", "21 Dec"].map((l, i) => `<text x="${X(i / 5).toFixed(1)}" y="190" text-anchor="${i === 0 ? "start" : i === 5 ? "end" : "middle"}">${l}</text>`).join("");
+    const plot = `<svg class="eb-plot" viewBox="0 0 480 200" role="img" aria-label="The DL buy and sell price over 355 days, rising from about Rp 300 to Rp 1.200">${grid}${days}<polyline points="${line((v) => 20 + v * 0.07)}" fill="none" stroke="#ed4245" stroke-width="2" stroke-linejoin="round"/><polyline points="${line(() => 0)}" fill="none" stroke="#57f287" stroke-width="2" stroke-linejoin="round"/><text x="466" y="20" text-anchor="end" style="fill:#fff">DL Price, 355d</text><text x="70" y="20" style="fill:#57f287">BUY</text><text x="100" y="20" style="fill:#ed4245">SELL</text></svg>`;
+    return msg(at(1), `<div class="eb-embed" style="--edge:#5865f2"><h3>DL Price</h3><div class="eb-two"><p><b>DL buy</b> Rp 1.200<br><b>DL sell</b> Rp 1.300<br><b>Spread</b> Rp 100</p><p><b>BGL buy</b> Rp 120.000<br><b>BGL sell</b> Rp 130.000<br><b>Spread</b> Rp 10.000</p></div>${plot}<p class="eb-foot">Today: 244 posts, 11 collectors</p></div>`);
+  }
+
+  // #mod-notification: one post each time a moderator changes status
+  const note = (who, kind, word, ago, mins, cls) => msg(at(mins), `<p><span class="eb-at">@Mod: ${who}</span> <span class="eb-at eb-at--${kind}">@(${word})</span></p><div class="eb-embed" style="--edge:${EDGE[kind]}"><h3>Mod ${word}</h3><p>${dot(kind)}<b>${who}</b> – ${word} (${ago})</p><p class="eb-foot">Mod Checker by Ezra Bot's</p></div>`, cls);
+  const modNotification = () => note("oilla", "idle", "Idle", "20 minutes ago", 6, "") + note("windyplay", "off", "Offline", "16 minutes ago", 2, "")
+    + (state.mistOn ? note("misthios", "on", "Online", "just now", 0, state.picked.has("misthios") ? " pinged" : "") : "");
+
+  // #banwave-log: the player count falls while the ban rate jumps, and the members say what it was
+  const VOTES = [["wave", "Ban wave", 1], ["down", "Server down", 0], ["none", "Not an event", 0]];
+  function banwave() {
+    const players = Array.from({ length: 31 }, (_, i) => (i === 23 ? 17300 : i === 24 ? 18050 : i >= 25 && i <= 28 ? 18391 : i === 29 ? 17100 : i === 30 ? 15675 : 18950 + Math.round(hash(i, 5) * 300)));
+    const X = (i) => 44 + (i / 31) * 424, Y = (v) => 142 - (v / 25000) * 128;
+    const grid = [[25000, "25k"], [19000, "19k"], [13000, "13k"], [6000, "6k"], [0, "0"]].map(([v, l]) => `<path d="M44 ${Y(v).toFixed(1)}H468" stroke="#2f3037"/><text x="38" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${l}</text>`).join("");
+    const bars = [[11, 0.3], [19, 0.25], [22, 0.3], [28, 0.35], [29, 3.28]].map(([i, r]) => `<rect x="${(X(i) - 4).toFixed(1)}" y="${(196 - (r / 3.5) * 24).toFixed(1)}" width="9" height="${((r / 3.5) * 24).toFixed(1)}" fill="#ed4245"/>`).join("");
+    const times = [[5, "14:10"], [15, "14:20"], [25, "14:30"]].map(([i, l]) => `<text x="${X(i).toFixed(1)}" y="212" text-anchor="middle">${l}</text>`).join("");
+    const plot = `<svg class="eb-plot" viewBox="0 0 480 220" role="img" aria-label="Players fall from 18,391 to 15,675 at 14:34 while the ban rate jumps to 3.28 percent">${grid}<rect x="${(X(29) - 6).toFixed(1)}" y="14" width="${(X(30) - X(29) + 12).toFixed(1)}" height="182" fill="rgba(237,66,69,.22)"/>`
+      + `<path d="M44 ${Y(18391).toFixed(1)}H468" stroke="#8a8f98" stroke-dasharray="4 4"/><path d="M44 ${Y(15675).toFixed(1)}H468" stroke="#ed4245" stroke-dasharray="4 4"/>`
+      + `<polyline points="${players.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="#f26522" stroke-width="2" stroke-linejoin="round"/>`
+      + `<text x="${(X(29) - 12).toFixed(1)}" y="${(Y(18391) - 5).toFixed(1)}" text-anchor="end" style="fill:#fff">before 18,391</text><text x="${(X(29) - 12).toFixed(1)}" y="${(Y(15675) + 13).toFixed(1)}" text-anchor="end" style="fill:#ed4245">lowest 15,675, −15%</text>`
+      + `<path d="M44 196H468" stroke="#2f3037"/>${bars}<text x="38" y="186" text-anchor="end">ban</text><text x="38" y="197" text-anchor="end">rate</text><text x="${(X(29) - 12).toFixed(1)}" y="170" text-anchor="end" style="fill:#fff">3.28% at 14:34</text>${times}</svg>`;
+    const votes = VOTES.map(([id, label, base]) => { const n = base + (state.vote === id ? 1 : 0); return `<button type="button" data-vote="${id}" aria-pressed="${state.vote === id}">${label}${n ? " · " + n : ""}</button>`; }).join("");
+    return msg(at(58), `<p><span class="eb-at">@BanWave</span></p><div class="eb-embed" style="--edge:#da373c"><h3>Ban wave</h3><p>Ban rate <b>3.28%</b> · Players <b>18,391 → 15,675</b> (−15%)</p>${plot}<p class="eb-foot">What was it?</p><div class="eb-votes">${votes}</div></div>`);
+  }
+
+  // #dl-price-log: one post each time the price moves
+  const MOVES = [["Thu 12:54", ["up", "1.235", "1.250"], ["flat", "124.500"]], ["Thu 19:04", ["down", "1.250", "1.230"], ["down", "124.500", "123.000"]], ["Fri 08:14", ["down", "1.230", "1.200"], ["down", "123.000", "120.000"]], ["Sat 00:33", ["up", "1.200", "1.220"], ["flat", "120.500"]], ["Sat 08:08", ["down", "1.220", "1.205"], ["flat", "120.000"]]];
+  const move = (name, [dir, a, b]) => `<p class="eb-move"><i class="${dir}" aria-hidden="true"></i><span class="vh">${dir === "up" ? "up" : dir === "down" ? "down" : "no change"}</span>${name} Rp ${a}${b ? ` → <b>Rp ${b}</b>` : ""}</p>`;
+  const dlLog = () => MOVES.map(([time, dl, bgl]) => msg(time, `<p><span class="eb-at">@DL Price Alert</span></p>${move("DL", dl)}${move("BGL", bgl)}`)).join("");
+
+  // #take-role-mod: pick the moderators to be mentioned about
+  const MODS = [["misthios", 489], ["windyplay", 361], ["miu", 271], ["kailyx", 260], ["caitriona", 252]];
+  function takeRole() {
+    const list = MODS.map(([name, n]) => { const on = state.picked.has(name); return `<button type="button" data-pick="${name}" aria-pressed="${on}">${dot(name === "misthios" && state.mistOn ? "on" : "off")}<b>${name}</b><span>${n + (on ? 1 : 0)} users</span><em>${on ? "Picked" : "Notify me"}</em></button>`; }).join("");
+    return msg(at(3), `<div class="eb-embed" style="--edge:#3b9ae8"><h3>Mod Notification Roles</h3><p>Pick a mod to get notified. You are mentioned when that mod changes status.</p><p><b>Total: ${(4550 + state.picked.size).toLocaleString("en-US")} role picks</b></p></div><div class="eb-roles">${list}</div>`);
+  }
+
+  const VIEWS = { "mod-checker": modChecker, "bgl-price": bglPrice, "mod-notification": modNotification, "banwave-log": banwave, "dl-price-log": dlLog, "take-role-mod": takeRole };
+  const NEWEST_LAST = new Set(["mod-notification", "dl-price-log"]);
+  function render(keep) {
+    const top = pane.scrollTop, f = document.activeElement;
+    const key = f && pane.contains(f) ? (f.dataset.vote ? `[data-vote="${f.dataset.vote}"]` : f.dataset.pick ? `[data-pick="${f.dataset.pick}"]` : "") : "";
+    pane.innerHTML = VIEWS[state.ch]();
+    pane.scrollTop = keep ? top : NEWEST_LAST.has(state.ch) ? pane.scrollHeight : 0;
+    if (key) { const again = pane.querySelector(key); if (again) again.focus({ preventScroll: true }); }
+  }
+  function open(ch) {
+    state.ch = ch; title.textContent = ch; pane.setAttribute("aria-label", "#" + ch);
+    tabs.forEach((b) => (b.dataset.ch === ch ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+    if (ch === "mod-notification") { toast.hidden = true; noteTab.classList.remove("unread"); const badge = noteTab.querySelector(".eb-badge"); if (badge) badge.remove(); }
+    render();
+  }
+  /** misthios comes online: a new post in #mod-notification, and a notification if another channel is open. */
+  function arrive() {
+    if (state.mistOn) return; state.mistOn = true; clearTimeout(state.due);
+    live.textContent = "New in mod-notification: Mod Online, misthios";
+    if (state.ch === "mod-notification") { render(); return; }
+    render(true);
+    noteTab.classList.add("unread"); noteTab.insertAdjacentHTML("beforeend", '<span class="eb-badge">1</span>'); toast.hidden = false;
+  }
+  tabs.forEach((b) => b.addEventListener("click", () => open(b.dataset.ch)));
+  toast.addEventListener("click", () => { open("mod-notification"); pane.focus({ preventScroll: true }); });
+  pane.addEventListener("click", (e) => {
+    const v = e.target.closest("[data-vote]"), p = e.target.closest("[data-pick]");
+    if (v) { state.vote = state.vote === v.dataset.vote ? "" : v.dataset.vote; render(true); }
+    if (p) {
+      const name = p.dataset.pick; if (state.picked.has(name)) state.picked.delete(name); else state.picked.add(name);
+      render(true);
+      if (name === "misthios" && state.picked.has(name) && !state.mistOn) { clearTimeout(state.due); state.due = setTimeout(arrive, 2500); }
+    }
   });
-  log.scrollTop = log.scrollHeight;
+  new IntersectionObserver(([en], io) => { if (en.isIntersecting) { io.disconnect(); if (!state.mistOn) state.due = setTimeout(arrive, 8000); } }, { threshold: 0.5 }).observe(app);
+  open("mod-checker");
 }
 
 /* ============ build notes: on a desktop the sheet holds still while the three chapters open in turn ============ */
