@@ -362,7 +362,7 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
 .eb-chans button[aria-current] { background: #2b2c34; color: #fff; }
 .eb-chans button.unread { color: #fff; font-weight: 600; }
 .eb-chans button.unread::before { content: ""; position: absolute; left: -8px; top: 50%; width: 4px; height: 8px; margin-top: -4px; border-radius: 0 4px 4px 0; background: #fff; }
-.eb-chans button:focus-visible, .eb-toast:focus-visible, .eb-votes button:focus-visible, .eb-roles button:focus-visible { outline: 3px solid #e3e6e2; outline-offset: -3px; }
+.eb-chans button:focus-visible, .eb-toast:focus-visible, .eb-votes button:focus-visible, .eb-sel button:focus-visible, .eb-only button:focus-visible { outline: 3px solid #e3e6e2; outline-offset: -3px; }
 .eb-badge { margin-left: auto; min-width: 18px; padding: 3px 5px 4px; border-radius: 9px; background: #da373c; color: #fff; font: 700 11px/1 var(--text); text-align: center; }
 .eb-main { display: flex; flex-direction: column; min-width: 0; }
 .eb-bar { display: flex; align-items: center; gap: 8px; flex: none; height: 52px; padding: 0 18px; border-bottom: 1px solid #2f3037; font: 600 16px/1 var(--text); color: #fff; }
@@ -383,8 +383,11 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
 .eb-embed b { color: #fff; font-weight: 600; }
 .eb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid #34353d; border-bottom: 1px solid #34353d; }
 .eb-foot { font-size: 12px; color: #949ba4; }
-.eb-dot { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: #23a55a; }
-.eb-dot--idle { background: #f0b232; } .eb-dot--off { background: #da373c; }
+.eb-em { display: inline-block; width: 18px; height: 18px; margin: 0 2px; vertical-align: -4px; object-fit: contain; }
+.eb-embed hr { height: 1px; margin: 1px 0; border: 0; background: #34353d; }
+.eb-embed .eb-foot img { display: inline-block; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; vertical-align: -3px; }
+.eb-link { color: #5aa9ff; }
+.eb-at--mod { background: rgba(52, 152, 219, 0.25); color: #8ccbf7; }
 .eb-plot { display: block; width: 100%; height: auto; border-radius: 8px; background: #1b1c21; }
 .eb-plot text { font: 500 10px var(--mono); fill: #949ba4; }
 .eb-gantt { display: grid; gap: 7px; padding: 12px 12px 8px; border-radius: 8px; background: #1b1c21; }
@@ -397,24 +400,35 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
 .eb-track i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
 .eb-axis { position: relative; height: 16px; }
 .eb-axis span { position: absolute; top: 3px; transform: translateX(-50%); font: 500 10px/1 var(--mono); color: #949ba4; }
-.eb-move { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.5; }
-.eb-move i { flex: none; width: 0; height: 0; border: 6px solid transparent; }
-.eb-move i.up { border-bottom: 9px solid #f0556a; border-top: 0; } .eb-move i.down { border-top: 9px solid #da373c; border-bottom: 0; }
-.eb-move i.flat { width: 12px; height: 3px; border: 0; border-radius: 2px; background: #6d737c; }
+.eb-move { font-size: 15px; line-height: 1.6; }
+.eb-move b { color: #fff; font-weight: 600; }
 .eb-votes { display: flex; flex-wrap: wrap; gap: 8px; }
 .eb-votes button { min-height: 40px; padding: 0 14px 1px; border: 1px solid #3a3b44; border-radius: 8px; background: #2b2c34; color: #fff; font: 600 14px/1 var(--text); cursor: pointer; transition: background-color .12s ease, transform .12s ease; }
 .eb-votes button:hover { background: #363741; transform: translateY(-1px); }
 .eb-votes button:active { transform: translateY(1px); }
 .eb-votes button[aria-pressed="true"] { border-color: #5865f2; background: #5865f2; }
-.eb-roles { display: grid; max-width: 520px; margin-top: 8px; overflow: hidden; border: 1px solid #3a3b44; border-radius: 8px; background: #1b1c21; }
-.eb-roles button { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 4px; min-height: 52px; padding: 7px 14px 8px; border: 0; border-top: 1px solid #2f3037; background: none; color: #fff; font: 600 14px/1.25 var(--text); text-align: left; cursor: pointer; transition: background-color .12s ease; }
-.eb-roles button:first-child { border-top: 0; }
-.eb-roles button:hover { background: #25262c; }
-.eb-roles button span { grid-column: 2; font: 400 12px/1.2 var(--text); color: #949ba4; }
-.eb-roles button em { grid-column: 3; grid-row: 1 / span 2; padding: 6px 10px 7px; border: 1px solid #3a3b44; border-radius: 7px; font: 600 12px/1 var(--text); color: #dbdee1; }
-.eb-roles button .eb-dot { grid-row: 1 / span 2; }
-.eb-roles button[aria-pressed="true"] { background: #23263a; }
-.eb-roles button[aria-pressed="true"] em { border-color: #5865f2; background: #5865f2; color: #fff; }
+.eb-sels { display: grid; gap: 8px; max-width: 520px; margin-top: 8px; }
+.eb-sel { position: relative; }
+.eb-sel.open { z-index: 3; }
+.eb-sel-btn { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 6px 40px 7px 12px; border: 1px solid #3a3b44; border-radius: 8px; background: #1b1c21; color: #949ba4; font: 400 15px/1.2 var(--text); text-align: left; cursor: pointer; transition: border-color .12s ease; }
+.eb-sel-btn::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -7px; border-right: 2px solid #b5bac1; border-bottom: 2px solid #b5bac1; transform: rotate(45deg); transition: transform .15s ease; }
+.eb-sel-btn:hover { border-color: #5a5c68; }
+.eb-sel-btn[aria-expanded="true"] { border-color: #5865f2; border-radius: 8px 8px 0 0; }
+.eb-sel-btn[aria-expanded="true"]::after { margin-top: -2px; transform: rotate(-135deg); }
+.eb-chip { padding: 4px 8px 5px; border-radius: 5px; background: #33343d; color: #fff; font: 500 13px/1 var(--text); }
+.eb-sel-list { position: absolute; left: 0; right: 0; top: 100%; display: grid; border: 1px solid #5865f2; border-top: 0; border-radius: 0 0 8px 8px; background: #25262c; box-shadow: 0 14px 26px rgba(0, 0, 0, 0.5); max-height: 216px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4a4c58 transparent; }
+.eb-sel.up .eb-sel-list { top: auto; bottom: 100%; border-top: 1px solid #5865f2; border-bottom: 0; border-radius: 8px 8px 0 0; box-shadow: 0 -14px 26px rgba(0, 0, 0, 0.5); }
+.eb-sel.up .eb-sel-btn[aria-expanded="true"] { border-radius: 0 0 8px 8px; }
+.eb-sel-list button { display: grid; grid-template-columns: 24px minmax(0, 1fr) 20px; column-gap: 10px; align-items: center; width: 100%; min-height: 50px; padding: 6px 12px 7px; border: 0; background: none; color: #fff; font: 600 14px/1.25 var(--text); text-align: left; cursor: pointer; transition: background-color .12s ease; }
+.eb-sel-list button:hover, .eb-sel-list button[aria-pressed="true"] { background: #30313a; }
+.eb-sel-list .eb-em, .eb-sel-list .eb-uni { grid-row: 1 / span 2; width: 22px; height: 22px; margin: 0; font-size: 18px; font-style: normal; line-height: 22px; text-align: center; }
+.eb-sel-list b { grid-column: 2; font-weight: 600; }
+.eb-sel-list span { grid-column: 2; font: 400 12px/1.2 var(--text); color: #949ba4; }
+.eb-sel-list i { grid-column: 3; grid-row: 1 / span 2; width: 20px; height: 20px; border: 1.5px solid #80848e; border-radius: 5px; }
+.eb-sel-list button[aria-pressed="true"] i { border-color: #5865f2; background: #5865f2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 10.5l3.5 3.5 7.5-8' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.eb-only { font-size: 12px; color: #949ba4; }
+.eb-only button { padding: 0; border: 0; background: none; color: #5aa9ff; font: inherit; cursor: pointer; }
+.eb-only button:hover { text-decoration: underline; }
 .eb-toast { position: absolute; right: 14px; top: 64px; z-index: 2; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 10px; width: min(300px, calc(100% - 28px)); padding: 10px 12px; border: 1px solid #3a3b44; border-radius: 10px; background: #111214; color: #dbdee1; font: 400 13px/1.35 var(--text); text-align: left; cursor: pointer; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); animation: eb-toast .35s cubic-bezier(.2, .8, .2, 1) both; }
 .eb-toast[hidden] { display: none; }
 .eb-toast .eb-ava { grid-row: 1 / span 2; }
@@ -1329,19 +1343,22 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   render();
 }
 
-/* ============ the Ezra Bot chapter: the bot's channels in a server; each post is copied from what the real bot posts ============ */
+/* ============ the Ezra Bot chapter: the bot's channels in a server; the posts follow the bot's own code (modCheckerService.js, dlPriceService.js) ============ */
 {
   zoneOf("ezrabot");
   const $ = (id) => document.getElementById(id);
   const app = $("eb-app"), pane = $("eb-pane"), title = $("eb-chan-name"), toast = $("eb-toast"), live = $("eb-live");
   const tabs = [...app.querySelectorAll(".eb-chans button")], noteTab = tabs.find((b) => b.dataset.ch === "mod-notification");
-  const state = { ch: "mod-checker", vote: "", picked: new Set(), mistOn: false, due: 0 };
+  const state = { ch: "mod-checker", vote: "", picked: new Set(), open: "", reply: "", mistOn: false, due: 0 };
   const at = (minsAgo) => todayAt(new Date(Date.now() - minsAgo * 60000));
   const msg = (time, body, cls = "") => `<div class="eb-msg${cls}"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra's</b><span class="eb-tag">APP</span><time>${time}</time></p>${body}</div></div>`;
-  const dot = (s) => `<i class="eb-dot eb-dot--${s}" aria-hidden="true"></i>`;
-  const EDGE = { on: "#23a55a", idle: "#f0b232", off: "#da373c" };
+  const em = (name) => `<img class="eb-em" src="media/bot/${name}.png" alt="">`; // the bot's own emoji
+  const dot = (s) => em({ on: "online", idle: "idle", off: "offline" }[s]);
+  const fancy = (t) => `\u22C5\u2022\u22C5\u263E ${t} \u263D\u22C5\u2022\u22C5`;
+  const foot = (text) => `<p class="eb-foot"><img src="media/ezra-bot-avatar.png" alt="">${text}</p>`;
+  const EDGE = { on: "#2ecc71", idle: "#f1c40f", off: "#e74c3c" };
 
-  // #mod-checker: who is online, and a day of each moderator's time as bars (o online, i idle, u undercover; % of 24 h)
+  // #mod-checker: the display embed (who is online, by role) and a day of each moderator's time as bars (o online, i idle, u undercover; % of 24 h)
   const GANTT = [
     ["misthios", "18h", [[0, 2.5, "u"], [2.5, 5.5, "i"], [9, 73, "o"], [73, 79, "u"]]],
     ["windyplay", "8.4h", [[0, 3.5, "u"], [41, 43, "o"], [43, 49, "u"], [66, 71, "o"], [85, 88, "u"], [88, 98.8, "o"]]],
@@ -1358,25 +1375,39 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
       return `<div class="eb-row"><p><span>${name}</span><span>${hours}</span></p><div class="eb-track">${all.map(([a, b, k]) => `<i class="k-${k}" style="left:${a}%;width:${(b - a).toFixed(1)}%"></i>`).join("")}</div></div>`;
     }).join("");
     const axis = ["18:00", "21:00", "00:00", "03:00", "06:00", "09:00", "12:00"].map((t, i) => `<span style="left:${12.5 * (i + 1)}%">${t}</span>`).join("");
-    return msg(at(0), `<div class="eb-embed" style="--edge:#3b9ae8"><h3>Moderator Checker</h3><p><b>Player count</b> 15,712</p><p><b>Developer</b><br>${dot("on")}ubiops (Online)</p><p><b>Moderator</b><br>${state.mistOn ? dot("on") + "misthios (Online)" : dot("off") + "none online"}</p><p><b>Guardian</b><br>${dot("idle")}oilla (Idle)</p>`
-      + `<div class="eb-gantt" role="img" aria-label="A day of each moderator's time, as bars: online, idle or undercover"><p class="eb-legend"><span><i class="k-o"></i>Online</span><span><i class="k-i"></i>Idle</span><span><i class="k-u"></i>Undercover</span></p>${rows}<div class="eb-axis">${axis}</div></div></div>`);
+    const group = (icon, name, list) => `<p><b>${name} ${em(icon)}:</b><br>${list}</p>`;
+    return msg(at(0), `<div class="eb-embed" style="--edge:#0099ff"><h3>${fancy("Moderator Checker")}</h3><p><b>Player Count:</b> 15,712</p>`
+      + group("dev", "Developer", `${dot("on")} ubiops (Online)`)
+      + (state.mistOn ? group("moderator", "Moderator", `${dot("on")} misthios (Online)`) : "")
+      + group("guardian", "Guardian", `${dot("idle")} oilla (Idle)`)
+      + `<p>Last Update: 5 seconds ago</p>`
+      + `<div class="eb-gantt" role="img" aria-label="A day of each moderator's time, as bars: online, idle or undercover"><p class="eb-legend"><span><i class="k-o"></i>Online</span><span><i class="k-i"></i>Idle</span><span><i class="k-u"></i>Undercover</span></p>${rows}<div class="eb-axis">${axis}</div></div>${foot("Mod Checker v2")}</div>`);
   }
 
-  // #bgl-price: today's DL and BGL prices and a year of the DL price
+  // #bgl-price: the DL Price dashboard, with the year-to-date chart drawn the way chart.py draws it
   const PRICE = [[0, 300], [0.1, 300], [0.2, 285], [0.27, 210], [0.32, 150], [0.37, 175], [0.42, 260], [0.47, 330], [0.51, 300], [0.56, 345], [0.61, 400], [0.66, 480], [0.71, 620], [0.76, 800], [0.81, 900], [0.86, 960], [0.9, 1050], [0.93, 1250], [0.945, 1600], [0.96, 1300], [0.98, 1250], [1, 1200]];
   function bglPrice() {
+    const now = new Date(), days = Math.ceil((now - new Date(now.getFullYear(), 0, 1)) / 86400000), from = now - days * 86400000;
     const X = (t) => 62 + t * 404, Y = (v) => 170 - ((v + 125) / 1950) * 152;
-    const line = (add) => PRICE.map(([t, v]) => `${X(t).toFixed(1)},${Y(v + add(v)).toFixed(1)}`).join(" ");
-    const grid = [[363, "Rp 363"], [850, "Rp 850"], [1338, "Rp 1.338"], [1825, "Rp 1.825"]].map(([v, l]) => `<path d="M62 ${Y(v).toFixed(1)}H466" stroke="#2f3037"/><text x="56" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${l}</text>`).join("");
-    const days = ["31 Dec", "12 Mar", "22 May", "1 Aug", "11 Oct", "21 Dec"].map((l, i) => `<text x="${X(i / 5).toFixed(1)}" y="190" text-anchor="${i === 0 ? "start" : i === 5 ? "end" : "middle"}">${l}</text>`).join("");
-    const plot = `<svg class="eb-plot" viewBox="0 0 480 200" role="img" aria-label="The DL buy and sell price over 355 days, rising from about Rp 300 to Rp 1.200">${grid}${days}<polyline points="${line((v) => 20 + v * 0.07)}" fill="none" stroke="#ed4245" stroke-width="2" stroke-linejoin="round"/><polyline points="${line(() => 0)}" fill="none" stroke="#57f287" stroke-width="2" stroke-linejoin="round"/><text x="466" y="20" text-anchor="end" style="fill:#fff">DL Price, 355d</text><text x="70" y="20" style="fill:#57f287">BUY</text><text x="100" y="20" style="fill:#ed4245">SELL</text></svg>`;
-    return msg(at(1), `<div class="eb-embed" style="--edge:#5865f2"><h3>DL Price</h3><div class="eb-two"><p><b>DL buy</b> Rp 1.200<br><b>DL sell</b> Rp 1.300<br><b>Spread</b> Rp 100</p><p><b>BGL buy</b> Rp 120.000<br><b>BGL sell</b> Rp 130.000<br><b>Spread</b> Rp 10.000</p></div>${plot}<p class="eb-foot">Today: 244 posts, 11 collectors</p></div>`);
+    const pts = (add) => PRICE.map(([t, v]) => `${X(t).toFixed(1)},${Y(v + add(v)).toFixed(1)}`).join(" ");
+    const series = (add, colour) => `<polygon points="${X(0)},${Y(0).toFixed(1)} ${pts(add)} ${X(1)},${Y(0).toFixed(1)}" fill="${colour}" opacity=".08"/><polyline points="${pts(add)}" fill="none" stroke="${colour}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    const grid = [[363, "Rp 363"], [850, "Rp 850"], [1338, "Rp 1.338"], [1825, "Rp 1.825"]].map(([v, l]) => `<path d="M62 ${Y(v).toFixed(1)}H466" stroke="#3f4147" stroke-width=".7"/><text x="56" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${l}</text>`).join("");
+    const ticks = [0, 1, 2, 3, 4, 5].map((i) => `<path d="M${X(i / 5).toFixed(1)} 18V170" stroke="#3f4147" stroke-width=".7"/><text x="${X(i / 5).toFixed(1)}" y="186" text-anchor="${i === 0 ? "start" : i === 5 ? "end" : "middle"}">${new Date(from + (i / 5) * (now - from)).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}</text>`).join("");
+    const plot = `<svg class="eb-plot" style="background:#2b2d31" viewBox="0 0 480 196" role="img" aria-label="The DL buy and sell price over ${days} days, rising from about Rp 300 to Rp 1.200">${grid}${ticks}${series((v) => 20 + v * 0.07, "#ed4245")}${series(() => 0, "#57f287")}`
+      + `<rect x="68" y="23" width="54" height="31" rx="3" fill="#2b2d31" stroke="#3f4147"/><path d="M74 33h13" stroke="#57f287" stroke-width="1.8"/><text x="92" y="36" style="fill:#57f287">BUY</text><path d="M74 46h13" stroke="#ed4245" stroke-width="1.8"/><text x="92" y="49" style="fill:#ed4245">SELL</text>`
+      + `<text x="466" y="12" text-anchor="end" style="fill:#fff;font-weight:700;font-size:11px">DL Price — ${days}d</text></svg>`;
+    return msg(at(1), `<div class="eb-embed" style="--edge:#5865f2"><h3>${em("dl")} DL Price</h3><hr>`
+      + `<p>${em("dl")} <b>BUY:</b> Rp 1.200<br>${em("dl")} <b>SELL:</b> Rp 1.300<br><b>Spread:</b> Rp 100</p><hr>`
+      + `<p>${em("bgl")} <b>BUY:</b> Rp 120.000<br>${em("bgl")} <b>SELL:</b> Rp 130.000<br><b>Spread:</b> Rp 10.000</p><hr>${plot}<hr>`
+      + `<p>📊 <b>Hari ini</b> (${now.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })})<br>244 postingan • 11 pengepul<br>Range BUY: Rp 1.200 - Rp 1.220<br>Range SELL: Rp 280 - Rp 1.300</p><hr>`
+      + `<p>Last Update: ${now.toLocaleTimeString("en-US")} • <span class="eb-link">Latest Source</span></p></div>`);
   }
 
-  // #mod-notification: one post each time a moderator changes status
-  const note = (who, kind, word, ago, mins, cls) => msg(at(mins), `<p><span class="eb-at">@Mod: ${who}</span> <span class="eb-at eb-at--${kind}">@(${word})</span></p><div class="eb-embed" style="--edge:${EDGE[kind]}"><h3>Mod ${word}</h3><p>${dot(kind)}<b>${who}</b> – ${word} (${ago})</p><p class="eb-foot">Mod Checker by Ezra Bot's</p></div>`, cls);
+  // #mod-notification: one post each time a moderator changes status, mentioning the mod's role and the status role
+  const ROLE = { oilla: "guardian", windyplay: "moderator", misthios: "moderator" };
+  const note = (who, kind, word, ago, mins, cls) => msg(at(mins), `<p><span class="eb-at eb-at--mod">@Mod: ${who}</span> <span class="eb-at eb-at--${kind}">@(${word})</span></p><div class="eb-embed" style="--edge:${EDGE[kind]}"><h3>Mod ${word}</h3><p>${dot(kind)} <b>${who}</b> ${em(ROLE[who])} - ${word} (${ago})</p>${foot("Mod Checker by Ezra Bot's • " + at(mins))}</div>`, cls);
   const modNotification = () => note("oilla", "idle", "Idle", "20 minutes ago", 6, "") + note("windyplay", "off", "Offline", "16 minutes ago", 2, "")
-    + (state.mistOn ? note("misthios", "on", "Online", "just now", 0, state.picked.has("misthios") ? " pinged" : "") : "");
+    + (state.mistOn ? note("misthios", "on", "Online", "a few seconds ago", 0, state.picked.has("Mod: misthios") ? " pinged" : "") : "");
 
   // #banwave-log: the player count falls while the ban rate jumps, and the members say what it was
   const VOTES = [["wave", "Ban wave", 1], ["down", "Server down", 0], ["none", "Not an event", 0]];
@@ -1395,29 +1426,57 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
     return msg(at(58), `<p><span class="eb-at">@BanWave</span></p><div class="eb-embed" style="--edge:#da373c"><h3>Ban wave</h3><p>Ban rate <b>3.28%</b> · Players <b>18,391 → 15,675</b> (−15%)</p>${plot}<p class="eb-foot">What was it?</p><div class="eb-votes">${votes}</div></div>`);
   }
 
-  // #dl-price-log: one post each time the price moves
+  // #dl-price-log: one alert each time the price moves; both lines start with a movement emoji
   const MOVES = [["Thu 12:54", ["up", "1.235", "1.250"], ["flat", "124.500"]], ["Thu 19:04", ["down", "1.250", "1.230"], ["down", "124.500", "123.000"]], ["Fri 08:14", ["down", "1.230", "1.200"], ["down", "123.000", "120.000"]], ["Sat 00:33", ["up", "1.200", "1.220"], ["flat", "120.500"]], ["Sat 08:08", ["down", "1.220", "1.205"], ["flat", "120.000"]]];
-  const move = (name, [dir, a, b]) => `<p class="eb-move"><i class="${dir}" aria-hidden="true"></i><span class="vh">${dir === "up" ? "up" : dir === "down" ? "down" : "no change"}</span>${name} Rp ${a}${b ? ` → <b>Rp ${b}</b>` : ""}</p>`;
-  const dlLog = () => MOVES.map(([time, dl, bgl]) => msg(time, `<p><span class="eb-at">@DL Price Alert</span></p>${move("DL", dl)}${move("BGL", bgl)}`)).join("");
+  const ICON = { up: ["🔺", "up"], down: ["🔻", "down"], flat: ["➖", "no change"] };
+  const move = (name, [dir, a, b]) => `<span aria-hidden="true">${ICON[dir][0]}</span><span class="vh">${ICON[dir][1]}</span> ${em(name === "DL" ? "dl" : "bgl")} ${name} Rp ${a}${b ? ` → <b>Rp ${b}</b>` : ""}`;
+  const dlLog = () => MOVES.map(([time, dl, bgl]) => msg(time, `<p><span class="eb-at">@DL Price Alert</span></p><p class="eb-move">${move("DL", dl)}<br>${move("BGL", bgl)}</p>`)).join("");
 
-  // #take-role-mod: pick the moderators to be mentioned about
-  const MODS = [["misthios", 489], ["windyplay", 361], ["miu", 271], ["kailyx", 260], ["caitriona", 252]];
+  // #take-role-mod: the role picker panel, then one select menu per kind of mod and one for the statuses; a pick is answered with "Added: <role>"
+  const MENUS = [
+    ["1", "moderator", "Mod: ", [["misthios", 489], ["windyplay", 361], ["miu", 271], ["kailyx", 260], ["caitriona", 252]]],
+    ["2", "guardian", "Guardian: ", [["oilla", 96]]],
+    ["0", "developer", "Dev: ", [["ubiops", 143]]],
+  ];
+  const STATUSES = [["Online", em("online")], ["Offline", em("offline")], ["Idle", em("idle")], ["Undercover", `<em class="eb-uni" aria-hidden="true">🕵️</em>`]];
+  const statusOf = (name) => (name === "ubiops" || (name === "misthios" && state.mistOn) ? "online" : name === "oilla" ? "idle" : "offline");
+  /** One select menu: `options` are [role name, short label, the row's html]. */
+  function menu(id, placeholder, options) {
+    const open = state.open === id, chosen = options.filter(([key]) => state.picked.has(key));
+    const head = chosen.length ? chosen.map(([, label]) => `<span class="eb-chip">${label}</span>`).join("") : placeholder;
+    const list = open ? `<div class="eb-sel-list" role="group" aria-label="${placeholder}">${options.map(([key, , html]) => `<button type="button" data-pick="${key}" aria-pressed="${state.picked.has(key)}">${html}<i aria-hidden="true"></i></button>`).join("")}</div>` : "";
+    return `<div class="eb-sel${open ? " open" : ""}"><button type="button" class="eb-sel-btn" data-menu="${id}" aria-expanded="${open}" aria-label="${placeholder}${chosen.length ? ": " + chosen.map(([, label]) => label).join(", ") : ""}">${head}</button>${list}</div>`;
+  }
   function takeRole() {
-    const list = MODS.map(([name, n]) => { const on = state.picked.has(name); return `<button type="button" data-pick="${name}" aria-pressed="${on}">${dot(name === "misthios" && state.mistOn ? "on" : "off")}<b>${name}</b><span>${n + (on ? 1 : 0)} users</span><em>${on ? "Picked" : "Notify me"}</em></button>`; }).join("");
-    return msg(at(3), `<div class="eb-embed" style="--edge:#3b9ae8"><h3>Mod Notification Roles</h3><p>Pick a mod to get notified. You are mentioned when that mod changes status.</p><p><b>Total: ${(4550 + state.picked.size).toLocaleString("en-US")} role picks</b></p></div><div class="eb-roles">${list}</div>`);
+    const menus = MENUS.map(([id, kind, prefix, mods]) => menu(id, "Select " + kind, mods.map(([name, n]) => { const key = prefix + name; return [key, name, `${em(statusOf(name))}<b>${name}</b><span>👥 Total: ${n + (state.picked.has(key) ? 1 : 0)} User</span>`]; }))).join("")
+      + menu("status", "Select status", STATUSES.map(([word, icon]) => [`(${word})`, `(${word})`, `${icon}<b>(${word})</b><span>Get notified when a mod goes ${word}</span>`]));
+    const panel = `<div class="eb-embed" style="--edge:#3498db"><h3>${fancy("Mod Notification Roles")}</h3><hr><p>Pick a mod or status to get notified.<br>You will be mentioned when the mod changes status.</p><p><b>Total: ${4550 + state.picked.size} role picks</b></p><hr>`
+      + `<p><b>Moderator</b> ${em("moderator")}, <b>Guardian</b> ${em("guardian")}, <b>Developer</b> ${em("dev")}</p><hr>`
+      + `<p><b>Online</b> ${em("online")}, <b>Offline</b> ${em("offline")}, <b>Idle</b> ${em("idle")}, <b>Undercover</b> 🕵️</p></div><div class="eb-sels">${menus}</div>`;
+    return msg(at(3), panel) + (state.reply ? msg(at(0), `<p>${state.reply}</p><p class="eb-only">Only you can see this • <button type="button" data-dismiss>Dismiss message</button></p>`) : "");
   }
 
   const VIEWS = { "mod-checker": modChecker, "bgl-price": bglPrice, "mod-notification": modNotification, "banwave-log": banwave, "dl-price-log": dlLog, "take-role-mod": takeRole };
   const NEWEST_LAST = new Set(["mod-notification", "dl-price-log"]);
   function render(keep) {
-    const top = pane.scrollTop, f = document.activeElement;
-    const key = f && pane.contains(f) ? (f.dataset.vote ? `[data-vote="${f.dataset.vote}"]` : f.dataset.pick ? `[data-pick="${f.dataset.pick}"]` : "") : "";
+    const top = pane.scrollTop, f = document.activeElement, d = f && pane.contains(f) ? f.dataset : {}, was = pane.querySelector(".eb-sel-list");
+    const inner = was ? was.scrollTop : 0;
+    const key = d.vote ? `[data-vote="${d.vote}"]` : d.pick ? `[data-pick="${d.pick}"]` : d.menu ? `[data-menu="${d.menu}"]` : "";
     pane.innerHTML = VIEWS[state.ch]();
     pane.scrollTop = keep ? top : NEWEST_LAST.has(state.ch) ? pane.scrollHeight : 0;
+    // an open menu drops down, or opens upwards when the channel has no room left under it
+    const list = pane.querySelector(".eb-sel-list");
+    if (list) { const box = pane.getBoundingClientRect(), r = list.getBoundingClientRect(); if (r.bottom > box.bottom - 6 && r.top - list.parentElement.offsetHeight - r.height > box.top) list.parentElement.classList.add("up"); list.scrollTop = keep ? inner : 0; }
     if (key) { const again = pane.querySelector(key); if (again) again.focus({ preventScroll: true }); }
   }
+  /** Scrolls the channel just far enough to show a post. */
+  function reveal(sel) {
+    const el = pane.querySelector(sel); if (!el) return;
+    const over = el.getBoundingClientRect().bottom - pane.getBoundingClientRect().bottom + 14;
+    if (over > 0) pane.scrollTop += over;
+  }
   function open(ch) {
-    state.ch = ch; title.textContent = ch; pane.setAttribute("aria-label", "#" + ch);
+    state.ch = ch; state.open = ""; title.textContent = ch; pane.setAttribute("aria-label", "#" + ch);
     tabs.forEach((b) => (b.dataset.ch === ch ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
     if (ch === "mod-notification") { toast.hidden = true; noteTab.classList.remove("unread"); const badge = noteTab.querySelector(".eb-badge"); if (badge) badge.remove(); }
     render();
@@ -1430,17 +1489,25 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
     render(true);
     noteTab.classList.add("unread"); noteTab.insertAdjacentHTML("beforeend", '<span class="eb-badge">1</span>'); toast.hidden = false;
   }
+  const shut = (refocus) => { const id = state.open; if (!id) return; state.open = ""; render(true); reveal(".eb-msg:last-child"); if (refocus) { const b = pane.querySelector(`[data-menu="${id}"]`); if (b) b.focus({ preventScroll: true }); } };
   tabs.forEach((b) => b.addEventListener("click", () => open(b.dataset.ch)));
   toast.addEventListener("click", () => { open("mod-notification"); pane.focus({ preventScroll: true }); });
   pane.addEventListener("click", (e) => {
-    const v = e.target.closest("[data-vote]"), p = e.target.closest("[data-pick]");
+    const v = e.target.closest("[data-vote]"), p = e.target.closest("[data-pick]"), m = e.target.closest("[data-menu]");
     if (v) { state.vote = state.vote === v.dataset.vote ? "" : v.dataset.vote; render(true); }
-    if (p) {
-      const name = p.dataset.pick; if (state.picked.has(name)) state.picked.delete(name); else state.picked.add(name);
+    else if (m) { state.open = state.open === m.dataset.menu ? "" : m.dataset.menu; render(true); }
+    else if (p) {
+      const role = p.dataset.pick, add = !state.picked.has(role);
+      if (add) state.picked.add(role); else state.picked.delete(role);
+      state.reply = `<b>${add ? "Added" : "Removed"}:</b> ${role}`; live.textContent = `${add ? "Added" : "Removed"}: ${role}`;
       render(true);
-      if (name === "misthios" && state.picked.has(name) && !state.mistOn) { clearTimeout(state.due); state.due = setTimeout(arrive, 2500); }
+      if (role === "Mod: misthios" && add && !state.mistOn) { clearTimeout(state.due); state.due = setTimeout(arrive, 2500); }
     }
+    else if (e.target.closest("[data-dismiss]")) { state.reply = ""; render(true); pane.focus({ preventScroll: true }); }
+    else if (!e.target.closest(".eb-sel")) shut(false);
   });
+  pane.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.open) { e.preventDefault(); shut(true); } });
+  document.addEventListener("click", (e) => { if (state.open && !e.composedPath().includes(pane)) shut(false); });
   new IntersectionObserver(([en], io) => { if (en.isIntersecting) { io.disconnect(); if (!state.mistOn) state.due = setTimeout(arrive, 8000); } }, { threshold: 0.5 }).observe(app);
   open("mod-checker");
 }
