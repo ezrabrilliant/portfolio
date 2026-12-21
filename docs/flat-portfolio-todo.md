@@ -12,12 +12,13 @@ The live site calls Ezra Bot "an AI assistant for a Discord community of more th
 the bot has no community of its own. It is a Growtopia bot running in 200+ Discord servers (216 on Discord's app
 listing on 21 Dec 2026). Write "200+ servers", no date.
 
-- [ ] `content/work/ezra-bot.md`: rewrite around what the bot does for players (moderator tracking, DL and BGL price
-      charts, ban wave alerts, role pings). No stack, hosting or cost story.
-- [ ] `src/config/portfolio.ts`: the Ezra Bot line, stats and tags.
-- [ ] The Ezra Bot island in the 3D world (`src/world/scene/islands/ezrabot/`): anything that repeats the old claim.
-- [ ] `index.html` descriptions and any test that pins the old text.
-- [ ] Deploy and verify on ezrabrilliant.com.
+Done on 21 Dec 2026, commit `4401cf2` on main, deployed and checked on ezrabrilliant.com.
+
+- [x] `content/work/ezra-bot.md`: rewritten around what the bot does for players.
+- [x] `src/config/portfolio.ts`: the line ("A Growtopia bot running in 200+ Discord servers."), stats and tags.
+- [x] The Ezra Bot island: its sign says "200+ servers" and its chat lines name the bot's channels.
+- [x] The test that pinned "1,000+ members", and the island's picture on the work page.
+- [x] Deployed and verified.
 
 Open question for Ezra: is AI chat still a feature worth showing? The bot's code has an AI engine, but Ezra has only
 asked for the Growtopia features.
