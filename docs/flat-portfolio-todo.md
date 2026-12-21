@@ -3,8 +3,10 @@
 Ezra approved all three jobs below on 21 Dec 2026 ("yes to all, but make like a list so other session will remember
 all"). Do them in this order. Tick a line when it is done and verified, and add the commit.
 
-The flat page is `prototypes/flat/index.html` on branch `proto/flat-portfolio`. It is also a private artifact
-(slug `376484c7-85d2-45c9-97c7-de8535fc007d`); after each change to the prototype, update the artifact too.
+The flat page is `prototypes/flat/index.html`. Since 21 Dec 2026 it is the live home page: `pages/home.ts` adds it
+to the build as `/`. Work on branch `proto/flat-portfolio`, merge to `main`, then `npm run deploy` and run
+`node .shots/live-home.mjs` (a local check script, not in git) or check the same things by hand. The page is also a
+private artifact (slug `376484c7-85d2-45c9-97c7-de8535fc007d`); after each change to it, update the artifact too.
 
 ## 1. Fix the Ezra Bot description on the live site
 
@@ -25,10 +27,19 @@ asked for the Growtopia features.
 
 ## 2. The flat page becomes the home page
 
-- [ ] The flat page is served at `/` on ezrabrilliant.com.
-- [ ] The 3D world moves to its own address and the "World" link in the flat page's nav points to it.
-- [ ] Old links keep working (`/work/...`, `/notes/...`, the contact form with its three EmailJS values).
-- [ ] Deploy and verify on a phone size and a desktop size.
+Done on 21 Dec 2026, merge `c697ef6` on main, deployed and checked on ezrabrilliant.com.
+
+- [x] The flat page is served at `/`, with the site's title, icons and share tags (`pages/home.ts`).
+- [x] The 3D world is at `/world/` (`world/index.html`); the flat page's three "World" links point there.
+- [x] Old links keep working: `/?stop=4`, `/?window`, `/?play` redirect to `/world/...` (worker); `/work/`,
+      `/notes/`, the curl card at `/` and the contact form in the world are unchanged.
+- [x] Deployed and verified at 1440x900 and 390x844: no errors, no sideways scroll.
+
+Left over from this job:
+
+- [ ] The world has no link back to the home page (its "Ezra Brilliant" button stays inside the world).
+- [ ] The share picture (`og-image.png`) still shows the voxel world; the home page could have its own.
+- [ ] The home page loads three.js and four fonts from other sites (cdnjs, Google Fonts); they could be stored here.
 
 ## 3. Chapters for the four remaining projects
 
