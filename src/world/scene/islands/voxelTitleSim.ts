@@ -69,8 +69,8 @@ export function createTitleSim(cells: readonly { x: number; y: number }[], size:
   };
 }
 
-/** A quake's share of a punch (feature #21): the letters tumble off gently and rebuild as after a punch. */
-export const QUAKE = 0.45;
+/** A quake's share of a punch (feature #21): the letters burst nearly as far as from a punch, and rebuild the same way. */
+export const QUAKE = 0.8;
 
 /**
  * Punch: every block flies up and out of the title's front (+z, the side kept clear of props). `power` (default 1)

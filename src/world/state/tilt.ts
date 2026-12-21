@@ -65,8 +65,8 @@ export function canTilt(env: TiltEnv | null = browserEnv()): TiltKind | null {
   return asks ? "ask" : "listen";
 }
 
-/** Ezra's lean: a quarter of the slope's lean, capped at a small angle so he never looks like he is falling. */
-export const EZRA_LEAN = { gain: 0.25, max: 0.1 } as const;
+/** Ezra's lean: 0.6 of the slope's lean, capped at about 17 degrees so he leans clearly but never looks like he is falling. */
+export const EZRA_LEAN = { gain: 0.6, max: 0.3 } as const;
 
 /**
  * Ezra's body lean for the world lean (`lx`, `lz`) when he faces `heading` (his facing is (sin h, cos h)). Writes into

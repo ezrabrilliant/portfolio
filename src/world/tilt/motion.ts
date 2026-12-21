@@ -9,7 +9,7 @@ export const MOTION = {
   /** Tilt is scaled by this while a panel, closeup or map is open. */
   calm: 0.35,
   /** The lean settles at this share of the slope, in radians per unit of slope. */
-  leanGain: 0.8,
+  leanGain: 1.4,
   leanK: 60,
   leanC: 4.5,
   /** The lean spring runs in sub-steps of this length. */
@@ -17,16 +17,16 @@ export const MOTION = {
   /** A frame counts as no more than this, so a backgrounded tab's long frame cannot throw the world. */
   maxDt: 0.1,
   /** A quake kicks the lean with this speed (rad/s) in a random direction. */
-  quakeKick: 3,
+  quakeKick: 9,
   /** Loose things float up over `rise` seconds and come back over `fall`. */
   rise: 1.5,
   fall: 3,
   /** They come back after at most this long upside down. */
   liftMax: 12,
   /** The camera's tremble: its size in blocks, how long it lasts and how fast it dies away. */
-  tremble: 0.12,
-  trembleTime: 0.8,
-  trembleDecay: 4,
+  tremble: 0.6,
+  trembleTime: 1.3,
+  trembleDecay: 2.2,
 } as const;
 
 /** The camera's right (`rx`, `rz`) and forward (`fx`, `fz`) on the ground plane, unit length. */
@@ -140,6 +140,28 @@ export function tremble(since: number, out: Vec3): Vec3 {
   out.x = e * Math.sin(61 * since);
   out.y = e * 0.7 * Math.sin(47 * since + 1);
   out.z = e * Math.sin(53 * since + 2);
+  return out;
+}
+
+/**
+ * The diorama: the camera swings round the spot it looks at as the phone tilts, so the whole world visibly tips with
+ * the phone. Radians per unit of smoothed tilt; Play swings by `play` of that, so walking stays steady.
+ */
+export const VIEW = { yaw: 0.35, pitch: 0.2, roll: 0.18, play: 0.5 } as const;
+
+/** How far the camera swings this frame: round the world's up (`yaw`), its own right (`pitch`) and its view (`roll`). */
+export interface ViewSwing { yaw: number; pitch: number; roll: number }
+
+/**
+ * The camera's swing for the smoothed tilt in `st`, scaled by `scale` (1 on the tour, `VIEW.play` in Play, 0 while
+ * something is open) and fading as things float. Tipping the phone's right edge down dips the world's right side.
+ * Writes into `out` and returns it.
+ */
+export function viewSwing(st: Pick<TiltState, "sx" | "sy">, lift: number, scale: number, out: ViewSwing): ViewSwing {
+  const k = scale * (1 - lift);
+  out.yaw = st.sx * VIEW.yaw * k;
+  out.pitch = -st.sy * VIEW.pitch * k;
+  out.roll = st.sx * VIEW.roll * k;
   return out;
 }
 

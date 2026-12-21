@@ -22,7 +22,7 @@ export const SENSOR = {
   /** Either has to hold this long. */
   flipHoldMs: 250,
   /** A shake peak: linear acceleration above this (m/s^2)... */
-  shakeA: 12,
+  shakeA: 10,
   /** ...at least this far apart... */
   peakGapMs: 60,
   /** ...and this many of them... */

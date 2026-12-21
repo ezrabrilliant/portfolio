@@ -6,9 +6,9 @@ import type { RampSet } from "@/world/engine/physics/ramps";
  * The plaza's ball (polish #12): a blocky ball Ezra kicks by running into it. It rolls, bounces off walls and props,
  * comes to rest on the grass, rides the bridges' ramps, and if it rolls off an island it pops back home. A tilted phone
  * (feature #21) gives the world a slope that rolls it: `roll` is the share of gravity that pulls along the ground, and a
- * ball at rest stays put on a slope below `rollStart` (about 4.6 degrees), whatever the frame rate.
+ * ball at rest stays put on a slope below `rollStart` (about 2.9 degrees), whatever the frame rate.
  */
-export const BALL = { r: 0.25, gravity: 22, bounce: 0.5, wall: 0.55, friction: 1.6, kickUp: 3.2, kickPush: 2.2, kickCarry: 1.3, roll: 0.5, rollStart: 0.08 } as const;
+export const BALL = { r: 0.25, gravity: 22, bounce: 0.5, wall: 0.55, friction: 1.6, kickUp: 3.2, kickPush: 2.2, kickCarry: 1.3, roll: 1.5, rollStart: 0.05 } as const;
 
 /** `held`: something else (the float, when the phone is upside down) is carrying the ball, so physics and kicks leave it alone. */
 export interface Ball { pos: Vec3; vel: Vec3; onGround: boolean; spin: number; held: boolean }
