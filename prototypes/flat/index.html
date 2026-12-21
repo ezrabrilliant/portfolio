@@ -159,7 +159,7 @@ html.js .gt { background: none; }
 .gt .btn:hover { background: #222; }
 .gt .btn--gold { background: var(--g-acc); color: #fff; box-shadow: inset 0 -5px 0 #b63f0c, inset 0 3px 0 #ff8a52; }
 .gt .btn--gold:hover { background: #ff7233; }
-.gt-art { grid-column: span 6; position: relative; align-self: stretch; min-height: 500px; overflow: hidden; border-top: 1px solid var(--g-line); border-bottom: 1px solid var(--g-line); cursor: crosshair; }
+.gt-art { grid-column: span 6; position: relative; align-self: stretch; min-height: 500px; overflow: hidden; border-top: 1px solid var(--g-line); border-bottom: 1px solid var(--g-line); background: #0c0c0c; cursor: crosshair; } /* solid, so the drifting cubes pass behind the figure */
 .gt-corner { position: absolute; transition: color .3s ease; }
 .gt-corner.on { color: var(--g-acc); }
 .gt-caption { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 5px 10px; border: 1px solid var(--g-line); border-radius: 999px; background: rgba(12, 12, 12, 0.88); font: 500 10px/1 var(--g-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--g-mute); white-space: nowrap; }
@@ -747,23 +747,35 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
 {
   const canvas = document.getElementById("drift"), g = canvas.getContext("2d");
   const COLOURS = ["#ffffff", "#ffffff", "#fff3dc", "#ffc531", "#7cc35e", "#bfe0f7", "#f2832b"];
-  const N = innerWidth < 700 ? 14 : 30;
-  const cubes = Array.from({ length: N }, (_, i) => {
-    const z = 0.25 + hash(i, 7) * 0.75; // 0.25 far .. 1 near
-    return { x: hash(i, 1), y: hash(i, 2), z, size: (8 + z * z * 34) * (innerWidth < 700 ? 0.55 : 1), speed: 5 + z * 22, sway: hash(i, 3) * 6.28, c: COLOURS[Math.floor(hash(i, 4) * COLOURS.length)] };
-  }).sort((a, b) => a.z - b.z);
   const GT = ["#fa5d19", "#fa5d19", "#3a3a3a", "#f2f2f2", "#8a3410", "#2a2a2a", "#fa5d19"];
-  cubes.forEach((c, i) => (c.c2 = GT[i % GT.length]));
+  // The cubes rise in lanes so two can never touch: a lane is wider than its widest cube plus its sway and the pointer's
+  // push, and the cubes in one lane share a speed and a sway, so none catches up with the one above it.
+  const PER = 3;
+  let cubes = [], lanes = 0, swayPx = 18;
+  function build(width) {
+    const small = width < 700, count = clamp(Math.floor(width / (small ? 78 : 132)), 3, 10);
+    if (count === lanes) return;
+    lanes = count; swayPx = small ? 9 : 18; cubes = [];
+    const order = Array.from({ length: lanes }, (_, i) => i).sort((a, b) => hash(a, 11) - hash(b, 11)); // which lane is near, which is far
+    for (let l = 0; l < lanes; l++) {
+      const z = 0.25 + 0.75 * (order[l] / (lanes - 1)); // 0.25 far .. 1 near
+      for (let k = 0; k < PER; k++) {
+        const i = l * PER + k;
+        cubes.push({ lane: (l + 0.5) / lanes, nudge: (hash(i, 1) - 0.5) * 12, y: (k + hash(i, 2) * 0.5) / PER, z, size: (8 + z * z * 34) * (small ? 0.55 : 1) * (0.7 + 0.3 * hash(i, 5)),
+          speed: 5 + z * 22, sway: hash(l, 3) * 6.28, c: COLOURS[Math.floor(hash(i, 4) * COLOURS.length)], c2: GT[i % GT.length] });
+      }
+    }
+    cubes.sort((a, b) => a.z - b.z);
+  }
   let w = 0, h = 0, dpr = 1, last = 0, t = 0, raf = 0, zone = 0;
-  function size() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; draw(); }
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; build(w); draw(); }
   function draw() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
     for (const c of cubes) {
       const span = h + 160;
       const y = ((c.y * span - t * c.speed) % span + span) % span - 80;
-      const x = c.x * w + Math.sin(t * 0.25 + c.sway) * 18 * c.z - pointer.x * 26 * c.z;
-      // on the way into a chapter each cube fades out in its own colour and back in in the chapter's
-      cube(g, x, y - pointer.y * 14 * c.z, c.size, zone < 0.5 ? c.c : c.c2, (0.3 + c.z * 0.45) * Math.abs(1 - 2 * zone) * (zone < 0.5 ? 1 : 0.8));
+      const x = c.lane * w + c.nudge + Math.sin(t * 0.25 + c.sway) * swayPx * c.z - pointer.x * 26 * c.z;      // on the way into a chapter each cube fades out in its own colour and back in in the chapter's
+      cube(g, x, y - pointer.y * 14 * c.z, c.size, zone < 0.5 ? c.c : c.c2, (0.3 + c.z * 0.45) * Math.abs(1 - 2 * zone) * (zone < 0.5 ? 1 : 0.45)); // quieter in a chapter, where the text has no sheet under it
     }
   }
   function frame(now) {
