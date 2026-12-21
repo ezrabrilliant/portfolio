@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { worldCopy, worldProjects } from "@/config/portfolio";
 import { runtime } from "@/world/state/runtime";
-import { dockInfo, linkLabel, nextLabel } from "./dockInfo";
+import { dockInfo, linkLabel, nextLabel, workPage } from "./dockInfo";
 
 describe("the tour dock's card", () => {
   const order = runtime.layout.tourOrder;
@@ -19,17 +19,23 @@ describe("the tour dock's card", () => {
     const info = dockInfo("hero");
     expect(info.title).toBe(worldCopy.heroName);
     expect(info.line).toContain(worldCopy.location);
-    expect(info.links.map((l) => l.label)).toEqual(["Résumé", "GitHub", "LinkedIn", "Email"]);
+    expect(info.links.map((l) => l.label)).toEqual(["Résumé", "GitHub", "LinkedIn", "Email", "Build notes"]);
+    expect(info.links.at(-1)?.href).toBe("/notes/");
   });
 
-  it("a project shows its figures and tools, and only the links that lead somewhere", () => {
+  it("a project shows its figures and tools, only the links that lead somewhere, and its written page last", () => {
     for (const p of worldProjects) {
       const info = dockInfo(p.id);
       expect(info.year).toBe(p.year);
       expect(info.facts).toEqual([...(p.stats ?? []), ...p.tags]);
-      expect(info.links.length, p.id).toBe(Object.values(p.links).filter(Boolean).length);
+      expect(info.links.length, p.id).toBe(Object.values(p.links).filter(Boolean).length + 1);
+      expect(info.links.at(-1), p.id).toEqual({ label: "Read about it", href: workPage(p.id) });
       for (const l of info.links) expect(l.href, p.id).not.toBe("");
     }
+  });
+
+  it("the Workshop links to the note on how it was made", () => {
+    expect(dockInfo("workshop").links).toEqual([{ label: "How it was made", href: "/notes/workshop-ai/" }]);
   });
 
   it("names a link by what pressing it does", () => {

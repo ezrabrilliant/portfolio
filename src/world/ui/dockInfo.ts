@@ -18,6 +18,11 @@ export interface DockInfo {
   workshop?: boolean;
 }
 
+/** Where a project's written page is (pages/site.ts builds one for every project in the world). */
+export const workPage = (id: string): string => `/work/${id}/`;
+/** The build notes: how the odd parts of the site were made. */
+export const NOTES_PAGE = "/notes/";
+
 /** A project link's label: what happens when it is pressed. */
 export function linkLabel(key: string, href: string): string {
   if (key === "roblox") return "Play on Roblox";
@@ -42,6 +47,7 @@ export function dockInfo(id: string): DockInfo {
         { label: "GitHub", href: config.social.github },
         { label: "LinkedIn", href: config.social.linkedin },
         { label: "Email", href: `mailto:${config.personal.email}` },
+        { label: "Build notes", href: NOTES_PAGE },
       ],
     };
   }
@@ -55,7 +61,13 @@ export function dockInfo(id: string): DockInfo {
     };
   }
   if (id === WORKSHOP_ID) {
-    return { title: worldCopy.workshop, line: "Type a thing. The world builds it out of blocks while you watch.", facts: [], links: [], workshop: true };
+    return {
+      title: worldCopy.workshop,
+      line: "Type a thing. The world builds it out of blocks while you watch.",
+      facts: [],
+      links: [{ label: "How it was made", href: `${NOTES_PAGE}workshop-ai/` }],
+      workshop: true,
+    };
   }
   const p = worldProjects.find((x) => x.id === id);
   if (!p) return { title: islandTitle(id), line: "", facts: [], links: [] };
@@ -64,9 +76,13 @@ export function dockInfo(id: string): DockInfo {
     year: p.year,
     line: p.line,
     facts: [...(p.stats ?? []), ...p.tags],
-    links: Object.entries(p.links ?? {})
-      .filter((e): e is [string, string] => typeof e[1] === "string" && e[1] !== "")
-      .map(([key, href]) => ({ label: linkLabel(key, href), href })),
+    links: [
+      ...Object.entries(p.links ?? {})
+        .filter((e): e is [string, string] => typeof e[1] === "string" && e[1] !== "")
+        .map(([key, href]) => ({ label: linkLabel(key, href), href })),
+      // last, after the ways out to the project itself: its written page on this site
+      { label: "Read about it", href: workPage(p.id) },
+    ],
   };
 }
 

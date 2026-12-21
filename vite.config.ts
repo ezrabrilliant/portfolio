@@ -3,12 +3,15 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
+import { writtenPages } from './pages/plugin'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    // the written pages (/work/, /notes/): static HTML built from content/, beside the world's own bundle
+    writtenPages(),
   ],
   resolve: {
     alias: {
@@ -41,7 +44,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/**/*.test.ts", "server/**/*.test.js", "worker/**/*.test.js"],
+    include: ["src/**/*.test.ts", "pages/**/*.test.ts", "server/**/*.test.js", "worker/**/*.test.js"],
     environment: "node",
   },
 })
