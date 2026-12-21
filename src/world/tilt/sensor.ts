@@ -56,6 +56,8 @@ export interface Sensor {
   shook: boolean;
   /** Orientation and motion readings taken so far: the proof that this phone has a sensor. */
   events: number;
+  /** The side tilt in degrees from level (not from the rest), +: the right edge down. 0 upside down. Day and night read it. */
+  roll: number;
   // internals
   /** The rest angles (degrees) the tilt is measured from, and whether they have been taken. */
   restRoll: number;
@@ -91,7 +93,7 @@ export interface Sensor {
 /** A fresh sensor: nothing read yet, so the first reading becomes the rest. */
 export function createSensor(): Sensor {
   return {
-    tx: 0, ty: 0, flip: false, shook: false, events: 0,
+    tx: 0, ty: 0, flip: false, shook: false, events: 0, roll: 0,
     restRoll: 0, restPitch: 0, hasRest: false, angle: NaN, downAt: -Infinity, recalAt: null,
     down: { x: 0, y: -1, z: 0 }, downAcc: { x: 0, y: -1, z: 0 }, downY: -1,
     lp: { x: 0, y: 0, z: 0 }, lpSet: false,
@@ -133,12 +135,14 @@ export function readDown(s: Sensor, d: Vec3, now: number, angleDeg: number): voi
   if (s.flip) {
     s.tx = 0;
     s.ty = 0;
+    s.roll = 0;
     s.downAt = now;
     return; // the rest is retaken when the flip ends
   }
   screenFrame(d, angleDeg, scratch);
   const roll = Math.asin(Math.min(1, Math.max(-1, scratch.x))) * R2D;
   const pitch = Math.atan2(-scratch.y, -scratch.z) * R2D;
+  s.roll = roll;
   const gap = now - s.downAt;
   if (!s.hasRest || gap > SENSOR.gapMs || angleDeg !== s.angle || (s.recalAt !== null && now > s.recalAt)) {
     s.restRoll = roll;
@@ -246,6 +250,7 @@ export function checkFlip(s: Sensor, now: number): void {
  */
 export function resumeSensor(s: Sensor): void {
   s.tx = 0;
+  s.roll = 0;
   s.ty = 0;
   s.flip = false;
   s.shook = false;

@@ -17,17 +17,41 @@ import { checkFlip } from "./sensor";
 import { createBallLift, releaseBalls, stepBallLift } from "./float";
 import type { BallLift } from "./float";
 import { createTiltState, resetSignal, stepTilt, tremble, viewAxes } from "./motion";
+import TiltEffects, { placeMoon, shakeFx } from "./Effects";
+import { LOOK, SHAKE_ORDER, VIEW, look, lookTarget } from "./look";
 import type { TiltState, ViewAxes } from "./motion";
 import { CHIP_COPY, chipShown } from "./phone";
 import type { Phone, PhoneState } from "./phone";
 import { getPhone, phoneHost } from "./phoneHost";
 import "./tilt.css";
 
-/** Reused every frame: the camera's forward and its ground-plane axes, the tremble it carries, and where a leaf starts. */
+/**
+ * Reused every frame: the camera's forward and its ground-plane axes, where a leaf starts, the camera's pose before this
+ * scene swung and shook it (`base`, `baseQ`, put back first thing next frame), and the scratch the swing works in.
+ */
 const forward = new THREE.Vector3();
 const axes: ViewAxes = { rx: 1, rz: 0, fx: 0, fz: -1 };
-const applied = new THREE.Vector3();
 const spot: Vec3 = { x: 0, y: 0, z: 0 };
+const base = new THREE.Vector3();
+const baseQ = new THREE.Quaternion();
+const shake = new THREE.Vector3();
+const pivot = new THREE.Vector3();
+const side = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
+const turn = new THREE.Quaternion();
+const tip = new THREE.Quaternion();
+let moved = false;
+
+/** Puts the camera back where the world's cameras left it, if this scene moved it. */
+function restoreCamera(camera: THREE.Camera): void {
+  if (!moved) return;
+  camera.position.copy(base);
+  camera.quaternion.copy(baseQ);
+  moved = false;
+}
+
+/** The swing turns round the point this far along the view at most, and at least, when the view meets the ground. */
+const PIVOT = { near: 8, far: 80, flat: 30 } as const;
 
 /**
  * Leaves off the trees within `near` blocks of the camera: `quake` from each crown in a quake (`quakeLow` on the low
@@ -60,6 +84,8 @@ interface Live {
   /** Seconds until the next floating leaf. */
   leafIn: number;
   wasLifting: boolean;
+  /** Shakes so far, which picks the next shake effect. */
+  shakes: number;
 }
 
 /** What the headless checks read, with `?tiltprobe` only. */
@@ -103,13 +129,13 @@ function makeProbe(phone: Phone, get: () => RootState): TiltProbe {
  * On unmount the sensors stop, the signal goes back to still, the camera loses its tremble and a carried ball is put
  * back home, so nothing is left shaken or floating.
  */
-export default function TiltScene({ kind }: { kind: TiltKind }): null {
+export default function TiltScene({ kind }: { kind: TiltKind }) {
   const get = useThree((s) => s.get);
   const live = useRef<Live | null>(null);
 
   useEffect(() => {
     const phone = getPhone(kind);
-    live.current = { phone, st: createTiltState(), trees: leafTrees(), lifts: new WeakMap(), quakeAt: -Infinity, leafIn: 0, wasLifting: false };
+    live.current = { phone, st: createTiltState(), trees: leafTrees(), lifts: new WeakMap(), quakeAt: -Infinity, leafIn: 0, wasLifting: false, shakes: 0 };
     phone.start();
     const host = window as Window & { __tilt?: TiltProbe };
     const probe = new URLSearchParams(window.location.search).has("tiltprobe") ? makeProbe(phone, get) : null;
@@ -119,8 +145,10 @@ export default function TiltScene({ kind }: { kind: TiltKind }): null {
       phone.dispose();
       phoneHost.drop(phone);
       resetSignal(tilt);
-      get().camera.position.sub(applied);
-      applied.set(0, 0, 0);
+      restoreCamera(get().camera);
+      look.dn = 0;
+      look.jolt = 0;
+      shakeFx.pending = null;
       releaseBalls(tilt.balls);
       if (probe && host.__tilt === probe) delete host.__tilt;
     };
@@ -129,8 +157,7 @@ export default function TiltScene({ kind }: { kind: TiltKind }): null {
   useFrame(({ camera, clock }, dt) => {
     const l = live.current;
     if (!l) return;
-    camera.position.sub(applied);
-    applied.set(0, 0, 0);
+    restoreCamera(camera);
     checkFlip(l.phone.sensor, performance.now());
     viewAxes(camera.getWorldDirection(forward), axes);
     const w = useWorld.getState();
@@ -138,6 +165,7 @@ export default function TiltScene({ kind }: { kind: TiltKind }): null {
     if (stepTilt(l.st, tilt, l.phone.sensor, axes, calm, dt, Math.random)) {
       l.quakeAt = clock.elapsedTime;
       playSfx("whump", { volume: 0.8 });
+      shakeFx.pending = SHAKE_ORDER[l.shakes++ % SHAKE_ORDER.length];
       shed(l.trees, camera.position, w.quality === "low" ? LEAVES.quakeLow : LEAVES.quake, 0);
       for (const { ball } of tilt.balls) {
         if (ball.held || !ball.onGround) continue;
@@ -164,14 +192,39 @@ export default function TiltScene({ kind }: { kind: TiltKind }): null {
       l.leafIn = 0; // the next float starts with a leaf at once
     }
     l.wasLifting = tilt.lifting;
+    // the side tilt, from level: right is night, left is morning, and the diorama swings with it
+    const goal = calm || w.windowView || l.phone.sensor.flip ? 0 : lookTarget(l.phone.sensor.roll);
+    look.dn += (goal - look.dn) * (1 - Math.exp(-LOOK.rate * Math.min(dt, 0.1)));
   }, -1);
 
+  // after every camera: the diorama swing round what the camera looks at, then the shake's tremble and jolt
   useFrame(({ camera, clock }) => {
     const l = live.current;
-    if (l) camera.position.add(tremble(clock.elapsedTime - l.quakeAt, applied));
+    if (!l) return;
+    base.copy(camera.position);
+    baseQ.copy(camera.quaternion);
+    moved = true;
+    const w = useWorld.getState();
+    const open = !!w.closeupId || w.mapOpen || w.botOpen || w.workshopOpen || w.windowView;
+    const k = (open ? 0 : w.mode === "play" ? VIEW.play : 1) * (1 - tilt.lift);
+    const yaw = look.dn * VIEW.yaw * k, pitch = -l.st.sy * VIEW.pitch * k, roll = look.dn * VIEW.roll * k;
+    if (yaw !== 0 || pitch !== 0 || roll !== 0) {
+      camera.getWorldDirection(forward);
+      const ground = runtime.islandById(w.activeIsland).origin.y;
+      const reach = forward.y < -0.05 ? Math.min(PIVOT.far, Math.max(PIVOT.near, (camera.position.y - ground) / -forward.y)) : PIVOT.flat;
+      pivot.copy(camera.position).addScaledVector(forward, reach);
+      side.set(1, 0, 0).applyQuaternion(camera.quaternion);
+      turn.setFromAxisAngle(UP, yaw).multiply(tip.setFromAxisAngle(side, pitch));
+      camera.position.sub(pivot).applyQuaternion(turn).add(pivot);
+      camera.quaternion.premultiply(turn);
+      camera.rotateZ(roll);
+    }
+    camera.position.add(tremble(clock.elapsedTime - l.quakeAt, shake));
+    if (look.jolt > 0) camera.position.add(shake.set((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2).multiplyScalar(look.jolt));
+    placeMoon(camera);
   });
 
-  return null;
+  return <TiltEffects />;
 }
 
 /**
