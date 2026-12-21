@@ -679,7 +679,7 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
         <p class="eb-mark"><i class="eb-face" aria-hidden="true"></i>Ezra Bot</p>
         <h2 id="ezrabot-title">A bot that answers from what its server already knows</h2>
         <p class="eb-lead">An AI bot for a Discord community of 1,000+ members. It keeps what people have written as long-term memory, looks up the notes closest to each question, and answers from them.</p>
-        <ul class="eb-facts"><li>1,000+ members</li><li>Online 24/7</li><li>Gemini + GPT-4o</li><li>ChromaDB memory</li><li>$0.5&ndash;1 a month</li></ul>
+        <ul class="eb-facts"><li>1,000+ members</li><li>Online 24/7</li><li>Gemini + GPT-4o</li><li>ChromaDB memory</li></ul>
         <div class="btn-row">
           <a class="btn btn--gold" href="https://discord.com/oauth2/authorize?client_id=1127105994766426122">Add Ezra Bot to Discord</a>
           <a class="btn" href="https://ezrabrilliant.com/work/ezra-bot/">Read about Ezra Bot</a>
@@ -700,7 +700,7 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
             <button type="button" data-q="0">What do you do?</button>
             <button type="button" data-q="1">How do you remember?</button>
             <button type="button" data-q="2">Which AI are you?</button>
-            <button type="button" data-q="3">What do you cost to run?</button>
+            <button type="button" data-q="3">Where do you run?</button>
           </div>
           <p>A scripted demo: these four answers were written ahead. The real bot answers live in Discord.</p>
         </div>
@@ -1315,7 +1315,7 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
     ["What do you do?", "I answer questions in a Discord server of 1,000+ members, day and night. Most answers are already written somewhere in the server, so I find them and point to them, like the note pinned in #guides."],
     ["How do you remember?", "Long-term memory. What the community writes is stored in ChromaDB as embeddings, numbers that stand for what a message means. For each question I pull the closest notes and answer from those instead of guessing."],
     ["Which AI are you?", "Two of them: a hybrid of Gemini and GPT-4o. Around that I am Node.js and Discord.js, with MongoDB and ChromaDB for what I keep."],
-    ["What do you cost to run?", "About $0.5 to $1 a month. I started on Ezra's own PC; now I run in a Docker container on an Ubuntu VPS, which is how I stay online 24/7."],
+    ["Where do you run?", "In a Docker container on an Ubuntu VPS. I started on Ezra's own PC; moving to the VPS is how I stay online 24/7."],
   ];
   const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   const rich = (t) => esc(t).replace(/#[a-z0-9-]+/gi, '<span class="eb-pill">$&</span>');
