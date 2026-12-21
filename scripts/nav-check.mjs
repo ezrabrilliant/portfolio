@@ -9,6 +9,8 @@ const server = await preview({ build: { outDir: process.env.SHOT_OUTDIR ?? "dist
 // the machine's own GPU: SwiftShader draws a few frames a second, and the tour camera then takes a minute to arrive
 const cam = await openCapture({ gpu: true });
 const results = [];
+const errors = [];
+const watch = (page) => page.on("pageerror", (e) => errors.push(String(e)));
 // the card's island, and the page's scroll position as a share of the tour (each step moves it at once)
 const title = (page) =>
   page.evaluate(() => {
@@ -32,6 +34,7 @@ try {
   // phone
   const phone = await cam.browser.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true });
   let page = await phone.newPage();
+  watch(page);
   await ready(page);
   results.push(["phone: starts at", await title(page)]);
   await page.click(".dock-next");
@@ -46,11 +49,19 @@ try {
   await swipe(page, 5, 120);
   await settle(page);
   results.push(["phone: swipe down", await title(page)]);
+  // flicked up and down, faster than a flight lasts: every flick counts, and it ends where it began
+  for (let i = 0; i < 8; i++) {
+    await swipe(page, 5, i % 2 ? 120 : -120);
+    await page.waitForTimeout(220);
+  }
+  await settle(page);
+  results.push(["phone: 8 flicks up and down, 220 ms apart", await title(page)]);
   results.push(["phone: page overflow", await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)]);
   await phone.close();
   // desktop
   const desk = await cam.browser.newContext({ viewport: { width: 1280, height: 720 } });
   page = await desk.newPage();
+  watch(page);
   await ready(page);
   await page.mouse.move(640, 300);
   results.push(["desktop: starts at", await title(page)]);
@@ -66,9 +77,16 @@ try {
   await page.keyboard.press("ArrowRight");
   await settle(page);
   results.push(["desktop: → key", await title(page)]);
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.wheel(0, i % 2 ? -100 : 100);
+    await page.waitForTimeout(250);
+  }
+  await settle(page);
+  results.push(["desktop: 12 notches up and down, 250 ms apart", await title(page)]);
   await desk.close();
 } finally {
   await cam.close();
   await server.close();
 }
+console.log(`page errors: ${errors.length}${errors.length ? "\n  " + errors.join("\n  ") : ""}`);
 for (const [what, got] of results) console.log(`${what.padEnd(48)} ${got}`);

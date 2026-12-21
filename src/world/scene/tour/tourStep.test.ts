@@ -47,4 +47,17 @@ describe("tour steps", () => {
     expect(wheel(-30, later + 16)).toBe(0);
     expect(wheel(-30, later + 32)).toBe(-1);
   });
+
+  it("a turn back is a new gesture: it steps at once, inside the hold that swallows the first one's glide", () => {
+    const wheel = createWheelStepper();
+    expect(wheel(100, 0)).toBe(1);
+    // the same way: still held
+    expect(wheel(100, 200)).toBe(0);
+    // the other way: counted from nothing, a step as soon as it has gone far enough
+    expect(wheel(-30, 300)).toBe(0);
+    expect(wheel(-30, 316)).toBe(-1);
+    // and then that way is the one held
+    expect(wheel(-100, 400)).toBe(0);
+    expect(wheel(100, 500)).toBe(1);
+  });
 });

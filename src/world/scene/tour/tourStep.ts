@@ -47,14 +47,17 @@ export const WHEEL_STEP = { travel: 40, hold: 750 } as const;
 
 /**
  * One wheel gesture, one island: adds up the wheel's travel and returns a step once it passes WHEEL_STEP.travel, then
- * ignores the wheel for WHEEL_STEP.hold (a trackpad keeps sending small deltas as it glides to rest).
+ * ignores the wheel that way for WHEEL_STEP.hold (a trackpad keeps sending small deltas as it glides to rest). A turn
+ * the other way is never that glide: it is a new gesture and counts at once (21 Dec 2026: a quick up-then-down was
+ * swallowed for 750 ms).
  */
 export function createWheelStepper() {
   let sum = 0;
   let last = -Infinity;
   let at = -Infinity;
+  let held = 0;
   return (deltaY: number, now: number): 1 | -1 | 0 => {
-    if (now - at < WHEEL_STEP.hold) return 0;
+    if (now - at < WHEEL_STEP.hold && Math.sign(deltaY) === held) return 0;
     // a pause, or a change of direction, starts the count again
     if (now - last > 250 || Math.sign(deltaY) !== Math.sign(sum)) sum = 0;
     last = now;
@@ -63,6 +66,7 @@ export function createWheelStepper() {
     const dir = sum > 0 ? 1 : -1;
     sum = 0;
     at = now;
+    held = dir;
     return dir;
   };
 }
