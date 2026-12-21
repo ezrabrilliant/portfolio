@@ -9,7 +9,8 @@ import { closeFromBack } from "./backFocus";
 import { TitleCard } from "./TitleCard";
 import { GoldCounter } from "./GoldCounter";
 import { isTypingTarget } from "@/world/input/keyboard";
-import { stepTour } from "@/world/scene/tour/tourStep";
+import { scrollToIsland } from "@/world/scene/tour/scrollToIsland";
+import { TourDock } from "./TourDock";
 import { CLOSEUP_HINT_S, HINTS, PLAY_HINT, hintShown, promptPill, type HintSeen } from "./hudHints";
 import { canOfferWindowView } from "./windowOffer";
 
@@ -162,7 +163,8 @@ export function Hud() {
     if (mode !== "play") setHelp(false);
   }, [mode]);
   const key = closeupId ? (pans ? "closeupPan" : "closeup") : mode;
-  const hint = ready && hintShown(key, seen, help && !closeupId) ? HINTS[touch ? "touch" : "keys"][key] : null;
+  // the tour has no hint line: its dock (TourDock) is the guide
+  const hint = ready && key !== "tour" && hintShown(key, seen, help && !closeupId) ? HINTS[touch ? "touch" : "keys"][key] : null;
   const pill = promptPill(mode, touch);
   const play = mode === "play";
   // switching on wakes the audio in this click (iOS needs that); a small rising chime once the synth is ready
@@ -174,52 +176,46 @@ export function Hud() {
     if (m !== mode) playSfx("toggle");
     setMode(m);
   };
+  const tour = !play && !closeupId && !windowView;
   return (
-    <div className="hud">
+    <div className={play ? "hud hud--play" : "hud"}>
       <div className="hud-bar" role="group" aria-label="World controls">
-        {touch ? (
-          // phones: one chip that names where it takes you (Play waits for the built world)
-          <button type="button" className={play ? "hud-chip" : "hud-chip hud-chip--go"} disabled={!ready} onClick={() => switchMode(play ? "tour" : "play")}>
-            {play ? (
-              <>
-                <span aria-hidden="true">← </span>Tour
-              </>
-            ) : (
-              "Play"
-            )}
+        {play ? (
+          // Play: the way back to the tour, named
+          <button type="button" className="vx-btn vx-btn--ink hud-chip" onMouseDown={keepFocus} onClick={() => switchMode("tour")}>
+            <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
+              <path d="M8 1v2H6v2H4v2h2v2h2v2" fill="none" stroke="currentColor" strokeWidth="2" />
+            </svg>
+            Tour
           </button>
         ) : (
-          // desktop: a switch that shows the mode you are in
-          <div className="hud-switch" role="group" aria-label="Mode">
-            <button type="button" aria-pressed={!play} className={play ? "hud-seg" : "hud-seg hud-seg--on"} onMouseDown={keepFocus} onClick={() => switchMode("tour")}>
-              Tour
-            </button>
-            <button type="button" aria-pressed={play} disabled={!ready} className={play ? "hud-seg hud-seg--on" : "hud-seg"} onMouseDown={keepFocus} onClick={() => switchMode("play")}>
-              Play
-            </button>
-          </div>
+          // the tour: whose world this is; pressing it flies home
+          <button type="button" className="vx-btn vx-btn--ink hud-brand" title="Back to the first island" disabled={!ready} onMouseDown={keepFocus} onClick={() => scrollToIsland(runtime.layout.tourOrder[0], "map")}>
+            <span className="hud-brand-mark" aria-hidden="true" />
+            Ezra Brilliant
+          </button>
         )}
       </div>
       <div className="hud-tools" role="group" aria-label="Map, sound and help">
         <GoldCounter />
-        <button type="button" className={mapOpen ? "hud-icon hud-icon--on" : "hud-icon"} aria-label="Island map" aria-pressed={mapOpen} title="Island map (M)" disabled={!ready || !!closeupId} onMouseDown={keepFocus} onClick={() => setMapOpen(!mapOpen)}>
+        <button type="button" className={mapOpen ? "vx-btn vx-btn--ink hud-icon hud-icon--on" : "vx-btn vx-btn--ink hud-icon"} aria-label="Island map" aria-pressed={mapOpen} title="Island map (M)" disabled={!ready || !!closeupId} onMouseDown={keepFocus} onClick={() => setMapOpen(!mapOpen)}>
           <MapIcon />
         </button>
         {offerWindow && (
           // two window frames, one over the other. Leaving always works; entering waits out a fast travel or a respawn fade
-          <button type="button" className={windowView ? "hud-icon hud-icon--on" : "hud-icon"} aria-label="Window view" aria-pressed={windowView} title="Window view" disabled={!ready || !!closeupId} onMouseDown={keepFocus} onClick={() => (windowView || !fading()) && setWindowView(!windowView)}>
+          <button type="button" className={windowView ? "vx-btn vx-btn--ink hud-icon hud-icon--on" : "vx-btn vx-btn--ink hud-icon"} aria-label="Window view" aria-pressed={windowView} title="Window view" disabled={!ready || !!closeupId} onMouseDown={keepFocus} onClick={() => (windowView || !fading()) && setWindowView(!windowView)}>
             <Icon>
               <path d="M3 4h12v9H3zm6 7h12v9H9z" fill="none" stroke="currentColor" strokeWidth="2" />
             </Icon>
           </button>
         )}
-        <button type="button" className="hud-icon" aria-label="Sound" aria-pressed={!muted} title={muted ? "Sound off" : "Sound on"} onMouseDown={keepFocus} onClick={toggleSound}>
+        <button type="button" className="vx-btn vx-btn--ink hud-icon" aria-label="Sound" aria-pressed={!muted} title={muted ? "Sound off" : "Sound on"} onMouseDown={keepFocus} onClick={toggleSound}>
           <SoundIcon on={!muted} />
         </button>
         {!touch && play && (
           <button
             type="button"
-            className={help ? "hud-icon hud-icon--on" : "hud-icon"}
+            className={help ? "vx-btn vx-btn--ink hud-icon hud-icon--on" : "vx-btn vx-btn--ink hud-icon"}
             aria-label="Controls"
             aria-pressed={help}
             title="Controls"
@@ -235,28 +231,22 @@ export function Hud() {
       </div>
       {hint && <p className="hud-hint">{hint}</p>}
       <div className="hud-prompt" aria-live="polite">
-        {prompt && !closeupId && pill ? (
+        {prompt && !closeupId && pill && !tour ? (
           <>
             {pill.key && <kbd>{pill.key}</kbd>} {prompt.label}
           </>
         ) : null}
       </div>
-      {/* desktop tour: step island by island (← / → do the same; phones swipe) */}
-      {!touch && !play && !closeupId && (
-        <div className="hud-steps" role="group" aria-label="Islands">
-          <button type="button" className="hud-icon" aria-label="Previous island" title="Previous island (←)" onMouseDown={keepFocus} onClick={() => stepTour(-1)}>
-            ‹
-          </button>
-          <button type="button" className="hud-icon" aria-label="Next island" title="Next island (→)" onMouseDown={keepFocus} onClick={() => stepTour(1)}>
-            ›
-          </button>
-        </div>
-      )}
+      {/* the tour: where you are, what it is, where next (TourDock) */}
+      {tour && <TourDock keys={!touch} />}
       {/* closeup: back to the world, big and in thumb reach (Esc, a click beside the screen, scrolling or walking also go
           back). CloseupCamera keeps the screen clear of it (CLOSEUP_BACK_PX) */}
       {closeupId && (
-        <button type="button" className="hud-back" onMouseDown={keepFocus} onClick={back}>
-          <span aria-hidden="true">← </span>Back
+        <button type="button" className="vx-btn hud-back" onMouseDown={keepFocus} onClick={back}>
+          <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
+            <path d="M8 1v2H6v2H4v2h2v2h2v2" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
+          Back
         </button>
       )}
       <TitleCard />

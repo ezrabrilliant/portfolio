@@ -15,6 +15,7 @@ import { findSeat } from "./ezra/seat";
 import { IslandTerrain } from "./IslandTerrain";
 import { InitialView } from "./InitialView";
 import { CloseupCamera } from "./CloseupCamera";
+import { DockLift } from "./DockLift";
 import { CloseupController } from "./CloseupController";
 import { InteractionController } from "./InteractionController";
 import { Lights } from "./Lights";
@@ -156,6 +157,8 @@ export function World() {
       <TourCamera />
       {/* after both cameras (and before crossings and Ezra): blends their pose toward the screen in closeup and back */}
       <CloseupCamera />
+      {/* portrait tour: the picture slides up over the dock */}
+      <DockLift />
       {/* after every camera: fades props on the camera → Ezra line */}
       <SeeThrough />
       {/* crossings after the controllers and cameras: the minecart and pads read this frame's ride and tour progress */}

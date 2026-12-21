@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { worldProjects } from "@/config/portfolio";
 import { playJingle } from "@/world/engine/audio/sfx";
+import { useWorld } from "@/world/state/store";
 import { islandTitle } from "@/world/scene/islands/shared/project";
 import { TITLE_CARD, subscribeTitleCard, titleCardNow } from "./islandAnnounce";
 
@@ -11,6 +12,7 @@ import { TITLE_CARD, subscribeTitleCard, titleCardNow } from "./islandAnnounce";
 export function TitleCard() {
   const card = useSyncExternalStore(subscribeTitleCard, titleCardNow, () => null);
   const [shown, setShown] = useState<typeof card>(null);
+  const mode = useWorld((s) => s.mode);
   useEffect(() => {
     if (!card) return;
     const on = window.setTimeout(() => {
@@ -24,7 +26,8 @@ export function TitleCard() {
       window.clearTimeout(off);
     };
   }, [card]);
-  if (!shown) return null;
+  // in the tour the dock (TourDock) names the island: the card is for Play's arrivals and for messages of its own
+  if (!shown || (!shown.title && mode === "tour")) return null;
   const title = shown.title ?? islandTitle(shown.id);
   const sub = shown.sub ?? worldProjects.find((p) => p.id === shown.id)?.year;
   return (

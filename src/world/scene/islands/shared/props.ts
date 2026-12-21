@@ -13,7 +13,7 @@ export const PALETTE = {
   woodDark: "#5a4130",
   plank: ["#b98f62", "#ad8458"],
   roof: ["#b5674b", "#a85d43", "#bb6f52"],
-  leaf: ["#6e8e57", "#7a9862", "#66854f", "#82a068"],
+  leaf: ["#4f9146", "#5c9e50", "#458540", "#6aab59"],
   crate: ["#a87f55", "#9c744c", "#b08659"],
   stone: ["#b5afa5", "#a9a399", "#bfb9af"],
   chart: ["#c4beb3", "#b8b2a7"],

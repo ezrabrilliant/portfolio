@@ -26,13 +26,13 @@ export function daylightK(t: number): number {
 
 /** Day → golden-hour pairs. */
 export const DAY = {
-  skyTop: [new THREE.Color("#8ab3d1"), new THREE.Color("#93a9cf")],
-  skyHorizon: [new THREE.Color("#cbdce4"), new THREE.Color("#f2cfa8")],
-  sun: [new THREE.Color("#ffd3a1"), new THREE.Color("#ffa964")],
-  sunIntensity: [3, 2.4],
-  hemiSky: [new THREE.Color("#dce7ef"), new THREE.Color("#f0d9c2")],
-  hemiGround: [new THREE.Color("#a08c6d"), new THREE.Color("#93705a")],
-  hemiIntensity: [1.2, 1.05],
+  skyTop: [new THREE.Color("#4f8fd6"), new THREE.Color("#6f7fc6")],
+  skyHorizon: [new THREE.Color("#f3dcc0"), new THREE.Color("#ffbf8f")],
+  sun: [new THREE.Color("#ffcf96"), new THREE.Color("#ff9d58")],
+  sunIntensity: [3.4, 2.8],
+  hemiSky: [new THREE.Color("#b9cdf2"), new THREE.Color("#d9c2e0")],
+  hemiGround: [new THREE.Color("#a8845c"), new THREE.Color("#96684f")],
+  hemiIntensity: [0.85, 0.75],
 } as const;
 
 /** Mixes a pair into `out` at k. */
