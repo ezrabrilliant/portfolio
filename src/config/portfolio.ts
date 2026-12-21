@@ -386,7 +386,7 @@ export const config = {
         "Express.js",
       ],
       github: "",
-      demo: "",
+      demo: "https://orbitstore.cc/",
       status: "completed" as const,
       date: "2024",
     },
@@ -534,7 +534,7 @@ export const worldProjects: WorldProject[] = [
     tags: ["Discord.js", "Midtrans", "QRIS"],
     district: "discord",
     tier: "star",
-    links: { demo: "https://orbit.ezrabrilliant.com" },
+    links: { demo: "https://orbitstore.cc/" },
     island: { accent: "#3D62F8" },
   },
   {
