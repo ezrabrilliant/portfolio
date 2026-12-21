@@ -60,6 +60,9 @@ Same kind of interactive chapter as GTID, Glyph Blade, Orbit Store and Ezra Bot,
 
 Until those two have chapters, they stay as two cards under "Two more projects".
 
+The two finished chapters were merged to main as `f78092c` on 21 Dec 2026, deployed and checked on ezrabrilliant.com at
+1440x900 and 390x844 (no errors, no sideways scroll); the artifact has them too.
+
 Things in the two new chapters that are samples or my wording, for Ezra to confirm or replace:
 
 - POS Monosuko: the stock counts, the cashier's name (Jason, from the seed users), the order waiting on table 3 and
