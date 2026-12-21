@@ -15,11 +15,26 @@ gtid.pro), the Workshop's `/api/build` (below) and the terminal card.
 `curl ezrabrilliant.com` (also Wget, HTTPie and xh) prints a small animated voxel
 island and the links instead of the page source: `worker/terminal.js`, streamed frame by frame by `worker/index.js`.
 `ezrabrilliant.com/plain` is the same card with no escape codes, for any client; browsers still get the site at `/`.
+The part of it any site could use (pixels to half-block characters, frames that redraw only what changed, the stream)
+is a small library with no dependencies, [`packages/curl-card`](packages/curl-card/), which the site itself runs on.
 
 The bare command (plain http, no `-L`) depends on two settings of the Cloudflare zone that are not in this repository
 (set 17 Dec 2026): "Always Use HTTPS" is **off**, and a Redirect Rule named `http to https, except the curl card` sends
 every plain-http request to https except curl, Wget, HTTPie and xh asking for `/` or `/plain` on the apex and `www`.
 If "Always Use HTTPS" is switched back on, the bare command gets a 301 again and needs `-L`.
+
+## Written pages
+
+Beside the world there is a written side, for readers who will not walk around it: `/work/` has one page per project
+and `/notes/` the build notes (the curl card, the Workshop's test rounds, Window view). They are plain HTML made at
+build time by a Vite plugin (`pages/`), and load none of the world's JavaScript.
+
+- Text: Markdown in `content/work/<project id>.md` and `content/notes/<slug>.md`. A project's title, line, figures
+  and links are not written there: they come from `src/config/portfolio.ts`, the same data the islands show.
+- A line `::name argument` in a note is a live demo or a figure (`pages/site.ts`, `embeds`).
+- Pictures: `npm run build && node scripts/page-shots.mjs` retakes every island's picture with the interface hidden.
+- To look at a page: `npm run dev`, then `/notes/` or `/work/`. `node scripts/written-shot.mjs <url> <out.png>`
+  takes a screenshot of one.
 
 ## Develop
 
@@ -82,4 +97,6 @@ afresh with the server, with the default limits).
 - `src/world/scene` – the 3D world: islands, Ezra, critters, cameras, tour
 - `src/world/ui` – HUD, phone controls, map, Ezra Bot chat
 - `src/config/portfolio.ts` – projects, milestones and copy
+- `pages/`, `content/` – the written pages: their builder, and their text
+- `packages/curl-card` – the terminal card's engine, as a library
 - `worker/`, `server/` – the `/api` proxy for the Worker and for local dev

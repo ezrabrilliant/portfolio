@@ -39,8 +39,7 @@ Each piece redraws only the rows that changed since the last one. The whole anim
 The site runs on a Cloudflare Worker, where a stream is a few lines:
 
 ```js
-function cardStream(sleep) {
-  const frames = cardFrames();
+function stream(frames, { sleep = clock } = {}) {
   const encoder = new TextEncoder();
   let next = 0;
   let gone = false;
@@ -119,6 +118,12 @@ program that cannot draw colour:
 - It does not measure the terminal. A window narrower than 62 columns will wrap the picture.
 - There is no switch to skip the animation. `/plain` is the still version.
 
-The code is one file with no dependencies,
-[worker/terminal.js](https://github.com/ezrabrilliant/portfolio/blob/main/worker/terminal.js), and the part of
-[worker/index.js](https://github.com/ezrabrilliant/portfolio/blob/main/worker/index.js) that streams it.
+## Use it on your own site
+
+The part that is not about my island, turning pixels into half blocks, redrawing only what changed, moving the
+cursor safely and streaming the frames, is a small library with no dependencies:
+[curl-card](https://github.com/ezrabrilliant/portfolio/tree/main/packages/curl-card). You bring a picture; it gives
+you the frames and the stream. The terminal on this page is its browser player.
+
+This site's own picture and timing are in
+[worker/terminal.js](https://github.com/ezrabrilliant/portfolio/blob/main/worker/terminal.js).

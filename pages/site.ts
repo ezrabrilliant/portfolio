@@ -87,7 +87,7 @@ function embeds(root: string, scripts: Set<string>): Embeds {
   <canvas class="term-screen" role="img" aria-label="The card curl prints: a small voxel island builds itself block by block under a blue sky, a tree grows on it, Ezra drops in and waves, then his name and links appear."></canvas>
   <script type="application/json" class="term-frames">${inlineJson(cardFrames())}</script>
 </div>
-<figcaption>The same ${cardFrames().length} frames the site sends to a terminal, replayed here by a small terminal written for this page.</figcaption>
+<figcaption>The same ${cardFrames().length} frames the site sends to a terminal, replayed here by a very small terminal drawn on a canvas.</figcaption>
 </figure>`;
     },
     "plain-card": () => `<pre class="plain-card" aria-label="The plain card, drawn in ASCII characters">${escapeHtml(plainCard())}</pre>`,
@@ -238,6 +238,9 @@ ${work.map((w) => `<li><a href="/work/${w.project.id}/"><img src="${escapeHtml(w
 const COPIED: ReadonlyArray<[from: string, to: string]> = [
   ["pages/site.css", "pages/site.css"],
   ["pages/client/terminal.js", "pages/terminal.js"],
+  // the terminal demo plays on curl-card's own browser player
+  ["packages/curl-card/player.js", "pages/curl-card/player.js"],
+  ["packages/curl-card/screen.js", "pages/curl-card/screen.js"],
   ["pages/client/voxels.js", "pages/voxels.js"],
   ["pages/client/windows.js", "pages/windows.js"],
   ["docs/workshop-eval/voxel.mjs", "pages/voxel.js"],

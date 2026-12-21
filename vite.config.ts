@@ -44,7 +44,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/**/*.test.ts", "pages/**/*.test.ts", "server/**/*.test.js", "worker/**/*.test.js"],
+    include: ["src/**/*.test.ts", "pages/**/*.test.ts", "packages/**/*.test.js", "server/**/*.test.js", "worker/**/*.test.js"],
     environment: "node",
   },
 })
