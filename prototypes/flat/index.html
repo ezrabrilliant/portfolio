@@ -1352,7 +1352,7 @@ const ORNAMENTS = {
 function drawIso(canvas, voxels, s) {
   const pts = voxels.map((v) => ({ sx: (v.x - v.z) * s * 0.866, sy: (v.x + v.z) * s * 0.5 - v.y * s, d: v.x + v.z + v.y * 0.01 + v.y, v }));
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const p of pts) { x0 = Math.min(x0, p.sx - s * 0.866); x1 = Math.max(x1, p.sx + s * 0.866); y0 = Math.min(y0, p.sy - s); y1 = Math.max(y1, p.sy + s); }
+  for (const p of pts) { x0 = Math.min(x0, p.sx - s * 0.866); x1 = Math.max(x1, p.sx + s * 0.866); y0 = Math.min(y0, p.sy - s * 0.5); y1 = Math.max(y1, p.sy + s * 1.5); } // a block reaches half its size above its top face and one and a half below
   const w = Math.ceil(x1 - x0), h = Math.ceil(y1 - y0), dpr = Math.min(devicePixelRatio || 1, 2);
   canvas.width = w * dpr; canvas.height = h * dpr; canvas.style.width = w + "px"; canvas.style.height = h + "px";
   const g = canvas.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr);
