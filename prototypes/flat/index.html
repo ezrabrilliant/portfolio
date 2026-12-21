@@ -372,6 +372,7 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
 .eb-who time { font-size: 12px; color: #8e99a2; }
 .eb-tag { padding: 2px 6px 3px; border-radius: 5px; background: #8fbf6a; color: #15191d; font: 600 11px/1 var(--text); }
 .eb-say { margin-top: 4px; max-width: 60ch; font-size: 16px; line-height: 1.5; color: #d7dbd8; }
+.eb-say a { color: #b5d99a; font-weight: 600; }
 .eb-pill { padding: 1px 5px 2px; border-radius: 5px; background: rgba(226, 162, 74, 0.2); color: #f1bf75; font-weight: 500; }
 .eb-bars { display: grid; gap: 8px; padding-top: 7px; }
 .eb-bars i { height: 10px; border-radius: 5px; background: #36414c; }
@@ -678,8 +679,8 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
       <div class="eb-text">
         <p class="eb-mark"><i class="eb-face" aria-hidden="true"></i>Ezra Bot</p>
         <h2 id="ezrabot-title">A bot that answers from what its server already knows</h2>
-        <p class="eb-lead">An AI bot for a Discord community of 1,000+ members. It keeps what people have written as long-term memory, looks up the notes closest to each question, and answers from them.</p>
-        <ul class="eb-facts"><li>1,000+ members</li><li>Online 24/7</li><li>Gemini + GPT-4o</li><li>ChromaDB memory</li></ul>
+        <p class="eb-lead">An AI assistant for a Discord community of 1,000+ members. An ordinary chatbot answers from what it learned in training; this one answers from what its own community has written, at any hour.</p>
+        <ul class="eb-facts"><li>1,000+ members</li><li>Online 24/7</li><li>Lives in Discord</li></ul>
         <div class="btn-row">
           <a class="btn btn--gold" href="https://discord.com/oauth2/authorize?client_id=1127105994766426122">Add Ezra Bot to Discord</a>
           <a class="btn" href="https://ezrabrilliant.com/work/ezra-bot/">Read about Ezra Bot</a>
@@ -690,19 +691,19 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
         <p class="eb-bar"><b aria-hidden="true">#</b>questions<span>1,000+ members</span></p>
         <div class="eb-log" id="eb-log" role="log" aria-label="Chat with Ezra Bot" tabindex="0">
           <div class="eb-msg" aria-hidden="true"><i class="eb-ava"></i><div><p class="eb-bars"><i style="width: 62%"></i><i style="width: 38%"></i></p></div></div>
-          <div class="eb-msg eb-msg--bot"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra Bot</b><span class="eb-tag">bot</span></p><p class="eb-say">Pinned in <span class="eb-pill">#guides</span>, Friday.</p></div></div>
+          <div class="eb-msg eb-msg--bot"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra Bot</b><span class="eb-tag">bot</span></p><p class="eb-say">Mods online: see <a href="https://gtid.pro">gtid.pro</a></p></div></div>
           <div class="eb-msg" aria-hidden="true"><i class="eb-ava"></i><div><p class="eb-bars"><i style="width: 70%"></i><i style="width: 45%"></i></p></div></div>
           <div class="eb-msg eb-msg--bot"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra Bot</b><span class="eb-tag">bot</span></p><p class="eb-say">Posted in <span class="eb-pill">#announcements</span></p></div></div>
         </div>
         <div class="eb-compose">
           <p id="eb-hint">Ask it something:</p>
           <div class="eb-asks" id="eb-asks">
-            <button type="button" data-q="0">What do you do?</button>
-            <button type="button" data-q="1">How do you remember?</button>
-            <button type="button" data-q="2">Which AI are you?</button>
-            <button type="button" data-q="3">Where do you run?</button>
+            <button type="button" data-q="0">Where is the guide?</button>
+            <button type="button" data-q="1">What do you do here?</button>
+            <button type="button" data-q="2">How do you know that?</button>
+            <button type="button" data-q="3">What if nobody is awake?</button>
           </div>
-          <p>A scripted demo: these four answers were written ahead. The real bot answers live in Discord.</p>
+          <p>A scripted demo with sample questions; the answers were written ahead. The real bot answers live in Discord.</p>
         </div>
       </div>
     </div>
@@ -1310,12 +1311,12 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   draw(true);
   setInterval(() => { if (!motion.on || document.hidden || !document.body.classList.contains("in-ezrabot")) return; draw(false); setTimeout(() => draw(true), 140); }, 3400);
 
-  // what it says about itself, from the project's own record
+  // what a member sees: a question in the chat, and an answer that points at where the server keeps it
   const QA = [
-    ["What do you do?", "I answer questions in a Discord server of 1,000+ members, day and night. Most answers are already written somewhere in the server, so I find them and point to them, like the note pinned in #guides."],
-    ["How do you remember?", "Long-term memory. What the community writes is stored in ChromaDB as embeddings, numbers that stand for what a message means. For each question I pull the closest notes and answer from those instead of guessing."],
-    ["Which AI are you?", "Two of them: a hybrid of Gemini and GPT-4o. Around that I am Node.js and Discord.js, with MongoDB and ChromaDB for what I keep."],
-    ["Where do you run?", "In a Docker container on an Ubuntu VPS. I started on Ezra's own PC; moving to the VPS is how I stay online 24/7."],
+    ["Where is the guide?", "Pinned in #guides, Friday."],
+    ["What do you do here?", "I answer members' questions in this server, 1,000+ people. Ask in the chat, the way you just did, and I reply with what the community already has on it."],
+    ["How do you know that?", "From this server. An ordinary chatbot answers from what it learned in training. I answer from what this community has written, and I point to where it is."],
+    ["What if nobody is awake?", "I am. I stay online day and night, so a question at 3 a.m. still gets its answer."],
   ];
   const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   const rich = (t) => esc(t).replace(/#[a-z0-9-]+/gi, '<span class="eb-pill">$&</span>');
@@ -1324,7 +1325,7 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
     el.innerHTML = `<i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>${who === "bot" ? "Ezra Bot" : "You"}</b>${who === "bot" ? '<span class="eb-tag">bot</span>' : ""}${quiet ? "" : `<time>${todayAt(new Date())}</time>`}</p><p class="eb-say">${html}</p></div>`;
     log.append(el); log.scrollTop = log.scrollHeight; return el;
   }
-  const STEPS = ["reading the question", "searching its memory", "writing the answer"];
+  const STEPS = ["reading the question", "looking through what the server wrote", "writing the answer"];
   let busy = false;
   asks.addEventListener("click", (e) => {
     const btn = e.target.closest("button"); if (!btn || busy) return;
