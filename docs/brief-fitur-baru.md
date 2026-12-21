@@ -44,7 +44,7 @@ Bank ide lengkap (56 ide bernomor) ada di `docs/ideas.md`; nomor di dokumen ini 
 - **Urutan membangun** (nanti, setelah contoh disetujui): 15 dan 14, lalu 13, lalu 23, lalu 1 + 19, terakhir 34. Nomor 21
   kecil dan bisa diselipkan kapan saja.
 - **Urutan baru untuk sisanya (diputuskan Ezra 18 Des 2026):** 21, lalu 34, lalu 1 + 19, terakhir 15. Yang sudah tayang:
-  14, 23 dan 13.
+  14, 23, 13 dan 21.
 - **Tindak lanjut sebelum nomor 34** (dari pemeriksaan nomor 21, 20 Des 2026): buat foto tur sama persis setiap kali
   diambil. Caranya: bekukan waktu awan saat memotret (freeze cloud time) atau tutupi pita awan (mask the cloud band),
   lalu foto ulang pembandingnya di `.shots/main/`. Sekarang awan terus bergerak, jadi `main` yang sama berselisih sampai
@@ -416,11 +416,11 @@ dan mudah diganti:
 **Penting saat deploy:** build harus dibuat dengan tiga nilai `VITE_EMAILJS_*` terisi, kalau tidak formulir kontak di
 chat Ezra Bot rusak.
 
-## 12. Nomor 21 sudah dibangun, belum tayang (18 Des 2026)
+## 12. Nomor 21 sudah dibangun (18 Des 2026), tayang di ezrabrilliant.com sejak 21 Des 2026
 
-Fitur nomor 21 ("miringkan dan goyang HP") sudah selesai dibuat di cabang kerja `feat/tilt-shake`. Ia **belum digabung
-ke `main` dan belum tayang**. Sebelum tayang, Ezra perlu mencobanya sekali di HP sungguhan (lihat "Cara mencobanya"),
-karena sensor gerak HP tidak bisa diuji di komputer.
+Fitur nomor 21 ("miringkan dan goyang HP") sudah digabung ke `main` dan **tayang sejak 21 Des 2026** (atas perintah Ezra,
+sebelum dicoba di HP sungguhan). Cara memasangnya ulang: `npm run deploy` dari `main`. Sensor gerak HP tidak bisa diuji di
+komputer, jadi daftar "Cara mencobanya" di bawah tetap berlaku untuk dicoba di HP.
 
 **Isinya.** Di HP, dunia ikut merasakan HP di tangan pengunjung, tanpa tombol apa pun di Android. Di komputer tidak ada
 yang berubah, kecuali satu bola baru.
