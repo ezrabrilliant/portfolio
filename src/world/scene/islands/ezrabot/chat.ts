@@ -4,14 +4,14 @@ import { todayAt } from "../shared/time";
 /** Members' messages are host chrome (grey skeleton bars); only the bot's replies are readable. */
 export type ChatMessage = { kind: "user"; bars: readonly number[] } | { kind: "bot"; text: string };
 
-/** Each answer is short enough to read from the tour camera and points at where the community keeps it. */
+/** Each answer is short enough to read from the tour camera and names the channel the bot posts that in. */
 export const CHAT_SCRIPT: readonly ChatMessage[] = [
   { kind: "user", bars: [0.62, 0.38] },
-  { kind: "bot", text: "Pinned in #guides, Friday." },
+  { kind: "bot", text: "Mods online: #mod-checker" },
   { kind: "user", bars: [0.7, 0.45] },
-  { kind: "bot", text: "Posted in #announcements" },
+  { kind: "bot", text: "DL price: see #bgl-price" },
   { kind: "user", bars: [0.5] },
-  { kind: "bot", text: "Mods online: see gtid.pro" },
+  { kind: "bot", text: "Ban wave? Vote #banwave-log" },
 ];
 
 /** Indices of the `size` messages ending at `latest`, oldest first, wrapping around the script. */
