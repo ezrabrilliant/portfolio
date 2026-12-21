@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ezra Brilliant portfolio prototype</title>
+<meta name="claude:search" content="A one-page developer portfolio prototype for Ezra Brilliant: projects, build notes, an about section and contact links on cream sheets over a blue sky. A live 3D voxel island floats in the hero and small voxel cubes drift behind the page; the motion can be paused. Also called a personal site, landing page or portfolio mock-up with a voxel, blocky, 3D particle look.">
+<meta name="description" content="Bots, games and web tools by Ezra Brilliant, a developer in Surabaya, Indonesia.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#8ebbe9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffc531'/%3E%3Cpath d='M0 12h16v4H0z' fill='%23d9920f'/%3E%3Cpath d='M0 0h16v3H0z' fill='%23ffe38a'/%3E%3C/svg%3E">
+<style>
+/* Layout idea: one ordinary page of cream sheets floating in the voxel world's sky. Depth comes from one live 3D island
+   in the hero, voxel cubes drifting behind the sheets, and small voxel ornaments standing on the sheets' edges. */
+@font-face { font-family: "Fredoka"; src: url("fonts/fredoka-var.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Schibsted Grotesk"; src: url("fonts/schibsted-grotesk-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-500.woff") format("woff"); font-weight: 500; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --ink: #1d2145; --ink-hi: #343b82; --ink-lo: #12152f; --ink-soft: #4b5080;
+  --paper: #fff7e6; --paper-foot: #e4cfa2; --cream: #fff3dc; --rule: #ecdcb8;
+  --gold: #ffc531; --gold-hi: #ffe38a; --gold-lo: #d9920f;
+  --sky-top: #8ebbe9; --sky-mid: #c4dcf1; --horizon: #f3dcc0;
+  --display: "Fredoka", "Schibsted Grotesk", system-ui, sans-serif;
+  --text: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --block: 12px; --panel: 28px;
+  --nav: 72px; --gut: 80px; --gap: 24px;
+}
+@media (max-width: 1023px) { :root { --gut: 40px; } }
+@media (max-width: 639px) { :root { --gut: 20px; --nav: 60px; --gap: 14px; --panel: 22px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--nav) + 16px); }
+body {
+  margin: 0; color: var(--ink); font: 400 17px/1.6 var(--text); -webkit-font-smoothing: antialiased;
+  background: linear-gradient(var(--sky-top), var(--sky-mid) 55%, var(--horizon)) fixed; overflow-x: hidden;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(100% - 2 * var(--gut), 1280px); margin: 0 auto; }
+.skip { position: absolute; left: -999px; top: 10px; z-index: 30; background: var(--ink); color: var(--cream); padding: 8px 14px; border-radius: var(--block); }
+.skip:focus { left: 10px; }
+
+/* the cubes that drift behind everything */
+#drift { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+main, footer { position: relative; z-index: 1; }
+
+/* ---------- top bar ---------- */
+.nav { position: fixed; inset: 0 0 auto 0; height: var(--nav); z-index: 20; background: var(--paper); border-bottom: 2px solid var(--rule); }
+.nav .wrap { height: 100%; display: flex; align-items: center; gap: 12px; }
+.nav-home { display: inline-flex; align-items: flex-end; gap: 10px; margin-right: auto; font: 600 22px/1 var(--display); text-decoration: none; border-radius: 8px; }
+.nav-home span { padding-bottom: 5px; white-space: nowrap; }
+@media (max-width: 479px) { .nav .wrap { gap: 8px; } .nav-home { font-size: 18px; gap: 7px; } .nav .btn { min-height: 44px; padding: 0 12px 4px; font-size: 15px; } .nav .btn--icon { width: 44px; padding: 0 0 4px; } }
+.ezra-mark { image-rendering: pixelated; flex: none; }
+.nav-links { display: flex; gap: 2px; font: 600 17px/1 var(--display); }
+.nav-links a { padding: 12px 14px; border-radius: var(--block); text-decoration: none; background-image: linear-gradient(var(--gold), var(--gold)); background-repeat: no-repeat; background-size: 0 3px; background-position: 14px calc(100% - 7px); transition: background-size .22s ease; }
+.nav-links a:hover { background-size: calc(100% - 28px) 3px; }
+@media (max-width: 859px) { .nav-links { display: none; } }
+
+/* ---------- buttons: the world's blocks, a lit top edge and a shaded foot ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px 4px; border: 0; border-radius: var(--block); cursor: pointer;
+  font: 600 17px/1 var(--display); text-decoration: none; white-space: nowrap;
+  background: var(--ink); color: var(--cream); box-shadow: inset 0 -5px 0 var(--ink-lo), inset 0 3px 0 var(--ink-hi);
+  transition: transform .12s ease, background-color .12s ease;
+}
+.btn:hover { background: var(--ink-hi); transform: translateY(-2px); }
+.btn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 var(--ink-lo), inset 0 3px 0 var(--ink-hi); }
+.btn--gold { background: var(--gold); color: var(--ink); box-shadow: inset 0 -5px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi); }
+.btn--gold:hover { background: var(--gold-hi); }
+.btn--gold:active { box-shadow: inset 0 -2px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi); }
+.btn--xl { min-height: 64px; padding: 0 30px 6px; font-size: 22px; border-radius: 16px; }
+.btn svg { transition: transform .18s ease; }
+.btn:hover svg { transform: translateX(3px); }
+.btn--icon { width: 48px; padding: 0 0 4px; }
+.link { font-weight: 600; text-decoration: none; background-image: linear-gradient(var(--gold-lo), var(--gold-lo)); background-repeat: no-repeat; background-size: 100% 2px; background-position: 0 100%; padding-bottom: 3px; transition: background-size .2s ease; }
+.link:hover { background-image: linear-gradient(var(--ink), var(--ink)); background-size: 100% 3px; }
+
+/* ---------- sections ---------- */
+main > section { padding: 128px 0 72px; }
+h2 { font: 600 clamp(32px, 3.4vw, 48px)/1.08 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.lede { margin-top: 12px; max-width: 56ch; font-size: 19px; line-height: 1.55; color: var(--ink-soft); }
+.sheet { position: relative; background: var(--paper); border-radius: var(--panel); padding: 56px 64px 64px; box-shadow: 0 10px 0 var(--paper-foot), 0 40px 70px -30px rgba(29, 33, 69, 0.45); }
+@media (max-width: 1023px) { .sheet { padding: 40px 32px 44px; } }
+@media (max-width: 639px) { main > section { padding: 124px 0 40px; } .sheet { padding: 28px 18px 30px; } }
+/* a desktop: every section is one or two whole screens, so one screen shows one section */
+@media (min-width: 1024px) and (min-height: 700px) {
+  main > section { padding: 124px 0 56px; }
+  #work { min-height: 200svh; }
+  #builds, #about { min-height: 100svh; display: flex; }
+  #about > .wrap { display: flex; }
+  #about .sheet { flex: 1; align-content: center; }
+}
+.orn { position: absolute; pointer-events: none; }
+
+/* ---------- hero: exactly the first screen ---------- */
+.hero { position: relative; height: 100svh; min-height: 620px; padding: calc(var(--nav) + 44px) 0 0; overflow: hidden; }
+#island { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
+.hero .wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
+.hero .wrap > * { pointer-events: auto; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 8px; border-radius: 999px; background: var(--paper); font: 600 15px/1 var(--display); box-shadow: 0 3px 0 var(--paper-foot); }
+.pill i { width: 10px; height: 10px; border-radius: 3px; background: var(--gold); box-shadow: inset -2px -2px 0 var(--gold-lo), inset 2px 2px 0 var(--gold-hi); }
+h1 { margin-top: 18px; max-width: 22ch; font: 600 clamp(40px, 5.2vw, 76px)/1.0 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+.hero-lead { margin-top: 18px; max-width: 54ch; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; color: #2b3063; }
+.btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+@media (max-width: 479px) { .btn-row { width: 100%; } .btn-row .btn { flex: 1 1 100%; } }
+/* the entrance: once, on load, from a visible resting state */
+@keyframes rise { from { transform: translateY(14px); } }
+.hero .wrap > * { animation: rise .7s cubic-bezier(.2, .8, .2, 1) both; }
+.hero .wrap > :nth-child(2) { animation-delay: .06s; } .hero .wrap > :nth-child(3) { animation-delay: .12s; } .hero .wrap > :nth-child(4) { animation-delay: .18s; }
+
+/* ---------- project cards ---------- */
+.cards { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-top: 36px; }
+.card { grid-column: span 6; display: flex; flex-direction: column; text-decoration: none; background: var(--cream); border-radius: 20px; overflow: hidden; box-shadow: 0 5px 0 var(--rule); transition: transform .18s ease, box-shadow .18s ease; }
+.card--third { grid-column: span 4; }
+.card--third .card-pic { aspect-ratio: 16 / 9; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--paper-foot); }
+.card-pic { aspect-ratio: 16 / 10; overflow: hidden; background: var(--sky-mid); }
+.card-pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.card:hover .card-pic img { transform: scale(1.03); }
+.card-body { display: flex; flex-direction: column; gap: 10px; padding: 20px 24px 24px; flex: 1; }
+.card-head { display: flex; align-items: baseline; gap: 12px; }
+.card h3 { font: 600 28px/1.1 var(--display); }
+.card--third h3 { font-size: 24px; }
+.card-year { font: 500 15px/1 var(--display); color: var(--gold-lo); font-variant-numeric: tabular-nums; }
+.card p { color: var(--ink-soft); font-size: 16px; line-height: 1.5; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li { padding: 6px 10px 7px; border-radius: 8px; font: 500 13px/1 var(--text); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--rule); }
+.chips .stat { background: var(--ink); color: var(--cream); box-shadow: none; font-weight: 600; }
+.card-go { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; gap: 6px; font: 600 16px/1 var(--display); }
+.card-go svg { transition: transform .18s ease; }
+.card:hover .card-go svg { transform: translateX(4px); }
+@media (max-width: 899px) { .card, .card--third { grid-column: span 12; } }
+
+/* ---------- build notes: three chapters, one frame (pinned on a desktop) ---------- */
+.notes { padding: 48px 0; }
+.sheet--ink { background: var(--ink); color: var(--cream); box-shadow: 0 10px 0 var(--ink-lo), 0 40px 70px -30px rgba(29, 33, 69, 0.6); }
+.sheet--ink .lede { color: #c9cdf5; }
+.chapters { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-top: 32px; align-items: start; }
+.chapter-list { grid-column: span 5; display: flex; flex-direction: column; gap: 10px; }
+.chapter { border-radius: 16px; background: #262b63; }
+.chapter-title { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 18px; border: 0; background: none; color: inherit; text-align: left; cursor: default; font: 600 21px/1.2 var(--display); }
+.chapter-title i { flex: none; width: 12px; height: 12px; border-radius: 3px; background: #4a51a6; }
+.chapter-body { padding: 0 18px 18px 42px; }
+.chapter-body p { color: #dfe2ff; font-size: 16px; line-height: 1.5; }
+.chapter-body .link { display: inline-block; margin-top: 12px; color: var(--gold); background-image: linear-gradient(var(--gold-lo), var(--gold-lo)); }
+.chapter-body .link:hover { background-image: linear-gradient(var(--gold), var(--gold)); }
+.chapter-pic { margin-top: 14px; border-radius: 12px; overflow: hidden; background: #12152f; }
+.chapter-frame { grid-column: span 7; display: none; position: relative; border-radius: 20px; overflow: hidden; background: #12152f; aspect-ratio: 16 / 10; }
+.chapter-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .35s ease; }
+.chapter-frame img.cover { object-fit: cover; }
+.chapter-frame img.on { opacity: 1; }
+@media (max-width: 1023px) { .chapter-list { grid-column: span 12; } }
+/* pinned: the section is two screens tall and its sheet holds still while the three chapters open in turn */
+.is-pinned.notes { height: 200svh; padding: 0; }
+.is-pinned .pin { position: sticky; top: var(--nav); height: calc(100svh - var(--nav)); display: flex; align-items: center; }
+.is-pinned .chapter-frame { display: block; }
+.is-pinned .chapter-pic { display: none; }
+.is-pinned .chapter-title { cursor: pointer; }
+.is-pinned .chapter:not(.on) .chapter-body { display: none; }
+.is-pinned .chapter.on { background: var(--ink-hi); }
+.is-pinned .chapter.on .chapter-title i { background: var(--gold); box-shadow: inset -2px -2px 0 var(--gold-lo), inset 2px 2px 0 var(--gold-hi); }
+
+/* ---------- about and figures: straight on the sky ---------- */
+.about { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: start; }
+.about-text { grid-column: span 6; }
+.about-text p { margin-top: 16px; max-width: 52ch; font-size: 19px; line-height: 1.55; color: var(--ink-soft); }
+.years { margin-top: 28px; display: grid; gap: 12px; }
+.years li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: baseline; }
+.years b { font: 600 22px/1 var(--display); font-variant-numeric: tabular-nums; }
+.years span { color: var(--ink-soft); }
+.figures { grid-column: 8 / span 5; display: grid; grid-template-columns: 1fr 1fr; gap: 36px var(--gap); align-self: center; }
+.figure-n { display: block; font: 600 clamp(40px, 4.4vw, 64px)/1 var(--display); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.figure-l { display: block; margin-top: 8px; color: var(--ink-soft); font-size: 16px; line-height: 1.4; max-width: 20ch; }
+.roll { display: inline-flex; }
+.roll .col { display: inline-block; height: 1em; overflow: hidden; }
+.roll .strip { display: block; transition: transform 1.3s cubic-bezier(.16, .84, .24, 1); }
+.roll .strip span { display: block; height: 1em; line-height: 1; }
+@media (max-width: 1023px) { .about-text, .figures { grid-column: span 12; } .figures { margin-top: 20px; } }
+@media (max-width: 419px) { .figures { grid-template-columns: 1fr; gap: 22px; } }
+
+/* ---------- close and footer ---------- */
+.closing { position: relative; z-index: 1; padding: 96px 0 0; }
+.close { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.close h2 { font-size: clamp(40px, 6.6vw, 96px); line-height: 0.98; max-width: 12ch; }
+.close p { max-width: 50ch; font-size: 19px; color: #2b3063; }
+.close code, .foot code { font: 500 0.92em var(--mono); background: var(--ink); color: var(--cream); padding: 3px 8px 4px; border-radius: 6px; white-space: nowrap; }
+.close-row { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 6px; }
+.foot { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-top: 72px; padding: 36px 40px 40px; background: var(--paper); border-radius: var(--panel); box-shadow: 0 10px 0 var(--paper-foot); }
+.foot-col { grid-column: span 3; }
+.foot-col--wide { grid-column: span 6; }
+.foot h3 { font: 600 17px/1 var(--display); margin-bottom: 12px; }
+.foot li { margin-top: 8px; }
+.foot-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--gap); }
+.foot a { text-decoration: none; }
+.foot a:hover { text-decoration: underline; text-decoration-color: var(--gold-lo); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.legal { margin-top: 36px; font-size: 14px; color: #2b3063; }
+@media (max-width: 639px) { .foot { padding: 24px 18px 26px; } }
+.cloud-sea { display: block; width: 100%; height: 72px; margin-top: 28px; }
+.foot-ezra { position: absolute; right: max(var(--gut), calc(50% - 640px)); bottom: 46px; image-rendering: pixelated; }
+@media (max-width: 899px) { .foot-col, .foot-col--wide { grid-column: span 12; } .foot-ezra { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+<canvas id="drift" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="nav-home" href="#top" aria-label="Ezra Brilliant, back to the top"><span data-ezra="30"></span><span>Ezra Brilliant</span></a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="#work">Work</a>
+      <a href="#notes">Notes</a>
+      <a href="#about">About</a>
+      <a href="https://ezrabrilliant.com/">World</a>
+    </nav>
+    <button class="btn btn--icon" id="motion" type="button" aria-pressed="false" aria-label="Pause the motion" title="Pause the motion">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path id="motion-icon" d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg>
+    </button>
+    <a class="btn btn--gold" href="https://linkedin.com/in/ezrabrilliant">Contact Ezra</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <canvas id="island" role="img" aria-label="A small floating island made of blocks, with a tree, a pond and a waving figure of Ezra, turning slowly among drifting cubes"></canvas>
+    <div class="wrap">
+      <p class="pill"><i aria-hidden="true"></i>Based in Surabaya, Indonesia</p>
+      <h1 id="hero-title">Bots, games and web tools by Ezra Brilliant</h1>
+      <p class="hero-lead">I build things people use every day: a price site with 2,600 visitors a day, a Roblox game with 3.1M+ visits, and a Discord store that has taken 2,200+ orders.</p>
+      <div class="btn-row">
+        <a class="btn btn--gold" href="https://linkedin.com/in/ezrabrilliant">Contact Ezra <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn" href="https://ezrabrilliant.com/">Walk the 3D world</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="sheet">
+        <canvas class="orn" data-orn="tree" style="right: 64px; bottom: calc(100% - 20px);" aria-hidden="true"></canvas>
+        <h2 id="work-title">Four projects with live users</h2>
+        <p class="lede">Each one shipped to real people. Open a card to read what it does and how it was built.</p>
+        <div class="cards">
+          <a class="card" href="https://ezrabrilliant.com/work/gtid/">
+            <div class="card-pic"><img src="media/gtid.jpg" alt="GTID's island: the name in orange blocks beside a live price board" width="1280" height="720"></div>
+            <div class="card-body">
+              <div class="card-head"><h3>GTID</h3><span class="card-year">2026</span></div>
+              <p>Live DL &amp; BGL prices for Growtopia Indonesia, price alerts, and which mods are online right now.</p>
+              <ul class="chips"><li class="stat">2,600 visitors / day</li><li class="stat">16,000+ items</li><li>Next.js</li><li>Node.js</li><li>MongoDB</li></ul>
+              <span class="card-go">Read about GTID <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </a>
+          <a class="card" href="https://ezrabrilliant.com/work/petak-umpet/">
+            <div class="card-pic"><img src="media/petak-umpet.jpg" alt="Petak Umpet's island: a wooden village house on stilts" width="1280" height="720" loading="lazy"></div>
+            <div class="card-body">
+              <div class="card-head"><h3>Petak Umpet</h3><span class="card-year">2026</span></div>
+              <p>Traditional Indonesian hide-and-seek as a Roblox multiplayer game, set in a village.</p>
+              <ul class="chips"><li class="stat">3.1M+ visits</li><li class="stat">2.6K peak players</li><li>Roblox</li><li>Luau</li></ul>
+              <span class="card-go">Read about Petak Umpet <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </a>
+          <a class="card" href="https://ezrabrilliant.com/work/orbit-store/">
+            <div class="card-pic"><img src="media/orbit-store.jpg" alt="Orbit Store's island: a market stall with a blue striped awning" width="1280" height="720" loading="lazy"></div>
+            <div class="card-body">
+              <div class="card-head"><h3>Orbit Store</h3><span class="card-year">2024</span></div>
+              <p>A Discord store that takes QRIS payments and delivers every order automatically.</p>
+              <ul class="chips"><li class="stat">2,200+ orders</li><li class="stat">890+ buyers</li><li>Discord.js</li><li>Midtrans</li><li>QRIS</li></ul>
+              <span class="card-go">Read about Orbit Store <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </a>
+          <a class="card" href="https://ezrabrilliant.com/work/ezra-bot/">
+            <div class="card-pic"><img src="media/ezra-bot.jpg" alt="Ezra Bot's island: a white robot beside floating chat messages" width="1280" height="720" loading="lazy"></div>
+            <div class="card-body">
+              <div class="card-head"><h3>Ezra Bot</h3><span class="card-year">2026</span></div>
+              <p>An AI bot that answers from its own community's knowledge.</p>
+              <ul class="chips"><li class="stat">1,000+ members</li><li>Discord.js</li><li>Gemini</li><li>GPT-4o</li></ul>
+              <span class="card-go">Read about Ezra Bot <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="builds" aria-labelledby="builds-title">
+    <div class="wrap">
+      <div class="sheet">
+        <canvas class="orn" data-orn="gold" style="left: 52px; bottom: calc(100% - 16px);" aria-hidden="true"></canvas>
+        <h2 id="builds-title">Three smaller builds</h2>
+        <p class="lede">A point-of-sale for a restaurant, a CRM for a furniture maker and an Android chatbot.</p>
+        <div class="cards">
+          <a class="card card--third" href="https://ezrabrilliant.com/work/pos-monosuko/">
+            <div class="card-pic"><img src="media/pos-monosuko.jpg" alt="POS Monosuko's island: a food stall with a screen of dishes" width="1280" height="720" loading="lazy"></div>
+            <div class="card-body">
+              <div class="card-head"><h3>POS Monosuko</h3><span class="card-year">2026</span></div>
+              <p>A point-of-sale for a grilled-chicken restaurant: orders, tables, bills and portion stock.</p>
+              <ul class="chips"><li>React</li><li>Express</li><li>MySQL</li></ul>
+              <span class="card-go">Read about POS Monosuko <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </a>
+          <a class="card card--third" href="https://ezrabrilliant.com/work/bee-furniture-crm/">
+            <div class="card-pic"><img src="media/bee-furniture-crm.jpg" alt="Bee Furniture CRM's island: a workshop with a dashboard on a board" width="1280" height="720" loading="lazy"></div>
+            <div class="card-body">
+              <div class="card-head"><h3>Bee Furniture CRM</h3><span class="card-year">2025</span></div>
+              <p>A CRM for a furniture maker: customers, products, sales and promos in one dashboard.</p>
+              <ul class="chips"><li>React</li><li>PostgreSQL</li></ul>
+              <span class="card-go">Read about Bee Furniture CRM <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </a>
+          <a class="card card--third" href="https://ezrabrilliant.com/work/pedulipasal/">
+            <div class="card-pic"><img src="media/pedulipasal.jpg" alt="PeduliPasal's island: a bookcase booth with a phone showing a chat" width="1280" height="720" loading="lazy"></div>
+            <div class="card-body">
+              <div class="card-head"><h3>PeduliPasal</h3><span class="card-year">2024</span></div>
+              <p>An Android chatbot that names the article of Indonesian criminal law that fits a described offence.</p>
+              <ul class="chips"><li>Kotlin</li><li>TensorFlow</li><li>Gemini</li></ul>
+              <span class="card-go">Read about PeduliPasal <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="notes" class="notes" aria-labelledby="notes-title">
+    <div class="pin">
+      <div class="wrap">
+        <div class="sheet sheet--ink">
+          <h2 id="notes-title">Build notes on three hard parts</h2>
+          <p class="lede">How each one works, with the test numbers and the things that still fail.</p>
+          <div class="chapters">
+            <ol class="chapter-list">
+              <li class="chapter on">
+                <button class="chapter-title" type="button"><i aria-hidden="true"></i>curl ezrabrilliant.com prints an island</button>
+                <div class="chapter-body">
+                  <p>Ask the site for its home page from a terminal and it draws a voxel island in text, sent in 86 pieces over about seven seconds.</p>
+                  <img class="chapter-pic" src="media/curl-card.png" alt="A terminal showing an island drawn with coloured character blocks, and Ezra's links under it" loading="lazy">
+                  <a class="link" href="https://ezrabrilliant.com/notes/curl-card/">Read the curl note</a>
+                </div>
+              </li>
+              <li class="chapter">
+                <button class="chapter-title" type="button"><i aria-hidden="true"></i>A cheap model builds what you type</button>
+                <div class="chapter-body">
+                  <p>The Workshop turns a few typed words into a voxel model in about eight seconds, for under a cent. It took four rounds of testing.</p>
+                  <img class="chapter-pic" src="media/workshop.jpg" alt="Three voxel cats built by the model, one from each round of testing" loading="lazy">
+                  <a class="link" href="https://ezrabrilliant.com/notes/workshop-ai/">Read the Workshop note</a>
+                </div>
+              </li>
+              <li class="chapter">
+                <button class="chapter-title" type="button"><i aria-hidden="true"></i>A world bigger than the browser window</button>
+                <div class="chapter-body">
+                  <p>Window view fixes the whole archipelago to your monitor and makes the browser window a frame you drag across it.</p>
+                  <img class="chapter-pic" src="media/window-world.jpg" alt="All ten islands of the world seen from above" loading="lazy">
+                  <a class="link" href="https://ezrabrilliant.com/notes/window-view/">Read the Window view note</a>
+                </div>
+              </li>
+            </ol>
+            <div class="chapter-frame" aria-hidden="true">
+              <img class="on" src="media/curl-card.png" alt="">
+              <img src="media/workshop.jpg" alt="">
+              <img class="cover" src="media/window-world.jpg" alt="">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="sheet about">
+      <canvas class="orn" data-orn="islet" style="right: 72px; bottom: calc(100% - 22px);" aria-hidden="true"></canvas>
+      <div class="about-text">
+        <h2 id="about-title">About Ezra</h2>
+        <p>I'm a developer in Surabaya, Indonesia. I build bots, games and web tools that people use every day, mostly for game and Discord communities.</p>
+        <ol class="years">
+          <li><b>2022</b><span>Started Business Information Systems at Petra Christian University</span></li>
+          <li><b>2024</b><span>Bangkit Academy, Mobile Development, graduated with Distinction</span></li>
+          <li><b>2026</b><span>Graduated in Business Information Systems</span></li>
+        </ol>
+      </div>
+      <dl class="figures">
+        <div><dt class="figure-n"><span class="roll" data-roll>2,600</span></dt><dd class="figure-l">visitors a day on GTID</dd></div>
+        <div><dt class="figure-n"><span class="roll" data-roll>3.1M+</span></dt><dd class="figure-l">visits to Petak Umpet on Roblox</dd></div>
+        <div><dt class="figure-n"><span class="roll" data-roll>2,200+</span></dt><dd class="figure-l">orders through Orbit Store</dd></div>
+        <div><dt class="figure-n"><span class="roll" data-roll>1,000+</span></dt><dd class="figure-l">members served by Ezra Bot</dd></div>
+      </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="closing">
+  <div class="wrap">
+    <div class="close">
+      <h2>Talk to Ezra about a build</h2>
+      <p>Message me on LinkedIn. Or run <code>curl ezrabrilliant.com</code> in a terminal and my links arrive under an island.</p>
+      <div class="close-row">
+        <a class="btn btn--gold btn--xl" href="https://linkedin.com/in/ezrabrilliant">Contact Ezra <svg viewBox="0 0 12 12" width="18" height="18" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="link" href="https://github.com/ezrabrilliant">See the code on GitHub</a>
+        <a class="link" href="https://ezrabrilliant.com/resume.pdf">Download the résumé</a>
+      </div>
+    </div>
+    <div class="foot">
+      <div class="foot-col foot-col--wide">
+        <h3>Work</h3>
+        <ul class="foot-two">
+          <li><a href="https://ezrabrilliant.com/work/gtid/">GTID</a></li>
+          <li><a href="https://ezrabrilliant.com/work/petak-umpet/">Petak Umpet</a></li>
+          <li><a href="https://ezrabrilliant.com/work/orbit-store/">Orbit Store</a></li>
+          <li><a href="https://ezrabrilliant.com/work/ezra-bot/">Ezra Bot</a></li>
+          <li><a href="https://ezrabrilliant.com/work/pos-monosuko/">POS Monosuko</a></li>
+          <li><a href="https://ezrabrilliant.com/work/bee-furniture-crm/">Bee Furniture CRM</a></li>
+          <li><a href="https://ezrabrilliant.com/work/pedulipasal/">PeduliPasal</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Notes</h3>
+        <ul>
+          <li><a href="https://ezrabrilliant.com/notes/curl-card/">The curl card</a></li>
+          <li><a href="https://ezrabrilliant.com/notes/workshop-ai/">The Workshop's model</a></li>
+          <li><a href="https://ezrabrilliant.com/notes/window-view/">Window view</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Elsewhere</h3>
+        <ul>
+          <li><a href="https://ezrabrilliant.com/">The 3D world</a></li>
+          <li><a href="https://github.com/ezrabrilliant">GitHub</a></li>
+          <li><a href="https://linkedin.com/in/ezrabrilliant">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Ezra Brilliant</p>
+  </div>
+  <span class="foot-ezra" data-ezra="78" data-wave></span>
+  <svg class="cloud-sea" id="cloud-sea" viewBox="0 0 72 8" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges"></svg>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+/* ============ shared: motion switch, pointer, small helpers ============ */
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motion = { on: !reduced, listeners: [] };
+const pointer = { x: 0, y: 0 }; // -1..1 from the middle of the window
+addEventListener("pointermove", (e) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+/** A fixed pseudo-random number in 0..1 for a pair of whole numbers, so every load draws the same world. */
+function hash(a, b) {
+  let h = Math.imul(a * 73856093 ^ b * 19349663, 374761393);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+/** A colour made lighter (f > 1) or darker (f < 1). */
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => clamp(Math.round(v * f), 0, 255));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+/* ============ the pause button ============ */
+const motionBtn = document.getElementById("motion");
+const motionIcon = document.getElementById("motion-icon");
+function setMotion(on) {
+  motion.on = on;
+  motionBtn.setAttribute("aria-pressed", String(!on));
+  const label = on ? "Pause the motion" : "Play the motion";
+  motionBtn.setAttribute("aria-label", label); motionBtn.title = label;
+  motionIcon.setAttribute("d", on ? "M4 2h3v12H4zM9 2h3v12H9z" : "M4 2l9 6-9 6z");
+  motion.listeners.forEach((f) => f(on));
+}
+motionBtn.addEventListener("click", () => setMotion(!motion.on));
+if (reduced) setMotion(false);
+
+/* ============ voxel models, as lists of { x, y, z, c } ============ */
+const GRASS = ["#7cc35e", "#6fb653"], DIRT = ["#9a6a3e", "#8a5c34"], STONE = ["#a3a1a8", "#8d8b93"];
+function island(R, seed) {
+  const v = [], deep = Math.max(2, Math.round(R * 0.85));
+  for (let x = -R - 1; x <= R + 1; x++) for (let z = -R - 1; z <= R + 1; z++) {
+    const n = hash(x + seed, z - seed), r = Math.hypot(x, z) + n * 1.3 - 0.65;
+    if (r >= R) continue;
+    v.push({ x, y: 0, z, c: GRASS[(x + z + 64) % 2] });
+    for (let d = 1; d <= deep; d++) {
+      if (r >= R * (1 - Math.pow(d / deep, 0.75)) + n * 0.9) break;
+      v.push({ x, y: -d, z, c: (d <= 2 ? DIRT : STONE)[(x + d + 64) % 2] });
+    }
+  }
+  return v;
+}
+function tree(x0, z0, h, leaves, size) {
+  const v = [];
+  for (let y = 1; y <= h; y++) v.push({ x: x0, y, z: z0, c: "#7a4a2b" });
+  const s = Math.ceil(size);
+  for (let dx = -s; dx <= s; dx++) for (let dy = -s; dy <= s; dy++) for (let dz = -s; dz <= s; dz++) {
+    const n = hash(dx * 7 + x0, dz * 5 + dy * 3 + z0);
+    if (dx * dx + dy * dy * 1.4 + dz * dz < size * size + n * 1.2 - 0.4) v.push({ x: x0 + dx, y: h + 1 + dy, z: z0 + dz, c: leaves[Math.floor(n * leaves.length) % leaves.length] });
+  }
+  return v;
+}
+const ORANGE = ["#f2832b", "#e8641c", "#f7a13d"], GREEN = ["#5fae4a", "#4c9a3d", "#7cc35e"];
+function heroIsland() {
+  const v = island(7, 3);
+  // a pond near the front edge, spilling over it
+  for (const p of v) if (p.y === 0 && Math.hypot(p.x - 2, p.z - 5) < 1.9) p.c = "#6fc3ef";
+  for (let y = -1; y >= -6; y--) v.push({ x: 2, y, z: 7, c: y % 2 ? "#9ad8f5" : "#b9e6fa" });
+  v.push(...tree(-3, -2, 4, ORANGE, 2.6), ...tree(5, -3, 2, GREEN, 1.6));
+  return v;
+}
+const ORNAMENTS = {
+  tree: () => [...island(2, 9).filter((p) => p.y > -3), ...tree(0, 0, 3, ORANGE, 1.9)],
+  islet: () => [...island(3, 14).filter((p) => p.y > -4), ...tree(-1, 0, 2, GREEN, 1.7), { x: 1, y: 1, z: 1, c: "#ffc531" }],
+  gold: () => {
+    const v = [];
+    [[0, 0, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0]].forEach(([x, y, z]) => v.push({ x, y, z, c: "#ffc531" }));
+    v.push({ x: 2, y: 0, z: 1, c: "#7cc35e" }, { x: 1, y: 0, z: 2, c: "#6fb653" });
+    return v;
+  },
+};
+
+/* ============ a flat isometric drawing of a voxel model (ornaments, and the island without WebGL) ============ */
+function drawIso(canvas, voxels, s) {
+  const pts = voxels.map((v) => ({ sx: (v.x - v.z) * s * 0.866, sy: (v.x + v.z) * s * 0.5 - v.y * s, d: v.x + v.z + v.y * 0.01 + v.y, v }));
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const p of pts) { x0 = Math.min(x0, p.sx - s * 0.866); x1 = Math.max(x1, p.sx + s * 0.866); y0 = Math.min(y0, p.sy - s); y1 = Math.max(y1, p.sy + s); }
+  const w = Math.ceil(x1 - x0), h = Math.ceil(y1 - y0), dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = w * dpr; canvas.height = h * dpr; canvas.style.width = w + "px"; canvas.style.height = h + "px";
+  const g = canvas.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr);
+  pts.sort((a, b) => (a.v.x + a.v.z) - (b.v.x + b.v.z) || a.v.y - b.v.y);
+  for (const p of pts) cube(g, p.sx, p.sy, s, p.v.c, 1);
+}
+/** One cube seen from the corner: its top, its left side and its right side. (x, y) is the middle of the top face. */
+function cube(g, x, y, s, colour, alpha) {
+  const a = s * 0.866, b = s * 0.5;
+  g.globalAlpha = alpha;
+  g.fillStyle = shade(colour, 1.1); g.beginPath(); g.moveTo(x, y - b); g.lineTo(x + a, y); g.lineTo(x, y + b); g.lineTo(x - a, y); g.closePath(); g.fill();
+  g.fillStyle = shade(colour, 0.9); g.beginPath(); g.moveTo(x - a, y); g.lineTo(x, y + b); g.lineTo(x, y + b + s); g.lineTo(x - a, y + s); g.closePath(); g.fill();
+  g.fillStyle = shade(colour, 0.72); g.beginPath(); g.moveTo(x + a, y); g.lineTo(x, y + b); g.lineTo(x, y + b + s); g.lineTo(x + a, y + s); g.closePath(); g.fill();
+  g.globalAlpha = 1;
+}
+document.querySelectorAll("[data-orn]").forEach((c) => drawIso(c, ORNAMENTS[c.dataset.orn](), c.dataset.orn === "gold" ? 16 : 13));
+
+/* ============ the pixel Ezra (top bar, footer) and the cloud sea ============ */
+const EZRA = [".HHHH..", "HHHHHHH", "HHHHHHH", "FSSSSSF", "SSHSHSS", ".SSSSS.", "TTTTTTT", "STTTTTS", "STTTTTS", ".JJJJJ.", ".JJ.JJ.", ".JJ.JJ.", ".WW.WW."];
+const TONE = { H: "#1c1c1c", F: "#444444", S: "#d7875f", T: "#303030", J: "#5f5f87", W: "#e4e4e4" };
+const ARMS = [[[-1, 5], [-1, 4], [-1, 3]], [[-1, 5], [-2, 4], [-2, 3]], [[-1, 5], [-2, 4], [-3, 3]]];
+document.querySelectorAll("[data-ezra]").forEach((el) => {
+  const w = Number(el.dataset.ezra);
+  let body = "";
+  EZRA.forEach((row, y) => { for (let x = 0; x < row.length; x++) { if (row[x] === "." || (x === 0 && (y === 7 || y === 8))) continue; body += `<rect x="${x}" y="${y}" width="1" height="1" fill="${TONE[row[x]]}"/>`; } });
+  const arms = ARMS.map((arm, i) => `<g data-arm="${i}"${i ? ' style="display:none"' : ""}>${arm.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="${TONE.S}"/>`).join("")}</g>`).join("");
+  el.innerHTML = `<svg class="ezra-mark" viewBox="-3 0 10 13" width="${w}" height="${w * 1.3}" aria-hidden="true" shape-rendering="crispEdges">${body}${arms}</svg>`;
+  if (el.hasAttribute("data-wave")) {
+    const groups = el.querySelectorAll("[data-arm]"); const order = [0, 1, 2, 1]; let i = 0;
+    setInterval(() => { if (!motion.on) return; i = (i + 1) % order.length; groups.forEach((gr, k) => (gr.style.display = k === order[i] ? "" : "none")); }, 260);
+  }
+});
+{
+  let blocks = "";
+  for (let x = 0; x < 72; x++) { const top = Math.floor(hash(x, 11) * 4); blocks += `<rect x="${x}" y="${top}" width="1.02" height="${8 - top}" fill="#fff"/><rect x="${x}" y="${top + 2}" width="1.02" height="${6 - top}" fill="#e8eef7"/>`; }
+  document.getElementById("cloud-sea").innerHTML = blocks;
+}
+
+/* ============ the cubes that drift behind the page ============ */
+{
+  const canvas = document.getElementById("drift"), g = canvas.getContext("2d");
+  const COLOURS = ["#ffffff", "#ffffff", "#fff3dc", "#ffc531", "#7cc35e", "#bfe0f7", "#f2832b"];
+  const N = innerWidth < 700 ? 14 : 30;
+  const cubes = Array.from({ length: N }, (_, i) => {
+    const z = 0.25 + hash(i, 7) * 0.75; // 0.25 far .. 1 near
+    return { x: hash(i, 1), y: hash(i, 2), z, size: (8 + z * z * 34) * (innerWidth < 700 ? 0.55 : 1), speed: 5 + z * 22, sway: hash(i, 3) * 6.28, c: COLOURS[Math.floor(hash(i, 4) * COLOURS.length)] };
+  }).sort((a, b) => a.z - b.z);
+  let w = 0, h = 0, dpr = 1, last = 0, t = 0, raf = 0;
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; draw(); }
+  function draw() {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    for (const c of cubes) {
+      const span = h + 160;
+      const y = ((c.y * span - t * c.speed) % span + span) % span - 80;
+      const x = c.x * w + Math.sin(t * 0.25 + c.sway) * 18 * c.z - pointer.x * 26 * c.z;
+      cube(g, x, y - pointer.y * 14 * c.z, c.size, c.c, 0.3 + c.z * 0.45);
+    }
+  }
+  function frame(now) { const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t += dt; draw(); raf = motion.on && !document.hidden ? requestAnimationFrame(frame) : 0; }
+  const start = () => { if (!raf && motion.on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  addEventListener("resize", size); document.addEventListener("visibilitychange", start); motion.listeners.push(start);
+  size(); start();
+}
+
+/* ============ the hero's island: live 3D with three.js, a flat drawing without it ============ */
+{
+  const canvas = document.getElementById("island"), hero = canvas.parentElement, voxels = heroIsland();
+  const flat = () => {
+    // no WebGL: the same island, drawn flat in the lower half of the hero
+    const c = document.createElement("canvas"); drawIso(c, voxels, Math.max(9, Math.min(18, innerWidth / 60)));
+    c.setAttribute("aria-hidden", "true"); c.style.cssText = "position:absolute;left:50%;bottom:4%;transform:translateX(-50%);max-width:92%;height:auto;z-index:0";
+    canvas.replaceWith(c);
+  };
+  let renderer = null;
+  try { if (window.THREE) renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch (e) { renderer = null; }
+  if (!renderer) flat(); else {
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+    scene.add(new THREE.HemisphereLight(0xeaf4ff, 0xb9905f, 0.82));
+    const sun = new THREE.DirectionalLight(0xfff1d0, 0.6); sun.position.set(7, 12, 9); scene.add(sun);
+    const box = new THREE.BoxGeometry(1, 1, 1), white = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const m4 = new THREE.Matrix4(), col = new THREE.Color(), quat = new THREE.Quaternion(), eul = new THREE.Euler(), v3 = new THREE.Vector3(), sc = new THREE.Vector3();
+    const instanced = (list) => {
+      const mesh = new THREE.InstancedMesh(box, white, list.length);
+      list.forEach((v, i) => { m4.makeScale(v.s || 1, v.s || 1, v.s || 1); m4.setPosition(v.x, v.y, v.z); mesh.setMatrixAt(i, m4); mesh.setColorAt(i, col.set(v.c)); });
+      mesh.instanceColor.needsUpdate = true; return mesh;
+    };
+    const part = (w, h, d, colour, x, y, z) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: colour })); mesh.position.set(x, y, z); return mesh; };
+
+    const world = new THREE.Group(), land = new THREE.Group(); scene.add(world); world.add(land);
+    land.add(instanced(voxels));
+    // flowers: small cubes scattered on the grass
+    const flowers = [];
+    for (let i = 0; i < 26; i++) { const a = hash(i, 21) * 6.28, r = 1.5 + hash(i, 22) * 4.6; flowers.push({ x: Math.cos(a) * r, y: 0.68, z: Math.sin(a) * r, s: 0.34, c: ["#ffffff", "#ffd84a", "#ef5b5b", "#f7a13d"][i % 4] }); }
+    land.add(instanced(flowers));
+    // Ezra: a few boxes, one arm waving
+    const ezra = new THREE.Group(); ezra.position.set(1.2, 0.5, 2.6); ezra.scale.setScalar(0.92);
+    ezra.add(part(0.42, 1.0, 0.42, "#5f5f87", -0.24, 0.5, 0), part(0.42, 1.0, 0.42, "#5f5f87", 0.24, 0.5, 0), part(0.95, 1.0, 0.5, "#303030", 0, 1.5, 0),
+      part(0.3, 0.9, 0.34, "#d7875f", 0.64, 1.5, 0), part(0.86, 0.8, 0.8, "#d7875f", 0, 2.42, 0), part(0.94, 0.34, 0.88, "#1c1c1c", 0, 2.86, 0), part(0.94, 0.3, 0.3, "#1c1c1c", 0, 2.62, -0.3),
+      part(0.12, 0.12, 0.05, "#1c1c1c", -0.2, 2.42, 0.41), part(0.12, 0.12, 0.05, "#1c1c1c", 0.2, 2.42, 0.41));
+    const arm = new THREE.Group(); arm.position.set(-0.64, 1.9, 0); arm.add(part(0.3, 0.9, 0.34, "#d7875f", 0, 0.42, 0)); ezra.add(arm); land.add(ezra);
+    // a gold block turning above the grass, like the ones hidden in the world
+    const gold = part(0.9, 0.9, 0.9, "#ffc531", -4.6, 2.4, 3); gold.material.emissive = new THREE.Color("#3a2800"); land.add(gold);
+    // two small islands either side, each with its own slow bob
+    const islets = [[-14, 2.5, -5, 2, 5], [13.5, -1.5, -7, 3, 8]].map(([x, y, z, R, seed], i) => {
+      const gr = new THREE.Group(); gr.position.set(x, y, z);
+      gr.add(instanced([...island(R, seed), ...tree(0, 0, 2, i ? ORANGE : GREEN, 1.5)])); world.add(gr); return { gr, y, phase: i * 2.1 };
+    });
+    // clouds: flat white slabs far behind
+    const clouds = [];
+    [[-26, 3, -22, 1.1], [22, 6, -26, 1.0], [4, -7, -20, 1.5], [-12, -5, -15, 0.9], [28, -4, -18, 1.1]].forEach(([x, y, z, k], i) => {
+      const gr = new THREE.Group(); gr.position.set(x, y, z);
+      gr.add(part(6 * k, 1.2 * k, 3 * k, "#ffffff", 0, 0, 0), part(3.4 * k, 1.2 * k, 2.6 * k, "#ffffff", 1.2 * k, 1.0 * k, 0.2), part(2.6 * k, 1 * k, 2.2 * k, "#ffffff", -2.4 * k, -0.7 * k, 0.4));
+      gr.children.forEach((c) => (c.material.emissive = new THREE.Color("#8fa3bd")));
+      scene.add(gr); clouds.push({ gr, x, speed: 0.25 + i * 0.07 });
+    });
+    // the particles: small cubes rising around the island
+    const PN = innerWidth < 700 ? 70 : 150, PC = ["#ffffff", "#ffffff", "#ffc531", "#7cc35e", "#f2832b", "#bfe0f7", "#fff3dc"];
+    const bits = new THREE.InstancedMesh(box, white, PN), seeds = [];
+    for (let i = 0; i < PN; i++) {
+      seeds.push({ a: hash(i, 31) * 6.28, r: 5 + hash(i, 32) * 19, y: hash(i, 33), s: 0.16 + hash(i, 34) * 0.42, sp: 0.5 + hash(i, 35) * 1.3, rot: hash(i, 36) * 6.28 });
+      bits.setColorAt(i, col.set(PC[i % PC.length]));
+    }
+    bits.instanceColor.needsUpdate = true; scene.add(bits);
+
+    let t = 0, last = 0, raf = 0, seen = true, born = performance.now(), rx = 0, ry = 0;
+    function fit() {
+      const w = hero.clientWidth, h = hero.clientHeight;
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      // a narrow screen steps back so the island stays whole, and sits a little lower under the words
+      const back = Math.max(1, 1.35 / camera.aspect);
+      camera.position.set(0, 15.5 * back, 54 * back); camera.lookAt(0, 9.65 * back, 0); camera.updateProjectionMatrix();
+      draw();
+    }
+    function draw() {
+      const e = motion.on ? clamp((performance.now() - born) / 1300, 0, 1) : 1, ease = 1 - Math.pow(1 - e, 3);
+      rx += (pointer.x - rx) * 0.06; ry += (pointer.y - ry) * 0.06;
+      world.rotation.y = -0.5 + Math.sin(t * 0.22) * 0.3 + rx * 0.4 + (1 - ease) * 1.6;
+      world.rotation.x = 0.06 + ry * 0.08;
+      world.scale.setScalar(0.55 + 0.45 * ease);
+      world.position.y = -9 * (1 - ease);
+      land.position.y = Math.sin(t * 0.9) * 0.35;
+      arm.rotation.z = 2.5 + Math.sin(t * 6) * 0.45;
+      gold.rotation.y = t * 1.2; gold.position.y = 2.4 + Math.sin(t * 1.6) * 0.3;
+      islets.forEach((s) => { s.gr.position.y = s.y + Math.sin(t * 0.7 + s.phase) * 0.6; s.gr.rotation.y = t * 0.12 + s.phase; });
+      clouds.forEach((c) => { c.gr.position.x = ((c.x + t * c.speed + 40) % 80) - 40; });
+      for (let i = 0; i < PN; i++) {
+        const s = seeds[i], y = ((s.y * 22 + t * s.sp) % 22) - 13, a = s.a + t * 0.05 * s.sp;
+        v3.set(Math.cos(a) * s.r - rx * 1.2, y, Math.sin(a) * s.r * 0.7 - 4);
+        quat.setFromEuler(eul.set(t * s.sp * 0.5 + s.rot, t * s.sp * 0.7, s.rot));
+        const k = s.s * ease * Math.min(1, (y + 13) / 3, (9 - y) / 3); // small at the edges of its path, so none pops in
+        bits.setMatrixAt(i, m4.compose(v3, quat, sc.set(k, k, k)));
+      }
+      bits.instanceMatrix.needsUpdate = true;
+      renderer.render(scene, camera);
+    }
+    function frame(now) { const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t += dt; draw(); raf = motion.on && seen && !document.hidden ? requestAnimationFrame(frame) : 0; }
+    const start = () => { if (!raf && motion.on && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+    new ResizeObserver(fit).observe(hero);
+    new IntersectionObserver(([en]) => { seen = en.isIntersecting; start(); }).observe(hero);
+    document.addEventListener("visibilitychange", start); motion.listeners.push(start);
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); });
+    t = 2; fit(); start();
+  }
+}
+
+/* ============ build notes: on a desktop the sheet holds still while the three chapters open in turn ============ */
+{
+  const sec = document.getElementById("notes"), chapters = [...sec.querySelectorAll(".chapter")], pics = [...sec.querySelectorAll(".chapter-frame img")];
+  const wide = matchMedia("(min-width: 1024px) and (min-height: 660px)");
+  let active = 0;
+  const show = (i) => { if (i === active) return; active = i; chapters.forEach((c, k) => c.classList.toggle("on", k === i)); pics.forEach((p, k) => p.classList.toggle("on", k === i)); };
+  const span = () => sec.offsetHeight - innerHeight;
+  const onScroll = () => { if (!sec.classList.contains("is-pinned")) return; show(clamp(Math.floor((-sec.getBoundingClientRect().top / span()) * 3), 0, 2)); };
+  const mode = () => {
+    const pin = wide.matches && !reduced;
+    sec.classList.toggle("is-pinned", pin);
+    if (pin) onScroll(); else { chapters.forEach((c) => c.classList.add("on")); active = -1; }
+  };
+  chapters.forEach((c, i) => c.querySelector(".chapter-title").addEventListener("click", () => {
+    if (!sec.classList.contains("is-pinned")) return;
+    scrollTo({ top: sec.offsetTop + span() * ((i + 0.5) / 3), behavior: "auto" }); show(i);
+  }));
+  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", mode); wide.addEventListener("change", mode); mode();
+}
+
+/* ============ the four figures roll once, like an odometer, when they come on screen ============ */
+{
+  const rolls = [...document.querySelectorAll("[data-roll]")];
+  rolls.forEach((el) => {
+    const text = el.textContent; el.setAttribute("aria-label", text); el.textContent = "";
+    let fromRight = [...text].filter((ch) => /\d/.test(ch)).length;
+    for (const ch of text) {
+      if (!/\d/.test(ch)) { const s = document.createElement("span"); s.textContent = ch; s.setAttribute("aria-hidden", "true"); el.append(s); continue; }
+      fromRight--;
+      const d = Number(ch), turns = [9, 6, 4, 3][Math.min(3, fromRight)]; // the right-most digit turns most
+      const colEl = document.createElement("span"); colEl.className = "col"; colEl.setAttribute("aria-hidden", "true");
+      const strip = document.createElement("span"); strip.className = "strip";
+      for (let k = 0; k < 20; k++) { const s = document.createElement("span"); s.textContent = String(k % 10); strip.append(s); }
+      strip.dataset.rest = String(10 + d); strip.dataset.from = String(10 + d - turns);
+      strip.style.transform = `translateY(-${10 + d}em)`; colEl.append(strip); el.append(colEl);
+    }
+  });
+  if (!reduced && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting || !motion.on) return;
+      io.unobserve(en.target);
+      en.target.querySelectorAll(".strip").forEach((s) => {
+        s.style.transition = "none"; s.style.transform = `translateY(-${s.dataset.from}em)`; void s.offsetHeight;
+        s.style.transition = ""; s.style.transform = `translateY(-${s.dataset.rest}em)`;
+      });
+    }), { threshold: 0.8 });
+    rolls.forEach((el) => io.observe(el));
+  }
+}
+</script>
+</body>
+</html>
