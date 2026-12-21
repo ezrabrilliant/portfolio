@@ -61,7 +61,7 @@ export function TourDock({ keys }: { keys: boolean }) {
             </span>
             <button type="button" className="card-fold" aria-expanded={!folded} aria-label={folded ? "Show the details" : "Hide the details"} onClick={() => setFolded((f) => !f)}>
               <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                <path d={folded ? "M1 8h2V6h2V4h2v2h2v2h2" : "M1 4h2v2h2v2h2V6h2V4h2"} fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d={folded ? "M2 8l4-4 4 4" : "M2 4l4 4 4-4"} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
           </header>
@@ -95,12 +95,12 @@ export function TourDock({ keys }: { keys: boolean }) {
         <div className="dock-actions">
           <button type="button" className="vx-btn vx-btn--quiet dock-prev" aria-label="Previous island" disabled={index === 0} onClick={() => stepTour(-1)}>
             <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
-              <path d="M8 1v2H6v2H4v2h2v2h2v2" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M8 2 4 6l4 4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
           <button type="button" className="vx-btn vx-btn--quiet dock-walk" disabled={!ready} title="Walk around as Ezra" onClick={walk}>
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-              <path d="M6 1h4v4H6zM4 6h8v2h-2v3h2v4h-3v-4H7v4H4v-4h2V8H4z" fill="currentColor" />
+              <path d="M8 1.2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5 6.4h6a1 1 0 0 1 1 1v3.2h-1.6V15H8.6v-3.6H7.4V15H5.6v-4.4H4V7.4a1 1 0 0 1 1-1z" fill="currentColor" />
             </svg>
             Walk
           </button>
@@ -108,7 +108,7 @@ export function TourDock({ keys }: { keys: boolean }) {
             <button type="button" className={index === 0 ? "vx-btn dock-next dock-next--first" : "vx-btn dock-next"} onClick={() => stepTour(1)}>
               <span className="dock-next-label">{next}</span>
               <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
-                <path d="M4 1v2h2v2h2v2H6v2H4v2" fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
           ) : (

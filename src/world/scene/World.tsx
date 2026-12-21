@@ -13,6 +13,7 @@ import { Ezra } from "./Ezra";
 import { ReadySignal } from "./ReadySignal";
 import { findSeat } from "./ezra/seat";
 import { IslandTerrain } from "./IslandTerrain";
+import { IslandScenery } from "./IslandScenery";
 import { InitialView } from "./InitialView";
 import { CloseupCamera } from "./CloseupCamera";
 import { DockLift } from "./DockLift";
@@ -141,6 +142,8 @@ export function World() {
         const M = ISLANDS[p.id];
         return M ? <M.Component key={`island-${p.id}`} placement={p} /> : null;
       })}
+      {/* the scenery every island shares: ground cover, a spring, roots and crystals, islets (the hero's is its own) */}
+      {runtime.layout.islands.map((p) => (p.id === "hero" ? null : <IslandScenery key={`scenery-${p.id}`} placement={p} />))}
       <Milestones />
       <Critters />
       <Ambient />

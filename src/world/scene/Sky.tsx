@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { mulberry32 } from "@/world/engine/gen/rng";
 import { useWorld } from "@/world/state/store";
 import { VIEW_R } from "./islands/types";
-import { DAY, daylight, daylightK, mixColor } from "./daylight";
+import { DAY, daylight, daylightK, journeyK, mixColor } from "./daylight";
 import { seeThroughUniforms } from "./seeThroughShader";
 import { ezraUniform, leanUniform, windUniform } from "./islands/shared/wind";
 import { glowMaterials } from "./daylight";
@@ -234,9 +234,17 @@ function CloudSea() {
  */
 function Daylight() {
   const scene = useThree((s) => s.scene);
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const f = runtime.windowFrame;
-    const k = daylightK(f ? f.now : clock.elapsedTime);
+    const world = useWorld.getState();
+    let k: number;
+    if (f) k = daylightK(f.now);
+    else {
+      // the light follows the journey (daylight.ts journeyK): the tour's own progress, or in Play the island Ezra is on
+      const order = runtime.layout.tourOrder;
+      const at = world.mode === "tour" ? runtime.tourProgress : Math.max(0, order.indexOf(world.activeIsland)) / Math.max(1, order.length - 1);
+      k = daylight.k + (journeyK(at) - daylight.k) * (1 - Math.exp(-1.6 * Math.min(delta, 0.1)));
+    }
     daylight.k = k;
     mixColor(SKY_TOP, DAY.skyTop, k);
     mixColor(SKY_HORIZON, DAY.skyHorizon, k);
@@ -247,7 +255,6 @@ function Daylight() {
       scene.fog.far = f ? f.fog.far : FOG_FAR;
     }
     seeThroughUniforms.uTime.value = clock.elapsedTime;
-    const world = useWorld.getState();
     windUniform.value = world.reducedMotion ? 0 : 1;
     leanUniform.value.set(tilt.leanX, tilt.leanZ);
     seeThroughUniforms.uShadeOn.value = world.quality === "high" ? 1 : 0;

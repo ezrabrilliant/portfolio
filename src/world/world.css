@@ -1,15 +1,15 @@
 html { scroll-behavior: auto; }
 html, body { margin: 0; background: #f3dcc0; }
-/* The interface's own colours and shapes (rebuilt 21 Dec 2026): night-indigo panels with lantern-gold actions, cut with
-   stepped pixel corners like the world's blocks. Solid, never glassy: the scene behind is bright, the panels are not. */
+/* The interface's own colours and shapes (rebuilt 21 Dec 2026): night-indigo panels with lantern-gold actions, as soft
+   blocks with a lit top edge and a shaded foot, like the world's own rounded blocks. One rounded typeface (Fredoka) for
+   every word of it. Solid, never glassy: the scene behind is bright, the panels are not. */
 :root {
   --ink: #1d2145; --ink-hi: #343b82; --ink-lo: #12152f; --ink-mid: #2a2f6a;
   --cream: #fff3dc; --mute: #b9bfe6;
   --gold: #ffc531; --gold-hi: #ffe38a; --gold-lo: #d9920f; --leaf: #86c556;
-  --step: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
-  --step-2: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
-  --pixel: "Pixelify Sans", ui-monospace, monospace;
-  --text: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --block: 12px; --panel: 20px;
+  --display: "Fredoka", "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text: "Fredoka", "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 body {
   font-family: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -52,16 +52,16 @@ html.world-playing, html.world-playing body { overflow: hidden; }
 .mc-rest {
   display: grid; place-items: center; pointer-events: none; box-sizing: border-box;
   background: rgba(29, 33, 69, 0.45); box-shadow: inset 0 0 0 4px rgba(255, 243, 220, 0.9);
-  clip-path: var(--step-2); transition: opacity 0.15s ease;
+  border-radius: 50%; transition: opacity 0.15s ease;
 }
 .mc-rest--off { opacity: 0; }
 .mc-base, .mc-knob { position: fixed; transform: translate(-50%, -50%); pointer-events: none; }
 .mc-base {
-  width: 112px; height: 112px; box-sizing: border-box; clip-path: var(--step-2);
+  width: 112px; height: 112px; box-sizing: border-box; border-radius: 50%;
   background: rgba(29, 33, 69, 0.45); box-shadow: inset 0 0 0 4px rgba(255, 243, 220, 0.9);
 }
 .mc-knob, .mc-rest-knob {
-  width: 52px; height: 52px; background: var(--gold); clip-path: var(--step);
+  width: 52px; height: 52px; background: var(--gold); border-radius: 50%;
   box-shadow: inset 0 -5px 0 var(--gold-lo), inset 0 4px 0 var(--gold-hi);
 }
 @media (prefers-reduced-motion: reduce) { .mc-rest { transition: none; } }
@@ -71,14 +71,14 @@ html.world-playing, html.world-playing body { overflow: hidden; }
   filter: drop-shadow(0 4px 0 rgba(18, 21, 47, 0.3));
 }
 .mc-btn {
-  min-height: 52px; padding: 0 18px 4px; border: 0; clip-path: var(--step);
-  font: 700 17px/1 var(--pixel);
+  min-height: 52px; padding: 0 18px 4px; border: 0; border-radius: var(--block);
+  font: 600 17px/1 var(--display);
   background: var(--ink); color: var(--cream); touch-action: manipulation;
   box-shadow: inset 0 -5px 0 var(--ink-lo), inset 0 3px 0 var(--ink-hi); max-width: calc(100vw - 32px - 112px - 24px);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .mc-btn--jump {
-  width: 84px; min-height: 84px; padding: 0 0 5px; background: var(--gold); color: var(--ink); clip-path: var(--step-2);
+  width: 84px; min-height: 84px; padding: 0 0 5px; background: var(--gold); color: var(--ink); border-radius: var(--panel);
   box-shadow: inset 0 -7px 0 var(--gold-lo), inset 0 4px 0 var(--gold-hi);
 }
 
@@ -89,9 +89,9 @@ html.world-playing, html.world-playing body { overflow: hidden; }
   font-display: swap;
 }
 @font-face {
-  font-family: "Schibsted Grotesk";
-  src: url("/fonts/schibsted-grotesk-500.woff") format("woff");
-  font-weight: 400 500;
+  font-family: "Fredoka";
+  src: url("/fonts/fredoka-var.woff2") format("woff2");
+  font-weight: 300 700;
   font-display: swap;
 }
 
@@ -109,10 +109,10 @@ html.world-playing, html.world-playing body { overflow: hidden; }
 .vx-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
   min-height: 48px; padding: 0 16px 4px; border: 0; cursor: pointer; pointer-events: auto;
-  font: 700 17px/1 var(--pixel); letter-spacing: 0.01em; white-space: nowrap;
+  font: 600 17px/1 var(--display); white-space: nowrap;
   color: var(--ink); background: var(--gold);
   box-shadow: inset 0 -5px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi);
-  clip-path: var(--step); touch-action: manipulation; transition: transform 0.08s ease;
+  border-radius: var(--block); touch-action: manipulation; transition: transform 0.08s ease;
 }
 .vx-btn:active { transform: translateY(2px); }
 .vx-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 3px #ffffff, inset 0 -5px 0 var(--gold-lo); }
@@ -125,7 +125,7 @@ html.world-playing, html.world-playing body { overflow: hidden; }
   padding: 10px 14px; border-radius: 6px; font: 700 14px/1 var(--text); color: #13212b; cursor: pointer;
   background: rgba(244, 243, 239, 0.9); border: 1px solid rgba(19, 33, 43, 0.18);
 }
-.hud-brand-mark { width: 12px; height: 12px; background: var(--gold); box-shadow: inset -3px -3px 0 var(--gold-lo), inset 3px 3px 0 var(--gold-hi); }
+.hud-brand-mark { width: 12px; height: 12px; border-radius: 3px; background: var(--gold); box-shadow: inset -3px -3px 0 var(--gold-lo), inset 3px 3px 0 var(--gold-hi); }
 .hud-icon { width: 48px; padding: 0 0 4px; font-size: 20px; }
 .hud-icon--on { color: var(--ink); background: var(--gold); box-shadow: inset 0 -5px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi); }
 
@@ -135,7 +135,7 @@ html.world-playing, html.world-playing body { overflow: hidden; }
   pointer-events: auto; filter: drop-shadow(0 5px 0 rgba(18, 21, 47, 0.32));
 }
 .dock-panel {
-  background: var(--ink); color: var(--cream); clip-path: var(--step-2); padding: 8px 14px 16px;
+  background: var(--ink); color: var(--cream); border-radius: var(--panel); padding: 8px 14px 16px;
   box-shadow: inset 0 4px 0 var(--ink-hi), inset 0 -6px 0 var(--ink-lo);
 }
 /* the trail: one block per stop, the ones behind you grown over in green, the one you are at lit */
@@ -144,7 +144,7 @@ html.world-playing, html.world-playing body { overflow: hidden; }
 .trail-stop { position: relative; display: block; width: 100%; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
 .trail-stop::before {
   content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 8px;
-  background: #3d4491; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+  background: #3d4491; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22); border-radius: 4px;
 }
 .trail-stop--done::before { background: var(--leaf); }
 .trail-stop--here::before { top: 7px; height: 16px; background: var(--gold); box-shadow: inset 0 -4px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi); }
@@ -153,25 +153,25 @@ html.world-playing, html.world-playing body { overflow: hidden; }
 @keyframes card-in { from { opacity: 0; transform: translateY(6px); } }
 .card-head { display: flex; align-items: baseline; gap: 10px; }
 .card-title {
-  flex: 1; min-width: 0; margin: 0; font: 700 28px/1.1 var(--pixel); letter-spacing: 0.01em;
+  flex: 1; min-width: 0; margin: 0; font: 600 28px/1.15 var(--display);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.card-year, .card-count { font: 700 15px/1 var(--pixel); font-variant-numeric: tabular-nums; }
+.card-year, .card-count { font: 500 15px/1 var(--display); font-variant-numeric: tabular-nums; }
 .card-year { color: var(--gold); }
 .card-count { color: var(--mute); }
 .card-fold {
   align-self: center; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; cursor: pointer;
-  color: var(--cream); background: var(--ink-mid); clip-path: var(--step);
+  color: var(--cream); background: var(--ink-mid); border-radius: 10px;
 }
 .card-fold:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--gold); }
-.card-line { margin: 8px 0 0; max-width: 60ch; font: 500 15px/1.45 var(--text); color: #e7e9ff; }
+.card-line { margin: 6px 0 0; max-width: 60ch; font: 400 16px/1.4 var(--text); color: #e7e9ff; }
 .card-facts { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 10px 0 0; padding: 0; }
-.card-facts li { padding: 6px 8px; font: 700 12px/1 var(--text); color: var(--cream); background: var(--ink-mid); }
+.card-facts li { padding: 6px 9px; font: 500 13px/1 var(--text); color: var(--cream); background: var(--ink-mid); border-radius: 8px; }
 .card-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .card-link {
   padding: 9px 12px 12px; border: 0; cursor: pointer; text-decoration: none;
-  font: 700 14px/1 var(--text); color: var(--ink); background: var(--cream);
-  box-shadow: inset 0 -3px 0 #d9c7a2; clip-path: var(--step);
+  font: 600 15px/1 var(--text); color: var(--ink); background: var(--cream);
+  box-shadow: inset 0 -3px 0 #d9c7a2; border-radius: var(--block);
 }
 .card-link:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--ink-hi); }
 .dock-actions { display: flex; gap: 8px; margin-top: 14px; }
@@ -182,7 +182,7 @@ html.world-playing, html.world-playing body { overflow: hidden; }
 /* the first stop: the way on hops now and then until it is taken */
 .dock-next--first { animation: dock-nudge 2.8s ease-in-out 2.5s infinite; }
 @keyframes dock-nudge { 0%, 84%, 100% { transform: none; } 88% { transform: translateY(-5px); } 92% { transform: none; } 95% { transform: translateY(-2px); } 98% { transform: none; } }
-.dock-keys { margin: 12px 0 0; font: 500 12px/1 var(--text); color: var(--mute); }
+.dock-keys { margin: 12px 0 0; font: 400 13px/1 var(--text); color: var(--mute); }
 .dock--folded .dock-actions { margin-top: 10px; }
 @media (min-width: 700px) {
   .dock { right: auto; left: 20px; bottom: 20px; width: 400px; }
@@ -209,8 +209,8 @@ html.world-playing, html.world-playing body { overflow: hidden; }
 @media (max-width: 359px) { .hud-hint { font-size: 11px; padding: 4px 6px; } }
 .hud-prompt {
   position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-  font: 700 16px/1 var(--pixel); color: var(--cream);
-  background: var(--ink); padding: 10px 14px 12px; white-space: nowrap; clip-path: var(--step);
+  font: 600 16px/1 var(--display); color: var(--cream);
+  background: var(--ink); padding: 10px 14px 12px; white-space: nowrap; border-radius: var(--block);
 }
 .hud-prompt:empty { display: none; }
 .hud-prompt kbd {
@@ -246,7 +246,7 @@ html.world-playing, html.world-playing body { overflow: hidden; }
 .title-card {
   position: absolute; left: 50%; top: 22%; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 12px 24px 16px; pointer-events: none; clip-path: var(--step-2);
+  padding: 12px 24px 16px; pointer-events: none; border-radius: var(--panel);
   background: var(--ink); color: var(--cream); box-shadow: inset 0 4px 0 var(--ink-hi), inset 0 -6px 0 var(--ink-lo);
   animation: title-card 2s ease both;
 }
@@ -254,13 +254,13 @@ html.world-playing, html.world-playing body { overflow: hidden; }
 .title-card--gold .title-card-year { color: rgba(255, 226, 138, 0.75); }
 /* the gold blocks found so far (GoldCounter), beside the map and sound buttons once the first is found */
 .hud-gold {
-  display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px 4px; box-sizing: border-box; clip-path: var(--step);
-  background: #3a2a08; color: #ffe28a; font: 700 16px/1 var(--pixel); box-shadow: inset 0 -5px 0 #241a05, inset 0 3px 0 #6b4f12;
+  display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px 4px; box-sizing: border-box; border-radius: var(--block);
+  background: #3a2a08; color: #ffe28a; font: 700 16px/1 var(--display); box-shadow: inset 0 -5px 0 #241a05, inset 0 3px 0 #6b4f12;
   font-variant-numeric: tabular-nums;
 }
 .hud-gold-icon { width: 14px; height: 14px; background: #f2c14e; box-shadow: inset -3px -3px 0 #c9902a, inset 3px 3px 0 #ffe9a6; }
-.title-card-name { font: 600 clamp(22px, 5vw, 34px)/1.1 "Pixelify Sans", ui-monospace, monospace; letter-spacing: 0.02em; text-align: center; }
-.title-card-year { font: 700 15px/1 var(--pixel); color: var(--gold); }
+.title-card-name { font: 600 clamp(22px, 5vw, 34px)/1.1 var(--display); text-align: center; }
+.title-card-year { font: 500 15px/1 var(--display); color: var(--gold); }
 @keyframes title-card {
   0% { opacity: 0; transform: translate(-50%, 8px); }
   15%, 80% { opacity: 1; transform: translate(-50%, 0); }

@@ -24,15 +24,24 @@ export function daylightK(t: number): number {
   return 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / DAY_CYCLE);
 }
 
-/** Day → golden-hour pairs. */
+/**
+ * In the tour and in Play the light follows the journey instead of the clock (mood pass, 21 Dec 2026): bright afternoon
+ * on the first island, golden by the middle, sunset on the last, so every stop has its own light. `at` is how far along
+ * the tour (0..1).
+ */
+export function journeyK(at: number): number {
+  return Math.min(1, Math.max(0, at));
+}
+
+/** Day → sunset pairs. */
 export const DAY = {
-  skyTop: [new THREE.Color("#4f8fd6"), new THREE.Color("#6f7fc6")],
-  skyHorizon: [new THREE.Color("#f3dcc0"), new THREE.Color("#ffbf8f")],
-  sun: [new THREE.Color("#ffcf96"), new THREE.Color("#ff9d58")],
-  sunIntensity: [3.4, 2.8],
-  hemiSky: [new THREE.Color("#b9cdf2"), new THREE.Color("#d9c2e0")],
-  hemiGround: [new THREE.Color("#a8845c"), new THREE.Color("#96684f")],
-  hemiIntensity: [0.85, 0.75],
+  skyTop: [new THREE.Color("#4f8fd6"), new THREE.Color("#3f3f93")],
+  skyHorizon: [new THREE.Color("#f3dcc0"), new THREE.Color("#ff9d74")],
+  sun: [new THREE.Color("#ffcf96"), new THREE.Color("#ff8446")],
+  sunIntensity: [3.4, 2.9],
+  hemiSky: [new THREE.Color("#b9cdf2"), new THREE.Color("#a898e0")],
+  hemiGround: [new THREE.Color("#a8845c"), new THREE.Color("#8e5d58")],
+  hemiIntensity: [0.85, 0.72],
 } as const;
 
 /** Mixes a pair into `out` at k. */

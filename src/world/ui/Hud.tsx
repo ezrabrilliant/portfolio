@@ -184,7 +184,7 @@ export function Hud() {
           // Play: the way back to the tour, named
           <button type="button" className="vx-btn vx-btn--ink hud-chip" onMouseDown={keepFocus} onClick={() => switchMode("tour")}>
             <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
-              <path d="M8 1v2H6v2H4v2h2v2h2v2" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M8 2 4 6l4 4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             Tour
           </button>
@@ -244,7 +244,7 @@ export function Hud() {
       {closeupId && (
         <button type="button" className="vx-btn hud-back" onMouseDown={keepFocus} onClick={back}>
           <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
-            <path d="M8 1v2H6v2H4v2h2v2h2v2" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M8 2 4 6l4 4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           Back
         </button>
