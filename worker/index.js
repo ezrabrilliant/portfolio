@@ -115,9 +115,12 @@ const timer = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * It answers in this order: the GTID routes, the Workshop's /api/build routes, a JSON 404 for any other /api route, then
  * the card (/plain for every client, / for a terminal), and the site's own files for everything else.
  */
+/** Query keys only the 3D world reads (src/world): a deep link to a stop, Play, Window view, a Workshop build, debugging. */
+const WORLD_KEYS = ["stop", "play", "window", "build", "closeup", "burst", "fps", "tiltprobe"];
+
 export function createHandler(proxy, { sleep = timer } = {}) {
   return async (request, env, ctx) => {
-    const { pathname } = new URL(request.url);
+    const { pathname, search, searchParams } = new URL(request.url);
     const gtid = /^\/api\/gtid\/([^/]+)$/.exec(pathname);
     if (gtid && request.method === "GET") {
       try {
@@ -141,6 +144,8 @@ export function createHandler(proxy, { sleep = timer } = {}) {
     if (request.method === "GET") {
       if (pathname === "/plain") return card(plainCard());
       if (pathname === "/" && isTerminal(request.headers.get("user-agent"))) return card(stream(cardFrames(), { sleep }));
+      // The 3D world lived at / until the flat page took its place: a link made then (/?stop=4, /?window) still opens it
+      if (pathname === "/" && WORLD_KEYS.some((k) => searchParams.has(k))) return Response.redirect(new URL("/world/" + search, request.url), 302);
     }
     return env.ASSETS.fetch(request);
   };
