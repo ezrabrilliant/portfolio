@@ -339,9 +339,7 @@ html.js .eb { background: none; }
 .eb-text { grid-column: span 5; --t-ink: #e3e6e2; --t-mute: #a4aeb5; color: var(--t-ink); transition: color .45s ease; }
 html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--ink-soft); } /* still on the sky: the ink of the page */
 .eb-mark { display: inline-flex; align-items: center; gap: 10px; font: 600 24px/1 var(--display); }
-.eb-face { position: relative; flex: none; width: 30px; height: 30px; border-radius: 8px; background: #e3e6e2; box-shadow: inset 0 -4px 0 #b9beb9; }
-.eb-face::before, .eb-face::after { content: ""; position: absolute; top: 9px; width: 5px; height: 8px; border-radius: 2px; background: #2a333c; }
-.eb-face::before { left: 7px; } .eb-face::after { right: 7px; }
+.eb-face { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #15191d url("media/ezra-bot-avatar.png") center / cover; }
 .eb h2 { margin-top: 18px; max-width: 15ch; font-size: clamp(34px, 3.9vw, 56px); line-height: 1.04; }
 .eb-lead { margin-top: 16px; max-width: 44ch; font-size: 18px; line-height: 1.55; color: var(--t-mute); transition: color .45s ease; }
 .eb-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
@@ -362,9 +360,7 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
 .eb-log:focus-visible { outline-offset: -4px; }
 .eb-msg { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; }
 .eb-ava { position: relative; width: 38px; height: 38px; border-radius: 10px; background: #36414c; }
-.eb-msg--bot .eb-ava { background: #e3e6e2; box-shadow: inset 0 -5px 0 #b9beb9; }
-.eb-msg--bot .eb-ava::before, .eb-msg--bot .eb-ava::after { content: ""; position: absolute; top: 11px; width: 6px; height: 10px; border-radius: 2px; background: #2a333c; }
-.eb-msg--bot .eb-ava::before { left: 9px; } .eb-msg--bot .eb-ava::after { right: 9px; }
+.eb-msg--bot .eb-ava { border-radius: 50%; background: #15191d url("media/ezra-bot-avatar.png") center / cover; }
 .eb-msg--you .eb-ava { background: var(--gold); box-shadow: inset 0 -5px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi); }
 .eb-who { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.2; }
 .eb-who b { font-weight: 600; }
@@ -686,8 +682,8 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
       <div class="eb-text">
         <p class="eb-mark"><i class="eb-face" aria-hidden="true"></i>Ezra Bot</p>
         <h2 id="ezrabot-title">A Growtopia bot running in 200+ Discord servers</h2>
-        <p class="eb-lead">A verified Discord bot for Growtopia players. Any server can add it and use its slash commands: DL price charts, world scans, and alerts when a game moderator comes online or a ban wave starts.</p>
-        <ul class="eb-facts"><li>216 servers on 21 Dec 2026</li><li>Verified by Discord</li><li>Slash commands</li></ul>
+        <p class="eb-lead">Price charts, world scans and moderator alerts for Growtopia players, as slash commands.</p>
+        <ul class="eb-facts"><li>200+ servers</li><li>Verified by Discord</li></ul>
         <div class="btn-row">
           <a class="btn btn--gold" href="https://discord.com/oauth2/authorize?client_id=1127105994766426122">Add Ezra Bot to Discord</a>
           <a class="btn" href="https://ezrabrilliant.com/work/ezra-bot/">Read about Ezra Bot</a>
@@ -695,9 +691,9 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
       </div>
       <div class="eb-chat">
         <canvas class="orn eb-robot" id="eb-robot" aria-hidden="true"></canvas>
-        <p class="eb-bar"><b aria-hidden="true">#</b>commands<span>216 servers</span></p>
+        <p class="eb-bar"><b aria-hidden="true">#</b>commands<span>200+ servers</span></p>
         <div class="eb-log" id="eb-log" role="log" aria-label="Chat with Ezra Bot" tabindex="0">
-          <div class="eb-msg eb-msg--bot"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra's</b><span class="eb-tag">bot</span></p><div class="eb-say">I am in 216 servers. Run one of my commands below to see what I do there.</div></div></div>
+          <div class="eb-msg eb-msg--bot"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra's</b><span class="eb-tag">bot</span></p><div class="eb-say">Run a command below.</div></div></div>
         </div>
         <div class="eb-compose">
           <p id="eb-hint">Run a command:</p>
@@ -707,7 +703,7 @@ html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--in
             <button type="button" data-q="2">/setup</button>
             <button type="button" data-q="3">/help</button>
           </div>
-          <p>A demo. The commands are the bot's real ones, as Discord lists them; the replies are written for this page.</p>
+          <p>A demo of the bot's real commands.</p>
         </div>
       </div>
     </div>
@@ -1318,17 +1314,17 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   draw(true);
   setInterval(() => { if (!motion.on || document.hidden || !document.body.classList.contains("in-ezrabot")) return; draw(false); setTimeout(() => draw(true), 140); }, 3400);
 
-  // the bot's own slash commands and what each one is for, as Discord's app directory lists them (read 21 Dec 2026)
+  // the bot's own slash commands and what each one is for, as Discord's app directory lists them
   function chart() {
     const lo = Math.min(...DL_HISTORY), hi = Math.max(...DL_HISTORY), W = 440, H = 110;
     const pts = DL_HISTORY.map((v, i) => `${((i / (DL_HISTORY.length - 1)) * W).toFixed(1)},${(8 + ((hi - v) / (hi - lo)) * (H - 16)).toFixed(1)}`).join(" ");
-    return `<span class="eb-chart"><b>DL buy price, 1 day</b><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="A line chart of the DL buy price over one day, between Rp ${lo} and Rp ${hi}"><path d="M0 8H${W}M0 ${H / 2}H${W}M0 ${H - 8}H${W}" stroke="#2a333c" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#8fbf6a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span><i>Rp ${lo} to Rp ${hi}</i><i>saved 13 Oct 2026</i></span></span>`;
+    return `<span class="eb-chart"><b>DL buy price, 1 day</b><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="A line chart of the DL buy price over one day, between Rp ${lo} and Rp ${hi}"><path d="M0 8H${W}M0 ${H / 2}H${W}M0 ${H - 8}H${W}" stroke="#2a333c" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#8fbf6a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span><i>Rp ${lo} to Rp ${hi}</i></span></span>`;
   }
   const QA = [
-    ["/chart period: 1 Day type: Line", () => "The DL price as a chart, as a line or as candlesticks, for any period from 1 hour to 3 months." + chart()],
-    ["/growscan", () => "Give me a world name and I scan that Growtopia world: its blocks, its items and its vending machines. Set <code>private</code> and only you see the result, with a button to save it to your DMs."],
-    ["/setup", () => "I set up ModChecker in this server. An admin picks the channels and I post there:<ul><li>when a game moderator comes online or goes offline</li><li>a board of which moderators are online now</li><li>the player count and the ban rate over time</li><li>an alert when a ban wave starts or the game server goes down, with a role to tag</li></ul>With <code>/setup-roles</code> each member picks which of these to be notified about."],
-    ["/help", () => "The commands used most:<ul><li><code>/chart</code> the DL price chart</li><li><code>/growscan</code> scan a Growtopia world</li><li><code>/setup</code> set up ModChecker's channels</li><li><code>/setup-roles</code> the role picker for mod notifications</li><li><code>/help</code> every command</li></ul>"],
+    ["/chart period: 1 Day", () => "The DL price, as a line or candlesticks." + chart()],
+    ["/growscan", () => "Scans a Growtopia world: its blocks, items and vending machines."],
+    ["/setup", () => "Sets up ModChecker in a server:<ul><li>alerts when a moderator comes online</li><li>a live board of who is online</li><li>ban wave and server down warnings</li></ul>"],
+    ["/help", () => "<ul><li><code>/chart</code> DL price chart</li><li><code>/growscan</code> scan a world</li><li><code>/setup</code> ModChecker</li><li><code>/setup-roles</code> pick your alerts</li></ul>"],
   ];
   const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   function say(who, html, quiet) {
