@@ -11,7 +11,7 @@ describe("worldProjects content for the star islands", () => {
     expect(byId.gtid.stats).toEqual(["2,600 visitors / day", "16,000+ items"]);
     expect(byId["petak-umpet"].stats).toEqual(["3.1M+ visits", "2.6K peak players"]);
     expect(byId["orbit-store"].stats).toEqual(["2,200+ orders", "890+ buyers"]);
-    expect(byId["ezra-bot"].stats).toEqual(["1,000+ members"]);
+    expect(byId["ezra-bot"].stats).toEqual(["200+ servers"]);
   });
   it("has the signpost links", () => {
     expect(byId.gtid.links.demo).toBe("https://gtid.pro");
