@@ -39,17 +39,42 @@ Left over from this job:
 
 - [ ] The world has no link back to the home page (its "Ezra Brilliant" button stays inside the world).
 - [ ] The share picture (`og-image.png`) still shows the voxel world; the home page could have its own.
-- [ ] The home page loads three.js and four fonts from other sites (cdnjs, Google Fonts); they could be stored here.
+- [ ] The home page loads three.js and seven fonts from other sites (cdnjs, Google Fonts); they could be stored here.
 
 ## 3. Chapters for the four remaining projects
 
 Same kind of interactive chapter as GTID, Glyph Blade, Orbit Store and Ezra Bot, one screen each, in place of the
 "Four more projects" cards.
 
-- [ ] Petak Umpet
-- [ ] POS Monosuko
-- [ ] Bee Furniture CRM
-- [ ] PeduliPasal
+- [x] POS Monosuko. Done on 21 Dec 2026, commit `70b5bc5`: the cashier's "Input Order" screen (menu, cart, tables,
+      payment, receipt), built from `ezrabrilliant/Skripsi-POS-Restaurant`.
+- [x] PeduliPasal. Done on 21 Dec 2026, commit `90dc095`: the Android app's chat screen in a phone, built from
+      `Bangkit-Project-PeduliPasal`.
+- [ ] Bee Furniture CRM. **Blocked, needs Ezra.** The only public source found is `ezrabrilliant/crm`, and it does not
+      match what the site says about Bee Furniture CRM: it uses MongoDB (the site says PostgreSQL), has no sales page
+      and no charts, shows prices in US dollars, and its buttons are stubs. Ezra must say which is true, or point to
+      the right code or screenshots. Do not draw this chapter before that.
+- [ ] Petak Umpet. **Blocked, needs Ezra.** No source of the game is on this machine, and roblox.com does not answer
+      from this network, so nothing of the real game (icon, screens, rules, texts) could be read. Needs the place file,
+      screenshots or a recording from Ezra.
+
+Until those two have chapters, they stay as two cards under "Two more projects".
+
+Things in the two new chapters that are samples or my wording, for Ezra to confirm or replace:
+
+- POS Monosuko: the stock counts, the cashier's name (Jason, from the seed users), the order waiting on table 3 and
+  the transaction numbers are samples. Payment methods show only "Tunai" and "QRIS" (the names are not in the repo,
+  only in its test notes). PB1 10% is charged at payment, as the cart says, though the seed has the tax switched off.
+  Dishes with variants and the "Paket" menus are left out, because the variant catalog is not in the repo. Bayar
+  Sebagian, discounts, notes on an item and merging tables are left out. The receipt leaves out the restaurant's
+  street address and phone number.
+- POS Monosuko text: "41% faster transactions" and "Usability score 75.8" come from `content/work/pos-monosuko.md`.
+- PeduliPasal: in the app Gemini writes each answer. The chapter has fixed answers in the app's answer format. The
+  theft answer (Pasal 362 and 363) is the example in the app's own prompt; the other six (378, 338, 372, 263, 385, and
+  830/832 KUHPerdata) and the "please say more" reply are written here from the text of the law. The numbers are those
+  of the criminal code the app was built on, not the new code in force since January 2026.
+- PeduliPasal text: the chat title "Kasus pencurian" is a sample. "My part: the Android app" is read from the work
+  page ("I was on the mobile development path"); correct it if Ezra's part was narrower.
 
 ## Rules Ezra set while reviewing the first four chapters
 

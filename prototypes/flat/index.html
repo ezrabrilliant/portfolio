@@ -714,6 +714,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
 /* ---------- project cards ---------- */
 .cards { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-top: 36px; }
 .card { grid-column: span 6; display: flex; flex-direction: column; text-decoration: none; background: var(--cream); border-radius: 20px; overflow: hidden; box-shadow: 0 5px 0 var(--rule); transition: transform .18s ease, box-shadow .18s ease; }
+.card--wide .card-pic { aspect-ratio: 21 / 9; }
 .card--third { grid-column: span 4; }
 .card--third .card-pic { aspect-ratio: 16 / 9; }
 .card:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--paper-foot); }
@@ -1107,7 +1108,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
         <h2 id="work-title">Two more projects</h2>
         <p class="lede">A Roblox game with 3.1M+ visits and a furniture maker's CRM.</p>
         <div class="cards">
-          <a class="card" href="https://ezrabrilliant.com/work/petak-umpet/">
+          <a class="card card--wide" href="https://ezrabrilliant.com/work/petak-umpet/">
             <div class="card-pic"><img src="media/petak-umpet.jpg" alt="Petak Umpet's island: a wooden village house on stilts" width="1280" height="720" loading="lazy"></div>
             <div class="card-body">
               <div class="card-head"><h3>Petak Umpet</h3><span class="card-year">2026</span></div>
@@ -1116,7 +1117,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
               <span class="card-go">Read about Petak Umpet <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </div>
           </a>
-          <a class="card" href="https://ezrabrilliant.com/work/bee-furniture-crm/">
+          <a class="card card--wide" href="https://ezrabrilliant.com/work/bee-furniture-crm/">
             <div class="card-pic"><img src="media/bee-furniture-crm.jpg" alt="Bee Furniture CRM's island: a workshop with a dashboard on a board" width="1280" height="720" loading="lazy"></div>
             <div class="card-body">
               <div class="card-head"><h3>Bee Furniture CRM</h3><span class="card-year">2025</span></div>
