@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tilt check</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 0; padding: 16px; background: #f4f1ea; color: #1d1d1d; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; }
+  td { padding: 8px 10px; border-bottom: 1px solid #eee; vertical-align: top; }
+  td:first-child { color: #666; width: 45%; }
+  .ok { color: #17803d; font-weight: 600; } .bad { color: #c0262d; font-weight: 600; }
+  button { font: inherit; padding: 12px 16px; margin: 12px 8px 0 0; border: 0; border-radius: 10px; background: #1d1d1d; color: #fff; }
+  #quake { margin-top: 12px; padding: 14px; border-radius: 10px; background: #fff; text-align: center; font-size: 22px; font-weight: 700; }
+  #quake.hit { background: #ffd54a; }
+  p { color: #555; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Tilt check for ezrabrilliant.com</h1>
+<p>Tap "Start sensor", then tilt, shake hard and turn the phone upside down. Take one screenshot while shaking and send it.</p>
+<table>
+  <tr><td>Phone</td><td id="phone"></td></tr>
+  <tr><td>Reduce motion setting</td><td id="reduced"></td></tr>
+  <tr><td>Touch screen</td><td id="coarse"></td></tr>
+  <tr><td>Asks permission (Apple)</td><td id="perm"></td></tr>
+  <tr><td>Saved "off" on the site</td><td id="stored"></td></tr>
+  <tr><td>Would the site turn tilt on?</td><td id="verdict"></td></tr>
+  <tr><td>Sensor readings</td><td id="count">0 tilt / 0 motion</td></tr>
+  <tr><td>Left / right (gamma)</td><td id="gamma">–</td></tr>
+  <tr><td>Forward / back (beta)</td><td id="beta">–</td></tr>
+  <tr><td>Shake strength now</td><td id="acc">–</td></tr>
+  <tr><td>Strongest shake (m/s²)</td><td id="max">–</td></tr>
+  <tr><td>Peaks over 12 m/s²</td><td id="peaks">0</td></tr>
+  <tr><td>Quakes the site would see</td><td id="quakes">0</td></tr>
+</table>
+<div id="quake">Shake 3 times quickly</div>
+<button id="start">Start sensor</button><button id="reset">Clear saved "off"</button>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const yes = (v, good) => `<span class="${v === good ? "ok" : "bad"}">${v ? "yes" : "no"}</span>`;
+  const ua = navigator.userAgent;
+  const apple = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const askFn = typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
+  let stored = null; try { stored = localStorage.getItem("voxel.tilt"); } catch {}
+  $("phone").textContent = apple ? "iPhone / iPad" : /Android/.test(ua) ? "Android" : "other";
+  $("reduced").innerHTML = reduced ? '<span class="bad">ON (the site turns tilt off)</span>' : '<span class="ok">off</span>';
+  $("coarse").innerHTML = yes(coarse, true);
+  $("perm").textContent = apple && askFn ? "yes (tap Start)" : "no";
+  $("stored").innerHTML = stored === "off" ? '<span class="bad">yes (tilt stays off)</span>' : '<span class="ok">no</span>';
+  const on = coarse && isSecureContext && !reduced && stored !== "off";
+  $("verdict").innerHTML = on ? '<span class="ok">yes</span>' : '<span class="bad">no</span>';
+
+  let nOri = 0, nMot = 0, max = 0, peaks = 0, quakes = 0, lastPeak = -1e9, lastShake = -1e9;
+  const peakT = [-1e9, -1e9, -1e9]; let head = 0; const lp = { x: 0, y: 0, z: 0 }; let lpSet = false;
+  const show = () => { $("count").textContent = `${nOri} tilt / ${nMot} motion`; };
+  function onOri(e) {
+    if (e.beta == null || e.gamma == null) return;
+    nOri++; show();
+    $("gamma").textContent = e.gamma.toFixed(1) + "°";
+    $("beta").textContent = e.beta.toFixed(1) + "°";
+  }
+  function onMot(e) {
+    const g = e.accelerationIncludingGravity, a = e.acceleration;
+    if (!g || g.x == null) return;
+    nMot++; show();
+    if (!lpSet) { lp.x = g.x; lp.y = g.y; lp.z = g.z; lpSet = true; }
+    else { lp.x += (g.x - lp.x) * 0.15; lp.y += (g.y - lp.y) * 0.15; lp.z += (g.z - lp.z) * 0.15; }
+    const m = a && a.x != null ? Math.hypot(a.x, a.y, a.z) : Math.hypot(g.x - lp.x, g.y - lp.y, g.z - lp.z);
+    const now = performance.now();
+    $("acc").textContent = m.toFixed(1) + " m/s²";
+    if (m > max) { max = m; $("max").textContent = max.toFixed(1); }
+    if (m > 12 && now - lastPeak > 60) { peakT[head] = now; head = (head + 1) % 3; lastPeak = now; peaks++; $("peaks").textContent = peaks; }
+    if (now - peakT[head] <= 900 && now - lastShake > 3000) {
+      lastShake = now; peakT.fill(-1e9); head = 0; quakes++;
+      $("quakes").textContent = quakes;
+      $("quake").textContent = "QUAKE!"; $("quake").className = "hit";
+      setTimeout(() => { $("quake").textContent = "Shake 3 times quickly"; $("quake").className = ""; }, 1200);
+    }
+  }
+  $("start").onclick = async () => {
+    try {
+      if (apple && askFn) {
+        const r1 = await DeviceOrientationEvent.requestPermission();
+        const r2 = typeof DeviceMotionEvent.requestPermission === "function" ? await DeviceMotionEvent.requestPermission() : "granted";
+        $("perm").textContent = `orientation ${r1}, motion ${r2}`;
+      }
+    } catch (err) { $("perm").textContent = "error: " + err; }
+    addEventListener("deviceorientation", onOri);
+    addEventListener("devicemotion", onMot);
+    $("start").textContent = "Listening…";
+  };
+  $("reset").onclick = () => { try { localStorage.removeItem("voxel.tilt"); } catch {} location.reload(); };
+</script>
+</body>
+</html>
