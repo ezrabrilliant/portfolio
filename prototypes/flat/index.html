@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffc531'/%3E%3Cpath d='M0 12h16v4H0z' fill='%23d9920f'/%3E%3Cpath d='M0 0h16v3H0z' fill='%23ffe38a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: one ordinary page of cream sheets floating in the voxel world's sky. Depth comes from one live 3D island
    in the hero, voxel cubes drifting behind the sheets, and small voxel ornaments standing on the sheets' edges. */
@@ -148,7 +148,9 @@ html.js .gt { background: none; }
 .gt-cell { padding: 14px 16px 16px; border-left: 1px solid var(--g-line); }
 .gt-cell:first-child { border-left: 0; }
 .gt-cell b { display: block; margin-top: 10px; font: 500 clamp(19px, 1.7vw, 25px)/1 "Instrument Sans", var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.gt-chart { display: block; width: 100%; height: 96px; margin-top: 10px; border: 1px solid var(--g-line); border-radius: 10px; background: #131313; }
+.gt-chart { position: relative; height: 132px; margin-top: 10px; border: 1px solid var(--g-line); border-radius: 10px; overflow: hidden; background: #131313; }
+.gt-chart canvas, .gt-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.gt-axis { position: absolute; right: 12px; padding: 2px 6px; border-radius: 4px; background: rgba(19, 19, 19, 0.86); font: 500 11px/1 var(--g-mono); color: var(--g-mute); }
 .gt-note { margin-top: 10px; letter-spacing: 0.08em; }
 .gt-facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; color: var(--g-ink); }
 .gt-facts li::before { content: "[ "; color: var(--g-acc); } .gt-facts li::after { content: " ]"; color: var(--g-acc); }
@@ -157,13 +159,66 @@ html.js .gt { background: none; }
 .gt .btn:hover { background: #222; }
 .gt .btn--gold { background: var(--g-acc); color: #fff; box-shadow: inset 0 -5px 0 #b63f0c, inset 0 3px 0 #ff8a52; }
 .gt .btn--gold:hover { background: #ff7233; }
-.gt-art { grid-column: span 6; position: relative; align-self: stretch; min-height: 420px; }
-.gt-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gt-corner { position: absolute; }
-.gt-corner--link { padding: 16px 0 16px 16px; color: var(--g-ink); text-decoration: none; transition: color .15s ease; }
-.gt-corner--link:hover { color: var(--g-acc); }
-@media (max-width: 1023px) { .gt-text, .gt-art { grid-column: span 12; } .gt-art { min-height: 340px; } }
+.gt-art { grid-column: span 6; position: relative; align-self: stretch; min-height: 500px; overflow: hidden; border-top: 1px solid var(--g-line); border-bottom: 1px solid var(--g-line); cursor: crosshair; }
+.gt-corner { position: absolute; transition: color .3s ease; }
+.gt-corner.on { color: var(--g-acc); }
+.gt-caption { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 5px 10px; border: 1px solid var(--g-line); border-radius: 999px; background: rgba(12, 12, 12, 0.88); font: 500 10px/1 var(--g-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--g-mute); white-space: nowrap; }
+@media (max-width: 1023px) { .gt-text, .gt-art { grid-column: span 12; } .gt-art { min-height: 360px; } }
 @media (max-width: 639px) { .gt-board { grid-template-columns: 1fr 1fr; } .gt-cell:nth-child(3) { border-left: 0; } .gt-cell:nth-child(n+3) { border-top: 1px solid var(--g-line); } }
+
+/* ---------- the Glyph Blade chapter: the page takes that game's look, and the game itself runs in it ---------- */
+body.in-glyph .nav { background: #000; border-color: #34314f; color: #dcd9f4; }
+body.in-glyph .nav .btn--gold { background: #6ff3ff; color: #000; box-shadow: inset 0 -5px 0 #1b5d6a, inset 0 3px 0 #a9f8ff; }
+body.in-glyph .nav .btn--icon { background: #12121c; box-shadow: inset 0 -5px 0 #000, inset 0 3px 0 #34314f; }
+body.in-glyph .nav-links a { background-image: linear-gradient(#6ff3ff, #6ff3ff); }
+body.in-glyph :focus-visible { outline-color: #6ff3ff; }
+main > section.gb { padding: 0; }
+.gb { --b-ink: #dcd9f4; --b-mute: #7c78a6; --b-line: #34314f; --b-rune: #6ff3ff; --b-spirit: #c6ff4a; --b-hurt: #ff5a6a; --b-panel: rgba(3, 4, 10, 0.86);
+  position: relative; display: flex; align-items: flex-end; height: 100svh; min-height: 640px; overflow: hidden; background: #000; color: var(--b-ink); font: 400 13px/1.5 "JetBrains Mono", var(--mono); }
+.gb-stage { position: absolute; inset: var(--nav) 0 0 0; }
+.gb-stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+.gb.is-playing .gb-stage canvas { touch-action: none; cursor: crosshair; }
+.gb-status { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 var(--gut); text-align: center; color: var(--b-mute); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; }
+.gb.is-ready .gb-status { display: none; }
+.gb-hud { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 18px var(--gut) 20px; pointer-events: none; font-size: 12px; letter-spacing: 0.04em;
+  text-shadow: 0 0 3px #000, 0 0 8px #000, 0 0 14px #000; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility .4s; }
+.gb.is-playing .gb-hud { opacity: 1; visibility: visible; }
+.gb-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.gb-row--bottom { align-items: flex-end; }
+.gb-mark { font-weight: 800; font-size: 15px; letter-spacing: 0.42em; }
+.gb-stats { display: grid; gap: 6px; justify-items: end; text-align: right; }
+.gb-lbl { color: var(--b-mute); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+.gb-stats b { font-weight: 800; font-size: 22px; letter-spacing: 0.08em; color: var(--b-spirit); font-variant-numeric: tabular-nums; }
+.gb-vigor { display: grid; gap: 3px; justify-items: end; }
+.gb-hpnum { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
+.gb-hp { font-weight: 800; font-size: 11px; white-space: pre; }
+.gb-hp i { font-style: normal; } .gb-hp .f { color: var(--b-ink); } .gb-hp .g { color: var(--b-hurt); } .gb-hp .e { color: var(--b-line); }
+.gb-vigor.low .gb-hp .f, .gb-vigor.low .gb-hpnum { color: var(--b-hurt); }
+.gb-combo { min-height: 1em; font-weight: 800; letter-spacing: 0.3em; color: var(--b-rune); opacity: 0; transition: opacity .25s; }
+.gb-combo.on { opacity: 1; transition: none; }
+.gb-keys { display: flex; flex-wrap: wrap; gap: 14px; color: var(--b-mute); }
+.gb kbd { margin-right: 6px; padding: 1px 6px; font: inherit; color: var(--b-ink); border: 1px solid var(--b-line); }
+.gb-tools { display: flex; gap: 10px; pointer-events: auto; }
+.gb-tbtn { min-height: 44px; padding: 0 14px; font: 800 11px/1 "JetBrains Mono", var(--mono); letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center;
+  color: var(--b-ink); background: var(--b-panel); border: 1px solid var(--b-line); cursor: pointer; transition: color .15s ease, border-color .15s ease; }
+.gb-tbtn[hidden] { display: none; }
+.gb-tbtn:hover { color: var(--b-rune); border-color: var(--b-rune); }
+.gb-tbtn:active { transform: translateY(1px); }
+.gb-wrap { position: relative; z-index: 1; padding-bottom: 44px; pointer-events: none; transition: opacity .4s ease, visibility .4s; }
+.gb.is-playing .gb-wrap { opacity: 0; visibility: hidden; }
+.gb-panel { position: relative; max-width: 452px; padding: 28px 24px 22px; pointer-events: auto; background: var(--b-panel); border: 1px solid var(--b-line); }
+.gb-panel > i { position: absolute; font-style: normal; font-size: 15px; line-height: 1; color: var(--b-rune); pointer-events: none; }
+.gb-panel > i:nth-of-type(1) { top: -8px; left: -5px; } .gb-panel > i:nth-of-type(2) { top: -8px; right: -5px; }
+.gb-panel > i:nth-of-type(3) { bottom: -7px; left: -5px; } .gb-panel > i:nth-of-type(4) { bottom: -7px; right: -5px; }
+.gb-tag { position: absolute; top: -0.8em; left: 16px; padding: 0 8px; background: #000; font-size: 11px; font-weight: 800; line-height: 1.5; letter-spacing: 0.28em; text-transform: uppercase; color: var(--b-rune); white-space: nowrap; }
+.gb h2 { font: 800 clamp(25px, 2.5vw, 34px)/1.1 "JetBrains Mono", var(--mono); letter-spacing: -0.02em; color: #fff; }
+.gb-lead { margin-top: 12px; font-size: 14px; line-height: 1.6; color: #b9b5dc; }
+.gb-play { display: none; width: 100%; margin-top: 18px; padding: 15px 0 15px 0.5em; font: 800 21px/1 "JetBrains Mono", var(--mono); letter-spacing: 0.5em; color: #000; background: var(--b-rune); border: 0; box-shadow: 5px 5px 0 #1b5d6a; cursor: pointer; transition: transform .08s ease, box-shadow .08s ease; }
+.gb.is-ready .gb-play { display: block; }
+.gb-play:hover { background: #a9f8ff; }
+.gb-play:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #1b5d6a; }
+.gb-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+@media (max-width: 639px) { .gb-wrap { padding-bottom: 22px; } .gb-panel { padding: 24px 16px 16px; } .gb-lead { font-size: 13px; } .gb-keys { display: none; } .gb-tag { letter-spacing: 0.18em; } }
 
 /* ---------- project cards ---------- */
 .cards { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-top: 36px; }
@@ -309,7 +364,7 @@ html.js .gt { background: none; }
           <div class="gt-cell"><dt class="gt-label">BGL · Buy</dt><dd><b>Rp 78.000</b></dd></div>
           <div class="gt-cell"><dt class="gt-label">BGL · Sell</dt><dd><b>Rp 81.500</b></dd></div>
         </dl>
-        <canvas class="gt-chart" id="gt-chart" role="img" aria-label="DL buy price over 24 hours, between Rp 780 and Rp 820"></canvas>
+        <div class="gt-chart" id="gt-chart" role="img" aria-label="DL buy price over 24 hours, between Rp 780 and Rp 820, drawn in characters the way gtid.pro draws it"><canvas aria-hidden="true"></canvas><span class="gt-axis" style="top: 8px;">Rp 820</span><span class="gt-axis" style="bottom: 8px;">Rp 780</span></div>
         <p class="gt-note">DL · Buy · 24 h, saved 13 Oct 2026. Today's prices are on gtid.pro.</p>
         <ul class="gt-facts"><li>2,600 visitors / day</li><li>16,000+ items</li><li>Next.js</li><li>Node.js</li><li>MongoDB</li></ul>
         <div class="btn-row">
@@ -317,10 +372,54 @@ html.js .gt { background: none; }
           <a class="btn" href="https://ezrabrilliant.com/work/gtid/">Read about GTID</a>
         </div>
       </div>
-      <div class="gt-art">
-        <canvas id="gt-ascii" role="img" aria-label="The portfolio's floating island drawn in orange characters by Glyph Blade, Ezra's own ASCII renderer: grass, cliffs, leaves and water each use their own letters, a diamond of letters floats above it, and digits rise off it"></canvas>
-        <span class="gt-corner" style="left: 0; top: 0;" aria-hidden="true">[ Island ]</span>
-        <a class="gt-corner gt-corner--link" style="right: 0; bottom: 0;" href="https://glyph.ezrabrilliant.com">[ Drawn with Glyph Blade ]</a>
+      <div class="gt-art" id="gt-stage" role="img" aria-label="GTID's own figure from gtid.pro: a field of orange characters that burns into a diamond lock, a price chart, a Growtopia world and the GTID logo in turn">
+        <canvas aria-hidden="true"></canvas>
+        <span class="gt-corner on" data-scene="lock" style="left: 14px; top: 12px;" aria-hidden="true">[ lock ]</span>
+        <span class="gt-corner" data-scene="chart" style="right: 14px; top: 12px;" aria-hidden="true">[ chart ]</span>
+        <span class="gt-corner" data-scene="world" style="left: 14px; bottom: 12px;" aria-hidden="true">[ world ]</span>
+        <span class="gt-corner" data-scene="logo" style="right: 14px; bottom: 12px;" aria-hidden="true">[ logo ]</span>
+        <span class="gt-caption" id="gt-caption" aria-hidden="true">fig.0 — diamond lock · fire field</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="glyph" class="gb" aria-labelledby="glyph-title">
+    <div class="gb-stage" id="gb-stage">
+      <canvas data-gb="gl" tabindex="-1" aria-label="Glyph Blade, a game drawn in text characters. Move with W A S D, click to slash, space to dash, escape to leave."></canvas>
+      <p class="gb-status" id="gb-status">building glyphs...</p>
+      <div class="gb-hud">
+        <div class="gb-row">
+          <div class="gb-mark">GLYPH BLADE</div>
+          <div class="gb-stats">
+            <span class="gb-lbl">spirits freed</span>
+            <b data-gb="freed">00</b>
+            <span class="gb-vigor" data-gb="vigor" role="meter" aria-label="Vigor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <span><span class="gb-lbl">vigor</span> <span data-gb="hpNum" class="gb-hpnum">100</span></span>
+              <span data-gb="hp" class="gb-hp" aria-hidden="true"></span>
+            </span>
+            <span data-gb="combo" class="gb-combo">SLASH 1</span>
+          </div>
+        </div>
+        <div class="gb-row gb-row--bottom">
+          <div class="gb-keys"><span><kbd>W A S D</kbd>move</span><span><kbd>click</kbd>slash</span><span><kbd>space</kbd>dash</span><span><kbd>esc</kbd>leave</span></div>
+          <div class="gb-tools">
+            <button class="gb-tbtn" id="gb-dash" type="button" hidden>dash</button>
+            <button class="gb-tbtn" id="gb-exit" type="button">[ leave the game ]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap gb-wrap">
+      <div class="gb-panel">
+        <i aria-hidden="true">┌</i><i aria-hidden="true">┐</i><i aria-hidden="true">└</i><i aria-hidden="true">┘</i>
+        <p class="gb-tag">[ glyph blade ]</p>
+        <h2 id="glyph-title">A swordsman made of letters</h2>
+        <p class="gb-lead">Nothing on this screen is a picture. Grass is commas and v's, cliffs are bars and brackets, and the wanderer is about a thousand letters on a rig, with a cape of cloth. He is fighting on his own until you take over.</p>
+        <button class="gb-play" id="gb-play" type="button">PLAY HERE</button>
+        <div class="gb-links">
+          <a class="gb-tbtn" href="https://glyph.ezrabrilliant.com">[ open the full game ]</a>
+          <a class="gb-tbtn" href="https://github.com/ezrabrilliant/glyph-blade">[ read the source ]</a>
+        </div>
       </div>
     </div>
   </section>
@@ -519,6 +618,7 @@ html.js .gt { background: none; }
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gtid-ascii.js"></script>
 <script>
 "use strict";
 document.documentElement.classList.add("js");
@@ -780,7 +880,7 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
   }
 }
 
-/* ============ the GTID chapter: the page's look, its price chart, and the island drawn in characters ============ */
+/* ============ the GTID chapter: the page takes its look, with its own character figures and price chart ============ */
 {
   const sec = document.getElementById("gtid");
   // the page takes GTID's look while the chapter covers the middle of the window
@@ -788,521 +888,57 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
 
   // DL buy price, one point every 15 minutes
   const HISTORY = [810,810,805,805,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,820,805,805,805,805,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,780,780,780,780,780,780,780,780,780,780,780,780,780,780,780,785];
-  const chart = document.getElementById("gt-chart");
-  function drawChart() {
-    const dpr = Math.min(devicePixelRatio || 1, 2), w = chart.clientWidth, h = chart.clientHeight, g = chart.getContext("2d");
-    chart.width = w * dpr; chart.height = h * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const lo = Math.min(...HISTORY), hi = Math.max(...HISTORY), px = 14, top = 22, bottom = h - 14;
-    const X = (i) => px + (i / (HISTORY.length - 1)) * (w - 2 * px - 62), Y = (v) => bottom - ((v - lo) / (hi - lo || 1)) * (bottom - top);
-    g.beginPath(); HISTORY.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))));
-    g.strokeStyle = "#fa5d19"; g.lineWidth = 2; g.lineJoin = "round"; g.stroke();
-    g.lineTo(X(HISTORY.length - 1), bottom); g.lineTo(X(0), bottom); g.closePath(); g.fillStyle = "rgba(250, 93, 25, 0.16)"; g.fill();
-    const lastV = HISTORY[HISTORY.length - 1];
-    g.fillStyle = "#fa5d19"; g.beginPath(); g.arc(X(HISTORY.length - 1), Y(lastV), 3.5, 0, 7); g.fill();
-    g.font = '500 11px "Geist Mono", monospace'; g.fillStyle = "#a3a3a3"; g.textAlign = "right";
-    g.fillText("Rp " + hi, w - px, top + 4); g.fillText("Rp " + lo, w - px, bottom);
+  // GTID's own figures, from its own engine (gtid-ascii.js): the fire field that turns into a lock, a chart, a world and
+  // the logo, and the price chart drawn in characters. Each one starts when it is first seen; pausing the page stops them.
+  const lo = Math.min(...HISTORY), hi = Math.max(...HISTORY);
+  const SCENES = ["lock", "chart", "world", "logo"], CAPTIONS = { lock: "diamond lock · fire field", chart: "buy dl · 7d drift", world: "world · trees & platforms", logo: "character rain" };
+  const stage = document.getElementById("gt-stage"), caption = document.getElementById("gt-caption"), labels = [...stage.querySelectorAll("[data-scene]")];
+  const onScene = (name) => { caption.textContent = "fig.0 — " + CAPTIONS[name]; labels.forEach((l) => l.classList.toggle("on", l.dataset.scene === name)); };
+  const figures = [
+    { host: stage, make: (host, cv) => GtidAscii.createField(host, cv, { scenes: SCENES, parallax: true, dots: true, hot: true, cw: 11, ch: 15, decay: 0.86, onScene }) },
+    { host: document.getElementById("gt-chart"), make: (host, cv) => GtidAscii.createChart(host, cv, { points: HISTORY.map((v) => 0.16 + 0.5 * (1 - (v - lo) / (hi - lo || 1))) }) },
+  ];
+  for (const f of figures) {
+    const cv = f.host.querySelector("canvas"); let inst = null, seen = false, timer = 0;
+    const stop = () => { clearTimeout(timer); if (inst) { inst.destroy(); inst = null; } };
+    const run = () => { clearTimeout(timer); if (!inst) inst = f.make(f.host, cv); if (!motion.on) timer = setTimeout(stop, 1200); }; // motion off: draw for a moment, then hold still
+    new IntersectionObserver(([en]) => { if (en.isIntersecting && !seen) { seen = true; run(); } }, { rootMargin: "10% 0px" }).observe(f.host);
+    motion.listeners.push((on) => { if (seen) (on ? run : stop)(); });
   }
+}
 
-  // ---- the island, drawn the way glyph-blade draws (github.com/ezrabrilliant/glyph-blade, Ezra's own renderer) ----
-  // Its rules: every surface has its own set of characters, ordered dim to bright, and the light on the surface picks one;
-  // things that float are clouds of letters in real 3D; it is never one brightness ramp laid over a finished picture.
-  // The shaders below are that project's (src/render/shaders.ts), cut down to what this one island needs.
-  const art = document.getElementById("gt-ascii");
-  const WATER = ["#6fc3ef", "#9ad8f5"], TRUNK = "#7a4a2b";
-  const model = [...island(5, 3), ...tree(-2, -1, 3, ORANGE, 2.2), ...tree(3, -2, 2, GREEN, 1.4)];
-  for (const p of model) if (p.y === 0 && Math.hypot(p.x - 1, p.z - 3.5) < 1.5) p.c = WATER[0];
-  { // the pond spills over the front edge
-    let edge = -9; for (const p of model) if (p.x === 1 && p.y === 0) edge = Math.max(edge, p.z);
-    for (let y = 0; y >= -5; y--) model.push({ x: 1, y, z: edge + 1, c: WATER[1] });
+/* ============ the Glyph Blade chapter: the real game, built from its own source into glyph-blade.js ============ */
+{
+  const sec = document.getElementById("glyph"), stage = document.getElementById("gb-stage"), status = document.getElementById("gb-status");
+  const playBtn = document.getElementById("gb-play"), exitBtn = document.getElementById("gb-exit"), dashBtn = document.getElementById("gb-dash");
+  new IntersectionObserver(([en]) => document.body.classList.toggle("in-glyph", en.isIntersecting), { rootMargin: "-46% 0px -46% 0px" }).observe(sec);
+  let game = null, asked = false, inView = false, left = false;
+  // the game runs while its chapter is on screen; with the page's motion paused it holds one frame until someone presses Play
+  function sync() {
+    if (!game) return;
+    game.setLive(inView && !document.hidden && (motion.on || game.mode() === "playing"));
   }
-
-  function glyphArt() {
-    const renderer = new THREE.WebGLRenderer({ canvas: art, antialias: false, alpha: true, powerPreference: "high-performance" });
-    renderer.autoClear = false; renderer.setPixelRatio(1);
-    const hdr = !!(renderer.capabilities.isWebGL2 && renderer.extensions.get("EXT_color_buffer_float"));
-    const FTYPE = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
-    const FONT = '"JetBrains Mono", ui-monospace, Consolas, monospace';
-
-    /* ---------- the vocabulary: glyph-blade's character sets, in GTID's colours ---------- */
-    const MATS = [null,
-      { col: "#fa5d19", ramp: " .,'\";vvw", jit: 0.5, glow: 0, vary: 0.3, flick: 0.6 },  // 1 grass
-      { col: "#c4571f", ramp: " .:!|I[H#", jit: 0.3, glow: 0, vary: 0.2, flick: 0.1 },   // 2 cliff
-      { col: "#8a8a8a", ramp: " .,;jJ)", jit: 0.35, glow: 0, vary: 0.2, flick: 0.1 },    // 3 roots
-      { col: "#5e5e5e", ramp: " ._-~=", jit: 0.3, glow: 0, vary: 0.3, flick: 0.4 },      // 4 fog sea
-      { col: "#a3a3a3", ramp: " .:*#@", jit: 0.3, glow: 0, vary: 0.2, flick: 0.1 },      // 5 rock
-      { col: "#ffe4d3", ramp: " .:*%&@", jit: 0.4, glow: 0, vary: 0.3, flick: 0.8 },     // 6 leaf, the tall tree
-      { col: "#ff9b68", ramp: " .:*%&@", jit: 0.4, glow: 0, vary: 0.3, flick: 0.8 },     // 7 leaf, the short tree
-      { col: "#b0a79f", ramp: " .:|)(", jit: 0.3, glow: 0, vary: 0.1, flick: 0 },        // 8 bark
-      { col: "#f2f2f2", ramp: " .:+*xo", jit: 0.35, glow: 0.45, vary: 0.3, flick: 1 },   // 9 water (its portal set)
-      { col: "#d0d0d0", ramp: " .+*", jit: 0.6, glow: 0.3, vary: 0.3, flick: 1 },        // 10 stars
-    ];
-    const NM = MATS.length, MW = 18;
-    const GRID_CHARS = [...new Set(MATS.filter(Boolean).flatMap((m) => [...m.ramp]))], GRID_INDEX = new Map(GRID_CHARS.map((c, i) => [c, i]));
-    const SPR_DEF = { gEdge: "+x", gVert: "@", gCore: "*", digits: "0123456789", ember: "'.^", spark: "*+x'" };
-    const SPR = {}, sprChars = [];
-    for (const [k, s] of Object.entries(SPR_DEF)) { SPR[k] = { base: sprChars.length, len: s.length }; sprChars.push(...s); }
-
-    /* ---------- shaders ---------- */
-    const NOISE = `
-float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  float a = h21(i), b = h21(i + vec2(1.0, 0.0)), c = h21(i + vec2(0.0, 1.0)), d = h21(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
-float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ s += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }`;
-    // Environment pass: one texel per character cell, holding (light, surface id, a fixed random number, warm tint). No colours.
-    const ENV_VS = `
-attribute float aKind;
-varying vec3 vW; varying vec3 vN; varying vec3 vL; varying float vKind;
-void main(){
-  vL = position; vKind = aKind;
-  vec4 w = modelMatrix * vec4(position, 1.0);
-  vW = w.xyz;
-  vN = normalize(mat3(modelMatrix) * normal);
-  gl_Position = projectionMatrix * viewMatrix * w;
-}`;
-    const ENV_FS = `
-uniform float uMode, uSeed, uTime; uniform vec3 uMoon; uniform vec2 uWind; uniform vec4 uGem;
-varying vec3 vW; varying vec3 vN; varying vec3 vL; varying float vKind;
-${NOISE}
-void main(){
-  if (uMode > 1.5 && uMode < 2.5) {                    // sky: sparse twinkling stars
-    vec3 d = normalize(vL); vec3 q = floor(d * 90.0);
-    float s = h21(q.xy + q.z * 17.13);
-    if (s < 0.986) { gl_FragColor = vec4(0.0); return; }
-    float tw = 0.5 + 0.5 * sin(uTime * (1.2 + fract(s * 91.0) * 3.0) + s * 80.0);
-    gl_FragColor = vec4(0.3 + 0.65 * tw, 10.0 / 255.0, fract(s * 37.0), 0.0); return;
+  function onMode(mode) {
+    const playing = mode === "playing";
+    sec.classList.toggle("is-playing", playing);
+    if (!playing && left) { left = false; setTimeout(() => playBtn.focus({ preventScroll: true }), 450); } // once the panel is back
+    sync();
   }
-  vec3 n = normalize(vN);
-  float diff = max(dot(n, uMoon), 0.0);
-  float k = uMode < 0.5 ? floor(vKind + 0.5) : uMode < 1.5 ? 4.0 : 5.0;
-  float light = 0.0, hash = 0.5;
-  if (k < 1.5) {                                       // grass, with gusts crossing it
-    float gust = fbm(vW.xz * 0.5 - uWind * uTime * 0.55);
-    light = 0.14 + 0.36 * diff + 0.6 * (gust - 0.3); hash = h21(floor(vL.xz * vec2(5.3, 3.7)) + uSeed);
-  } else if (k < 2.5) {                                // cliff
-    light = 0.1 + 0.85 * diff; hash = h21(floor(vec2(atan(vL.z, vL.x) * 10.0, vL.y * 1.6)) + uSeed);
-  } else if (k < 3.5) {                                // roots
-    light = 0.07 + 0.55 * diff; hash = h21(floor(vec2(atan(vL.z, vL.x) * 12.0, vL.y * 1.9)) + uSeed);
-  } else if (k < 4.5) {                                // fog sea, fading out away from the island
-    vec2 p = vW.xz * 0.2 + uWind * uTime * 0.035;
-    float f = fbm(p + fbm(p * 1.7 + uTime * 0.02) * 0.8);
-    light = (smoothstep(0.3, 0.85, f) * 0.85 + 0.1) * (1.0 - smoothstep(4.5, 11.0, length(vW.xz)));
-    hash = h21(floor(vW.xz * vec2(1.8, 1.0)));
-  } else if (k < 5.5) {                                // rock
-    light = 0.1 + 0.8 * diff; hash = h21(floor(vW.xz * 5.0) + uSeed);
-  } else if (k < 7.5) {                                // leaves
-    float gust = vnoise(vW.xz * 0.8 + vec2(uTime * 0.9, 0.0));
-    light = 0.2 + 0.7 * diff + 0.3 * (gust - 0.5); hash = h21(floor(vL.xy * vec2(3.1, 1.9)) + floor(uTime * 2.0 + gust * 3.0));
-  } else if (k < 8.5) {                                // bark
-    light = 0.15 + 0.7 * diff; hash = h21(floor(vL.xy * vec2(3.7, 1.3)));
-  } else {                                             // water: still in the pond, running down the fall
-    float sw = n.y > 0.5 ? vnoise(vL.xz * 2.2 + uTime * 0.6) : vnoise(vec2(vL.x * 3.0 + vL.z * 3.0, vL.y * 1.4 + uTime * 2.6));
-    light = 0.3 + 0.6 * sw; hash = h21(floor(vL.xz * 3.0 + vL.y * 2.0) + floor(uTime * 3.0));
+  const fail = (e) => { status.textContent = e && /WebGL/.test(e.message || "") ? "This game needs WebGL. Open the full game on a desktop browser." : "The game did not load. Open the full game instead."; };
+  function load() {
+    if (asked) return; asked = true;
+    const s = document.createElement("script"); s.src = "glyph-blade.js";
+    s.onload = () => window.GlyphBlade.mount(stage, { onMode, offset: () => (innerWidth >= 1024 ? [0.16, 0] : [0, 0.17]) }).then((g) => { game = g; sec.classList.add("is-ready"); if (!motion.on) g.still(); sync(); }, fail);
+    s.onerror = () => fail();
+    document.head.append(s);
   }
-  float tint = 0.0;
-  if (k < 3.5 || k > 4.5) {                            // the gem lights what is near it
-    vec3 gd = uGem.xyz - vW; float gi = uGem.w / (1.0 + dot(gd, gd) * 0.9);
-    light += gi * 0.6;
-    if (gi > 0.05) tint = 0.5 * clamp(gi * 1.5, 0.0, 1.0);
-  }
-  gl_FragColor = vec4(clamp(light, 0.0, 1.0), k / 255.0, hash, tint);
-}`;
-    const QUAD_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-    // Grid pass: one glyph per cell, taken from the surface's own vocabulary.
-    const GRID_FS = `
-uniform sampler2D tEnv, tAtlas, tMat;
-uniform vec2 uCells, uCellPx, uOffset;
-uniform float uTime, uMotion, uReveal;
-uniform vec3 uWarm;
-void main(){
-  vec2 p = gl_FragCoord.xy - uOffset;
-  vec2 cell = floor(p / uCellPx);
-  if (cell.x < 0.0 || cell.y < 0.0 || cell.x >= uCells.x || cell.y >= uCells.y) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
-  float fromTop = (uCells.y - 1.0 - cell.y) / uCells.y;                   // the picture is printed row by row the first time
-  if (fromTop > uReveal) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
-  float head = 1.0 - smoothstep(0.0, 0.09, uReveal - fromTop);
-  vec4 e = texture2D(tEnv, (cell + 0.5) / uCells);
-  float id = floor(e.g * 255.0 + 0.5);
-  if (id < 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
-  float row = (id + 0.5) / ${NM}.0;
-  vec4 P0 = texture2D(tMat, vec2(16.5 / ${MW}.0, row));
-  vec4 P1 = texture2D(tMat, vec2(17.5 / ${MW}.0, row));
-  float len = floor(P0.a * 255.0 + 0.5);
-  float light = clamp(e.r + head * 0.5, 0.0, 1.0);
-  float t = clamp(light + (e.b - 0.5) * P1.r, 0.0, 0.999);
-  float fl = fract(sin(dot(cell + floor(uTime * 7.0), vec2(12.9898, 78.233))) * 43758.5453);
-  if (uMotion > 0.5 && fl > 1.0 - P1.a * 0.07) t = clamp(t + 0.2, 0.0, 0.999);
-  float slot = floor(t * len);
-  float g = floor(texture2D(tMat, vec2((slot + 0.5) / ${MW}.0, row)).r * 255.0 + 0.5);
-  vec2 inC = p - cell * uCellPx;
-  vec2 atl = uCellPx * vec2(16.0, 8.0);
-  float X = mod(g, 16.0) * uCellPx.x + inC.x;
-  float Y = floor(g / 16.0) * uCellPx.y + (uCellPx.y - inC.y);
-  float ink = texture2D(tAtlas, vec2(X / atl.x, 1.0 - Y / atl.y)).r;
-  float hv = (fract(e.b * 7.13) - 0.5) * P1.b;
-  vec3 col = P0.rgb * (0.45 + 0.9 * light) * (1.0 + hv) * (1.0 + P1.g * 0.9);
-  if (e.a > 0.004) col = mix(col, uWarm * (0.7 + light), clamp(e.a * 2.0, 0.0, 1.0));
-  col += vec3(0.6, 0.35, 0.2) * head;
-  gl_FragColor = vec4(col * ink, 1.0);
-}`;
-    // Sprite pass: glyphs that live in 3D. Brightness picks the glyph.
-    const SOLID_VS = `
-attribute vec3 aNrm; attribute float aGlyph; attribute float aRamp; attribute float aJit;
-attribute vec3 aCol; attribute float aSize; attribute vec3 aScatter;
-uniform float uScale, uAssemble, uLitBoost, uGain; uniform vec3 uMoon;
-varying vec3 vCol; varying float vGlyph;
-void main(){
-  vec3 p = mix(aScatter, position, uAssemble);
-  vec4 wp = modelMatrix * vec4(p, 1.0);
-  vec4 mv = viewMatrix * wp;
-  float vis = 1.0, lit = 0.75;
-  if (dot(aNrm, aNrm) > 0.01) {
-    vec3 nw = normalize(mat3(modelMatrix) * aNrm);
-    vis = step(-0.08, dot(nw, normalize(cameraPosition - wp.xyz)));
-    lit = 0.2 + 0.8 * max(dot(nw, uMoon), 0.0);
-  }
-  lit = clamp(lit + uLitBoost, 0.0, 1.0);
-  float t = clamp(lit + aJit, 0.0, 0.999);
-  vGlyph = aGlyph + floor(t * aRamp);
-  vCol = aCol * (0.3 + 0.62 * lit) * uGain;
-  gl_PointSize = vis * aSize * uScale / max(-mv.z, 0.1);
-  gl_Position = projectionMatrix * mv;
-}`;
-    const SOLID_FS = `
-uniform sampler2D tAtlas; varying vec3 vCol; varying float vGlyph;
-void main(){
-  float g = floor(vGlyph + 0.5);
-  vec2 uv = vec2((mod(g, 16.0) + gl_PointCoord.x) / 16.0, 1.0 - (floor(g / 16.0) + gl_PointCoord.y) / 16.0);
-  float ink = texture2D(tAtlas, uv).r;
-  if (ink < 0.42) discard;
-  gl_FragColor = vec4(vCol * smoothstep(0.42, 0.8, ink), 1.0);
-}`;
-    // The same points in the env pass, drawn as empty cells, so the grid leaves room for them.
-    const MASKPTS_VS = `
-attribute float aSize; uniform float uScaleEnv;
-void main(){
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  gl_PointSize = max(1.0, aSize * 0.6 * uScaleEnv / max(-mv.z, 0.1));
-  gl_Position = projectionMatrix * mv;
-}`;
-    const MASKPTS_FS = `void main(){ gl_FragColor = vec4(0.0); }`;
-    const FX_VS = `
-attribute float aGlyph; attribute vec3 aCol; attribute float aSize; attribute float aAlpha;
-uniform float uScale; varying vec3 vCol; varying float vGlyph; varying float vA;
-void main(){
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  gl_PointSize = aSize * uScale / max(-mv.z, 0.1);
-  gl_Position = projectionMatrix * mv;
-  vCol = aCol; vGlyph = aGlyph; vA = aAlpha;
-}`;
-    const FX_FS = `
-uniform sampler2D tAtlas; varying vec3 vCol; varying float vGlyph; varying float vA;
-void main(){
-  float g = floor(vGlyph + 0.5);
-  vec2 uv = vec2((mod(g, 16.0) + gl_PointCoord.x) / 16.0, 1.0 - (floor(g / 16.0) + gl_PointCoord.y) / 16.0);
-  float ink = texture2D(tAtlas, uv).r;
-  gl_FragColor = vec4(vCol * ink * vA, 1.0);
-}`;
-    const BRIGHT_FS = `
-uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uThr; varying vec2 vUv;
-void main(){
-  vec3 c = texture2D(tSrc, vUv + uTexel * vec2(-1.0, -1.0)).rgb + texture2D(tSrc, vUv + uTexel * vec2(1.0, -1.0)).rgb
-         + texture2D(tSrc, vUv + uTexel * vec2(-1.0, 1.0)).rgb + texture2D(tSrc, vUv + uTexel * vec2(1.0, 1.0)).rgb;
-  c *= 0.25;
-  float l = max(c.r, max(c.g, c.b));
-  gl_FragColor = vec4(c * smoothstep(uThr, uThr + 0.35, l), 1.0);
-}`;
-    const BLUR_FS = `
-uniform sampler2D tSrc; uniform vec2 uDir; varying vec2 vUv;
-void main(){
-  vec3 c = texture2D(tSrc, vUv).rgb * 0.227;
-  c += (texture2D(tSrc, vUv + uDir * 1.385).rgb + texture2D(tSrc, vUv - uDir * 1.385).rgb) * 0.316;
-  c += (texture2D(tSrc, vUv + uDir * 3.231).rgb + texture2D(tSrc, vUv - uDir * 3.231).rgb) * 0.070;
-  gl_FragColor = vec4(c, 1.0);
-}`;
-    // The last pass lets the page show through: the picture has no ground of its own, and fades out at its edges.
-    const COMP_FS = `
-uniform sampler2D tMain, tBloom; uniform float uBloom; varying vec2 vUv;
-void main(){
-  vec3 c = texture2D(tMain, vUv).rgb + texture2D(tBloom, vUv).rgb * uBloom;
-  vec2 q = vUv - 0.5;
-  c *= 1.0 - dot(q, q) * 0.85;
-  vec2 e = min(vUv, 1.0 - vUv);
-  c *= smoothstep(0.0, 0.1, e.x) * smoothstep(0.0, 0.1, e.y);
-  c = min(c, vec3(1.0));
-  gl_FragColor = vec4(c, clamp(max(c.r, max(c.g, c.b)) * 2.5, 0.0, 1.0));
-}`;
-
-    /* ---------- atlases and the surface table ---------- */
-    function gridAtlas(cw, ch) {
-      const c = document.createElement("canvas"); c.width = cw * 16; c.height = ch * 8;
-      const g = c.getContext("2d");
-      g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height);
-      g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
-      const fontPx = Math.max(6, Math.round(cw * 1.5));
-      g.font = `700 ${fontPx}px ${FONT}`;
-      GRID_CHARS.forEach((s, i) => g.fillText(s, (i % 16) * cw + cw / 2, Math.floor(i / 16) * ch + ch / 2 + fontPx * 0.04));
-      const t = new THREE.CanvasTexture(c);
-      t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false;
-      return t;
-    }
-    const sprCanvas = document.createElement("canvas"); sprCanvas.width = sprCanvas.height = 1024;
-    const spriteTex = new THREE.CanvasTexture(sprCanvas);
-    spriteTex.minFilter = THREE.LinearMipmapLinearFilter; spriteTex.magFilter = THREE.LinearFilter;
-    function drawSprites() {
-      const g = sprCanvas.getContext("2d");
-      g.fillStyle = "#000"; g.fillRect(0, 0, 1024, 1024);
-      g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = `800 44px ${FONT}`;
-      sprChars.forEach((s, i) => g.fillText(s, (i % 16) * 64 + 32, Math.floor(i / 16) * 64 + 34));
-      spriteTex.needsUpdate = true;
-    }
-    drawSprites();
-    // a row per surface: glyph numbers in slots 0-15, colour and ramp length in 16, jitter / glow / variety / flicker in 17
-    const matData = new Uint8Array(MW * NM * 4);
-    MATS.forEach((m, id) => {
-      if (!m) return;
-      const chars = [...m.ramp];
-      chars.forEach((ch, s) => { matData[(id * MW + s) * 4] = GRID_INDEX.get(ch); });
-      const c = new THREE.Color(m.col);
-      let o = (id * MW + 16) * 4;
-      matData[o] = c.r * 255; matData[o + 1] = c.g * 255; matData[o + 2] = c.b * 255; matData[o + 3] = chars.length;
-      o = (id * MW + 17) * 4;
-      matData[o] = m.jit * 255; matData[o + 1] = m.glow * 255; matData[o + 2] = m.vary * 255; matData[o + 3] = m.flick * 255;
-    });
-    const matTex = new THREE.DataTexture(matData, MW, NM, THREE.RGBAFormat);
-    matTex.minFilter = matTex.magFilter = THREE.NearestFilter; matTex.needsUpdate = true;
-
-    /* ---------- targets and full-screen passes ---------- */
-    const mkRT = (o) => new THREE.WebGLRenderTarget(4, 4, Object.assign({ minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, type: FTYPE, depthBuffer: false }, o));
-    const envRT = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, format: THREE.RGBAFormat, type: THREE.UnsignedByteType, depthBuffer: true });
-    const mainRT = mkRT({ depthBuffer: true }), bA = mkRT(), bB = mkRT();
-    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
-    const envScene = new THREE.Scene(), spriteScene = new THREE.Scene();
-    const U = { uTime: { value: 3 }, uMoon: { value: new THREE.Vector3(-0.45, 0.8, 0.42).normalize() }, uWind: { value: new THREE.Vector2(0.9, 0.35) }, uGem: { value: new THREE.Vector4(0, 9, 0, 1) } };
-    const pointScale = { value: 800 };
-    const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const qm = (fs, u) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: QUAD_VS, fragmentShader: fs, depthTest: false, depthWrite: false });
-    const gridMat = qm(GRID_FS, {
-      tEnv: { value: envRT.texture }, tAtlas: { value: null }, tMat: { value: matTex },
-      uCells: { value: new THREE.Vector2() }, uCellPx: { value: new THREE.Vector2() }, uOffset: { value: new THREE.Vector2() },
-      uTime: U.uTime, uMotion: { value: 0 }, uReveal: { value: 0 }, uWarm: { value: new THREE.Vector3(1.0, 0.9, 0.74) },
-    });
-    const brightMat = qm(BRIGHT_FS, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uThr: { value: hdr ? 0.95 : 0.66 } });
-    const blurMat = qm(BLUR_FS, { tSrc: { value: null }, uDir: { value: new THREE.Vector2() } });
-    const compMat = qm(COMP_FS, { tMain: { value: mainRT.texture }, tBloom: { value: bA.texture }, uBloom: { value: 1.15 } });
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), gridMat); quad.frustumCulled = false; quadScene.add(quad);
-    const maskPtsMat = new THREE.ShaderMaterial({ uniforms: { uScaleEnv: { value: 30 } }, vertexShader: MASKPTS_VS, fragmentShader: MASKPTS_FS });
-
-    /* ---------- the world: the island's blocks as faces, each face told which surface it is ---------- */
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd();
-    const VS = 0.62; // one block, in world units
-    const envMat = (mode, sd = 0, side = THREE.FrontSide) => new THREE.ShaderMaterial({ uniforms: Object.assign({}, U, { uMode: { value: mode }, uSeed: { value: sd } }), vertexShader: ENV_VS, fragmentShader: ENV_FS, side });
-    const kindOf = (v, n) => v.y > 0 && v.c === TRUNK ? 8 : v.y > 0 && ORANGE.includes(v.c) ? 6 : v.y > 0 && !WATER.includes(v.c) ? 7 : WATER.includes(v.c) ? 9
-      : n[1] < 0 ? 3 : GRASS.includes(v.c) ? (n[1] > 0 ? 1 : 2) : DIRT.includes(v.c) ? 2 : 3;
-    const has = new Set(model.map((v) => v.x + "," + v.y + "," + v.z)), P = [], N = [], K = [];
-    for (const v of model) for (const n of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
-      if (has.has((v.x + n[0]) + "," + (v.y + n[1]) + "," + (v.z + n[2]))) continue; // a face against another block is never seen
-      const u = n[1] ? [1, 0, 0] : [0, 1, 0], w = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]], k = kindOf(v, n);
-      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
-        P.push(v.x + (n[0] + a * u[0] + b * w[0]) / 2, v.y + (n[1] + a * u[1] + b * w[1]) / 2, v.z + (n[2] + a * u[2] + b * w[2]) / 2);
-        N.push(n[0], n[1], n[2]); K.push(k);
-      }
-    }
-    const blocks = new THREE.BufferGeometry();
-    blocks.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
-    blocks.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3));
-    blocks.setAttribute("aKind", new THREE.Float32BufferAttribute(K, 1));
-    const islandMesh = new THREE.Mesh(blocks, envMat(0, 11)); islandMesh.scale.setScalar(VS); islandMesh.frustumCulled = false; envScene.add(islandMesh);
-    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), envMat(2, 0, THREE.BackSide)));
-    const fog = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), envMat(1)); fog.rotation.x = -Math.PI / 2; fog.position.y = -3.3; envScene.add(fog);
-    const rocks = [];
-    for (let i = 0; i < 7; i++) {
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(rr(0.2, 0.42), 0), envMat(3, i));
-      rocks.push({ o: m, rad: rr(4.3, 5.6), a: rr(0, 6.283), y: rr(-1.2, 2.4), spd: rr(0.05, 0.11) * (rnd() > 0.5 ? 1 : -1), spin: rr(0.2, 0.7) }); envScene.add(m);
-    }
-
-    /* ---------- glyph point clouds ---------- */
-    function pointsGeometry(list) {
-      const n = list.length, g = new THREE.BufferGeometry(), f = (k, size) => { const a = new Float32Array(n * size); list.forEach((q, i) => (size === 1 ? (a[i] = q[k]) : a.set(q[k], i * 3))); return new THREE.BufferAttribute(a, size); };
-      g.setAttribute("position", f("p", 3)); g.setAttribute("aNrm", f("n", 3)); g.setAttribute("aCol", f("c", 3)); g.setAttribute("aScatter", f("s", 3));
-      g.setAttribute("aGlyph", f("g", 1)); g.setAttribute("aRamp", f("r", 1)); g.setAttribute("aJit", f("j", 1)); g.setAttribute("aSize", f("size", 1));
-      return g;
-    }
-    const pt = (p, key, c, size, j = 0, fixed = -1) => ({ p, n: [0, 0, 0], c, size, j, g: SPR[key].base + (fixed >= 0 ? fixed : 0), r: fixed >= 0 ? 1 : SPR[key].len });
-    // the gem: a Diamond Lock's shape, built the way glyph-blade builds its spirit (edges of + and x, an @ on each corner, a core of *)
-    const gemList = [];
-    {
-      const edgeCol = [1.0, 0.42, 0.14], core = [1.0, 0.93, 0.8], g = new THREE.OctahedronGeometry(0.56, 0), p = g.attributes.position, seen = new Set(), V = [];
-      const key = (v) => v.map((x) => x.toFixed(3)).join(",");
-      for (let i = 0; i < p.count; i += 3) {
-        const tri = [0, 1, 2].map((k) => [p.getX(i + k), p.getY(i + k) * 1.35, p.getZ(i + k)]);
-        tri.forEach((v) => { const kk = key(v); if (!seen.has("v" + kk)) { seen.add("v" + kk); V.push(v); } });
-        for (let e = 0; e < 3; e++) {
-          const a = tri[e], b = tri[(e + 1) % 3], ek = [key(a), key(b)].sort().join("|");
-          if (seen.has(ek)) continue; seen.add(ek);
-          for (let s = 1; s < 6; s++) { const t = s / 6; gemList.push(pt([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], "gEdge", edgeCol, 0.24, rr(-0.3, 0.3))); }
-        }
-      }
-      V.forEach((v) => gemList.push(pt(v, "gVert", core, 0.3, 0, 0)));
-      for (let i = 0; i < 22; i++) { const d = new THREE.Vector3(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize().multiplyScalar(rr(0, 0.16)); gemList.push(pt([d.x, d.y, d.z], "gCore", core, 0.26, 0, 0)); }
-      gemList.forEach((q) => { const d = new THREE.Vector3(rr(-1, 1), rr(-0.4, 1), rr(-1, 1)).normalize().multiplyScalar(rr(1.5, 4)); q.s = [d.x, d.y, d.z]; });
-    }
-    const gemGeo = pointsGeometry(gemList);
-    const gemMat = new THREE.ShaderMaterial({ uniforms: { tAtlas: { value: spriteTex }, uScale: pointScale, uMoon: U.uMoon, uAssemble: { value: 0 }, uLitBoost: { value: 0.45 }, uGain: { value: 1.3 } }, vertexShader: SOLID_VS, fragmentShader: SOLID_FS });
-    const gem = new THREE.Points(gemGeo, gemMat); gem.frustumCulled = false; spriteScene.add(gem);
-    const gemMask = new THREE.Points(gemGeo, maskPtsMat); gemMask.frustumCulled = false; envScene.add(gemMask);
-    const GEM = [2.4 * VS, 6.3 * VS, 1.2 * VS]; // where it floats, in the island's own turning frame
-
-    // prices coming off the island: digits and embers that rise, cool from cream to orange, and go out
-    const PN = 84, fx = { pos: new Float32Array(PN * 3), vel: new Float32Array(PN * 3), life: new Float32Array(PN), max: new Float32Array(PN), size: new Float32Array(PN),
-      col: new Float32Array(PN * 3), alpha: new Float32Array(PN), sz: new Float32Array(PN), glyph: new Float32Array(PN) };
-    const pick = (key) => SPR[key].base + Math.floor(rnd() * SPR[key].len);
-    function spawn(i) {
-      const a = rr(0, 6.283), r = Math.sqrt(rnd()) * 2.7;
-      fx.pos.set([Math.cos(a) * r, rr(0.3, 0.9), Math.sin(a) * r], i * 3); fx.vel.set([rr(0.05, 0.3), rr(0.45, 1.0), rr(-0.05, 0.15)], i * 3);
-      fx.life[i] = fx.max[i] = rr(2.4, 5); const k = rnd();
-      fx.glyph[i] = pick(k < 0.4 ? "digits" : k < 0.75 ? "ember" : "spark"); fx.size[i] = k < 0.4 ? rr(0.24, 0.3) : rr(0.16, 0.24);
-    }
-    function tickFx(dt) {
-      for (let i = 0; i < PN; i++) {
-        fx.life[i] -= dt; if (fx.life[i] <= 0) spawn(i);
-        const k = 1 - fx.life[i] / fx.max[i], o = i * 3;
-        for (let c = 0; c < 3; c++) fx.pos[o + c] += fx.vel[o + c] * dt;
-        fx.col[o] = 1.0 - 0.1 * k; fx.col[o + 1] = 0.9 - 0.6 * k; fx.col[o + 2] = 0.75 - 0.68 * k;
-        fx.alpha[i] = Math.min(1, k * 7) * Math.pow(1 - k, 1.3) * 1.5; fx.sz[i] = fx.size[i] * (1 - 0.35 * k);
-      }
-      for (const k of ["position", "aCol", "aSize", "aAlpha"]) fxGeo.attributes[k].needsUpdate = true;
-      fxGeo.attributes.aGlyph.needsUpdate = true;
-    }
-    const fxGeo = new THREE.BufferGeometry(), dyn = (a, n) => { const b = new THREE.BufferAttribute(a, n); b.setUsage(THREE.DynamicDrawUsage); return b; };
-    fxGeo.setAttribute("position", dyn(fx.pos, 3)); fxGeo.setAttribute("aCol", dyn(fx.col, 3)); fxGeo.setAttribute("aSize", dyn(fx.sz, 1));
-    fxGeo.setAttribute("aAlpha", dyn(fx.alpha, 1)); fxGeo.setAttribute("aGlyph", dyn(fx.glyph, 1));
-    const fxMat = new THREE.ShaderMaterial({ uniforms: { tAtlas: { value: spriteTex }, uScale: pointScale }, vertexShader: FX_VS, fragmentShader: FX_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-    const fxPoints = new THREE.Points(fxGeo, fxMat); fxPoints.frustumCulled = false; spriteScene.add(fxPoints);
-    for (let i = 0; i < PN; i++) { spawn(i); fx.life[i] = rr(0.05, fx.max[i]); }
-    for (let i = 0; i < 90; i++) tickFx(1 / 30); // so a still frame already has them spread out
-
-    /* ---------- sizing ---------- */
-    const S = { W: 1, H: 1, cw: 9, ch: 17, cols: 1, rows: 1, gw: 1, gh: 1, ox: 0, oy: 0 };
-    let gridTex = null, ready = false;
-    function size() {
-      const cssW = art.clientWidth, cssH = art.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-      if (cssW < 8 || cssH < 8) return;
-      S.W = Math.round(cssW * dpr); S.H = Math.round(cssH * dpr);
-      renderer.setSize(S.W, S.H, false);
-      S.cw = Math.max(5, Math.round((cssW < 480 ? 7 : 9) * dpr)); S.ch = Math.round(S.cw * 1.85);
-      S.cols = Math.max(1, Math.floor(S.W / S.cw)); S.rows = Math.max(1, Math.floor(S.H / S.ch));
-      S.gw = S.cols * S.cw; S.gh = S.rows * S.ch; S.ox = Math.floor((S.W - S.gw) / 2); S.oy = Math.floor((S.H - S.gh) / 2);
-      envRT.setSize(S.cols, S.rows); mainRT.setSize(S.W, S.H);
-      const bw = Math.max(1, Math.ceil(S.W / 4)), bh = Math.max(1, Math.ceil(S.H / 4));
-      bA.setSize(bw, bh); bB.setSize(bw, bh);
-      camera.aspect = S.gw / S.gh; camera.updateProjectionMatrix();
-      const d = 13.6 * Math.max(1, 1.12 / camera.aspect);
-      camera.position.set(0, d * 0.5 + 0.7, d * 0.866); camera.lookAt(0, 0.7, 0);
-      if (gridTex) gridTex.dispose();
-      gridTex = gridAtlas(S.cw, S.ch);
-      const u = gridMat.uniforms;
-      u.tAtlas.value = gridTex; u.uCells.value.set(S.cols, S.rows); u.uCellPx.value.set(S.cw, S.ch); u.uOffset.value.set(S.ox, S.oy);
-      const k = 2 * Math.tan(camera.fov * Math.PI / 360);
-      pointScale.value = S.gh / k; maskPtsMat.uniforms.uScaleEnv.value = S.rows / k;
-      brightMat.uniforms.uTexel.value.set(1 / S.W, 1 / S.H);
-      ready = true; place(); render();
-    }
-
-    /* ---------- a frame ---------- */
-    const gemPos = new THREE.Vector3();
-    let shown = -1; // seconds since the chapter first came into view; before that nothing is printed
-    function place() {
-      const t = U.uTime.value, a = 0.6 + (t - 3) * 0.11, ca = Math.cos(a), sa = Math.sin(a);
-      islandMesh.rotation.y = a;
-      gemPos.set(GEM[0] * ca + GEM[2] * sa, GEM[1] + Math.sin(t * 1.1) * 0.14, -GEM[0] * sa + GEM[2] * ca);
-      gem.position.copy(gemPos); gem.rotation.y = t * 0.7; gemMask.position.copy(gemPos); gemMask.rotation.y = gem.rotation.y;
-      const pulse = Math.sin(t * 2.3), rev = shown < 0 ? 0 : motion.on || shown > 0 ? Math.min(1, shown / 1.3) : 1;
-      U.uGem.value.set(gemPos.x, gemPos.y, gemPos.z, (0.85 + 0.15 * pulse) * rev);
-      gemMat.uniforms.uLitBoost.value = 0.45 + 0.2 * pulse;
-      const as = Math.min(1, Math.max(0, (shown - 0.4) / 1.3));
-      gemMat.uniforms.uAssemble.value = shown < 0 ? 0 : 1 - Math.pow(1 - as, 3);
-      gridMat.uniforms.uReveal.value = shown < 0 ? 0 : shown >= 1.3 ? 2 : shown / 1.3;
-      gridMat.uniforms.uMotion.value = motion.on ? 1 : 0;
-      fxPoints.visible = shown > 0.9; gem.visible = gemMask.visible = shown >= 0;
-      for (const f of rocks) { f.o.position.set(Math.cos(f.a + t * f.spd) * f.rad, f.y + Math.sin(t * 0.6 + f.a * 3) * 0.25, Math.sin(f.a + t * f.spd) * f.rad); f.o.rotation.set(t * f.spin * 0.6, t * f.spin, 0); }
-    }
-    function pass(mat, target) { quad.material = mat; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); }
-    function render() {
-      if (!ready) return;
-      const { W, H, ox, oy, gw, gh } = S;
-      renderer.setRenderTarget(envRT); renderer.setClearColor(0x000000, 0); renderer.clear(true, true, false);
-      renderer.render(envScene, camera);
-      renderer.setClearColor(0x000000, 1);
-      mainRT.viewport.set(0, 0, W, H); renderer.setRenderTarget(mainRT); renderer.clear(true, true, false);
-      quad.material = gridMat; renderer.render(quadScene, quadCam);
-      mainRT.viewport.set(ox, oy, gw, gh); renderer.setRenderTarget(mainRT); renderer.clearDepth();
-      renderer.render(spriteScene, camera);
-      mainRT.viewport.set(0, 0, W, H);
-      brightMat.uniforms.tSrc.value = mainRT.texture; pass(brightMat, bA);
-      for (let i = 0; i < 2; i++) {
-        const r = i + 1;
-        blurMat.uniforms.tSrc.value = bA.texture; blurMat.uniforms.uDir.value.set(r / bA.width, 0); pass(blurMat, bB);
-        blurMat.uniforms.tSrc.value = bB.texture; blurMat.uniforms.uDir.value.set(0, r / bA.height); pass(blurMat, bA);
-      }
-      renderer.setRenderTarget(null); renderer.setViewport(0, 0, W, H); renderer.setClearColor(0x000000, 0); renderer.clear(true, true, false);
-      quad.material = compMat; renderer.render(quadScene, quadCam);
-    }
-    let raf = 0, last = 0, inView = false;
-    function frame(now) {
-      const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
-      U.uTime.value += dt; if (shown >= 0) shown += dt;
-      tickFx(dt); place(); render();
-      raf = motion.on && inView && !document.hidden ? requestAnimationFrame(frame) : 0;
-    }
-    function wake() {
-      if (shown < 0 && inView) shown = motion.on ? 0 : 9; // with motion off it is simply there, whole
-      if (!raf && motion.on && inView && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); }
-      else if (!motion.on) { if (shown >= 0) shown = 9; place(); render(); }
-    }
-    art.addEventListener("webglcontextlost", (e) => e.preventDefault());
-    art.addEventListener("webglcontextrestored", () => { place(); render(); });
-    return {
-      size, wake, seen(v) { inView = v; wake(); },
-      fonts() { // the atlases were drawn before JetBrains Mono arrived: draw them again in it
-        const again = () => { drawSprites(); size(); };
-        if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 18px "JetBrains Mono"'), document.fonts.load('800 44px "JetBrains Mono"')]).then(again, again); else again();
-      },
-    };
-  }
-
-  // without WebGL: the same island as plain characters on a 2D canvas, one still picture
-  function plainArt() {
-    const ag = art.getContext("2d"); if (!ag) return { size() {}, wake() {}, seen() {}, fonts() {} };
-    const LOOK = (v) => v.y > 0 && v.c === TRUNK ? [["|", "#a3a3a3"], ["|", "#a3a3a3"]] : v.y > 0 && ORANGE.includes(v.c) ? [["@", "#ffe4d3"], ["%", "#c98f73"]] : v.y > 0 ? [["&", "#ff9b68"], ["*", "#b8440f"]]
-      : WATER.includes(v.c) ? [["o", "#f2f2f2"], ["x", "#f2f2f2"]] : GRASS.includes(v.c) ? [["w", "#fa5d19"], ["I", "#a83d0e"]] : DIRT.includes(v.c) ? [["H", "#8a3410"], ["|", "#8a3410"]] : [["J", "#6e6e6e"], [";", "#575757"]];
-    const pts = [];
-    for (const v of model) { const look = LOOK(v); for (const dx of [-0.33, 0, 0.33]) for (const dy of [-0.33, 0, 0.33]) for (const dz of [-0.33, 0, 0.33]) pts.push([v.x + dx, v.y + dy, v.z + dz, look[dy > 0 ? 0 : 1]]); }
-    function size() {
-      const dpr = Math.min(devicePixelRatio || 1, 2), aw = art.clientWidth, ah = art.clientHeight; art.width = aw * dpr; art.height = ah * dpr;
-      const cw = aw < 420 ? 9 : 12, ch = cw * 1.25, cols = Math.floor(aw / cw), rows = Math.floor(ah / ch);
-      const unit = Math.min(aw / 15, ah / 15.5), depth = new Float32Array(cols * rows).fill(-1e9), cell = new Array(cols * rows);
-      const ca = Math.cos(0.6), sa = Math.sin(0.6), ct = Math.cos(0.6), st = Math.sin(0.6);
-      for (const p of pts) {
-        const x = p[0] * ca - p[2] * sa, z = p[0] * sa + p[2] * ca, y = p[1] * ct - z * st, d = p[1] * st + z * ct;
-        const c = Math.floor((aw / 2 + x * unit) / cw), r = Math.floor((ah * 0.56 - y * unit) / ch);
-        if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
-        const k = r * cols + c; if (d > depth[k]) { depth[k] = d; cell[k] = p[3]; }
-      }
-      ag.setTransform(dpr, 0, 0, dpr, 0, 0); ag.clearRect(0, 0, aw, ah);
-      ag.font = `700 ${cw + 2}px "JetBrains Mono", monospace`; ag.textBaseline = "top";
-      for (let k = 0; k < cell.length; k++) { const look = cell[k]; if (!look) continue; ag.fillStyle = look[1]; ag.fillText(look[0], (k % cols) * cw, Math.floor(k / cols) * ch); }
-    }
-    return { size, wake() {}, seen() {}, fonts: size };
-  }
-
-  let artApi;
-  try { artApi = glyphArt(); } catch (e) { artApi = plainArt(); }
-  new ResizeObserver(() => { artApi.size(); drawChart(); }).observe(art.parentElement);
-  new IntersectionObserver(([en]) => artApi.seen(en.isIntersecting), { threshold: 0.2 }).observe(art);
-  document.addEventListener("visibilitychange", () => artApi.wake()); motion.listeners.push(() => artApi.wake());
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { artApi.fonts(); drawChart(); });
+  new IntersectionObserver(([en]) => { if (en.isIntersecting) load(); }, { rootMargin: "120% 0px" }).observe(sec);
+  new IntersectionObserver(([en]) => { inView = en.isIntersecting; sync(); }, { threshold: 0.35 }).observe(sec); // scrolling away hands the keyboard back
+  document.addEventListener("visibilitychange", sync); motion.listeners.push(sync);
+  playBtn.addEventListener("click", () => { if (!game) return; game.play(); sync(); });
+  exitBtn.addEventListener("click", () => { left = true; game.exit(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && game && game.mode() === "playing") left = true; }, true);
+  if (matchMedia("(pointer: coarse)").matches) { dashBtn.hidden = false; dashBtn.addEventListener("click", () => game && game.dash()); }
 }
 
 /* ============ build notes: on a desktop the sheet holds still while the three chapters open in turn ============ */

@@ -1,0 +1,50 @@
+diff --git a/src/input/input.ts b/src/input/input.ts
+index 8f09ccb..d28cb5f 100644
+--- a/src/input/input.ts
++++ b/src/input/input.ts
+@@ -44,6 +44,7 @@ export function dashNow(fx?: number, fz?: number): void {
+ export function initInput(cv: HTMLCanvasElement, p: Pipeline): void {
+   canvas = cv; pipe = p;
+   addEventListener("keydown", (e) => {
++    if (!screenHooks.wantsKeys()) return;
+     const k = e.key.toLowerCase();
+     if (k === "escape") {
+       if (screenHooks.settingsOpen()) screenHooks.closeSettings();
+diff --git a/src/render/pipeline.ts b/src/render/pipeline.ts
+index 29f2881..9591c09 100644
+--- a/src/render/pipeline.ts
++++ b/src/render/pipeline.ts
+@@ -65,7 +65,7 @@ export function createPipeline(canvas: HTMLCanvasElement) {
+   function resize(): void {
+     const s = sizing;
+     const dpr = Math.min(window.devicePixelRatio || 1, TOUCH ? 1.5 : 2);
+-    s.W = Math.max(2, Math.round(innerWidth * dpr)); s.H = Math.max(2, Math.round(innerHeight * dpr));
++    s.W = Math.max(2, Math.round((canvas.clientWidth || innerWidth) * dpr)); s.H = Math.max(2, Math.round((canvas.clientHeight || innerHeight) * dpr));
+     renderer.setSize(s.W, s.H, false);
+     s.cw = Math.max(5, Math.round(s.cellCss * dpr)); s.ch = Math.round(s.cw * 1.85);
+     s.cols = Math.max(1, Math.floor(s.W / s.cw)); s.rows = Math.max(1, Math.floor(s.H / s.ch));
+diff --git a/src/ui/dom.ts b/src/ui/dom.ts
+index f78a960..e383fd6 100644
+--- a/src/ui/dom.ts
++++ b/src/ui/dom.ts
+@@ -1,5 +1,8 @@
++let root: ParentNode | null = null;
++/** Embed: look elements up as [data-gb="id"] inside one host element, so the game's ids never meet the host page's. */
++export const setRoot = (el: ParentNode | null): void => { root = el; };
+ export const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
+-  const el = document.getElementById(id);
+-  if (!el) throw new Error(`#${id} is missing from index.html`);
++  const el = root ? root.querySelector(`[data-gb="${id}"]`) : document.getElementById(id);
++  if (!el) throw new Error(`#${id} is missing from ${root ? "the embed host" : "index.html"}`);
+   return el as T;
+ };
+diff --git a/src/ui/screens.ts b/src/ui/screens.ts
+index 5c81be3..2ca4fc0 100644
+--- a/src/ui/screens.ts
++++ b/src/ui/screens.ts
+@@ -6,4 +6,5 @@ export const screenHooks = {
+   resumeGame: (): void => {},
+   closeSettings: (): void => {},
+   settingsOpen: (): boolean => false,
++  wantsKeys: (): boolean => true,
+ };
