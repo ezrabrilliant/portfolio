@@ -331,6 +331,9 @@ export interface TourDriver {
   look: Vec3;
   /** an island-to-island move (startGlide), or null: the camera flies its own curve, then follows the scroll again */
   glide: Glide | null;
+  /** how fast the pose moved in the last frame of a glide (units a second; zero outside one): a step taken mid-flight carries it on */
+  vcam: Vec3;
+  vlook: Vec3;
 }
 
 /**
@@ -349,11 +352,17 @@ export interface Glide {
   /** camera and look-at at the start, at the end, and the curves' middle control points */
   cam0: Vec3; cam1: Vec3; camC: Vec3;
   look0: Vec3; look1: Vec3; lookC: Vec3;
+  /** the pose's speed when this move cut in on one still flying (startGlide), fading out over CARRY_TAU; else null */
+  carry: { cam: Vec3; look: Vec3 } | null;
 }
 
 /** Seconds of a hop between neighbours (longer for a farther island, up to HOP_MAX). */
 export const GLIDE_TIME = 1.5;
 const HOP_MAX = 2.1;
+/** Seconds over which a move that cut in on another lets go of the speed it took over (its push peaks here, then fades). */
+const CARRY_TAU = 0.25;
+/** A move that cut in mid-flight has less far to go: its shortest time, and the seconds it adds per unit of distance. */
+const CUT_IN = { min: 0.9, perUnit: 1 / 30 } as const;
 /** Seconds of a map pick's rise and dive. */
 export const MAP_GLIDE_TIME = 2.4;
 
@@ -374,7 +383,7 @@ export function startIntro(d: TourDriver, track: TourTrack): void {
   const bl = Math.hypot(bx, bz) || 1;
   const cam0 = { x: cam1.x + (bx / bl) * 14, y: cam1.y + 26, z: cam1.z + (bz / bl) * 14 };
   const camC = { x: cam1.x + (bx / bl) * 3, y: cam1.y + 7, z: cam1.z + (bz / bl) * 3 };
-  d.glide = { kind: "intro", from: to, to, t: 0, dur: INTRO_TIME, cam0, cam1, camC, look0: { ...look1 }, look1, lookC: { ...look1 } };
+  d.glide = { kind: "intro", from: to, to, t: 0, dur: INTRO_TIME, cam0, cam1, camC, look0: { ...look1 }, look1, lookC: { ...look1 }, carry: null };
 }
 
 /** The glide's ease: a gentle start and a soft landing (ease-in-out sine). */
@@ -411,14 +420,23 @@ export function overviewOf(stops: readonly { target: Vec3 }[]): { center: Vec3; 
  * Starts a move from the camera's pose now (progress `d.follow.x`) to the stop at progress `to` (the page has been
  * scrolled there at once). A hop's curve rises over the midpoint by a third of the distance; a map pick's rises over
  * the whole archipelago (`overview`: the middle of every stop's look-at, and how far they spread).
+ *
+ * A move still flying is not on the track: the new one starts from the pose in the air and takes over its speed
+ * (`carry`), so a visitor flicking back and forth sees one unbroken flight (21 Dec 2026: starting from the track at
+ * `d.follow.x` jumped the camera 9.7 units in a frame, 22 times a hop's fastest frame).
  */
 export function startGlide(d: TourDriver, track: TourTrack, to: number, kind: GlideKind, overview?: { center: Vec3; spread: number }): void {
   if (d.follow.x < 0) return;
   const cam0 = { x: 0, y: 0, z: 0 }, look0 = { x: 0, y: 0, z: 0 };
   const cam1 = { x: 0, y: 0, z: 0 }, look1 = { x: 0, y: 0, z: 0 };
-  sampleTrack(track, d.follow.x, cam0, look0);
+  const flying = d.glide !== null && d.glide.t > 0;
+  if (flying) {
+    Object.assign(cam0, d.cam);
+    Object.assign(look0, d.look);
+  } else sampleTrack(track, d.follow.x, cam0, look0);
   sampleTrack(track, to, cam1, look1);
   const span = dist(cam0, cam1);
+  const carry = flying ? { cam: { ...d.vcam }, look: { ...d.vlook } } : null;
   let camC: Vec3, lookC: Vec3, dur: number;
   if (kind === "map" && overview) {
     // high above the archipelago's middle, set back along the view, looking at its middle
@@ -428,11 +446,13 @@ export function startGlide(d: TourDriver, track: TourTrack, to: number, kind: Gl
     lookC = { ...overview.center };
     dur = MAP_GLIDE_TIME;
   } else {
-    camC = { x: (cam0.x + cam1.x) / 2, y: Math.max(cam0.y, cam1.y) + Math.max(4, span / 3), z: (cam0.z + cam1.z) / 2 };
+    // already in the air it needs no lift of its own, and a short way back takes less time
+    camC = { x: (cam0.x + cam1.x) / 2, y: Math.max(cam0.y, cam1.y) + (flying ? span / 3 : Math.max(4, span / 3)), z: (cam0.z + cam1.z) / 2 };
     lookC = { x: (look0.x + look1.x) / 2, y: (look0.y + look1.y) / 2, z: (look0.z + look1.z) / 2 };
     dur = Math.min(HOP_MAX, GLIDE_TIME + span / 120);
+    if (flying) dur = Math.min(dur, CUT_IN.min + span * CUT_IN.perUnit);
   }
-  d.glide = { kind, from: d.follow.x, to, t: 0, dur, cam0, cam1, camC, look0, look1, lookC };
+  d.glide = { kind, from: d.follow.x, to, t: 0, dur, cam0, cam1, camC, look0, look1, lookC, carry };
 }
 
 export interface DriverInput {
@@ -459,6 +479,8 @@ export function createTourDriver(): TourDriver {
     cam: { x: 0, y: 0, z: 0 },
     look: { x: 0, y: 0, z: 0 },
     glide: null,
+    vcam: { x: 0, y: 0, z: 0 },
+    vlook: { x: 0, y: 0, z: 0 },
   };
 }
 
@@ -506,12 +528,24 @@ export function stepTourDriver(d: TourDriver, track: TourTrack, inp: DriverInput
     // the progress walks along with it (the chapter, the milestones read it); the pose flies its own curve
     f.x = gl.from + (gl.to - gl.from) * u;
     f.v = 0;
+    const pcx = d.cam.x, pcy = d.cam.y, pcz = d.cam.z, plx = d.look.x, ply = d.look.y, plz = d.look.z;
     bezier(gl.cam0, gl.camC, gl.cam1, u, d.cam);
     bezier(gl.look0, gl.lookC, gl.look1, u, d.look);
+    if (gl.carry) {
+      // the speed taken over from the move this one cut in on: it starts at full (the curve itself starts from rest),
+      // fades over CARRY_TAU and is gone by the landing
+      const k = gl.t * Math.exp(-gl.t / CARRY_TAU) * (1 - u);
+      d.cam.x += gl.carry.cam.x * k; d.cam.y += gl.carry.cam.y * k; d.cam.z += gl.carry.cam.z * k;
+      d.look.x += gl.carry.look.x * k; d.look.y += gl.carry.look.y * k; d.look.z += gl.carry.look.z * k;
+    }
     if (gl.t >= gl.dur) {
       f.x = gl.to;
       d.glide = null;
       sampleTrack(track, f.x, d.cam, d.look);
+    }
+    if (inp.dt > 0 && gl.t > inp.dt) {
+      d.vcam.x = (d.cam.x - pcx) / inp.dt; d.vcam.y = (d.cam.y - pcy) / inp.dt; d.vcam.z = (d.cam.z - pcz) / inp.dt;
+      d.vlook.x = (d.look.x - plx) / inp.dt; d.vlook.y = (d.look.y - ply) / inp.dt; d.vlook.z = (d.look.z - plz) / inp.dt;
     }
     if (d.blend > 0) d.blend = Math.max(0, d.blend - inp.dt / BLEND_TIME);
     d.weight = 1 - smoother(1 - d.blend);
@@ -522,6 +556,7 @@ export function stepTourDriver(d: TourDriver, track: TourTrack, inp: DriverInput
     f.v = 0;
   } else followProgress(f, target, inp.dt);
   sampleTrack(track, f.x, d.cam, d.look);
+  d.vcam.x = d.vcam.y = d.vcam.z = d.vlook.x = d.vlook.y = d.vlook.z = 0;
 
   if (d.blend > 0) d.blend = inp.reduced ? 0 : Math.max(0, d.blend - inp.dt / BLEND_TIME);
   d.weight = 1 - smoother(1 - d.blend);

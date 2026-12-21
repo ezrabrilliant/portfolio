@@ -121,7 +121,8 @@ export function MobileControls() {
     pinch.current = null;
   };
 
-  const showRest = !play || (!used && !stick);
+  // the tour offers Play by name (TourDock's Walk button): the stick rests on screen only in Play, until first used
+  const showRest = play && !used && !stick;
   return (
     <div className="mobile-controls">
       {play && (

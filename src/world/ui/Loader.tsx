@@ -3,7 +3,7 @@ import { useWorld } from "@/world/state/store";
 
 // a tiny island silhouette: grass row on top, earth, then a tapering stone tip
 const BLOCKS: Array<[number, number, string]> = [
-  [0, 0, "#8ea769"], [1, 0, "#97ae73"], [2, 0, "#86a062"], [3, 0, "#8ea769"], [4, 0, "#7f995d"],
+  [0, 0, "#7fb650"], [1, 0, "#8bc25b"], [2, 0, "#75ab48"], [3, 0, "#7fb650"], [4, 0, "#6ca241"],
   [0, 1, "#94714f"], [1, 1, "#8a6849"], [2, 1, "#9d7a57"], [3, 1, "#94714f"], [4, 1, "#8a6849"],
   [1, 2, "#b5afa5"], [2, 2, "#a9a399"], [3, 2, "#bfb9af"],
   [2, 3, "#a9a399"],

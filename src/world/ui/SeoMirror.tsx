@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { milestones, worldCopy, worldProjects } from "@/config/portfolio";
 import type { ProjectLinks } from "@/config/schema";
+import { NOTES_PAGE, workPage } from "./dockInfo";
 import { seoLink, type SeoLink } from "./seoLinks";
 
 export function SeoMirror({ visible = false }: { visible?: boolean }): JSX.Element {
@@ -26,6 +27,9 @@ export function SeoMirror({ visible = false }: { visible?: boolean }): JSX.Eleme
                 ))}
               </ul>
             )}
+            <p>
+              <a href={workPage(p.id)}>{`Read about ${p.title}`}</a>
+            </p>
             {links.length > 0 && (
               <p>
                 {links.map(([k, l]) =>
@@ -44,6 +48,12 @@ export function SeoMirror({ visible = false }: { visible?: boolean }): JSX.Eleme
           </section>
         );
       })}
+      <section aria-labelledby="seo-notes">
+        <h2 id="seo-notes">Build notes</h2>
+        <p>
+          <a href={NOTES_PAGE}>How the odd parts of this site were made</a>
+        </p>
+      </section>
       <section aria-labelledby="seo-education">
         <h2 id="seo-education">Education</h2>
         <ul>

@@ -27,6 +27,11 @@ describe("SeoMirror (the text version of the world)", () => {
     expect(html).not.toContain('href=""');
   });
 
+  it("links every project to its written page, and to the build notes", () => {
+    for (const p of worldProjects) expect(html).toContain(`<a href="/work/${p.id}/">Read about ${esc(p.title)}</a>`);
+    expect(html).toContain('<a href="/notes/">How the odd parts of this site were made</a>');
+  });
+
   it("has an Education section with the three milestones, in order", () => {
     expect(html).toContain('<h2 id="seo-education">Education</h2>');
     const years = [

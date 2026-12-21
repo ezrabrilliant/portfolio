@@ -8,6 +8,7 @@ import { createGtidProxy } from "../server/gtidProxy.js";
 import { createBuildProxy } from "../server/buildProxy.js";
 import { addressKey, visitorId } from "../server/buildLedger.js";
 import { ledgerClient } from "./ledgerClient.js";
+import { HEADERS as CARD_HEADERS, stream } from "../packages/curl-card/index.js";
 import { cardFrames, isTerminal, plainCard } from "./terminal.js";
 
 const JSON_TYPE = "application/json; charset=utf-8";
@@ -15,15 +16,9 @@ const JSON_TYPE = "application/json; charset=utf-8";
 const MAX_BODY = 600_000;
 /** What readJson answers for a body it refuses (null is valid JSON, so it cannot be that). */
 const REFUSED = Symbol("refused");
-// no-store: the card is a performance that takes seven seconds to send, not a file, so nothing should keep a copy of it.
-// vary: the same URL, /, is the card for a terminal and the site for a browser, so a shared cache must not hand one to
-// the other.
-const CARD_HEADERS = {
-  "content-type": "text/plain; charset=utf-8",
-  "cache-control": "no-store",
-  vary: "user-agent",
-  "x-content-type-options": "nosniff",
-};
+// The card's headers (CARD_HEADERS) are curl-card's: no-store, because the card is a performance that takes seven seconds
+// to send, not a file; and vary on the user agent, because the same URL, /, is the card for a terminal and the site for a
+// browser, so a shared cache must not hand one to the other.
 
 function json(body, status) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": JSON_TYPE, "cache-control": "no-store" } });
@@ -104,31 +99,6 @@ async function answerBuild(route, request, env) {
   return json(r.body, r.status);
 }
 
-/**
- * The animated card as a stream: for each frame, wait its time, then send it, so the picture builds up on the visitor's
- * terminal over about seven seconds. Waiting is not CPU time. A frame is made only when the client has taken the last
- * one (pull), and one whose client has gone (cancel, as Ctrl-C does) stops the stream instead of writing to nobody.
- * @param {(ms: number) => Promise<void>} sleep
- * @returns {ReadableStream<Uint8Array>}
- */
-function cardStream(sleep) {
-  const frames = cardFrames();
-  const encoder = new TextEncoder();
-  let next = 0;
-  let gone = false;
-  return new ReadableStream({
-    async pull(controller) {
-      if (next === frames.length) return controller.close();
-      const { wait, data } = frames[next++];
-      await sleep(wait);
-      if (!gone) controller.enqueue(encoder.encode(data));
-    },
-    cancel() {
-      gone = true;
-    },
-  });
-}
-
 const timer = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -138,7 +108,9 @@ const timer = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * with ctx.waitUntil too, because Cloudflare cancels a request's work when its client goes away: a visitor who closes the
  * tab mid-build would otherwise stop it between the ledger's take and settle, holding the full $0.025 reservation for the
  * rest of the month. waitUntil allows 30 s past the disconnect, and Google's deadline is 25 s from the start. `sleep` is
- * how the card waits between frames: the clock in production, an instant one in tests.
+ * how the card waits between frames: the clock in production, an instant one in tests. The card is streamed by curl-card
+ * (packages/curl-card): for each frame it waits its time, then sends it, so the picture builds up on the visitor's
+ * terminal over about seven seconds. Waiting is not CPU time, and a client that has gone (Ctrl-C) stops the stream.
  *
  * It answers in this order: the GTID routes, the Workshop's /api/build routes, a JSON 404 for any other /api route, then
  * the card (/plain for every client, / for a terminal), and the site's own files for everything else.
@@ -168,7 +140,7 @@ export function createHandler(proxy, { sleep = timer } = {}) {
     // browsers included; / is the card only for a terminal, and a browser's / is the site.
     if (request.method === "GET") {
       if (pathname === "/plain") return card(plainCard());
-      if (pathname === "/" && isTerminal(request.headers.get("user-agent"))) return card(cardStream(sleep));
+      if (pathname === "/" && isTerminal(request.headers.get("user-agent"))) return card(stream(cardFrames(), { sleep }));
     }
     return env.ASSETS.fetch(request);
   };

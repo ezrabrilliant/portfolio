@@ -279,6 +279,75 @@ describe("island-to-island glide", () => {
     expect(d.glide!.camC.y).toBeGreaterThan(view.center.y + view.spread);
   });
 
+  // a visitor flicking back and forth (21 Dec 2026: "ke cut cut gitu"): a step taken mid-flight must carry on from the
+  // camera's pose and speed in the air, not jump back onto the track and stop dead
+  it.each([2, 4] as const)("a step taken mid-hop (to stop %i: back, or onward) carries the camera on with no jump and no dead stop", (next) => {
+    const d = createTourDriver();
+    const inp = { playing: false, scroll: track.stops[2], handoff: 0, reduced: false, dt: 1 / 60 };
+    stepTourDriver(d, track, inp);
+    startGlide(d, track, track.stops[3], "hop");
+    inp.scroll = track.stops[3];
+    let before = { ...d.cam };
+    for (let i = 0; i < 45; i++) {
+      before = { ...d.cam };
+      stepTourDriver(d, track, inp);
+    }
+    const at = { ...d.cam };
+    const speed = Math.hypot(at.x - before.x, at.y - before.y, at.z - before.z);
+    expect(speed).toBeGreaterThan(0.05);
+    startGlide(d, track, track.stops[next], "hop");
+    inp.scroll = track.stops[next];
+    stepTourDriver(d, track, inp);
+    const step = { x: d.cam.x - at.x, y: d.cam.y - at.y, z: d.cam.z - at.z };
+    const moved = Math.hypot(step.x, step.y, step.z);
+    // one frame on: about as far as the frame before, and the same way
+    expect(moved).toBeLessThan(speed * 1.3);
+    expect(moved).toBeGreaterThan(speed * 0.7);
+    expect((step.x * (at.x - before.x) + step.y * (at.y - before.y) + step.z * (at.z - before.z)) / (moved * speed)).toBeGreaterThan(0.95);
+    // and it still lands exactly on the stop's framing
+    let t = 0, worst = 0, prev = { ...d.cam };
+    while (d.glide && t < 4) {
+      stepTourDriver(d, track, inp);
+      worst = Math.max(worst, Math.hypot(d.cam.x - prev.x, d.cam.y - prev.y, d.cam.z - prev.z));
+      prev = { ...d.cam };
+      t += inp.dt;
+    }
+    const cam = { x: 0, y: 0, z: 0 }, look = { x: 0, y: 0, z: 0 };
+    sampleTrack(track, track.stops[next], cam, look);
+    expect(d.cam).toEqual(cam);
+    // no frame of the rest of the flight moves much faster than the camera did when the step came
+    expect(worst).toBeLessThan(Math.max(speed * 1.6, 1));
+  });
+
+  it("flicked back and forth for ten seconds, the camera never jumps: no frame moves it further than a hop's fastest", () => {
+    const d = createTourDriver();
+    const inp = { playing: false, scroll: track.stops[2], handoff: 0, reduced: false, dt: 1 / 60 };
+    stepTourDriver(d, track, inp);
+    const frame = () => {
+      const p = { ...d.cam };
+      stepTourDriver(d, track, inp);
+      return Math.hypot(d.cam.x - p.x, d.cam.y - p.y, d.cam.z - p.z);
+    };
+    // the yardstick: the fastest frame of one undisturbed hop
+    startGlide(d, track, track.stops[3], "hop");
+    inp.scroll = track.stops[3];
+    let peak = 0;
+    while (d.glide) peak = Math.max(peak, frame());
+    // then steps at uneven moments, mostly mid-flight: on, back, back, on, on, on, back …
+    const steps = [1, -1, -1, 1, 1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1, -1, -1, 1, 1, -1];
+    const gaps = [0.3, 0.75, 0.2, 0.5, 0.12, 0.9, 0.35, 0.6, 0.25, 0.45];
+    let at = 3, worst = 0;
+    steps.forEach((s, i) => {
+      at = Math.min(track.stops.length - 1, Math.max(0, at + s));
+      startGlide(d, track, track.stops[at], "hop");
+      inp.scroll = track.stops[at];
+      for (let t = 0; t < gaps[i % gaps.length]; t += inp.dt) worst = Math.max(worst, frame());
+    });
+    while (d.glide) worst = Math.max(worst, frame());
+    expect(worst).toBeLessThan(peak * 2);
+    expect(d.follow.x).toBe(track.stops[at]);
+  });
+
   it("gives way when the page is scrolled elsewhere mid-glide", () => {
     const d = createTourDriver();
     const inp = { playing: false, scroll: track.stops[2], handoff: 0, reduced: false, dt: 1 / 60 };

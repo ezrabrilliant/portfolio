@@ -4,15 +4,15 @@ export type BlockId = number;
 
 export interface BlockDef { id: BlockId; name: BlockName; colors: string[]; solid: boolean; visible: boolean }
 
-// Muted natural palette from the approved sketch (spec §4). Order defines ids: never reorder, only append.
+// Natural palette, richer since the 21 Dec 2026 mood pass (the muted sketch palette read as washed out on phones). Order defines ids: never reorder, only append.
 const DEFS: Array<Omit<BlockDef, "id">> = [
-  { name: "grass", colors: ["#8ea769", "#86a062", "#97ae73", "#7f995d"], solid: true, visible: true },
-  { name: "earth", colors: ["#94714f", "#8a6849", "#9d7a57"], solid: true, visible: true },
-  { name: "stone", colors: ["#b5afa5", "#a9a399", "#bfb9af", "#a19b91"], solid: true, visible: true },
+  { name: "grass", colors: ["#7fb650", "#75ab48", "#8bc25b", "#6ca241"], solid: true, visible: true },
+  { name: "earth", colors: ["#9a6b43", "#8d603b", "#a7774c"], solid: true, visible: true },
+  { name: "stone", colors: ["#aea79d", "#a09a90", "#bab3a8", "#958f86"], solid: true, visible: true },
   { name: "plank", colors: ["#b98f62", "#ad8458"], solid: true, visible: true },
   { name: "wood", colors: ["#6b4f37"], solid: true, visible: true },
   { name: "roof", colors: ["#b5674b", "#a85d43", "#bb6f52"], solid: true, visible: true },
-  { name: "leaf", colors: ["#6e8e57", "#7a9862", "#66854f", "#82a068"], solid: true, visible: true },
+  { name: "leaf", colors: ["#4f9146", "#5c9e50", "#458540", "#6aab59"], solid: true, visible: true },
   { name: "crate", colors: ["#a87f55", "#9c744c", "#b08659"], solid: true, visible: true },
   { name: "orange", colors: ["#FA5D19"], solid: true, visible: true },
   { name: "blue", colors: ["#3D62F8"], solid: true, visible: true },

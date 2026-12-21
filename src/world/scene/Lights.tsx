@@ -101,13 +101,13 @@ export function Lights() {
   const hi = quality === "high";
   return (
     <>
-      <hemisphereLight ref={hemi} args={["#dce7ef", "#a08c6d", 1.2]} />
+      <hemisphereLight ref={hemi} args={["#b9cdf2", "#a8845c", 0.85]} />
       <primitive object={target} />
       <directionalLight
         ref={sun}
         target={target}
-        color="#ffd3a1"
-        intensity={3}
+        color="#ffcf96"
+        intensity={3.4}
         castShadow={hi}
         shadow-mapSize={[SHADOW_MAP, SHADOW_MAP]}
         shadow-camera-left={-SHADOW_EXTENT}

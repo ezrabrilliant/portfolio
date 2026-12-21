@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { mulberry32 } from "@/world/engine/gen/rng";
 import { useWorld } from "@/world/state/store";
 import { VIEW_R } from "./islands/types";
-import { DAY, daylight, daylightK, mixColor } from "./daylight";
+import { DAY, daylight, daylightK, journeyK, mixColor } from "./daylight";
 import { seeThroughUniforms } from "./seeThroughShader";
 import { ezraUniform, leanUniform, windUniform } from "./islands/shared/wind";
 import { glowMaterials } from "./daylight";
@@ -13,8 +13,8 @@ import { tilt } from "@/world/state/tilt";
 
 // Spec sky: #8ab3d1 → #cbdce4. THREE.Color holds linear values; the shaders mix in linear space and
 // convert to the output colour space themselves, so these hexes reach the screen untouched (no tone mapping).
-const SKY_TOP = new THREE.Color("#8ab3d1");
-const SKY_HORIZON = new THREE.Color("#cbdce4");
+const SKY_TOP = new THREE.Color("#4f8fd6");
+const SKY_HORIZON = new THREE.Color("#f3dcc0");
 const FOG_NEAR = 70;
 const FOG_FAR = 210;
 
@@ -87,7 +87,7 @@ const CLOUD_FADE_FAR = 200;
 const CLOUD_BASE_Y = -18;
 const WIND_SPEED = 0.35;                    // blocks per second, drifting toward the tour's right
 const TILT_DRIFT = 1.5;                     // blocks per second per unit of the tilt signal's slope (feature #21)
-const CLOUD_TINTS = ["#f7f8f6", "#f1f4f4", "#eaf0f2"];
+const CLOUD_TINTS = ["#fff3e0", "#fbe8d6", "#f4e1e0"]; // warm tops: cream to a faint rose
 
 const wrapTile = (v: number) => ((v % (2 * CLOUD_HALF)) + 2 * CLOUD_HALF) % (2 * CLOUD_HALF);
 
@@ -131,11 +131,11 @@ function cloudBoxes(): CloudBox[] {
 
 function cloudMaterial(uniforms: Record<string, THREE.IUniform>): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(1.3, 1.3, 1.3), // a touch brighter than white so sunlit tops read white after tone mapping
+    color: new THREE.Color(1.12, 1.1, 1.08), // sunlit tops read warm white; the island stays the brightest thing in view
     roughness: 1,
     metalness: 0,
-    emissive: "#c9dbe8",                      // cool sky bounce: shaded sides stay airy blue-white, never grey
-    emissiveIntensity: 0.22,
+    emissive: "#9fb3ec",                      // cool sky bounce: shaded sides go lavender blue against the warm tops
+    emissiveIntensity: 0.34,
     fog: false, // the clouds fade into the sky gradient themselves (below)
   });
   m.onBeforeCompile = (shader) => {
@@ -234,9 +234,17 @@ function CloudSea() {
  */
 function Daylight() {
   const scene = useThree((s) => s.scene);
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const f = runtime.windowFrame;
-    const k = daylightK(f ? f.now : clock.elapsedTime);
+    const world = useWorld.getState();
+    let k: number;
+    if (f) k = daylightK(f.now);
+    else {
+      // the light follows the journey (daylight.ts journeyK): the tour's own progress, or in Play the island Ezra is on
+      const order = runtime.layout.tourOrder;
+      const at = world.mode === "tour" ? runtime.tourProgress : Math.max(0, order.indexOf(world.activeIsland)) / Math.max(1, order.length - 1);
+      k = daylight.k + (journeyK(at) - daylight.k) * (1 - Math.exp(-1.6 * Math.min(delta, 0.1)));
+    }
     daylight.k = k;
     mixColor(SKY_TOP, DAY.skyTop, k);
     mixColor(SKY_HORIZON, DAY.skyHorizon, k);
@@ -247,7 +255,6 @@ function Daylight() {
       scene.fog.far = f ? f.fog.far : FOG_FAR;
     }
     seeThroughUniforms.uTime.value = clock.elapsedTime;
-    const world = useWorld.getState();
     windUniform.value = world.reducedMotion ? 0 : 1;
     leanUniform.value.set(tilt.leanX, tilt.leanZ);
     seeThroughUniforms.uShadeOn.value = world.quality === "high" ? 1 : 0;
@@ -263,8 +270,8 @@ function Daylight() {
 export function Sky() {
   return (
     <>
-      <color attach="background" args={["#cbdce4"]} />
-      <fog attach="fog" args={["#cbdce4", FOG_NEAR, FOG_FAR]} />
+      <color attach="background" args={["#f3dcc0"]} />
+      <fog attach="fog" args={["#f3dcc0", FOG_NEAR, FOG_FAR]} />
       <Daylight />
       <SkyDome />
       <CloudSea />

@@ -11,7 +11,13 @@ import { MapBoard } from "./shared/MapBoard";
 import { PropBlocks } from "./shared/PropBlocks";
 import { islandFrame } from "./shared/local";
 import { POLE_H, CLOTH_W, CLOTH_H, FLOWERS, POLE } from "./hero/blocks";
+import { FALL, HERO_KEEP, canopyBlocks, heroOpen, mushroomBlocks, pathBlocks, waterBlocks } from "./hero/scenery";
+import { Islets } from "./shared/Islets";
+import { Waterfall } from "./shared/Waterfall";
+import { HERO_ISLETS, groundCover, themeOf, topCells, undersideBlocks } from "./shared/scenery";
 import { PALETTE, treeBlocks } from "./shared/props";
+import { generateIsland } from "@/world/engine/gen/islandGen";
+import { runtime } from "@/world/state/runtime";
 
 
 /** Cloth on the flag pole; waves in place (normals from the wave's slope, nothing allocated per frame). */
@@ -60,15 +66,30 @@ function FlagCloth() {
  * the front right, a tree and a flag. The front rim stays clear: Ezra sits there (Ezra.tsx, runtime.seat).
  */
 export function HeroIsland({ placement }: { placement: IslandPlacement }) {
-  const blocks = useMemo(
-    () => [...treeBlocks(HERO.tree.x, HERO.tree.z, HERO.tree.h, HERO.tree.seed), ...FLOWERS, ...POLE],
-    [],
-  );
+  const blocks = useMemo(() => {
+    const shape = generateIsland({ radius: placement.radius, depth: placement.depth, seed: placement.seed });
+    // Ezra's seat on the rim (World's build found it before this renders): nothing grows where he sits
+    const [fx, , fz] = islandFrame(placement);
+    const seat = runtime.seat ? [{ x: runtime.seat.pos.x - fx, z: runtime.seat.pos.z - fz, r: 1.1 }] : [];
+    return [
+      ...treeBlocks(HERO.tree.x, HERO.tree.z, HERO.tree.h, HERO.tree.seed),
+      ...canopyBlocks(),
+      ...FLOWERS,
+      ...POLE,
+      ...waterBlocks(),
+      ...pathBlocks(),
+      ...mushroomBlocks(),
+      ...groundCover(topCells(shape), heroOpen(shape, [...HERO_KEEP, ...seat]), themeOf("hero"), 2026),
+      ...undersideBlocks(shape, themeOf("hero"), 909, placement.radius, placement.depth),
+    ];
+  }, [placement]);
   return (
     <>
       <group position={islandFrame(placement)}>
         <PropBlocks blocks={blocks} seed={101} />
         <FlagCloth />
+        <Waterfall fall={FALL} />
+        <Islets specs={HERO_ISLETS} theme={themeOf("hero")} seed={11} />
       </group>
       <InfoBoard placement={placement} at={HERO.info} rotationY={HERO.info.ry} title={worldCopy.location} lines={[worldCopy.heroLine]} />
       <VoxelTitle id="hero-title" placement={placement} at={HERO.title} lines={HERO.title.lines} cell={HERO.title.cell} color="#4a3626" quake />

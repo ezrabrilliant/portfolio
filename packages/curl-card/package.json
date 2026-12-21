@@ -1,0 +1,22 @@
+{
+  "name": "curl-card",
+  "version": "0.1.0",
+  "description": "Answer `curl yoursite.com` with a small animated pixel picture instead of page source. Half-block ANSI frames, streamed; no dependencies.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./player": { "types": "./player.d.ts", "default": "./player.js" },
+    "./screen": { "types": "./screen.d.ts", "default": "./screen.js" }
+  },
+  "files": ["index.js", "index.d.ts", "player.js", "player.d.ts", "screen.js", "screen.d.ts", "examples", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "keywords": ["curl", "terminal", "ansi", "cli", "half-block", "pixel-art", "cloudflare-workers", "streaming", "easter-egg"],
+  "author": "Ezra Brilliant (https://ezrabrilliant.com)",
+  "license": "MIT",
+  "homepage": "https://ezrabrilliant.com/notes/curl-card/",
+  "repository": { "type": "git", "url": "git+https://github.com/ezrabrilliant/portfolio.git", "directory": "packages/curl-card" },
+  "bugs": "https://github.com/ezrabrilliant/portfolio/issues",
+  "engines": { "node": ">=18" }
+}

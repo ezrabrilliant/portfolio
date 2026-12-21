@@ -16,7 +16,7 @@ describe("worldProjects content for the star islands", () => {
   it("has the signpost links", () => {
     expect(byId.gtid.links.demo).toBe("https://gtid.pro");
     expect(byId["petak-umpet"].links.roblox).toBe("https://www.roblox.com/games/91179701802837/Petak-Umpet");
-    expect(byId["orbit-store"].links).toEqual({ demo: "https://orbit.ezrabrilliant.com" });
+    expect(byId["orbit-store"].links).toEqual({ demo: "https://orbitstore.cc/" });
     expect(byId["ezra-bot"].links.discord).toBe("https://discord.com/oauth2/authorize?client_id=1127105994766426122");
   });
 });

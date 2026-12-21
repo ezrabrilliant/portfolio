@@ -85,7 +85,8 @@ export const INFO_HALF_SPAN = INFO_BOARD.width / 2 - INFO_BOARD.postInset; // In
 // no overlap: at cell 0.13 the island is ~4 px too narrow for both, at 0.12 each side keeps ~16 px. Ezra sits on the
 // front rim at (-2, 5) (ezra/seat.ts), so nothing stands there.
 export const HERO = {
-  tree: { x: 3, z: 1, h: 3, seed: 5 },
+  // h 5 (from 3): the flamboyan's umbrella (hero/scenery.ts canopyBlocks) spreads over the boards, above Ezra's jump
+  tree: { x: 3, z: 1, h: 5, seed: 5 },
   // left of the title, not in front of its B; the cloth flies left (ry = π), away from the letters
   flag: { x: -4.4, z: -0.3, ry: Math.PI },
   // front right; posts land in columns (0, 4) and (2, 4) with ≥ 0.1 to spare from a rounding edge
