@@ -10,6 +10,9 @@
 <meta name="site-kind" content="software">
 <meta name="theme-color" content="#8ebbe9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffc531'/%3E%3Cpath d='M0 12h16v4H0z' fill='%23d9920f'/%3E%3Cpath d='M0 0h16v3H0z' fill='%23ffe38a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: one ordinary page of cream sheets floating in the voxel world's sky. Depth comes from one live 3D island
    in the hero, voxel cubes drifting behind the sheets, and small voxel ornaments standing on the sheets' edges. */
@@ -92,8 +95,8 @@ h2 { font: 600 clamp(32px, 3.4vw, 48px)/1.08 var(--display); letter-spacing: -0.
 /* a desktop: every section is one or two whole screens, so one screen shows one section */
 @media (min-width: 1024px) and (min-height: 700px) {
   main > section { padding: 124px 0 56px; }
-  #work { min-height: 200svh; }
-  #builds, #about { min-height: 100svh; display: flex; }
+  #gtid, #work, #builds, #about { min-height: 100svh; display: flex; }
+  #gtid { padding-bottom: 40px; align-items: center; }
   #about > .wrap { display: flex; }
   #about .sheet { flex: 1; align-content: center; }
 }
@@ -114,6 +117,51 @@ h1 { margin-top: 18px; max-width: 22ch; font: 600 clamp(40px, 5.2vw, 76px)/1.0 v
 @keyframes rise { from { transform: translateY(14px); } }
 .hero .wrap > * { animation: rise .7s cubic-bezier(.2, .8, .2, 1) both; }
 .hero .wrap > :nth-child(2) { animation-delay: .06s; } .hero .wrap > :nth-child(3) { animation-delay: .12s; } .hero .wrap > :nth-child(4) { animation-delay: .18s; }
+
+/* ---------- a project's own chapter: the page takes the product's look while it is on screen ----------
+   GTID: its near-black ground and faint grid, its orange, Instrument Sans and Geist Mono, its bracket labels. The
+   portfolio keeps its shapes (block buttons, drifting cubes, the island); only the material changes. */
+#zone-gtid {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .55s ease;
+  background-color: #0c0c0c;
+  background-image: linear-gradient(rgba(242, 242, 242, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(242, 242, 242, 0.045) 1px, transparent 1px);
+  background-size: 208px 208px; background-position: center top;
+}
+body.in-gtid #zone-gtid { opacity: 1; }
+.nav, .nav .btn { transition: background-color .45s ease, border-color .45s ease, color .45s ease, box-shadow .45s ease, transform .12s ease; }
+body.in-gtid .nav { background: #0c0c0c; border-color: #262626; color: #f2f2f2; }
+body.in-gtid .nav .btn--gold { background: #fa5d19; color: #fff; box-shadow: inset 0 -5px 0 #b63f0c, inset 0 3px 0 #ff8a52; }
+body.in-gtid .nav .btn--icon { background: #1a1a1a; box-shadow: inset 0 -5px 0 #000, inset 0 3px 0 #333; }
+body.in-gtid .nav-links a { background-image: linear-gradient(#fa5d19, #fa5d19); }
+body.in-gtid :focus-visible { outline-color: #f2f2f2; }
+
+.gt { --g-ink: #f2f2f2; --g-mute: #a3a3a3; --g-line: #262626; --g-acc: #fa5d19; --g-mono: "Geist Mono", var(--mono); color: var(--g-ink); font-family: "Instrument Sans", var(--text); background: #0c0c0c; }
+html.js .gt { background: none; }
+.gt .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: center; }
+.gt-text { grid-column: span 6; }
+.gt-tag, .gt-label, .gt-facts, .gt-note, .gt-corner { font: 500 12px/1 var(--g-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--g-mute); }
+.gt-tag b { color: var(--g-acc); font-weight: 500; }
+.gt-mark { margin-top: 22px; font: 600 26px/1 "Instrument Sans", var(--text); letter-spacing: -0.03em; }
+.gt h2 { margin-top: 10px; max-width: 14ch; font: 500 clamp(36px, 4.4vw, 64px)/1.02 "Instrument Sans", var(--text); letter-spacing: -0.04em; }
+.gt-lead { margin-top: 16px; max-width: 46ch; font-size: 18px; line-height: 1.5; color: var(--g-mute); }
+.gt-board { margin-top: 24px; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--g-line); border-radius: 10px; overflow: hidden; background: #131313; }
+.gt-cell { padding: 14px 16px 16px; border-left: 1px solid var(--g-line); }
+.gt-cell:first-child { border-left: 0; }
+.gt-cell b { display: block; margin-top: 10px; font: 500 clamp(19px, 1.7vw, 25px)/1 "Instrument Sans", var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gt-chart { display: block; width: 100%; height: 96px; margin-top: 10px; border: 1px solid var(--g-line); border-radius: 10px; background: #131313; }
+.gt-note { margin-top: 10px; letter-spacing: 0.08em; }
+.gt-facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; color: var(--g-ink); }
+.gt-facts li::before { content: "[ "; color: var(--g-acc); } .gt-facts li::after { content: " ]"; color: var(--g-acc); }
+.gt .btn-row { justify-content: flex-start; margin-top: 22px; }
+.gt .btn { font-family: "Instrument Sans", var(--text); letter-spacing: -0.01em; background: #171717; color: var(--g-ink); box-shadow: inset 0 -5px 0 #000, inset 0 3px 0 #2e2e2e; }
+.gt .btn:hover { background: #222; }
+.gt .btn--gold { background: var(--g-acc); color: #fff; box-shadow: inset 0 -5px 0 #b63f0c, inset 0 3px 0 #ff8a52; }
+.gt .btn--gold:hover { background: #ff7233; }
+.gt-art { grid-column: span 6; position: relative; align-self: stretch; min-height: 420px; }
+.gt-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gt-corner { position: absolute; }
+@media (max-width: 1023px) { .gt-text, .gt-art { grid-column: span 12; } .gt-art { min-height: 340px; } }
+@media (max-width: 639px) { .gt-board { grid-template-columns: 1fr 1fr; } .gt-cell:nth-child(3) { border-left: 0; } .gt-cell:nth-child(n+3) { border-top: 1px solid var(--g-line); } }
 
 /* ---------- project cards ---------- */
 .cards { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-top: 36px; }
@@ -213,13 +261,14 @@ h1 { margin-top: 18px; max-width: 22ch; font: 600 clamp(40px, 5.2vw, 76px)/1.0 v
 </head>
 <body>
 <a class="skip" href="#top">Skip to content</a>
+<div id="zone-gtid" aria-hidden="true"></div>
 <canvas id="drift" aria-hidden="true"></canvas>
 
 <header class="nav">
   <div class="wrap">
     <a class="nav-home" href="#top" aria-label="Ezra Brilliant, back to the top"><span data-ezra="30"></span><span>Ezra Brilliant</span></a>
     <nav class="nav-links" aria-label="Site">
-      <a href="#work">Work</a>
+      <a href="#gtid">Work</a>
       <a href="#notes">Notes</a>
       <a href="#about">About</a>
       <a href="https://ezrabrilliant.com/">World</a>
@@ -245,23 +294,43 @@ h1 { margin-top: 18px; max-width: 22ch; font: 600 clamp(40px, 5.2vw, 76px)/1.0 v
     </div>
   </section>
 
+  <section id="gtid" class="gt" aria-labelledby="gtid-title">
+    <div class="wrap">
+      <div class="gt-text">
+        <p class="gt-tag">// <b>GTID.PRO</b> · Market feed \\</p>
+        <p class="gt-mark">GTID.</p>
+        <h2 id="gtid-title">Live DL &amp; BGL prices in rupiah</h2>
+        <p class="gt-lead">Live DL &amp; BGL prices for Growtopia Indonesia, price alerts, and which mods are online right now.</p>
+        <dl class="gt-board">
+          <div class="gt-cell"><dt class="gt-label">DL · Buy</dt><dd><b>Rp 780</b></dd></div>
+          <div class="gt-cell"><dt class="gt-label">DL · Sell</dt><dd><b>Rp 815</b></dd></div>
+          <div class="gt-cell"><dt class="gt-label">BGL · Buy</dt><dd><b>Rp 78.000</b></dd></div>
+          <div class="gt-cell"><dt class="gt-label">BGL · Sell</dt><dd><b>Rp 81.500</b></dd></div>
+        </dl>
+        <canvas class="gt-chart" id="gt-chart" role="img" aria-label="DL buy price over 24 hours, between Rp 780 and Rp 820"></canvas>
+        <p class="gt-note">DL · Buy · 24 h, saved 13 Oct 2026. Today's prices are on gtid.pro.</p>
+        <ul class="gt-facts"><li>2,600 visitors / day</li><li>16,000+ items</li><li>Next.js</li><li>Node.js</li><li>MongoDB</li></ul>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="https://gtid.pro">Open gtid.pro <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn" href="https://ezrabrilliant.com/work/gtid/">Read about GTID</a>
+        </div>
+      </div>
+      <div class="gt-art">
+        <canvas id="gt-ascii" role="img" aria-label="The portfolio's floating island, drawn in orange characters the way GTID draws its pictures, turning slowly"></canvas>
+        <span class="gt-corner" style="left: 0; top: 0;" aria-hidden="true">[ Island ]</span>
+        <span class="gt-corner" style="right: 0; bottom: 0;" aria-hidden="true">[ Fig.1 ]</span>
+      </div>
+    </div>
+  </section>
+
   <section id="work" aria-labelledby="work-title">
     <div class="wrap">
       <div class="sheet">
         <canvas class="orn" data-orn="tree" style="right: 64px; bottom: calc(100% - 20px);" aria-hidden="true"></canvas>
-        <h2 id="work-title">Four projects with live users</h2>
-        <p class="lede">Each one shipped to real people. Open a card to read what it does and how it was built.</p>
+        <h2 id="work-title">Three more projects with live users</h2>
+        <p class="lede">Open a card to read what it does and how it was built.</p>
         <div class="cards">
-          <a class="card" href="https://ezrabrilliant.com/work/gtid/">
-            <div class="card-pic"><img src="media/gtid.jpg" alt="GTID's island: the name in orange blocks beside a live price board" width="1280" height="720"></div>
-            <div class="card-body">
-              <div class="card-head"><h3>GTID</h3><span class="card-year">2026</span></div>
-              <p>Live DL &amp; BGL prices for Growtopia Indonesia, price alerts, and which mods are online right now.</p>
-              <ul class="chips"><li class="stat">2,600 visitors / day</li><li class="stat">16,000+ items</li><li>Next.js</li><li>Node.js</li><li>MongoDB</li></ul>
-              <span class="card-go">Read about GTID <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            </div>
-          </a>
-          <a class="card" href="https://ezrabrilliant.com/work/petak-umpet/">
+          <a class="card card--third" href="https://ezrabrilliant.com/work/petak-umpet/">
             <div class="card-pic"><img src="media/petak-umpet.jpg" alt="Petak Umpet's island: a wooden village house on stilts" width="1280" height="720" loading="lazy"></div>
             <div class="card-body">
               <div class="card-head"><h3>Petak Umpet</h3><span class="card-year">2026</span></div>
@@ -270,7 +339,7 @@ h1 { margin-top: 18px; max-width: 22ch; font: 600 clamp(40px, 5.2vw, 76px)/1.0 v
               <span class="card-go">Read about Petak Umpet <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </div>
           </a>
-          <a class="card" href="https://ezrabrilliant.com/work/orbit-store/">
+          <a class="card card--third" href="https://ezrabrilliant.com/work/orbit-store/">
             <div class="card-pic"><img src="media/orbit-store.jpg" alt="Orbit Store's island: a market stall with a blue striped awning" width="1280" height="720" loading="lazy"></div>
             <div class="card-body">
               <div class="card-head"><h3>Orbit Store</h3><span class="card-year">2024</span></div>
@@ -279,7 +348,7 @@ h1 { margin-top: 18px; max-width: 22ch; font: 600 clamp(40px, 5.2vw, 76px)/1.0 v
               <span class="card-go">Read about Orbit Store <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </div>
           </a>
-          <a class="card" href="https://ezrabrilliant.com/work/ezra-bot/">
+          <a class="card card--third" href="https://ezrabrilliant.com/work/ezra-bot/">
             <div class="card-pic"><img src="media/ezra-bot.jpg" alt="Ezra Bot's island: a white robot beside floating chat messages" width="1280" height="720" loading="lazy"></div>
             <div class="card-body">
               <div class="card-head"><h3>Ezra Bot</h3><span class="card-year">2026</span></div>
@@ -450,6 +519,7 @@ h1 { margin-top: 18px; max-width: 22ch; font: 600 clamp(40px, 5.2vw, 76px)/1.0 v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 "use strict";
+document.documentElement.classList.add("js");
 /* ============ shared: motion switch, pointer, small helpers ============ */
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const motion = { on: !reduced, listeners: [] };
@@ -580,7 +650,9 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
     const z = 0.25 + hash(i, 7) * 0.75; // 0.25 far .. 1 near
     return { x: hash(i, 1), y: hash(i, 2), z, size: (8 + z * z * 34) * (innerWidth < 700 ? 0.55 : 1), speed: 5 + z * 22, sway: hash(i, 3) * 6.28, c: COLOURS[Math.floor(hash(i, 4) * COLOURS.length)] };
   }).sort((a, b) => a.z - b.z);
-  let w = 0, h = 0, dpr = 1, last = 0, t = 0, raf = 0;
+  const GT = ["#fa5d19", "#fa5d19", "#3a3a3a", "#f2f2f2", "#8a3410", "#2a2a2a", "#fa5d19"];
+  cubes.forEach((c, i) => (c.c2 = GT[i % GT.length]));
+  let w = 0, h = 0, dpr = 1, last = 0, t = 0, raf = 0, zone = 0;
   function size() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; draw(); }
   function draw() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
@@ -588,11 +660,18 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
       const span = h + 160;
       const y = ((c.y * span - t * c.speed) % span + span) % span - 80;
       const x = c.x * w + Math.sin(t * 0.25 + c.sway) * 18 * c.z - pointer.x * 26 * c.z;
-      cube(g, x, y - pointer.y * 14 * c.z, c.size, c.c, 0.3 + c.z * 0.45);
+      // on the way into a chapter each cube fades out in its own colour and back in in the chapter's
+      cube(g, x, y - pointer.y * 14 * c.z, c.size, zone < 0.5 ? c.c : c.c2, (0.3 + c.z * 0.45) * Math.abs(1 - 2 * zone) * (zone < 0.5 ? 1 : 0.8));
     }
   }
-  function frame(now) { const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t += dt; draw(); raf = motion.on && !document.hidden ? requestAnimationFrame(frame) : 0; }
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t += dt;
+    const want = document.body.classList.contains("in-gtid") ? 1 : 0; zone += clamp(want - zone, -dt * 2.2, dt * 2.2);
+    draw(); raf = motion.on && !document.hidden ? requestAnimationFrame(frame) : 0;
+  }
   const start = () => { if (!raf && motion.on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  // paused: no fade to run, so the colours change at once
+  addEventListener("zonechange", () => { if (!motion.on) { zone = document.body.classList.contains("in-gtid") ? 1 : 0; draw(); } });
   addEventListener("resize", size); document.addEventListener("visibilitychange", start); motion.listeners.push(start);
   size(); start();
 }
@@ -697,6 +776,63 @@ document.querySelectorAll("[data-ezra]").forEach((el) => {
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); });
     t = 2; fit(); start();
   }
+}
+
+/* ============ the GTID chapter: the page's look, its price chart, and the island drawn in characters ============ */
+{
+  const sec = document.getElementById("gtid");
+  // the page takes GTID's look while the chapter covers the middle of the window
+  new IntersectionObserver(([en]) => { document.body.classList.toggle("in-gtid", en.isIntersecting); dispatchEvent(new Event("zonechange")); }, { rootMargin: "-46% 0px -46% 0px" }).observe(sec);
+
+  // DL buy price, one point every 15 minutes
+  const HISTORY = [810,810,805,805,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,820,805,805,805,805,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,780,780,780,780,780,780,780,780,780,780,780,780,780,780,780,785];
+  const chart = document.getElementById("gt-chart");
+  function drawChart() {
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = chart.clientWidth, h = chart.clientHeight, g = chart.getContext("2d");
+    chart.width = w * dpr; chart.height = h * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const lo = Math.min(...HISTORY), hi = Math.max(...HISTORY), px = 14, top = 22, bottom = h - 14;
+    const X = (i) => px + (i / (HISTORY.length - 1)) * (w - 2 * px - 62), Y = (v) => bottom - ((v - lo) / (hi - lo || 1)) * (bottom - top);
+    g.beginPath(); HISTORY.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))));
+    g.strokeStyle = "#fa5d19"; g.lineWidth = 2; g.lineJoin = "round"; g.stroke();
+    g.lineTo(X(HISTORY.length - 1), bottom); g.lineTo(X(0), bottom); g.closePath(); g.fillStyle = "rgba(250, 93, 25, 0.16)"; g.fill();
+    const lastV = HISTORY[HISTORY.length - 1];
+    g.fillStyle = "#fa5d19"; g.beginPath(); g.arc(X(HISTORY.length - 1), Y(lastV), 3.5, 0, 7); g.fill();
+    g.font = '500 11px "Geist Mono", monospace'; g.fillStyle = "#a3a3a3"; g.textAlign = "right";
+    g.fillText("Rp " + hi, w - px, top + 4); g.fillText("Rp " + lo, w - px, bottom);
+  }
+
+  // the island, as characters: every block is sampled at 27 points, turned, and the nearest one wins its character cell
+  const art = document.getElementById("gt-ascii"), ag = art.getContext("2d");
+  const model = [...island(5, 3), ...tree(-2, -1, 3, ORANGE, 2.2), ...tree(3, -2, 2, GREEN, 1.4)];
+  for (const p of model) if (p.y === 0 && Math.hypot(p.x - 1, p.z - 3.5) < 1.5) p.c = "#6fc3ef";
+  // [the character and colour of a block's top, those of its sides]
+  const LOOK = (c) => GRASS.includes(c) ? [["#", "#fa5d19"], ["x", "#a83d0e"]] : ORANGE.includes(c) ? [["@", "#ffe4d3"], ["o", "#c98f73"]] : GREEN.includes(c) ? [["%", "#ff9b68"], ["*", "#b8440f"]]
+    : c === "#7a4a2b" ? [["|", "#a3a3a3"], ["|", "#a3a3a3"]] : DIRT.includes(c) ? [["+", "#8a3410"], ["+", "#8a3410"]] : STONE.includes(c) ? [[":", "#6e6e6e"], [":", "#575757"]] : [["=", "#f2f2f2"], ["=", "#f2f2f2"]];
+  const pts = [];
+  for (const v of model) { const look = LOOK(v.c); for (const dx of [-0.33, 0, 0.33]) for (const dy of [-0.33, 0, 0.33]) for (const dz of [-0.33, 0, 0.33]) pts.push([v.x + dx, v.y + dy, v.z + dz, look[dy > 0 ? 0 : 1]]); }
+  let aw = 0, ah = 0, adpr = 1, angle = 0.6, alast = 0, araf = 0, aseen = false;
+  function sizeArt() { adpr = Math.min(devicePixelRatio || 1, 2); aw = art.clientWidth; ah = art.clientHeight; art.width = aw * adpr; art.height = ah * adpr; drawArt(); drawChart(); }
+  function drawArt() {
+    const cw = aw < 420 ? 9 : 12, ch = cw * 1.25, cols = Math.floor(aw / cw), rows = Math.floor(ah / ch);
+    const unit = Math.min(aw / 15, ah / 15.5), depth = new Float32Array(cols * rows).fill(-1e9), cell = new Array(cols * rows);
+    const ca = Math.cos(angle), sa = Math.sin(angle), ct = Math.cos(0.6), st = Math.sin(0.6);
+    for (const p of pts) {
+      const x = p[0] * ca - p[2] * sa, z = p[0] * sa + p[2] * ca, y = p[1] * ct - z * st, d = p[1] * st + z * ct;
+      const c = Math.floor((aw / 2 + x * unit) / cw), r = Math.floor((ah * 0.56 - y * unit) / ch);
+      if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
+      const k = r * cols + c; if (d > depth[k]) { depth[k] = d; cell[k] = p[3]; }
+    }
+    ag.setTransform(adpr, 0, 0, adpr, 0, 0); ag.clearRect(0, 0, aw, ah);
+    ag.font = `500 ${cw + 2}px "Geist Mono", monospace`; ag.textBaseline = "top";
+    for (let k = 0; k < cell.length; k++) { const look = cell[k]; if (!look) continue; ag.fillStyle = look[1]; ag.fillText(look[0], (k % cols) * cw, Math.floor(k / cols) * ch); }
+  }
+  // it turns in steps, about fourteen a second, like text being reprinted
+  function aframe(now) { if (now - alast > 70) { angle += 0.028; alast = now; drawArt(); } araf = motion.on && aseen && !document.hidden ? requestAnimationFrame(aframe) : 0; }
+  const astart = () => { if (!araf && motion.on && aseen && !document.hidden) araf = requestAnimationFrame(aframe); };
+  new ResizeObserver(sizeArt).observe(art.parentElement);
+  new IntersectionObserver(([en]) => { aseen = en.isIntersecting; astart(); }).observe(art);
+  document.addEventListener("visibilitychange", astart); motion.listeners.push(astart);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawArt(); drawChart(); });
 }
 
 /* ============ build notes: on a desktop the sheet holds still while the three chapters open in turn ============ */
