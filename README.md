@@ -95,6 +95,8 @@ afresh with the server, with the default limits).
 
 - `src/world/engine` – voxel grid, physics, camera math, audio, particles
 - `src/world/scene` – the 3D world: islands, Ezra, critters, cameras, tour
+- `prototypes/flat` – the home page at `/`: a flat one-page portfolio, added to the build by `pages/home.ts`
+- `world/index.html` – the page of the 3D world, served at `/world/` (deep links: `/world/?stop=4`)
 - `src/world/ui` – HUD, phone controls, map, Ezra Bot chat
 - `src/config/portfolio.ts` – projects, milestones and copy
 - `pages/`, `content/` – the written pages: their builder, and their text

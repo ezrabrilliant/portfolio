@@ -5,7 +5,7 @@ date: 2026-12-21
 ---
 
 The last island of the tour is a workshop. You type a few words, "a cat" or "a lighthouse", and the thing rises out of
-blocks on a stand while you watch. [Go and try it](/?stop=9).
+blocks on a stand while you watch. [Go and try it](/world/?stop=9).
 
 Behind it is one call to one of Google's smallest Gemini models. This note is about how a model that small was made
 good enough, with the numbers from every round of testing. The answers below are the real ones from those tests.

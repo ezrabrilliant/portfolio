@@ -9,7 +9,7 @@ import { createLogger, preview } from "vite";
 import { openCapture } from "./lib/capture.mjs";
 
 const PORT = Number(process.env.SHOT_PORT ?? 4173);
-const URL = `http://localhost:${PORT}/?stop=0&tiltprobe`;
+const URL = `http://localhost:${PORT}/world/?stop=0&tiltprobe`;
 const OUT = ".shots/tilt-fx";
 const PHONE = { viewport: { width: 430, height: 860 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

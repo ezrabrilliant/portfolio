@@ -95,14 +95,14 @@ export function shell(p: PageInput): string {
   <nav class="mast-nav" aria-label="Site">
     <a href="/work/"${here(p.section === "work")}>Work</a>
     <a href="/notes/"${here(p.section === "notes")}>Notes</a>
-    <a class="btn btn--gold" href="/">Walk the world</a>
+    <a class="btn btn--gold" href="/world/">Walk the world</a>
   </nav>
 </header>
 <main id="main" class="sheet">
 ${p.main}
 </main>
 <footer class="foot">
-  <p class="foot-line">This is the written side of a portfolio you can walk around. <a href="/">Go to the islands</a>, or type <code>curl ezrabrilliant.com</code> in a terminal.</p>
+  <p class="foot-line">This is the written side of a portfolio you can walk around. <a href="/world/">Go to the islands</a>, or type <code>curl ezrabrilliant.com</code> in a terminal.</p>
   <p class="foot-links"><a href="https://github.com/ezrabrilliant">GitHub</a><a href="https://linkedin.com/in/ezrabrilliant">LinkedIn</a><a href="/resume.pdf">Résumé</a></p>
   ${cloudSea()}
 </footer>

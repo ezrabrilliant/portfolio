@@ -103,7 +103,7 @@ describe("the built site", () => {
   it("sends 'See its island' to that project's stop of the tour", () => {
     const order = buildLayout(worldProjects).tourOrder;
     for (const p of worldProjects) {
-      const stops = [...file(`work/${p.id}/index.html`).matchAll(/href="\/\?stop=(\d+)"/g)].map((m) => Number(m[1]));
+      const stops = [...file(`work/${p.id}/index.html`).matchAll(/href="\/world\/\?stop=(\d+)"/g)].map((m) => Number(m[1]));
       expect(stops.length).toBeGreaterThan(0);
       for (const s of stops) expect(order[s]).toBe(p.id);
     }
@@ -115,7 +115,7 @@ describe("the built site", () => {
     for (const page of htmlPages) {
       for (const m of page.body.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
         const path = m[1];
-        if (path === "/") continue; // the world itself
+        if (path === "/" || path === "/world/") continue; // the home page (pages/home.ts) and the world, which Vite builds
         const ok = built.has(path) || built.has(path + "index.html") || existsSync(join(ROOT, "public", path));
         if (!ok) missing.push(`${page.path} -> ${path}`);
       }
@@ -123,9 +123,10 @@ describe("the built site", () => {
     expect(missing).toEqual([]);
   });
 
-  it("lists every page in the sitemap, and the world's own address", () => {
+  it("lists every page in the sitemap, with the home page and the world", () => {
     const xml = file("sitemap.xml");
     expect(xml).toContain("<loc>https://ezrabrilliant.com/</loc>");
+    expect(xml).toContain("<loc>https://ezrabrilliant.com/world/</loc>");
     for (const page of htmlPages) expect(xml).toContain(`<loc>https://ezrabrilliant.com/${page.path.replace(/index\.html$/, "")}</loc>`);
   });
 

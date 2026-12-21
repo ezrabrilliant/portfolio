@@ -17,14 +17,14 @@
  *
  * @example One shot (a server must already serve the build, e.g. `vite preview` on 4173):
  *   import { capture } from "./lib/capture.mjs";
- *   await capture({ url: "http://localhost:4173/?stop=0", out: "shots/stop-0.png", width: 1280, height: 720 });
+ *   await capture({ url: "http://localhost:4173/world/?stop=0", out: "shots/stop-0.png", width: 1280, height: 720 });
  *
  * @example Many shots with one browser (faster, e.g. every tour stop):
  *   import { openCapture } from "./lib/capture.mjs";
  *   const cam = await openCapture();
  *   try {
  *     for (const [i, q] of queries.entries())
- *       await cam.shot({ url: `http://localhost:4173/${q}`, out: `shots/stop-${i}.png`, width: 520, height: 940 });
+ *       await cam.shot({ url: `http://localhost:4173/world/${q}`, out: `shots/stop-${i}.png`, width: 520, height: 940 });
  *   } finally {
  *     await cam.close();
  *   }

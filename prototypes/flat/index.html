@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ezra Brilliant portfolio prototype</title>
+<meta name="claude:search" content="A one-page developer portfolio prototype for Ezra Brilliant: projects, build notes, an about section and contact links on cream sheets over a blue sky. A live 3D voxel island floats in the hero and small voxel cubes drift behind the page; the motion can be paused. Four projects have a chapter in their own look: GTID's price board, the playable Glyph Blade game, an Orbit Store order to walk through, and a chat with Ezra Bot. Also called a personal site, landing page or portfolio mock-up with a voxel, blocky, 3D particle look.">
+<meta name="description" content="Bots, games and web tools by Ezra Brilliant, a developer in Surabaya, Indonesia.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#8ebbe9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffc531'/%3E%3Cpath d='M0 12h16v4H0z' fill='%23d9920f'/%3E%3Cpath d='M0 0h16v3H0z' fill='%23ffe38a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;700;800&family=Lilita+One&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one ordinary page of cream sheets floating in the voxel world's sky. Depth comes from one live 3D island
+   in the hero, voxel cubes drifting behind the sheets, and small voxel ornaments standing on the sheets' edges. */
+@font-face { font-family: "Fredoka"; src: url("fonts/fredoka-var.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Schibsted Grotesk"; src: url("fonts/schibsted-grotesk-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-500.woff") format("woff"); font-weight: 500; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --ink: #1d2145; --ink-hi: #343b82; --ink-lo: #12152f; --ink-soft: #4b5080;
+  --paper: #fff7e6; --paper-foot: #e4cfa2; --cream: #fff3dc; --rule: #ecdcb8;
+  --gold: #ffc531; --gold-hi: #ffe38a; --gold-lo: #d9920f;
+  --sky-top: #8ebbe9; --sky-mid: #c4dcf1; --horizon: #f3dcc0;
+  --display: "Fredoka", "Schibsted Grotesk", system-ui, sans-serif;
+  --text: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --block: 12px; --panel: 28px;
+  --nav: 72px; --gut: 80px; --gap: 24px;
+}
+@media (max-width: 1023px) { :root { --gut: 40px; } }
+@media (max-width: 639px) { :root { --gut: 20px; --nav: 60px; --gap: 14px; --panel: 22px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--nav) + 16px); }
+body {
+  margin: 0; color: var(--ink); font: 400 17px/1.6 var(--text); -webkit-font-smoothing: antialiased;
+  background: linear-gradient(var(--sky-top), var(--sky-mid) 55%, var(--horizon)) fixed; overflow-x: hidden;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(100% - 2 * var(--gut), 1280px); margin: 0 auto; }
+.skip { position: absolute; left: -999px; top: 10px; z-index: 30; background: var(--ink); color: var(--cream); padding: 8px 14px; border-radius: var(--block); }
+.skip:focus { left: 10px; }
+
+/* the cubes that drift behind everything */
+#drift { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+main, footer { position: relative; z-index: 1; }
+
+/* ---------- top bar ---------- */
+.nav { position: fixed; inset: 0 0 auto 0; height: var(--nav); z-index: 20; background: var(--paper); border-bottom: 2px solid var(--rule); }
+.nav .wrap { height: 100%; display: flex; align-items: center; gap: 12px; }
+.nav-home { display: inline-flex; align-items: flex-end; gap: 10px; margin-right: auto; font: 600 22px/1 var(--display); text-decoration: none; border-radius: 8px; }
+.nav-home span { padding-bottom: 5px; white-space: nowrap; }
+@media (max-width: 479px) { .nav .wrap { gap: 8px; } .nav-home { font-size: 18px; gap: 7px; } .nav .btn { min-height: 44px; padding: 0 12px 4px; font-size: 15px; } .nav .btn--icon { width: 44px; padding: 0 0 4px; } }
+.ezra-mark { image-rendering: pixelated; flex: none; }
+.nav-links { display: flex; gap: 2px; font: 600 17px/1 var(--display); }
+.nav-links a { padding: 12px 14px; border-radius: var(--block); text-decoration: none; background-image: linear-gradient(var(--gold), var(--gold)); background-repeat: no-repeat; background-size: 0 3px; background-position: 14px calc(100% - 7px); transition: background-size .22s ease; }
+.nav-links a:hover { background-size: calc(100% - 28px) 3px; }
+@media (max-width: 859px) { .nav-links { display: none; } }
+
+/* ---------- buttons: the world's blocks, a lit top edge and a shaded foot ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px 4px; border: 0; border-radius: var(--block); cursor: pointer;
+  font: 600 17px/1 var(--display); text-decoration: none; white-space: nowrap;
+  background: var(--ink); color: var(--cream); box-shadow: inset 0 -5px 0 var(--ink-lo), inset 0 3px 0 var(--ink-hi);
+  transition: transform .12s ease, background-color .12s ease;
+}
+.btn:hover { background: var(--ink-hi); transform: translateY(-2px); }
+.btn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 var(--ink-lo), inset 0 3px 0 var(--ink-hi); }
+.btn--gold { background: var(--gold); color: var(--ink); box-shadow: inset 0 -5px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi); }
+.btn--gold:hover { background: var(--gold-hi); }
+.btn--gold:active { box-shadow: inset 0 -2px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi); }
+.btn--xl { min-height: 64px; padding: 0 30px 6px; font-size: 22px; border-radius: 16px; }
+.btn svg { transition: transform .18s ease; }
+.btn:hover svg { transform: translateX(3px); }
+.btn--icon { width: 48px; padding: 0 0 4px; }
+.link { font-weight: 600; text-decoration: none; background-image: linear-gradient(var(--gold-lo), var(--gold-lo)); background-repeat: no-repeat; background-size: 100% 2px; background-position: 0 100%; padding-bottom: 3px; transition: background-size .2s ease; }
+.link:hover { background-image: linear-gradient(var(--ink), var(--ink)); background-size: 100% 3px; }
+
+/* ---------- sections ---------- */
+main > section { padding: 128px 0 72px; }
+h2 { font: 600 clamp(32px, 3.4vw, 48px)/1.08 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.lede { margin-top: 12px; max-width: 56ch; font-size: 19px; line-height: 1.55; color: var(--ink-soft); }
+.sheet { position: relative; background: var(--paper); border-radius: var(--panel); padding: 56px 64px 64px; box-shadow: 0 10px 0 var(--paper-foot), 0 40px 70px -30px rgba(29, 33, 69, 0.45); }
+@media (max-width: 1023px) { .sheet { padding: 40px 32px 44px; } }
+@media (max-width: 639px) { main > section { padding: 124px 0 40px; } .sheet { padding: 28px 18px 30px; } }
+/* a desktop: every section is one or two whole screens, so one screen shows one section */
+@media (min-width: 1024px) and (min-height: 700px) {
+  main > section { padding: 124px 0 56px; }
+  #gtid, #orbit, #ezrabot, #work, #about { min-height: 100svh; display: flex; }
+  #gtid, #orbit, #ezrabot { padding-bottom: 40px; align-items: center; }
+  #about > .wrap { display: flex; }
+  #about .sheet { flex: 1; align-content: center; }
+}
+.orn { position: absolute; pointer-events: none; }
+
+/* ---------- hero: exactly the first screen ---------- */
+.hero { position: relative; height: 100svh; min-height: 620px; padding: calc(var(--nav) + 44px) 0 0; overflow: hidden; }
+#island { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
+.hero .wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
+.hero .wrap > * { pointer-events: auto; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 8px; border-radius: 999px; background: var(--paper); font: 600 15px/1 var(--display); box-shadow: 0 3px 0 var(--paper-foot); }
+.pill i { width: 10px; height: 10px; border-radius: 3px; background: var(--gold); box-shadow: inset -2px -2px 0 var(--gold-lo), inset 2px 2px 0 var(--gold-hi); }
+h1 { margin-top: 18px; max-width: 22ch; font: 600 clamp(40px, 5.2vw, 76px)/1.0 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+.hero-lead { margin-top: 18px; max-width: 54ch; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; color: #2b3063; }
+.btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+@media (max-width: 479px) { .btn-row { width: 100%; } .btn-row .btn { flex: 1 1 100%; } }
+/* the entrance: once, on load, from a visible resting state */
+@keyframes rise { from { transform: translateY(14px); } }
+.hero .wrap > * { animation: rise .7s cubic-bezier(.2, .8, .2, 1) both; }
+.hero .wrap > :nth-child(2) { animation-delay: .06s; } .hero .wrap > :nth-child(3) { animation-delay: .12s; } .hero .wrap > :nth-child(4) { animation-delay: .18s; }
+
+/* ---------- a project's own chapter: the page takes the product's look while it is on screen ----------
+   GTID: its near-black ground and faint grid, its orange, Instrument Sans and Geist Mono, its bracket labels. The
+   portfolio keeps its shapes (block buttons, drifting cubes, the island); only the material changes. */
+#zone-gtid {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .55s ease;
+  background-color: #0c0c0c;
+  background-image: linear-gradient(rgba(242, 242, 242, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(242, 242, 242, 0.045) 1px, transparent 1px);
+  background-size: 208px 208px; background-position: center top;
+}
+body.in-gtid #zone-gtid { opacity: 1; }
+.nav, .nav .btn { transition: background-color .45s ease, border-color .45s ease, color .45s ease, box-shadow .45s ease, transform .12s ease; }
+body.in-gtid .nav { background: #0c0c0c; border-color: #262626; color: #f2f2f2; }
+body.in-gtid .nav .btn--gold { background: #fa5d19; color: #fff; box-shadow: inset 0 -5px 0 #b63f0c, inset 0 3px 0 #ff8a52; }
+body.in-gtid .nav .btn--icon { background: #1a1a1a; box-shadow: inset 0 -5px 0 #000, inset 0 3px 0 #333; }
+body.in-gtid .nav-links a { background-image: linear-gradient(#fa5d19, #fa5d19); }
+body.in-gtid :focus-visible { outline-color: #f2f2f2; }
+
+.gt { --g-ink: #f2f2f2; --g-mute: #a3a3a3; --g-line: #262626; --g-acc: #fa5d19; --g-mono: "Geist Mono", var(--mono); color: var(--g-ink); font-family: "Instrument Sans", var(--text); background: #0c0c0c; }
+html.js .gt { background: none; }
+.gt .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: center; }
+.gt-text { grid-column: span 6; }
+.gt-tag, .gt-label, .gt-facts, .gt-note, .gt-corner { font: 500 12px/1 var(--g-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--g-mute); }
+.gt-tag b { color: var(--g-acc); font-weight: 500; }
+.gt-mark { margin-top: 22px; font: 600 26px/1 "Instrument Sans", var(--text); letter-spacing: -0.03em; }
+.gt h2 { margin-top: 10px; max-width: 14ch; font: 500 clamp(36px, 4.4vw, 64px)/1.02 "Instrument Sans", var(--text); letter-spacing: -0.04em; }
+.gt-lead { margin-top: 16px; max-width: 46ch; font-size: 18px; line-height: 1.5; color: var(--g-mute); }
+.gt-board { margin-top: 24px; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--g-line); border-radius: 10px; overflow: hidden; background: #131313; }
+.gt-cell { padding: 14px 16px 16px; border-left: 1px solid var(--g-line); }
+.gt-cell:first-child { border-left: 0; }
+.gt-cell b { display: block; margin-top: 10px; font: 500 clamp(19px, 1.7vw, 25px)/1 "Instrument Sans", var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gt-chart { position: relative; height: 132px; margin-top: 10px; border: 1px solid var(--g-line); border-radius: 10px; overflow: hidden; background: #131313; }
+.gt-chart canvas, .gt-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.gt-axis { position: absolute; right: 12px; padding: 2px 6px; border-radius: 4px; background: rgba(19, 19, 19, 0.86); font: 500 11px/1 var(--g-mono); color: var(--g-mute); }
+.gt-note { margin-top: 10px; letter-spacing: 0.08em; }
+.gt-facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; color: var(--g-ink); }
+.gt-facts li::before { content: "[ "; color: var(--g-acc); } .gt-facts li::after { content: " ]"; color: var(--g-acc); }
+.gt .btn-row { justify-content: flex-start; margin-top: 22px; }
+.gt .btn { font-family: "Instrument Sans", var(--text); letter-spacing: -0.01em; background: #171717; color: var(--g-ink); box-shadow: inset 0 -5px 0 #000, inset 0 3px 0 #2e2e2e; }
+.gt .btn:hover { background: #222; }
+.gt .btn--gold { background: var(--g-acc); color: #fff; box-shadow: inset 0 -5px 0 #b63f0c, inset 0 3px 0 #ff8a52; }
+.gt .btn--gold:hover { background: #ff7233; }
+.gt-art { grid-column: span 6; position: relative; align-self: stretch; min-height: 500px; overflow: hidden; border-top: 1px solid var(--g-line); border-bottom: 1px solid var(--g-line); background: #0c0c0c; cursor: crosshair; } /* solid, so the drifting cubes pass behind the figure */
+.gt-corner { position: absolute; transition: color .3s ease; }
+.gt-corner.on { color: var(--g-acc); }
+.gt-caption { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 5px 10px; border: 1px solid var(--g-line); border-radius: 999px; background: rgba(12, 12, 12, 0.88); font: 500 10px/1 var(--g-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--g-mute); white-space: nowrap; }
+@media (max-width: 1023px) { .gt-text, .gt-art { grid-column: span 12; } .gt-art { min-height: 360px; } }
+@media (max-width: 639px) { .gt-board { grid-template-columns: 1fr 1fr; } .gt-cell:nth-child(3) { border-left: 0; } .gt-cell:nth-child(n+3) { border-top: 1px solid var(--g-line); } }
+
+/* ---------- the Glyph Blade chapter: the page takes that game's look, and the game itself runs in it ---------- */
+body.in-glyph .nav { background: #000; border-color: #34314f; color: #dcd9f4; }
+body.in-glyph .nav .btn--gold { background: #6ff3ff; color: #000; box-shadow: inset 0 -5px 0 #1b5d6a, inset 0 3px 0 #a9f8ff; }
+body.in-glyph .nav .btn--icon { background: #12121c; box-shadow: inset 0 -5px 0 #000, inset 0 3px 0 #34314f; }
+body.in-glyph .nav-links a { background-image: linear-gradient(#6ff3ff, #6ff3ff); }
+body.in-glyph :focus-visible { outline-color: #6ff3ff; }
+main > section.gb { padding: 0; }
+.gb { --b-ink: #dcd9f4; --b-mute: #7c78a6; --b-line: #34314f; --b-rune: #6ff3ff; --b-spirit: #c6ff4a; --b-hurt: #ff5a6a; --b-panel: rgba(3, 4, 10, 0.86);
+  position: relative; display: flex; align-items: flex-end; height: 100svh; min-height: 640px; overflow: hidden; background: #000; color: var(--b-ink); font: 400 13px/1.5 "JetBrains Mono", var(--mono); }
+.gb-stage { position: absolute; inset: var(--nav) 0 0 0; }
+.gb-stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+.gb.is-playing .gb-stage canvas { touch-action: none; cursor: crosshair; }
+.gb-status { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 var(--gut); text-align: center; color: var(--b-mute); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; }
+.gb.is-ready .gb-status { display: none; }
+.gb-hud { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 18px var(--gut) 20px; pointer-events: none; font-size: 12px; letter-spacing: 0.04em;
+  text-shadow: 0 0 3px #000, 0 0 8px #000, 0 0 14px #000; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility .4s; }
+.gb.is-playing .gb-hud { opacity: 1; visibility: visible; }
+.gb-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.gb-row--bottom { align-items: flex-end; }
+.gb-mark { font-weight: 800; font-size: 15px; letter-spacing: 0.42em; }
+.gb-stats { display: grid; gap: 6px; justify-items: end; text-align: right; }
+.gb-lbl { color: var(--b-mute); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+.gb-stats b { font-weight: 800; font-size: 22px; letter-spacing: 0.08em; color: var(--b-spirit); font-variant-numeric: tabular-nums; }
+.gb-vigor { display: grid; gap: 3px; justify-items: end; }
+.gb-hpnum { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
+.gb-hp { font-weight: 800; font-size: 11px; white-space: pre; }
+.gb-hp i { font-style: normal; } .gb-hp .f { color: var(--b-ink); } .gb-hp .g { color: var(--b-hurt); } .gb-hp .e { color: var(--b-line); }
+.gb-vigor.low .gb-hp .f, .gb-vigor.low .gb-hpnum { color: var(--b-hurt); }
+.gb-combo { min-height: 1em; font-weight: 800; letter-spacing: 0.3em; color: var(--b-rune); opacity: 0; transition: opacity .25s; }
+.gb-combo.on { opacity: 1; transition: none; }
+.gb-keys { display: flex; flex-wrap: wrap; gap: 14px; color: var(--b-mute); }
+.gb kbd { margin-right: 6px; padding: 1px 6px; font: inherit; color: var(--b-ink); border: 1px solid var(--b-line); }
+.gb-tools { display: flex; gap: 10px; pointer-events: auto; }
+.gb-tbtn { min-height: 44px; padding: 0 14px; font: 800 11px/1 "JetBrains Mono", var(--mono); letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center;
+  color: var(--b-ink); background: var(--b-panel); border: 1px solid var(--b-line); cursor: pointer; transition: color .15s ease, border-color .15s ease; }
+.gb-tbtn[hidden] { display: none; }
+.gb-tbtn:hover { color: var(--b-rune); border-color: var(--b-rune); }
+.gb-tbtn:active { transform: translateY(1px); }
+.gb-wrap { position: relative; z-index: 1; padding-bottom: 44px; pointer-events: none; transition: opacity .4s ease, visibility .4s; }
+.gb.is-playing .gb-wrap { opacity: 0; visibility: hidden; }
+.gb-panel { position: relative; max-width: 452px; padding: 28px 24px 22px; pointer-events: auto; background: var(--b-panel); border: 1px solid var(--b-line); }
+.gb-panel > i { position: absolute; font-style: normal; font-size: 15px; line-height: 1; color: var(--b-rune); pointer-events: none; }
+.gb-panel > i:nth-of-type(1) { top: -8px; left: -5px; } .gb-panel > i:nth-of-type(2) { top: -8px; right: -5px; }
+.gb-panel > i:nth-of-type(3) { bottom: -7px; left: -5px; } .gb-panel > i:nth-of-type(4) { bottom: -7px; right: -5px; }
+.gb-tag { position: absolute; top: -0.8em; left: 16px; padding: 0 8px; background: #000; font-size: 11px; font-weight: 800; line-height: 1.5; letter-spacing: 0.28em; text-transform: uppercase; color: var(--b-rune); white-space: nowrap; }
+.gb h2 { font: 800 clamp(25px, 2.5vw, 34px)/1.1 "JetBrains Mono", var(--mono); letter-spacing: -0.02em; color: #fff; }
+.gb-lead { margin-top: 12px; font-size: 14px; line-height: 1.6; color: #b9b5dc; }
+.gb-play { display: none; width: 100%; margin-top: 18px; padding: 15px 0 15px 0.5em; font: 800 21px/1 "JetBrains Mono", var(--mono); letter-spacing: 0.5em; color: #000; background: var(--b-rune); border: 0; box-shadow: 5px 5px 0 #1b5d6a; cursor: pointer; transition: transform .08s ease, box-shadow .08s ease; }
+.gb.is-ready .gb-play { display: block; }
+.gb-play:hover { background: #a9f8ff; }
+.gb-play:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #1b5d6a; }
+.gb-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+@media (max-width: 639px) { .gb-wrap { padding-bottom: 22px; } .gb-panel { padding: 24px 16px 16px; } .gb-lead { font-size: 13px; } .gb-keys { display: none; } .gb-tag { letter-spacing: 0.18em; } }
+
+/* ---------- the Orbit Store chapter: orbitstore.cc's pale dotted ground, black outlines with hard shadows, Lilita One
+   and its blue; the order flow on the right works, with sample products ---------- */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#zone-orbit, #zone-ezrabot { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .55s ease; }
+#zone-orbit { background-color: #eef1fa; background-image: radial-gradient(#d5dbee 1.2px, transparent 1.3px); background-size: 22px 22px; }
+#zone-ezrabot { background: #15191d; }
+body.in-orbit #zone-orbit, body.in-ezrabot #zone-ezrabot { opacity: 1; }
+body.in-orbit .nav { background: #eef1fa; border-color: #121212; color: #121212; }
+body.in-orbit .nav .btn--gold { background: #3d62f8; color: #fff; box-shadow: inset 0 -5px 0 #2c4fe0, inset 0 3px 0 #7d97fb; }
+body.in-orbit .nav .btn--icon { background: #121212; box-shadow: inset 0 -5px 0 #000, inset 0 3px 0 #3a3a3a; }
+body.in-orbit .nav-links a { background-image: linear-gradient(#3d62f8, #3d62f8); }
+body.in-orbit :focus-visible { outline-color: #121212; }
+body.in-ezrabot .nav { background: #15191d; border-color: #2a333c; color: #e3e6e2; }
+body.in-ezrabot .nav .btn--gold { background: #8fbf6a; color: #15191d; box-shadow: inset 0 -5px 0 #5f8f43, inset 0 3px 0 #b5d99a; }
+body.in-ezrabot .nav .btn--icon { background: #2a333c; box-shadow: inset 0 -5px 0 #101418, inset 0 3px 0 #3d4954; }
+body.in-ezrabot .nav-links a { background-image: linear-gradient(#8fbf6a, #8fbf6a); }
+body.in-ezrabot :focus-visible { outline-color: #e3e6e2; }
+
+.ob { --o-ink: #121212; --o-mute: #4b4e5c; --o-soft: #5f6272; --o-rule: #d9ddea; --o-blue: #3d62f8; --o-yellow: #ffc93c; --o-green: #157a41; --o-disp: "Lilita One", var(--display); --o-text: "Onest", var(--text);
+  color: var(--o-ink); font-family: var(--o-text); background: #eef1fa; }
+html.js .ob { background: none; }
+.ob .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: center; }
+.ob-text { grid-column: span 5; }
+.ob-mark { display: inline-flex; align-items: center; gap: 16px; font: 400 28px/1 var(--o-disp); }
+.ob-mark img { width: 42px; height: 42px; border-radius: 11px; border: 2.5px solid #fff; outline: 2.5px solid var(--o-ink); box-shadow: 3px 4px 0 2.5px var(--o-ink); }
+.ob h2 { margin-top: 20px; max-width: 9.5ch; font: 400 clamp(42px, 5vw, 74px)/0.98 var(--o-disp); letter-spacing: 0; }
+.ob-ring { position: relative; display: inline-block; color: var(--o-blue); white-space: nowrap; }
+.ob-ring svg { position: absolute; left: -7%; top: -6%; width: 114%; height: 122%; overflow: visible; color: var(--o-ink); pointer-events: none; transform: rotate(-3deg); }
+.ob-ring i { position: absolute; right: -4%; top: 2%; width: 16px; height: 16px; border: 2.5px solid var(--o-ink); border-radius: 50%; background: var(--o-yellow); }
+.ob-lead { margin-top: 26px; max-width: 42ch; font-size: 18px; line-height: 1.5; color: var(--o-mute); }
+.ob-stats { display: flex; margin-top: 24px; }
+.ob-stats div { display: flex; flex-direction: column-reverse; gap: 4px; padding: 2px 22px; border-left: 2px dashed #b9c0d8; }
+.ob-stats div:first-child { padding-left: 0; border-left: 0; }
+.ob-stats dd { font: 400 clamp(24px, 2.3vw, 32px)/1 var(--o-disp); white-space: nowrap; }
+.ob-stats dt { font-size: 14px; line-height: 1.2; color: var(--o-mute); }
+.ob .btn-row { justify-content: flex-start; margin-top: 28px; gap: 16px; }
+.ob .btn { min-height: 50px; padding: 0 20px; font: 600 16px/1 var(--o-text); background: #fff; color: var(--o-ink); border: 2px solid var(--o-ink); border-radius: 14px; box-shadow: 4px 5px 0 var(--o-ink); transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease; }
+.ob .btn:hover { background: #fff; transform: translate(-1px, -2px); box-shadow: 5px 7px 0 var(--o-ink); }
+.ob .btn:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--o-ink); }
+.ob .btn--gold { background: var(--o-blue); color: #fff; }
+.ob .btn--gold:hover { background: #2c4fe0; }
+
+.ob-shop { grid-column: span 7; display: flex; flex-direction: column; padding: 22px 24px 20px; background: #fff; border: 2.5px solid var(--o-ink); border-radius: 20px; box-shadow: 6px 8px 0 var(--o-ink); }
+.ob-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
+.ob-head h3 { font: 400 26px/1 var(--o-disp); }
+.ob-steps { display: flex; gap: 6px; }
+.ob-steps li { padding: 7px 12px; border: 2px solid var(--o-rule); border-radius: 999px; font: 600 13px/1 var(--o-text); color: var(--o-soft); }
+.ob-steps li.on { border-color: var(--o-ink); background: var(--o-ink); color: #fff; }
+.ob-steps li.done { border-color: var(--o-green); background: #ddf5e6; color: var(--o-green); }
+.ob-stages { display: grid; min-height: 344px; margin-top: 18px; }
+.ob-stage[hidden], .ob-stamp[hidden] { display: none; }
+.ob-list { display: grid; gap: 10px; }
+.ob-item { position: relative; display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "code stock price" "name stock price"; align-items: center; gap: 3px 12px; padding: 11px 14px 12px 16px; border: 2px solid var(--o-ink); border-radius: 14px; background: #fff; transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease; }
+.ob-item input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ob-item:hover { transform: translate(-1px, -1px); box-shadow: 3px 4px 0 var(--o-ink); }
+.ob-item:has(input:checked) { background: #e3e9ff; box-shadow: 3px 4px 0 var(--o-ink); }
+.ob-item:has(input:focus-visible) { outline: 3px solid var(--o-blue); outline-offset: 3px; }
+.ob-item:has(input:disabled) { background: #f4f5f9; color: var(--o-soft); transform: none; box-shadow: none; }
+.ob-item:has(input:disabled) input { cursor: not-allowed; }
+.ob-code { grid-area: code; font: 500 11px/1 var(--mono); letter-spacing: 0.08em; color: var(--o-soft); }
+.ob-name { grid-area: name; font-weight: 600; font-size: 16px; line-height: 1.25; }
+.ob-stock { grid-area: stock; padding: 5px 10px; border-radius: 999px; background: #ddf5e6; color: var(--o-green); font: 600 12px/1 var(--o-text); white-space: nowrap; justify-self: end; }
+.ob-stock.out { background: #ffe1de; color: #a8261c; }
+.ob-price { grid-area: price; min-width: 96px; padding: 7px 12px; border: 2px solid var(--o-ink); border-radius: 999px; background: #fff; font: 700 15px/1 var(--o-text); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+.ob-qty { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 14px; font-weight: 600; font-size: 15px; }
+.ob-stepper { display: inline-flex; align-items: center; border: 2px solid var(--o-ink); border-radius: 12px; overflow: hidden; background: #fff; }
+.ob-stepper button { width: 44px; height: 44px; border: 0; background: #fff; color: var(--o-ink); font: 700 20px/1 var(--o-text); cursor: pointer; }
+.ob-stepper button:hover { background: #e3e9ff; }
+.ob-stepper button[aria-disabled="true"] { color: #b9c0d8; cursor: not-allowed; background: #fff; }
+.ob-stepper button:focus-visible { outline-offset: -4px; }
+.ob-stepper output { min-width: 40px; text-align: center; font: 700 16px/1 var(--o-text); font-variant-numeric: tabular-nums; }
+.ob-tiers { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.ob-tiers li { padding: 6px 10px; border: 2px solid var(--o-rule); border-radius: 999px; font: 600 12px/1 var(--o-text); color: var(--o-mute); font-variant-numeric: tabular-nums; }
+.ob-tiers li.on { border-color: var(--o-ink); background: var(--o-yellow); color: var(--o-ink); }
+.ob-total { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 2px dashed #b9c0d8; }
+.ob-total p, .ob-due { display: flex; flex-direction: column; gap: 5px; font-size: 14px; color: var(--o-mute); }
+.ob-total b, .ob-due b { font: 400 30px/1 var(--o-disp); color: var(--o-ink); font-variant-numeric: tabular-nums; }
+.ob-payrow { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 28px; }
+.ob-qr { display: grid; justify-items: center; gap: 10px; padding: 14px 14px 12px; border: 2px solid var(--o-ink); border-radius: 16px; background: #fff; box-shadow: 4px 5px 0 var(--o-ink); }
+.ob-qr canvas { display: block; width: 176px; height: 176px; image-rendering: pixelated; }
+.ob-qr p { font: 500 11px/1 var(--mono); color: var(--o-soft); }
+.ob-bill { position: relative; display: grid; gap: 10px; align-content: center; }
+.ob-order { font: 500 12px/1 var(--mono); letter-spacing: 0.06em; color: var(--o-soft); }
+.ob-line { font-weight: 600; font-size: 18px; line-height: 1.3; }
+.ob-wait { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--o-mute); }
+.ob-wait::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--o-yellow); border: 2px solid var(--o-ink); animation: ob-pulse 1s ease-in-out infinite; }
+.ob-wait.ok::before { background: var(--o-green); animation: none; }
+@keyframes ob-pulse { 50% { transform: scale(0.6); } }
+.ob-stamp { --r: -8deg; display: inline-block; width: max-content; padding: 7px 16px 8px; border: 3px solid var(--o-ink); border-radius: 10px; background: var(--o-blue); color: #fff; font: 400 26px/1 var(--o-disp); letter-spacing: 0.02em; transform: rotate(var(--r)); animation: ob-stamp .3s cubic-bezier(.2, .9, .3, 1.3) both; }
+.ob-stamp--paid { position: absolute; right: 6px; top: 50%; margin-top: -26px; }
+.ob-stamp--sent { --r: 6deg; position: absolute; right: 18px; bottom: -16px; background: var(--o-green); font-size: 20px; }
+@keyframes ob-stamp { from { transform: rotate(var(--r)) scale(2); opacity: 0; } }
+.ob-dmwrap { display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+.ob-dm { position: relative; padding: 16px 18px 20px; border: 2px solid var(--o-ink); border-radius: 16px; background: #f4f5f9; }
+.ob-dm-head { display: flex; align-items: center; gap: 9px; font-size: 15px; }
+.ob-ava { width: 32px; height: 32px; border: 2px solid var(--o-ink); border-radius: 50%; object-fit: cover; }
+.ob-bot { padding: 3px 7px 4px; border-radius: 6px; background: var(--o-ink); color: #fff; font: 600 11px/1 var(--o-text); }
+.ob-dm-head time { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--o-soft); }
+.ob-dm-text { margin-top: 12px; font-size: 16px; line-height: 1.45; }
+.ob-file { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; margin-top: 12px; padding: 9px 13px; border: 2px solid var(--o-ink); border-radius: 12px; background: #fff; font: 500 13px/1.2 var(--mono); overflow-wrap: anywhere; }
+.ob-after { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; }
+.ob-after p { font-size: 15px; color: var(--o-mute); }
+.ob-note { margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--o-rule); font-size: 13px; line-height: 1.4; color: var(--o-soft); }
+@media (max-width: 1023px) { .ob-text, .ob-shop { grid-column: span 12; } .ob-shop { margin-top: 14px; } }
+@media (max-width: 639px) {
+  .ob-stats div { padding: 2px 12px; } .ob-shop { padding: 18px 14px 16px; box-shadow: 4px 5px 0 var(--o-ink); }
+  .ob-item { grid-template-columns: 1fr auto; grid-template-areas: "code stock" "name price"; padding: 11px 12px 12px; gap: 8px 10px; }
+  .ob-price { min-width: 0; } .ob-tiers { margin-left: 0; } .ob-payrow { grid-template-columns: 1fr; gap: 22px; justify-items: start; }
+  .ob-qr canvas { width: 132px; height: 132px; } .ob-stamp--paid { position: static; margin: 6px 0 4px; } .ob .btn-row { gap: 14px; }
+}
+
+/* ---------- the Ezra Bot chapter: the bot has no site of its own, it lives in Discord, so the page becomes a small server. The
+   channels and what is posted in them are the real bot's ---------- */
+.eb { background: #15191d; }
+html.js .eb { background: none; }
+.eb .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: center; }
+.eb-text { grid-column: span 4; --t-ink: #e3e6e2; --t-mute: #a4aeb5; color: var(--t-ink); transition: color .45s ease; }
+html.js body:not(.in-ezrabot) .eb-text { --t-ink: var(--ink); --t-mute: var(--ink-soft); } /* still on the sky: the ink of the page */
+.eb-mark { display: inline-flex; align-items: center; gap: 10px; font: 600 24px/1 var(--display); }
+.eb-face { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #15191d url("media/ezra-bot-avatar.png") center / cover; }
+.eb h2 { margin-top: 18px; font-size: clamp(30px, 3.1vw, 44px); line-height: 1.06; }
+.eb-lead { margin-top: 16px; max-width: 44ch; font-size: 18px; line-height: 1.55; color: var(--t-mute); transition: color .45s ease; }
+.eb-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.eb-facts li { padding: 7px 11px 8px; border-radius: 9px; border: 1.5px solid color-mix(in srgb, currentColor 34%, transparent); font: 500 14px/1 var(--text); }
+.eb .btn-row { justify-content: flex-start; margin-top: 24px; }
+.eb .btn { background: #2a333c; color: #e3e6e2; box-shadow: inset 0 -5px 0 #101418, inset 0 3px 0 #3d4954; }
+.eb .btn:hover { background: #36414c; }
+.eb .btn--gold { background: #8fbf6a; color: #15191d; box-shadow: inset 0 -5px 0 #5f8f43, inset 0 3px 0 #b5d99a; }
+.eb .btn--gold:hover { background: #a3cf80; }
+
+/* the bot's server: a channel list on the left, the open channel on the right, each post copied from the real bot */
+.eb-app { grid-column: span 8; position: relative; display: grid; grid-template-columns: 198px minmax(0, 1fr); height: 600px; overflow: hidden; background: #1c1d22; color: #dbdee1; border: 1px solid #2f3037; border-radius: 16px; box-shadow: 0 10px 0 #0c0f12, 0 40px 70px -30px rgba(0, 0, 0, 0.7); font: 400 15px/1.4 var(--text); }
+.eb-side { display: flex; flex-direction: column; min-width: 0; padding: 0 8px 12px; background: #141518; border-right: 1px solid #2f3037; }
+.eb-server { display: flex; align-items: center; flex: none; height: 52px; margin: 0 -8px 12px; padding: 0 16px; border-bottom: 1px solid #2f3037; font: 600 16px/1 var(--text); color: #fff; }
+.eb-cat { padding: 4px 8px 8px; font: 600 12px/1 var(--text); color: #949ba4; }
+.eb-chans { display: grid; gap: 2px; }
+.eb-chans button { position: relative; display: flex; align-items: center; gap: 7px; width: 100%; min-height: 38px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: #949ba4; font: 500 15px/1 var(--text); text-align: left; white-space: nowrap; cursor: pointer; transition: background-color .12s ease, color .12s ease; }
+.eb-chans button i { font: 500 19px/1 var(--text); color: #6d737c; }
+.eb-chans button:hover { background: #22232a; color: #dbdee1; }
+.eb-chans button[aria-current] { background: #2b2c34; color: #fff; }
+.eb-chans button.unread { color: #fff; font-weight: 600; }
+.eb-chans button.unread::before { content: ""; position: absolute; left: -8px; top: 50%; width: 4px; height: 8px; margin-top: -4px; border-radius: 0 4px 4px 0; background: #fff; }
+.eb-chans button:focus-visible, .eb-toast:focus-visible, .eb-votes button:focus-visible, .eb-sel button:focus-visible, .eb-only button:focus-visible { outline: 3px solid #e3e6e2; outline-offset: -3px; }
+.eb-badge { margin-left: auto; min-width: 18px; padding: 3px 5px 4px; border-radius: 9px; background: #da373c; color: #fff; font: 700 11px/1 var(--text); text-align: center; }
+.eb-main { display: flex; flex-direction: column; min-width: 0; }
+.eb-bar { display: flex; align-items: center; gap: 8px; flex: none; height: 52px; padding: 0 18px; border-bottom: 1px solid #2f3037; font: 600 16px/1 var(--text); color: #fff; }
+.eb-bar b { font: 500 21px/1 var(--text); color: #6d737c; }
+.eb-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 18px 20px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3a3b44 transparent; }
+.eb-log:focus-visible { outline-offset: -4px; }
+.eb-msg { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: start; }
+.eb-msg.pinged { margin: -6px -18px; padding: 6px 18px 6px 15px; border-left: 3px solid #f0b232; background: rgba(240, 178, 50, 0.1); }
+.eb-ava { width: 40px; height: 40px; border-radius: 50%; background: #15191d url("media/ezra-bot-avatar.png") center / cover; }
+.eb-who { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.3; }
+.eb-who b { font-weight: 600; color: #fff; }
+.eb-who time { font-size: 12px; color: #949ba4; }
+.eb-tag { padding: 2px 5px 3px; border-radius: 5px; background: #5865f2; color: #fff; font: 700 10px/1 var(--text); }
+.eb-at { padding: 0 4px 1px; border-radius: 4px; background: rgba(88, 101, 242, 0.3); color: #c9cdfb; font-weight: 500; }
+.eb-at--on { background: rgba(35, 165, 90, 0.25); color: #7ee2a8; } .eb-at--idle { background: rgba(240, 178, 50, 0.22); color: #f6c95c; } .eb-at--off { background: rgba(218, 55, 60, 0.25); color: #ff9da0; }
+.eb-embed { display: grid; gap: 9px; max-width: 520px; margin-top: 6px; padding: 12px 14px 14px; border-left: 4px solid var(--edge, #3b9ae8); border-radius: 6px; background: #25262c; font-size: 14px; line-height: 1.45; }
+.eb-embed h3 { font: 700 16px/1.25 var(--text); color: #fff; }
+.eb-embed b { color: #fff; font-weight: 600; }
+.eb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid #34353d; border-bottom: 1px solid #34353d; }
+.eb-foot { font-size: 12px; color: #949ba4; }
+.eb-em { display: inline-block; width: 18px; height: 18px; margin: 0 2px; vertical-align: -4px; object-fit: contain; }
+.eb-embed hr { height: 1px; margin: 1px 0; border: 0; background: #34353d; }
+.eb-embed .eb-foot img { display: inline-block; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; vertical-align: -3px; }
+.eb-link { color: #5aa9ff; }
+.eb-at--mod { background: rgba(52, 152, 219, 0.25); color: #8ccbf7; }
+.eb-plot { display: block; width: 100%; height: auto; border-radius: 8px; background: #1b1c21; }
+.eb-plot text { font: 500 10px var(--mono); fill: #949ba4; }
+.eb-gantt { display: grid; gap: 7px; padding: 12px 12px 8px; border-radius: 8px; background: #1b1c21; }
+.eb-legend { display: flex; gap: 14px; margin-bottom: 2px; font-size: 12px; color: #b5bac1; }
+.eb-legend i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; }
+.k-o { background: #2ecc71; } .k-i { background: #f1c40f; } .k-u { background: #9b59b6; }
+.eb-row { display: grid; gap: 3px; }
+.eb-row p { display: flex; justify-content: space-between; font: 700 12px/1.1 var(--text); color: #fff; }
+.eb-track { position: relative; height: 12px; overflow: hidden; border-radius: 3px; background: repeating-linear-gradient(90deg, #2a2b31 0 calc(12.5% - 2px), #1b1c21 calc(12.5% - 2px) 12.5%); }
+.eb-track i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.eb-axis { position: relative; height: 16px; }
+.eb-axis span { position: absolute; top: 3px; transform: translateX(-50%); font: 500 10px/1 var(--mono); color: #949ba4; }
+.eb-move { font-size: 15px; line-height: 1.6; }
+.eb-move b { color: #fff; font-weight: 600; }
+.eb-votes { display: flex; flex-wrap: wrap; gap: 8px; }
+.eb-votes button { min-height: 40px; padding: 0 14px 1px; border: 1px solid #3a3b44; border-radius: 8px; background: #2b2c34; color: #fff; font: 600 14px/1 var(--text); cursor: pointer; transition: background-color .12s ease, transform .12s ease; }
+.eb-votes button:hover { background: #363741; transform: translateY(-1px); }
+.eb-votes button:active { transform: translateY(1px); }
+.eb-votes button[aria-pressed="true"] { border-color: #5865f2; background: #5865f2; }
+.eb-sels { display: grid; gap: 8px; max-width: 520px; margin-top: 8px; }
+.eb-sel { position: relative; }
+.eb-sel.open { z-index: 3; }
+.eb-sel-btn { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 6px 40px 7px 12px; border: 1px solid #3a3b44; border-radius: 8px; background: #1b1c21; color: #949ba4; font: 400 15px/1.2 var(--text); text-align: left; cursor: pointer; transition: border-color .12s ease; }
+.eb-sel-btn::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -7px; border-right: 2px solid #b5bac1; border-bottom: 2px solid #b5bac1; transform: rotate(45deg); transition: transform .15s ease; }
+.eb-sel-btn:hover { border-color: #5a5c68; }
+.eb-sel-btn[aria-expanded="true"] { border-color: #5865f2; border-radius: 8px 8px 0 0; }
+.eb-sel-btn[aria-expanded="true"]::after { margin-top: -2px; transform: rotate(-135deg); }
+.eb-chip { padding: 4px 8px 5px; border-radius: 5px; background: #33343d; color: #fff; font: 500 13px/1 var(--text); }
+.eb-sel-list { position: absolute; left: 0; right: 0; top: 100%; display: grid; border: 1px solid #5865f2; border-top: 0; border-radius: 0 0 8px 8px; background: #25262c; box-shadow: 0 14px 26px rgba(0, 0, 0, 0.5); max-height: 216px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4a4c58 transparent; }
+.eb-sel.up .eb-sel-list { top: auto; bottom: 100%; border-top: 1px solid #5865f2; border-bottom: 0; border-radius: 8px 8px 0 0; box-shadow: 0 -14px 26px rgba(0, 0, 0, 0.5); }
+.eb-sel.up .eb-sel-btn[aria-expanded="true"] { border-radius: 0 0 8px 8px; }
+.eb-sel-list button { display: grid; grid-template-columns: 24px minmax(0, 1fr) 20px; column-gap: 10px; align-items: center; width: 100%; min-height: 50px; padding: 6px 12px 7px; border: 0; background: none; color: #fff; font: 600 14px/1.25 var(--text); text-align: left; cursor: pointer; transition: background-color .12s ease; }
+.eb-sel-list button:hover, .eb-sel-list button[aria-pressed="true"] { background: #30313a; }
+.eb-sel-list .eb-em, .eb-sel-list .eb-uni { grid-row: 1 / span 2; width: 22px; height: 22px; margin: 0; font-size: 18px; font-style: normal; line-height: 22px; text-align: center; }
+.eb-sel-list b { grid-column: 2; font-weight: 600; }
+.eb-sel-list span { grid-column: 2; font: 400 12px/1.2 var(--text); color: #949ba4; }
+.eb-sel-list i { grid-column: 3; grid-row: 1 / span 2; width: 20px; height: 20px; border: 1.5px solid #80848e; border-radius: 5px; }
+.eb-sel-list button[aria-pressed="true"] i { border-color: #5865f2; background: #5865f2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 10.5l3.5 3.5 7.5-8' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.eb-only { font-size: 12px; color: #949ba4; }
+.eb-only button { padding: 0; border: 0; background: none; color: #5aa9ff; font: inherit; cursor: pointer; }
+.eb-only button:hover { text-decoration: underline; }
+.eb-toast { position: absolute; right: 14px; top: 64px; z-index: 2; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 10px; width: min(300px, calc(100% - 28px)); padding: 10px 12px; border: 1px solid #3a3b44; border-radius: 10px; background: #111214; color: #dbdee1; font: 400 13px/1.35 var(--text); text-align: left; cursor: pointer; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); animation: eb-toast .35s cubic-bezier(.2, .8, .2, 1) both; }
+.eb-toast[hidden] { display: none; }
+.eb-toast .eb-ava { grid-row: 1 / span 2; }
+.eb-toast b { color: #fff; font-weight: 600; }
+.eb-toast strong { color: #7ee2a8; font-weight: 600; }
+@keyframes eb-toast { from { transform: translateY(-12px); opacity: 0; } }
+@media (min-width: 1024px) { .eb-app { order: -1; } .eb-text { padding-left: 24px; } }
+@media (max-width: 1023px) { .eb-text, .eb-app { grid-column: span 12; } .eb-app { margin-top: 18px; } }
+@media (max-width: 639px) {
+  .eb-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 640px; border-radius: 14px; }
+  .eb-side { flex-direction: row; padding: 8px; border-right: 0; border-bottom: 1px solid #2f3037; overflow-x: auto; scrollbar-width: none; }
+  .eb-server, .eb-cat, .eb-bar { display: none; }
+  .eb-chans { display: flex; gap: 4px; } .eb-chans button { flex: none; width: auto; min-height: 44px; padding: 0 12px; } .eb-chans button.unread::before { display: none; } .eb-badge { margin-left: 4px; }
+  .eb-log { padding: 14px 12px 18px; } .eb-msg { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; } .eb-msg.pinged { margin: -6px -12px; padding: 6px 12px 6px 9px; }
+  .eb-ava { width: 34px; height: 34px; } .eb-toast { top: 70px; right: 10px; } .eb-two { grid-template-columns: 1fr; gap: 6px; }
+}
+
+/* ---------- project cards ---------- */
+.cards { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-top: 36px; }
+.card { grid-column: span 6; display: flex; flex-direction: column; text-decoration: none; background: var(--cream); border-radius: 20px; overflow: hidden; box-shadow: 0 5px 0 var(--rule); transition: transform .18s ease, box-shadow .18s ease; }
+.card--third { grid-column: span 4; }
+.card--third .card-pic { aspect-ratio: 16 / 9; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--paper-foot); }
+.card-pic { aspect-ratio: 16 / 10; overflow: hidden; background: var(--sky-mid); }
+.card-pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.card:hover .card-pic img { transform: scale(1.03); }
+.card-body { display: flex; flex-direction: column; gap: 10px; padding: 20px 24px 24px; flex: 1; }
+.card-head { display: flex; align-items: baseline; gap: 12px; }
+.card h3 { font: 600 28px/1.1 var(--display); }
+.card--third h3 { font-size: 24px; }
+.card--quarter { grid-column: span 3; }
+.card--quarter .card-pic { aspect-ratio: 16 / 9; }
+.card--quarter .card-body { padding: 18px 20px 22px; }
+.card--quarter .card-head { flex-wrap: wrap; gap: 4px 10px; }
+.card--quarter h3 { font-size: 21px; }
+.card--quarter p { font-size: 15px; }
+.card-year { font: 500 15px/1 var(--display); color: var(--gold-lo); font-variant-numeric: tabular-nums; }
+.card p { color: var(--ink-soft); font-size: 16px; line-height: 1.5; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li { padding: 6px 10px 7px; border-radius: 8px; font: 500 13px/1 var(--text); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--rule); }
+.chips .stat { background: var(--ink); color: var(--cream); box-shadow: none; font-weight: 600; }
+.card-go { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; gap: 6px; font: 600 16px/1 var(--display); }
+.card-go svg { transition: transform .18s ease; }
+.card:hover .card-go svg { transform: translateX(4px); }
+@media (max-width: 1179px) { .card--quarter { grid-column: span 6; } }
+@media (max-width: 899px) { .card, .card--third, .card--quarter { grid-column: span 12; } }
+
+/* ---------- build notes: three chapters, one frame (pinned on a desktop) ---------- */
+.notes { padding: 48px 0; }
+.sheet--ink { background: var(--ink); color: var(--cream); box-shadow: 0 10px 0 var(--ink-lo), 0 40px 70px -30px rgba(29, 33, 69, 0.6); }
+.sheet--ink .lede { color: #c9cdf5; }
+.chapters { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-top: 32px; align-items: start; }
+.chapter-list { grid-column: span 5; display: flex; flex-direction: column; gap: 10px; }
+.chapter { border-radius: 16px; background: #262b63; }
+.chapter-title { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 18px; border: 0; background: none; color: inherit; text-align: left; cursor: default; font: 600 21px/1.2 var(--display); }
+.chapter-title i { flex: none; width: 12px; height: 12px; border-radius: 3px; background: #4a51a6; }
+.chapter-body { padding: 0 18px 18px 42px; }
+.chapter-body p { color: #dfe2ff; font-size: 16px; line-height: 1.5; }
+.chapter-body .link { display: inline-block; margin-top: 12px; color: var(--gold); background-image: linear-gradient(var(--gold-lo), var(--gold-lo)); }
+.chapter-body .link:hover { background-image: linear-gradient(var(--gold), var(--gold)); }
+.chapter-pic { margin-top: 14px; border-radius: 12px; overflow: hidden; background: #12152f; }
+.chapter-frame { grid-column: span 7; display: none; position: relative; border-radius: 20px; overflow: hidden; background: #12152f; aspect-ratio: 16 / 10; }
+.chapter-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .35s ease; }
+.chapter-frame img.cover { object-fit: cover; }
+.chapter-frame img.on { opacity: 1; }
+@media (max-width: 1023px) { .chapter-list { grid-column: span 12; } }
+/* pinned: the section is two screens tall and its sheet holds still while the three chapters open in turn */
+.is-pinned.notes { height: 200svh; padding: 0; }
+.is-pinned .pin { position: sticky; top: var(--nav); height: calc(100svh - var(--nav)); display: flex; align-items: center; }
+.is-pinned .chapter-frame { display: block; }
+.is-pinned .chapter-pic { display: none; }
+.is-pinned .chapter-title { cursor: pointer; }
+.is-pinned .chapter:not(.on) .chapter-body { display: none; }
+.is-pinned .chapter.on { background: var(--ink-hi); }
+.is-pinned .chapter.on .chapter-title i { background: var(--gold); box-shadow: inset -2px -2px 0 var(--gold-lo), inset 2px 2px 0 var(--gold-hi); }
+
+/* ---------- about and figures: straight on the sky ---------- */
+.about { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: start; }
+.about-text { grid-column: span 6; }
+.about-text p { margin-top: 16px; max-width: 52ch; font-size: 19px; line-height: 1.55; color: var(--ink-soft); }
+.years { margin-top: 28px; display: grid; gap: 12px; }
+.years li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: baseline; }
+.years b { font: 600 22px/1 var(--display); font-variant-numeric: tabular-nums; }
+.years span { color: var(--ink-soft); }
+.figures { grid-column: 8 / span 5; display: grid; grid-template-columns: 1fr 1fr; gap: 36px var(--gap); align-self: center; }
+.figure-n { display: block; font: 600 clamp(40px, 4.4vw, 64px)/1 var(--display); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.figure-l { display: block; margin-top: 8px; color: var(--ink-soft); font-size: 16px; line-height: 1.4; max-width: 20ch; }
+.roll { display: inline-flex; }
+.roll .col { display: inline-block; height: 1em; overflow: hidden; }
+.roll .strip { display: block; transition: transform 1.3s cubic-bezier(.16, .84, .24, 1); }
+.roll .strip span { display: block; height: 1em; line-height: 1; }
+@media (max-width: 1023px) { .about-text, .figures { grid-column: span 12; } .figures { margin-top: 20px; } }
+@media (max-width: 419px) { .figures { grid-template-columns: 1fr; gap: 22px; } }
+
+/* ---------- close and footer ---------- */
+.closing { position: relative; z-index: 1; padding: 96px 0 0; }
+.close { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.close h2 { font-size: clamp(40px, 6.6vw, 96px); line-height: 0.98; max-width: 12ch; }
+.close p { max-width: 50ch; font-size: 19px; color: #2b3063; }
+.close code, .foot code { font: 500 0.92em var(--mono); background: var(--ink); color: var(--cream); padding: 3px 8px 4px; border-radius: 6px; white-space: nowrap; }
+.close-row { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 6px; }
+.foot { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-top: 72px; padding: 36px 40px 40px; background: var(--paper); border-radius: var(--panel); box-shadow: 0 10px 0 var(--paper-foot); }
+.foot-col { grid-column: span 3; }
+.foot-col--wide { grid-column: span 6; }
+.foot h3 { font: 600 17px/1 var(--display); margin-bottom: 12px; }
+.foot li { margin-top: 8px; }
+.foot-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--gap); }
+.foot a { text-decoration: none; }
+.foot a:hover { text-decoration: underline; text-decoration-color: var(--gold-lo); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.legal { margin-top: 36px; font-size: 14px; color: #2b3063; }
+@media (max-width: 639px) { .foot { padding: 24px 18px 26px; } }
+.cloud-sea { display: block; width: 100%; height: 72px; margin-top: 28px; }
+.foot-ezra { position: absolute; right: max(var(--gut), calc(50% - 640px)); bottom: 46px; image-rendering: pixelated; }
+@media (max-width: 899px) { .foot-col, .foot-col--wide { grid-column: span 12; } .foot-ezra { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+<div id="zone-gtid" aria-hidden="true"></div>
+<div id="zone-orbit" aria-hidden="true"></div>
+<div id="zone-ezrabot" aria-hidden="true"></div>
+<canvas id="drift" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="nav-home" href="#top" aria-label="Ezra Brilliant, back to the top"><span data-ezra="30"></span><span>Ezra Brilliant</span></a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="#gtid">Work</a>
+      <a href="#notes">Notes</a>
+      <a href="#about">About</a>
+      <a href="https://ezrabrilliant.com/world/">World</a>
+    </nav>
+    <button class="btn btn--icon" id="motion" type="button" aria-pressed="false" aria-label="Pause the motion" title="Pause the motion">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path id="motion-icon" d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg>
+    </button>
+    <a class="btn btn--gold" href="https://linkedin.com/in/ezrabrilliant">Contact Ezra</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <canvas id="island" role="img" aria-label="A small floating island made of blocks, with a tree, a pond and a waving figure of Ezra, turning slowly among drifting cubes"></canvas>
+    <div class="wrap">
+      <p class="pill"><i aria-hidden="true"></i>Based in Surabaya, Indonesia</p>
+      <h1 id="hero-title">Bots, games and web tools by Ezra Brilliant</h1>
+      <p class="hero-lead">I build things people use every day: a price site with 2,600 visitors a day, a Roblox game with 3.1M+ visits, and a Discord store that has taken 2,200+ orders.</p>
+      <div class="btn-row">
+        <a class="btn btn--gold" href="https://linkedin.com/in/ezrabrilliant">Contact Ezra <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn" href="https://ezrabrilliant.com/world/">Walk the 3D world</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="gtid" class="gt" aria-labelledby="gtid-title">
+    <div class="wrap">
+      <div class="gt-text">
+        <p class="gt-tag">// <b>GTID.PRO</b> · Market feed \\</p>
+        <p class="gt-mark">GTID.</p>
+        <h2 id="gtid-title">Live DL &amp; BGL prices in rupiah</h2>
+        <p class="gt-lead">Live DL &amp; BGL prices for Growtopia Indonesia, price alerts, and which mods are online right now.</p>
+        <dl class="gt-board">
+          <div class="gt-cell"><dt class="gt-label">DL · Buy</dt><dd><b>Rp 780</b></dd></div>
+          <div class="gt-cell"><dt class="gt-label">DL · Sell</dt><dd><b>Rp 815</b></dd></div>
+          <div class="gt-cell"><dt class="gt-label">BGL · Buy</dt><dd><b>Rp 78.000</b></dd></div>
+          <div class="gt-cell"><dt class="gt-label">BGL · Sell</dt><dd><b>Rp 81.500</b></dd></div>
+        </dl>
+        <div class="gt-chart" id="gt-chart" role="img" aria-label="DL buy price over 24 hours, between Rp 780 and Rp 820, drawn in characters the way gtid.pro draws it"><canvas aria-hidden="true"></canvas><span class="gt-axis" style="top: 8px;">Rp 820</span><span class="gt-axis" style="bottom: 8px;">Rp 780</span></div>
+        <p class="gt-note">DL · Buy · 24 h, saved 13 Oct 2026. Today's prices are on gtid.pro.</p>
+        <ul class="gt-facts"><li>2,600 visitors / day</li><li>16,000+ items</li><li>Next.js</li><li>Node.js</li><li>MongoDB</li></ul>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="https://gtid.pro">Open gtid.pro <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn" href="https://ezrabrilliant.com/work/gtid/">Read about GTID</a>
+        </div>
+      </div>
+      <div class="gt-art" id="gt-stage" role="img" aria-label="GTID's own figure from gtid.pro: a field of orange characters that burns into a diamond lock, a price chart, a Growtopia world and the GTID logo in turn">
+        <canvas aria-hidden="true"></canvas>
+        <span class="gt-corner on" data-scene="lock" style="left: 14px; top: 12px;" aria-hidden="true">[ lock ]</span>
+        <span class="gt-corner" data-scene="chart" style="right: 14px; top: 12px;" aria-hidden="true">[ chart ]</span>
+        <span class="gt-corner" data-scene="world" style="left: 14px; bottom: 12px;" aria-hidden="true">[ world ]</span>
+        <span class="gt-corner" data-scene="logo" style="right: 14px; bottom: 12px;" aria-hidden="true">[ logo ]</span>
+        <span class="gt-caption" id="gt-caption" aria-hidden="true">fig.0 — diamond lock · fire field</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="glyph" class="gb" aria-labelledby="glyph-title">
+    <div class="gb-stage" id="gb-stage">
+      <canvas data-gb="gl" tabindex="-1" aria-label="Glyph Blade, a game drawn in text characters. Move with W A S D, click to slash, space to dash, escape to leave."></canvas>
+      <p class="gb-status" id="gb-status">building glyphs...</p>
+      <div class="gb-hud">
+        <div class="gb-row">
+          <div class="gb-mark">GLYPH BLADE</div>
+          <div class="gb-stats">
+            <span class="gb-lbl">spirits freed</span>
+            <b data-gb="freed">00</b>
+            <span class="gb-vigor" data-gb="vigor" role="meter" aria-label="Vigor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <span><span class="gb-lbl">vigor</span> <span data-gb="hpNum" class="gb-hpnum">100</span></span>
+              <span data-gb="hp" class="gb-hp" aria-hidden="true"></span>
+            </span>
+            <span data-gb="combo" class="gb-combo">SLASH 1</span>
+          </div>
+        </div>
+        <div class="gb-row gb-row--bottom">
+          <div class="gb-keys"><span><kbd>W A S D</kbd>move</span><span><kbd>click</kbd>slash</span><span><kbd>space</kbd>dash</span><span><kbd>esc</kbd>leave</span></div>
+          <div class="gb-tools">
+            <button class="gb-tbtn" id="gb-dash" type="button" hidden>dash</button>
+            <button class="gb-tbtn" id="gb-exit" type="button">[ leave the game ]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap gb-wrap">
+      <div class="gb-panel">
+        <i aria-hidden="true">┌</i><i aria-hidden="true">┐</i><i aria-hidden="true">└</i><i aria-hidden="true">┘</i>
+        <p class="gb-tag">[ glyph blade ]</p>
+        <h2 id="glyph-title">A swordsman made of letters</h2>
+        <p class="gb-lead">Nothing on this screen is a picture. Grass is commas and v's, cliffs are bars and brackets, and the wanderer is about a thousand letters on a rig, with a cape of cloth. He is fighting on his own until you take over.</p>
+        <button class="gb-play" id="gb-play" type="button">PLAY HERE</button>
+        <div class="gb-links">
+          <a class="gb-tbtn" href="https://glyph.ezrabrilliant.com">[ open the full game ]</a>
+          <a class="gb-tbtn" href="https://github.com/ezrabrilliant/glyph-blade">[ read the source ]</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="orbit" class="ob" aria-labelledby="orbit-title">
+    <div class="wrap">
+      <div class="ob-text">
+        <p class="ob-mark"><img src="media/orbit-logo.jpg" alt="" width="42" height="42">Orbit Store</p>
+        <h2 id="orbit-title">Paid to delivered <span class="ob-ring">in seconds.<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M152 9C72 5 9 24 7 52c-2 29 63 43 147 41 84-2 141-19 139-46C291 21 231 7 138 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i aria-hidden="true"></i></span></h2>
+        <p class="ob-lead">A Discord store for Growtopia accounts, scripts and proxies. Pick a product, pay with QRIS or your balance, and the bot sends the items to your Discord DMs.</p>
+        <dl class="ob-stats">
+          <div><dt>orders</dt><dd>2,200+</dd></div>
+          <div><dt>buyers</dt><dd>890+</dd></div>
+          <div><dt>items delivered</dt><dd>61,000+</dd></div>
+        </dl>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="https://orbitstore.cc/">Open orbitstore.cc</a>
+          <a class="btn" href="https://ezrabrilliant.com/work/orbit-store/">Read about Orbit Store</a>
+        </div>
+      </div>
+      <div class="ob-shop" id="ob-shop">
+        <div class="ob-head">
+          <h3>Try an order</h3>
+          <ol class="ob-steps" aria-label="Steps of an order"><li class="on" aria-current="step">Pick</li><li>Pay</li><li>Delivered</li></ol>
+        </div>
+        <p class="vh" role="status" id="ob-live"></p>
+        <div class="ob-stages">
+          <div class="ob-stage" data-stage="pick">
+            <div class="ob-list" role="radiogroup" aria-label="Product">
+              <label class="ob-item"><input type="radio" name="ob-product" value="0" checked><span class="ob-code">SCRIPT</span><span class="ob-name">Starter script pack</span><span class="ob-stock">42 left</span><b class="ob-price">Rp15.000</b></label>
+              <label class="ob-item"><input type="radio" name="ob-product" value="1"><span class="ob-code">PROXY</span><span class="ob-name">Proxy pass, 7 days</span><span class="ob-stock">17 left</span><b class="ob-price">Rp25.000</b></label>
+              <label class="ob-item"><input type="radio" name="ob-product" value="2"><span class="ob-code">GUIDE</span><span class="ob-name">Dirt farm guide</span><span class="ob-stock">8 left</span><b class="ob-price">Rp10.000</b></label>
+            </div>
+            <div class="ob-qty">
+              <span id="ob-qty-label">Quantity</span>
+              <div class="ob-stepper"><button type="button" id="ob-less" aria-label="One fewer" aria-disabled="true">&minus;</button><output id="ob-n" aria-labelledby="ob-qty-label">1</output><button type="button" id="ob-more" aria-label="One more">+</button></div>
+              <ul class="ob-tiers" id="ob-tiers" aria-label="Price each on larger orders"><li>5+ Rp13.500</li><li>10+ Rp12.000</li></ul>
+            </div>
+            <div class="ob-total">
+              <p><span>Total with QRIS</span><b id="ob-sum">Rp15.000</b></p>
+              <button class="btn btn--gold" type="button" id="ob-pay">Pay with QRIS</button>
+            </div>
+          </div>
+          <div class="ob-stage ob-payrow" data-stage="pay" hidden>
+            <div class="ob-qr"><canvas id="ob-qr" width="250" height="250" aria-hidden="true"></canvas><p>Demo code</p></div>
+            <div class="ob-bill">
+              <p class="ob-order" id="ob-order">Order #2201</p>
+              <p class="ob-line" id="ob-line">1× Starter script pack</p>
+              <p class="ob-due"><span>Total with QRIS</span><b id="ob-due">Rp15.000</b></p>
+              <p class="ob-wait" id="ob-wait">Waiting for the payment</p>
+              <span class="ob-stamp ob-stamp--paid" id="ob-paid" hidden>PAID</span>
+            </div>
+          </div>
+          <div class="ob-stage ob-dmwrap" data-stage="dm" hidden>
+            <div class="ob-dm">
+              <p class="ob-dm-head"><img class="ob-ava" src="media/orbit-logo.jpg" alt="" width="32" height="32"><b>Orbit Store</b><span class="ob-bot">bot</span><time id="ob-time">Today</time></p>
+              <p class="ob-dm-text" id="ob-dm-text">Order #2201 is paid. Here are your items.</p>
+              <p class="ob-file"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="ob-file">STARTER-SCRIPT-PACK-x1.txt</span></p>
+              <span class="ob-stamp ob-stamp--sent">SENT TO DM</span>
+            </div>
+            <div class="ob-after">
+              <p id="ob-left">Starter script pack: 41 left in stock.</p>
+              <button class="btn" type="button" id="ob-again">Order again</button>
+            </div>
+          </div>
+        </div>
+        <p class="ob-note">A demo. Nothing is charged.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ezrabot" class="eb" aria-labelledby="ezrabot-title">
+    <div class="wrap">
+      <div class="eb-text">
+        <p class="eb-mark"><i class="eb-face" aria-hidden="true"></i>Ezra Bot</p>
+        <h2 id="ezrabot-title">A Growtopia bot running in 200+ Discord servers</h2>
+        <p class="eb-lead">Moderator tracking, price charts and ban wave alerts for Growtopia players.</p>
+        <ul class="eb-facts"><li>200+ servers</li><li>Verified by Discord</li></ul>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="https://discord.com/oauth2/authorize?client_id=1127105994766426122">Add Ezra Bot to Discord</a>
+          <a class="btn" href="https://ezrabrilliant.com/work/ezra-bot/">Read about Ezra Bot</a>
+        </div>
+      </div>
+      <div class="eb-app" id="eb-app">
+        <div class="eb-side">
+          <p class="eb-server">GTID</p>
+          <p class="eb-cat">Growtopia information</p>
+          <nav class="eb-chans" aria-label="Channels">
+            <button type="button" data-ch="mod-checker" aria-current="true"><i aria-hidden="true">#</i>mod-checker</button>
+            <button type="button" data-ch="bgl-price"><i aria-hidden="true">#</i>bgl-price</button>
+            <button type="button" data-ch="mod-notification"><i aria-hidden="true">#</i>mod-notification</button>
+            <button type="button" data-ch="banwave-log"><i aria-hidden="true">#</i>banwave-log</button>
+            <button type="button" data-ch="dl-price-log"><i aria-hidden="true">#</i>dl-price-log</button>
+            <button type="button" data-ch="take-role-mod"><i aria-hidden="true">#</i>take-role-mod</button>
+          </nav>
+        </div>
+        <div class="eb-main">
+          <p class="eb-bar"><b aria-hidden="true">#</b><span id="eb-chan-name">mod-checker</span></p>
+          <div class="eb-log" id="eb-pane" role="region" aria-label="#mod-checker" tabindex="0"></div>
+        </div>
+        <button class="eb-toast" id="eb-toast" type="button" hidden><i class="eb-ava" aria-hidden="true"></i><span><b>Ezra's</b> in #mod-notification</span><span>Mod Online: <strong>misthios</strong></span></button>
+        <p class="vh" role="status" id="eb-live"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="sheet">
+        <canvas class="orn" data-orn="tree" style="right: 64px; bottom: calc(100% - 20px);" aria-hidden="true"></canvas>
+        <canvas class="orn" data-orn="gold" style="left: 52px; bottom: calc(100% - 16px);" aria-hidden="true"></canvas>
+        <h2 id="work-title">Four more projects</h2>
+        <p class="lede">A Roblox game with 3.1M+ visits, a restaurant point-of-sale, a furniture maker's CRM and an Android chatbot.</p>
+        <div class="cards">
+          <a class="card card--quarter" href="https://ezrabrilliant.com/work/petak-umpet/">
+            <div class="card-pic"><img src="media/petak-umpet.jpg" alt="Petak Umpet's island: a wooden village house on stilts" width="1280" height="720" loading="lazy"></div>
+            <div class="card-body">
+              <div class="card-head"><h3>Petak Umpet</h3><span class="card-year">2026</span></div>
+              <p>Traditional Indonesian hide-and-seek as a Roblox multiplayer game, set in a village.</p>
+              <ul class="chips"><li class="stat">3.1M+ visits</li><li class="stat">2.6K peak players</li><li>Roblox</li><li>Luau</li></ul>
+              <span class="card-go">Read about Petak Umpet <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </a>
+          <a class="card card--quarter" href="https://ezrabrilliant.com/work/pos-monosuko/">
+            <div class="card-pic"><img src="media/pos-monosuko.jpg" alt="POS Monosuko's island: a food stall with a screen of dishes" width="1280" height="720" loading="lazy"></div>
+            <div class="card-body">
+              <div class="card-head"><h3>POS Monosuko</h3><span class="card-year">2026</span></div>
+              <p>A point-of-sale for a grilled-chicken restaurant: orders, tables, bills and portion stock.</p>
+              <ul class="chips"><li>React</li><li>Express</li><li>MySQL</li></ul>
+              <span class="card-go">Read about POS Monosuko <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </a>
+          <a class="card card--quarter" href="https://ezrabrilliant.com/work/bee-furniture-crm/">
+            <div class="card-pic"><img src="media/bee-furniture-crm.jpg" alt="Bee Furniture CRM's island: a workshop with a dashboard on a board" width="1280" height="720" loading="lazy"></div>
+            <div class="card-body">
+              <div class="card-head"><h3>Bee Furniture CRM</h3><span class="card-year">2025</span></div>
+              <p>A CRM for a furniture maker: customers, products, sales and promos in one dashboard.</p>
+              <ul class="chips"><li>React</li><li>PostgreSQL</li></ul>
+              <span class="card-go">Read about Bee Furniture CRM <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </a>
+          <a class="card card--quarter" href="https://ezrabrilliant.com/work/pedulipasal/">
+            <div class="card-pic"><img src="media/pedulipasal.jpg" alt="PeduliPasal's island: a bookcase booth with a phone showing a chat" width="1280" height="720" loading="lazy"></div>
+            <div class="card-body">
+              <div class="card-head"><h3>PeduliPasal</h3><span class="card-year">2024</span></div>
+              <p>An Android chatbot that names the article of Indonesian criminal law that fits a described offence.</p>
+              <ul class="chips"><li>Kotlin</li><li>TensorFlow</li><li>Gemini</li></ul>
+              <span class="card-go">Read about PeduliPasal <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="notes" class="notes" aria-labelledby="notes-title">
+    <div class="pin">
+      <div class="wrap">
+        <div class="sheet sheet--ink">
+          <h2 id="notes-title">Build notes on three hard parts</h2>
+          <p class="lede">How each one works, with the test numbers and the things that still fail.</p>
+          <div class="chapters">
+            <ol class="chapter-list">
+              <li class="chapter on">
+                <button class="chapter-title" type="button"><i aria-hidden="true"></i>curl ezrabrilliant.com prints an island</button>
+                <div class="chapter-body">
+                  <p>Ask the site for its home page from a terminal and it draws a voxel island in text, sent in 86 pieces over about seven seconds.</p>
+                  <img class="chapter-pic" src="media/curl-card.png" alt="A terminal showing an island drawn with coloured character blocks, and Ezra's links under it" loading="lazy">
+                  <a class="link" href="https://ezrabrilliant.com/notes/curl-card/">Read the curl note</a>
+                </div>
+              </li>
+              <li class="chapter">
+                <button class="chapter-title" type="button"><i aria-hidden="true"></i>A cheap model builds what you type</button>
+                <div class="chapter-body">
+                  <p>The Workshop turns a few typed words into a voxel model in about eight seconds, for under a cent. It took four rounds of testing.</p>
+                  <img class="chapter-pic" src="media/workshop.jpg" alt="Three voxel cats built by the model, one from each round of testing" loading="lazy">
+                  <a class="link" href="https://ezrabrilliant.com/notes/workshop-ai/">Read the Workshop note</a>
+                </div>
+              </li>
+              <li class="chapter">
+                <button class="chapter-title" type="button"><i aria-hidden="true"></i>A world bigger than the browser window</button>
+                <div class="chapter-body">
+                  <p>Window view fixes the whole archipelago to your monitor and makes the browser window a frame you drag across it.</p>
+                  <img class="chapter-pic" src="media/window-world.jpg" alt="All ten islands of the world seen from above" loading="lazy">
+                  <a class="link" href="https://ezrabrilliant.com/notes/window-view/">Read the Window view note</a>
+                </div>
+              </li>
+            </ol>
+            <div class="chapter-frame" aria-hidden="true">
+              <img class="on" src="media/curl-card.png" alt="">
+              <img src="media/workshop.jpg" alt="">
+              <img class="cover" src="media/window-world.jpg" alt="">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="sheet about">
+      <canvas class="orn" data-orn="islet" style="right: 72px; bottom: calc(100% - 22px);" aria-hidden="true"></canvas>
+      <div class="about-text">
+        <h2 id="about-title">About Ezra</h2>
+        <p>I'm a developer in Surabaya, Indonesia. I build bots, games and web tools that people use every day, mostly for game and Discord communities.</p>
+        <ol class="years">
+          <li><b>2022</b><span>Started Business Information Systems at Petra Christian University</span></li>
+          <li><b>2024</b><span>Bangkit Academy, Mobile Development, graduated with Distinction</span></li>
+          <li><b>2026</b><span>Graduated in Business Information Systems</span></li>
+        </ol>
+      </div>
+      <dl class="figures">
+        <div><dt class="figure-n"><span class="roll" data-roll>2,600</span></dt><dd class="figure-l">visitors a day on GTID</dd></div>
+        <div><dt class="figure-n"><span class="roll" data-roll>3.1M+</span></dt><dd class="figure-l">visits to Petak Umpet on Roblox</dd></div>
+        <div><dt class="figure-n"><span class="roll" data-roll>2,200+</span></dt><dd class="figure-l">orders through Orbit Store</dd></div>
+        <div><dt class="figure-n"><span class="roll" data-roll>200+</span></dt><dd class="figure-l">Discord servers running Ezra Bot</dd></div>
+      </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="closing">
+  <div class="wrap">
+    <div class="close">
+      <h2>Talk to Ezra about a build</h2>
+      <p>Message me on LinkedIn. Or run <code>curl ezrabrilliant.com</code> in a terminal and my links arrive under an island.</p>
+      <div class="close-row">
+        <a class="btn btn--gold btn--xl" href="https://linkedin.com/in/ezrabrilliant">Contact Ezra <svg viewBox="0 0 12 12" width="18" height="18" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="link" href="https://github.com/ezrabrilliant">See the code on GitHub</a>
+        <a class="link" href="https://ezrabrilliant.com/resume.pdf">Download the résumé</a>
+      </div>
+    </div>
+    <div class="foot">
+      <div class="foot-col foot-col--wide">
+        <h3>Work</h3>
+        <ul class="foot-two">
+          <li><a href="https://ezrabrilliant.com/work/gtid/">GTID</a></li>
+          <li><a href="https://ezrabrilliant.com/work/petak-umpet/">Petak Umpet</a></li>
+          <li><a href="https://ezrabrilliant.com/work/orbit-store/">Orbit Store</a></li>
+          <li><a href="https://ezrabrilliant.com/work/ezra-bot/">Ezra Bot</a></li>
+          <li><a href="https://ezrabrilliant.com/work/pos-monosuko/">POS Monosuko</a></li>
+          <li><a href="https://ezrabrilliant.com/work/bee-furniture-crm/">Bee Furniture CRM</a></li>
+          <li><a href="https://ezrabrilliant.com/work/pedulipasal/">PeduliPasal</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Notes</h3>
+        <ul>
+          <li><a href="https://ezrabrilliant.com/notes/curl-card/">The curl card</a></li>
+          <li><a href="https://ezrabrilliant.com/notes/workshop-ai/">The Workshop's model</a></li>
+          <li><a href="https://ezrabrilliant.com/notes/window-view/">Window view</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Elsewhere</h3>
+        <ul>
+          <li><a href="https://ezrabrilliant.com/world/">The 3D world</a></li>
+          <li><a href="https://github.com/ezrabrilliant">GitHub</a></li>
+          <li><a href="https://linkedin.com/in/ezrabrilliant">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Ezra Brilliant</p>
+  </div>
+  <span class="foot-ezra" data-ezra="78" data-wave></span>
+  <svg class="cloud-sea" id="cloud-sea" viewBox="0 0 72 8" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges"></svg>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gtid-ascii.js"></script>
+<script>
+"use strict";
+document.documentElement.classList.add("js");
+/* ============ shared: motion switch, pointer, small helpers ============ */
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motion = { on: !reduced, listeners: [] };
+const pointer = { x: 0, y: 0 }; // -1..1 from the middle of the window
+addEventListener("pointermove", (e) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+/** The page takes a chapter's look (body.in-<id>) while that chapter covers the middle of the window. */
+const zoneOf = (id) => new IntersectionObserver(([en]) => { document.body.classList.toggle("in-" + id, en.isIntersecting); dispatchEvent(new Event("zonechange")); }, { rootMargin: "-46% 0px -46% 0px" }).observe(document.getElementById(id));
+/** A fixed pseudo-random number in 0..1 for a pair of whole numbers, so every load draws the same world. */
+function hash(a, b) {
+  let h = Math.imul(a * 73856093 ^ b * 19349663, 374761393);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+/** A colour made lighter (f > 1) or darker (f < 1). */
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => clamp(Math.round(v * f), 0, 255));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+/* ============ the pause button ============ */
+const motionBtn = document.getElementById("motion");
+const motionIcon = document.getElementById("motion-icon");
+function setMotion(on) {
+  motion.on = on;
+  motionBtn.setAttribute("aria-pressed", String(!on));
+  const label = on ? "Pause the motion" : "Play the motion";
+  motionBtn.setAttribute("aria-label", label); motionBtn.title = label;
+  motionIcon.setAttribute("d", on ? "M4 2h3v12H4zM9 2h3v12H9z" : "M4 2l9 6-9 6z");
+  motion.listeners.forEach((f) => f(on));
+}
+motionBtn.addEventListener("click", () => setMotion(!motion.on));
+if (reduced) setMotion(false);
+
+/* ============ voxel models, as lists of { x, y, z, c } ============ */
+const GRASS = ["#7cc35e", "#6fb653"], DIRT = ["#9a6a3e", "#8a5c34"], STONE = ["#a3a1a8", "#8d8b93"];
+function island(R, seed) {
+  const v = [], deep = Math.max(2, Math.round(R * 0.85));
+  for (let x = -R - 1; x <= R + 1; x++) for (let z = -R - 1; z <= R + 1; z++) {
+    const n = hash(x + seed, z - seed), r = Math.hypot(x, z) + n * 1.3 - 0.65;
+    if (r >= R) continue;
+    v.push({ x, y: 0, z, c: GRASS[(x + z + 64) % 2] });
+    for (let d = 1; d <= deep; d++) {
+      if (r >= R * (1 - Math.pow(d / deep, 0.75)) + n * 0.9) break;
+      v.push({ x, y: -d, z, c: (d <= 2 ? DIRT : STONE)[(x + d + 64) % 2] });
+    }
+  }
+  return v;
+}
+function tree(x0, z0, h, leaves, size) {
+  const v = [];
+  for (let y = 1; y <= h; y++) v.push({ x: x0, y, z: z0, c: "#7a4a2b" });
+  const s = Math.ceil(size);
+  for (let dx = -s; dx <= s; dx++) for (let dy = -s; dy <= s; dy++) for (let dz = -s; dz <= s; dz++) {
+    const n = hash(dx * 7 + x0, dz * 5 + dy * 3 + z0);
+    if (dx * dx + dy * dy * 1.4 + dz * dz < size * size + n * 1.2 - 0.4) v.push({ x: x0 + dx, y: h + 1 + dy, z: z0 + dz, c: leaves[Math.floor(n * leaves.length) % leaves.length] });
+  }
+  return v;
+}
+const ORANGE = ["#f2832b", "#e8641c", "#f7a13d"], GREEN = ["#5fae4a", "#4c9a3d", "#7cc35e"];
+function heroIsland() {
+  const v = island(7, 3);
+  // a pond near the front edge, spilling over it
+  for (const p of v) if (p.y === 0 && Math.hypot(p.x - 2, p.z - 5) < 1.9) p.c = "#6fc3ef";
+  for (let y = -1; y >= -6; y--) v.push({ x: 2, y, z: 7, c: y % 2 ? "#9ad8f5" : "#b9e6fa" });
+  v.push(...tree(-3, -2, 4, ORANGE, 2.6), ...tree(5, -3, 2, GREEN, 1.6));
+  return v;
+}
+const ORNAMENTS = {
+  tree: () => [...island(2, 9).filter((p) => p.y > -3), ...tree(0, 0, 3, ORANGE, 1.9)],
+  islet: () => [...island(3, 14).filter((p) => p.y > -4), ...tree(-1, 0, 2, GREEN, 1.7), { x: 1, y: 1, z: 1, c: "#ffc531" }],
+  gold: () => {
+    const v = [];
+    [[0, 0, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0]].forEach(([x, y, z]) => v.push({ x, y, z, c: "#ffc531" }));
+    v.push({ x: 2, y: 0, z: 1, c: "#7cc35e" }, { x: 1, y: 0, z: 2, c: "#6fb653" });
+    return v;
+  },
+};
+
+/* ============ a flat isometric drawing of a voxel model (ornaments, and the island without WebGL) ============ */
+function drawIso(canvas, voxels, s) {
+  const pts = voxels.map((v) => ({ sx: (v.x - v.z) * s * 0.866, sy: (v.x + v.z) * s * 0.5 - v.y * s, d: v.x + v.z + v.y * 0.01 + v.y, v }));
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const p of pts) { x0 = Math.min(x0, p.sx - s * 0.866); x1 = Math.max(x1, p.sx + s * 0.866); y0 = Math.min(y0, p.sy - s); y1 = Math.max(y1, p.sy + s); }
+  const w = Math.ceil(x1 - x0), h = Math.ceil(y1 - y0), dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = w * dpr; canvas.height = h * dpr; canvas.style.width = w + "px"; canvas.style.height = h + "px";
+  const g = canvas.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr);
+  pts.sort((a, b) => (a.v.x + a.v.z) - (b.v.x + b.v.z) || a.v.y - b.v.y);
+  for (const p of pts) cube(g, p.sx, p.sy, s, p.v.c, 1);
+}
+/** One cube seen from the corner: its top, its left side and its right side. (x, y) is the middle of the top face. */
+function cube(g, x, y, s, colour, alpha) {
+  const a = s * 0.866, b = s * 0.5;
+  g.globalAlpha = alpha;
+  g.fillStyle = shade(colour, 1.1); g.beginPath(); g.moveTo(x, y - b); g.lineTo(x + a, y); g.lineTo(x, y + b); g.lineTo(x - a, y); g.closePath(); g.fill();
+  g.fillStyle = shade(colour, 0.9); g.beginPath(); g.moveTo(x - a, y); g.lineTo(x, y + b); g.lineTo(x, y + b + s); g.lineTo(x - a, y + s); g.closePath(); g.fill();
+  g.fillStyle = shade(colour, 0.72); g.beginPath(); g.moveTo(x + a, y); g.lineTo(x, y + b); g.lineTo(x, y + b + s); g.lineTo(x + a, y + s); g.closePath(); g.fill();
+  g.globalAlpha = 1;
+}
+document.querySelectorAll("[data-orn]").forEach((c) => drawIso(c, ORNAMENTS[c.dataset.orn](), c.dataset.orn === "gold" ? 16 : 13));
+
+/* ============ the pixel Ezra (top bar, footer) and the cloud sea ============ */
+const EZRA = [".HHHH..", "HHHHHHH", "HHHHHHH", "FSSSSSF", "SSHSHSS", ".SSSSS.", "TTTTTTT", "STTTTTS", "STTTTTS", ".JJJJJ.", ".JJ.JJ.", ".JJ.JJ.", ".WW.WW."];
+const TONE = { H: "#1c1c1c", F: "#444444", S: "#d7875f", T: "#303030", J: "#5f5f87", W: "#e4e4e4" };
+const ARMS = [[[-1, 5], [-1, 4], [-1, 3]], [[-1, 5], [-2, 4], [-2, 3]], [[-1, 5], [-2, 4], [-3, 3]]];
+document.querySelectorAll("[data-ezra]").forEach((el) => {
+  const w = Number(el.dataset.ezra);
+  let body = "";
+  EZRA.forEach((row, y) => { for (let x = 0; x < row.length; x++) { if (row[x] === "." || (x === 0 && (y === 7 || y === 8))) continue; body += `<rect x="${x}" y="${y}" width="1" height="1" fill="${TONE[row[x]]}"/>`; } });
+  const arms = ARMS.map((arm, i) => `<g data-arm="${i}"${i ? ' style="display:none"' : ""}>${arm.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="${TONE.S}"/>`).join("")}</g>`).join("");
+  el.innerHTML = `<svg class="ezra-mark" viewBox="-3 0 10 13" width="${w}" height="${w * 1.3}" aria-hidden="true" shape-rendering="crispEdges">${body}${arms}</svg>`;
+  if (el.hasAttribute("data-wave")) {
+    const groups = el.querySelectorAll("[data-arm]"); const order = [0, 1, 2, 1]; let i = 0;
+    setInterval(() => { if (!motion.on) return; i = (i + 1) % order.length; groups.forEach((gr, k) => (gr.style.display = k === order[i] ? "" : "none")); }, 260);
+  }
+});
+{
+  let blocks = "";
+  for (let x = 0; x < 72; x++) { const top = Math.floor(hash(x, 11) * 4); blocks += `<rect x="${x}" y="${top}" width="1.02" height="${8 - top}" fill="#fff"/><rect x="${x}" y="${top + 2}" width="1.02" height="${6 - top}" fill="#e8eef7"/>`; }
+  document.getElementById("cloud-sea").innerHTML = blocks;
+}
+
+/* ============ the cubes that drift behind the page ============ */
+{
+  const canvas = document.getElementById("drift"), g = canvas.getContext("2d");
+  const COLOURS = ["#ffffff", "#ffffff", "#fff3dc", "#ffc531", "#7cc35e", "#bfe0f7", "#f2832b"];
+  const PAL = {
+    gtid: ["#fa5d19", "#fa5d19", "#3a3a3a", "#f2f2f2", "#8a3410", "#2a2a2a", "#fa5d19"],
+    orbit: ["#3d62f8", "#ffffff", "#3d62f8", "#ffc93c", "#9fb2fb", "#ffffff", "#9fb2fb"],
+    ezrabot: ["#cfd3cf", "#e3e6e2", "#3d4954", "#8fbf6a", "#cfd3cf", "#e2a24a", "#3d4954"],
+  };
+  const zoneNow = () => Object.keys(PAL).find((z) => document.body.classList.contains("in-" + z)) || "";
+  // The cubes rise in lanes so two can never touch: a lane is wider than its widest cube plus its sway and the pointer's
+  // push, and the cubes in one lane share a speed and a sway, so none catches up with the one above it.
+  const PER = 3;
+  let cubes = [], lanes = 0, swayPx = 18;
+  function build(width) {
+    const small = width < 700, count = clamp(Math.floor(width / (small ? 78 : 132)), 3, 10);
+    if (count === lanes) return;
+    lanes = count; swayPx = small ? 9 : 18; cubes = [];
+    const order = Array.from({ length: lanes }, (_, i) => i).sort((a, b) => hash(a, 11) - hash(b, 11)); // which lane is near, which is far
+    for (let l = 0; l < lanes; l++) {
+      const z = 0.25 + 0.75 * (order[l] / (lanes - 1)); // 0.25 far .. 1 near
+      for (let k = 0; k < PER; k++) {
+        const i = l * PER + k;
+        cubes.push({ lane: (l + 0.5) / lanes, nudge: (hash(i, 1) - 0.5) * 12, y: (k + hash(i, 2) * 0.5) / PER, z, size: (8 + z * z * 34) * (small ? 0.55 : 1) * (0.7 + 0.3 * hash(i, 5)),
+          speed: 5 + z * 22, sway: hash(l, 3) * 6.28, c: COLOURS[Math.floor(hash(i, 4) * COLOURS.length)], k: i % 7 });
+      }
+    }
+    cubes.sort((a, b) => a.z - b.z);
+  }
+  let w = 0, h = 0, dpr = 1, last = 0, t = 0, raf = 0, cur = "", amt = 1; // the chapter whose colours are drawn, and how far the cubes have faded in
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; build(w); draw(); }
+  function draw() {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    for (const c of cubes) {
+      const span = h + 160;
+      const y = ((c.y * span - t * c.speed) % span + span) % span - 80;
+      const x = c.lane * w + c.nudge + Math.sin(t * 0.25 + c.sway) * swayPx * c.z - pointer.x * 26 * c.z;      // on the way into a chapter each cube fades out in its own colour and back in in the chapter's
+      cube(g, x, y - pointer.y * 14 * c.z, c.size, cur ? PAL[cur][c.k] : c.c, (0.3 + c.z * 0.45) * amt * (cur ? 0.45 : 1)); // quieter in a chapter, where the text has no sheet under it
+    }
+  }
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t += dt;
+    if (zoneNow() !== cur) { amt -= dt * 4.4; if (amt <= 0) { amt = 0; cur = zoneNow(); } } else amt = Math.min(1, amt + dt * 4.4);
+    draw(); raf = motion.on && !document.hidden ? requestAnimationFrame(frame) : 0;
+  }
+  const start = () => { if (!raf && motion.on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  // paused: no fade to run, so the colours change at once
+  addEventListener("zonechange", () => { if (!motion.on) { cur = zoneNow(); amt = 1; draw(); } });
+  addEventListener("resize", size); document.addEventListener("visibilitychange", start); motion.listeners.push(start);
+  size(); start();
+}
+
+/* ============ the hero's island: live 3D with three.js, a flat drawing without it ============ */
+{
+  const canvas = document.getElementById("island"), hero = canvas.parentElement, voxels = heroIsland();
+  const flat = () => {
+    // no WebGL: the same island, drawn flat in the lower half of the hero
+    const c = document.createElement("canvas"); drawIso(c, voxels, Math.max(9, Math.min(18, innerWidth / 60)));
+    c.setAttribute("aria-hidden", "true"); c.style.cssText = "position:absolute;left:50%;bottom:4%;transform:translateX(-50%);max-width:92%;height:auto;z-index:0";
+    canvas.replaceWith(c);
+  };
+  let renderer = null;
+  try { if (window.THREE) renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch (e) { renderer = null; }
+  if (!renderer) flat(); else {
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+    scene.add(new THREE.HemisphereLight(0xeaf4ff, 0xb9905f, 0.82));
+    const sun = new THREE.DirectionalLight(0xfff1d0, 0.6); sun.position.set(7, 12, 9); scene.add(sun);
+    const box = new THREE.BoxGeometry(1, 1, 1), white = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const m4 = new THREE.Matrix4(), col = new THREE.Color(), quat = new THREE.Quaternion(), eul = new THREE.Euler(), v3 = new THREE.Vector3(), sc = new THREE.Vector3();
+    const instanced = (list) => {
+      const mesh = new THREE.InstancedMesh(box, white, list.length);
+      list.forEach((v, i) => { m4.makeScale(v.s || 1, v.s || 1, v.s || 1); m4.setPosition(v.x, v.y, v.z); mesh.setMatrixAt(i, m4); mesh.setColorAt(i, col.set(v.c)); });
+      mesh.instanceColor.needsUpdate = true; return mesh;
+    };
+    const part = (w, h, d, colour, x, y, z) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: colour })); mesh.position.set(x, y, z); return mesh; };
+
+    const world = new THREE.Group(), land = new THREE.Group(); scene.add(world); world.add(land);
+    land.add(instanced(voxels));
+    // flowers: small cubes scattered on the grass
+    const flowers = [];
+    for (let i = 0; i < 26; i++) { const a = hash(i, 21) * 6.28, r = 1.5 + hash(i, 22) * 4.6; flowers.push({ x: Math.cos(a) * r, y: 0.68, z: Math.sin(a) * r, s: 0.34, c: ["#ffffff", "#ffd84a", "#ef5b5b", "#f7a13d"][i % 4] }); }
+    land.add(instanced(flowers));
+    // Ezra: a few boxes, one arm waving
+    const ezra = new THREE.Group(); ezra.position.set(1.2, 0.5, 2.6); ezra.scale.setScalar(0.92);
+    ezra.add(part(0.42, 1.0, 0.42, "#5f5f87", -0.24, 0.5, 0), part(0.42, 1.0, 0.42, "#5f5f87", 0.24, 0.5, 0), part(0.95, 1.0, 0.5, "#303030", 0, 1.5, 0),
+      part(0.3, 0.9, 0.34, "#d7875f", 0.64, 1.5, 0), part(0.86, 0.8, 0.8, "#d7875f", 0, 2.42, 0), part(0.94, 0.34, 0.88, "#1c1c1c", 0, 2.86, 0), part(0.94, 0.3, 0.3, "#1c1c1c", 0, 2.62, -0.3),
+      part(0.12, 0.12, 0.05, "#1c1c1c", -0.2, 2.42, 0.41), part(0.12, 0.12, 0.05, "#1c1c1c", 0.2, 2.42, 0.41));
+    const arm = new THREE.Group(); arm.position.set(-0.64, 1.9, 0); arm.add(part(0.3, 0.9, 0.34, "#d7875f", 0, 0.42, 0)); ezra.add(arm); land.add(ezra);
+    // a gold block turning above the grass, like the ones hidden in the world
+    const gold = part(0.9, 0.9, 0.9, "#ffc531", -4.6, 2.4, 3); gold.material.emissive = new THREE.Color("#3a2800"); land.add(gold);
+    // two small islands either side, each with its own slow bob
+    const islets = [[-14, 2.5, -5, 2, 5], [13.5, -1.5, -7, 3, 8]].map(([x, y, z, R, seed], i) => {
+      const gr = new THREE.Group(); gr.position.set(x, y, z);
+      gr.add(instanced([...island(R, seed), ...tree(0, 0, 2, i ? ORANGE : GREEN, 1.5)])); world.add(gr); return { gr, y, phase: i * 2.1 };
+    });
+    // clouds: flat white slabs far behind
+    const clouds = [];
+    [[-26, 3, -22, 1.1], [22, 6, -26, 1.0], [4, -7, -20, 1.5], [-12, -5, -15, 0.9], [28, -4, -18, 1.1]].forEach(([x, y, z, k], i) => {
+      const gr = new THREE.Group(); gr.position.set(x, y, z);
+      gr.add(part(6 * k, 1.2 * k, 3 * k, "#ffffff", 0, 0, 0), part(3.4 * k, 1.2 * k, 2.6 * k, "#ffffff", 1.2 * k, 1.0 * k, 0.2), part(2.6 * k, 1 * k, 2.2 * k, "#ffffff", -2.4 * k, -0.7 * k, 0.4));
+      gr.children.forEach((c) => (c.material.emissive = new THREE.Color("#8fa3bd")));
+      scene.add(gr); clouds.push({ gr, x, speed: 0.25 + i * 0.07 });
+    });
+    // the particles: small cubes rising around the island
+    const PN = innerWidth < 700 ? 70 : 150, PC = ["#ffffff", "#ffffff", "#ffc531", "#7cc35e", "#f2832b", "#bfe0f7", "#fff3dc"];
+    const bits = new THREE.InstancedMesh(box, white, PN), seeds = [];
+    for (let i = 0; i < PN; i++) {
+      seeds.push({ a: hash(i, 31) * 6.28, r: 5 + hash(i, 32) * 19, y: hash(i, 33), s: 0.16 + hash(i, 34) * 0.42, sp: 0.5 + hash(i, 35) * 1.3, rot: hash(i, 36) * 6.28 });
+      bits.setColorAt(i, col.set(PC[i % PC.length]));
+    }
+    bits.instanceColor.needsUpdate = true; scene.add(bits);
+
+    let t = 0, last = 0, raf = 0, seen = true, born = performance.now(), rx = 0, ry = 0;
+    function fit() {
+      const w = hero.clientWidth, h = hero.clientHeight;
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      // a narrow screen steps back so the island stays whole, and sits a little lower under the words
+      const back = Math.max(1, 1.35 / camera.aspect);
+      camera.position.set(0, 15.5 * back, 54 * back); camera.lookAt(0, 9.65 * back, 0); camera.updateProjectionMatrix();
+      draw();
+    }
+    function draw() {
+      const e = motion.on ? clamp((performance.now() - born) / 1300, 0, 1) : 1, ease = 1 - Math.pow(1 - e, 3);
+      rx += (pointer.x - rx) * 0.06; ry += (pointer.y - ry) * 0.06;
+      world.rotation.y = -0.5 + Math.sin(t * 0.22) * 0.3 + rx * 0.4 + (1 - ease) * 1.6;
+      world.rotation.x = 0.06 + ry * 0.08;
+      world.scale.setScalar(0.55 + 0.45 * ease);
+      world.position.y = -9 * (1 - ease);
+      land.position.y = Math.sin(t * 0.9) * 0.35;
+      arm.rotation.z = 2.5 + Math.sin(t * 6) * 0.45;
+      gold.rotation.y = t * 1.2; gold.position.y = 2.4 + Math.sin(t * 1.6) * 0.3;
+      islets.forEach((s) => { s.gr.position.y = s.y + Math.sin(t * 0.7 + s.phase) * 0.6; s.gr.rotation.y = t * 0.12 + s.phase; });
+      clouds.forEach((c) => { c.gr.position.x = ((c.x + t * c.speed + 40) % 80) - 40; });
+      for (let i = 0; i < PN; i++) {
+        const s = seeds[i], y = ((s.y * 22 + t * s.sp) % 22) - 13, a = s.a + t * 0.05 * s.sp;
+        v3.set(Math.cos(a) * s.r - rx * 1.2, y, Math.sin(a) * s.r * 0.7 - 4);
+        quat.setFromEuler(eul.set(t * s.sp * 0.5 + s.rot, t * s.sp * 0.7, s.rot));
+        const k = s.s * ease * Math.min(1, (y + 13) / 3, (9 - y) / 3); // small at the edges of its path, so none pops in
+        bits.setMatrixAt(i, m4.compose(v3, quat, sc.set(k, k, k)));
+      }
+      bits.instanceMatrix.needsUpdate = true;
+      renderer.render(scene, camera);
+    }
+    function frame(now) { const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t += dt; draw(); raf = motion.on && seen && !document.hidden ? requestAnimationFrame(frame) : 0; }
+    const start = () => { if (!raf && motion.on && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+    new ResizeObserver(fit).observe(hero);
+    new IntersectionObserver(([en]) => { seen = en.isIntersecting; start(); }).observe(hero);
+    document.addEventListener("visibilitychange", start); motion.listeners.push(start);
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); });
+    t = 2; fit(); start();
+  }
+}
+
+/** DL buy price, one point every 15 minutes, saved 13 Oct 2026. */
+const DL_HISTORY = [810,810,805,805,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,820,805,805,805,805,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,800,780,780,780,780,780,780,780,780,780,780,780,780,780,780,780,785];
+
+/* ============ the GTID chapter: the page takes its look, with its own character figures and price chart ============ */
+{
+  const sec = document.getElementById("gtid");
+  // the page takes GTID's look while the chapter covers the middle of the window
+  new IntersectionObserver(([en]) => { document.body.classList.toggle("in-gtid", en.isIntersecting); dispatchEvent(new Event("zonechange")); }, { rootMargin: "-46% 0px -46% 0px" }).observe(sec);
+
+  const HISTORY = DL_HISTORY;
+
+  // GTID's own figures, from its own engine (gtid-ascii.js): the fire field that turns into a lock, a chart, a world and
+  // the logo, and the price chart drawn in characters. Each one starts when it is first seen; pausing the page stops them.
+  const lo = Math.min(...HISTORY), hi = Math.max(...HISTORY);
+  const SCENES = ["lock", "chart", "world", "logo"], CAPTIONS = { lock: "diamond lock · fire field", chart: "buy dl · 7d drift", world: "world · trees & platforms", logo: "character rain" };
+  const stage = document.getElementById("gt-stage"), caption = document.getElementById("gt-caption"), labels = [...stage.querySelectorAll("[data-scene]")];
+  const onScene = (name) => { caption.textContent = "fig.0 — " + CAPTIONS[name]; labels.forEach((l) => l.classList.toggle("on", l.dataset.scene === name)); };
+  const figures = [
+    { host: stage, make: (host, cv) => GtidAscii.createField(host, cv, { scenes: SCENES, parallax: true, dots: true, hot: true, cw: 11, ch: 15, decay: 0.86, onScene }) },
+    { host: document.getElementById("gt-chart"), make: (host, cv) => GtidAscii.createChart(host, cv, { points: HISTORY.map((v) => 0.16 + 0.5 * (1 - (v - lo) / (hi - lo || 1))) }) },
+  ];
+  for (const f of figures) {
+    const cv = f.host.querySelector("canvas"); let inst = null, seen = false, timer = 0;
+    const stop = () => { clearTimeout(timer); if (inst) { inst.destroy(); inst = null; } };
+    const run = () => { clearTimeout(timer); if (!inst) inst = f.make(f.host, cv); if (!motion.on) timer = setTimeout(stop, 1200); }; // motion off: draw for a moment, then hold still
+    new IntersectionObserver(([en]) => { if (en.isIntersecting && !seen) { seen = true; run(); } }, { rootMargin: "10% 0px" }).observe(f.host);
+    motion.listeners.push((on) => { if (seen) (on ? run : stop)(); });
+  }
+}
+
+/* ============ the Glyph Blade chapter: the real game, built from its own source into glyph-blade.js ============ */
+{
+  const sec = document.getElementById("glyph"), stage = document.getElementById("gb-stage"), status = document.getElementById("gb-status");
+  const playBtn = document.getElementById("gb-play"), exitBtn = document.getElementById("gb-exit"), dashBtn = document.getElementById("gb-dash");
+  new IntersectionObserver(([en]) => document.body.classList.toggle("in-glyph", en.isIntersecting), { rootMargin: "-46% 0px -46% 0px" }).observe(sec);
+  let game = null, asked = false, inView = false, left = false;
+  // the game runs while its chapter is on screen; with the page's motion paused it holds one frame until someone presses Play
+  function sync() {
+    if (!game) return;
+    game.setLive(inView && !document.hidden && (motion.on || game.mode() === "playing"));
+  }
+  function onMode(mode) {
+    const playing = mode === "playing";
+    sec.classList.toggle("is-playing", playing);
+    if (!playing && left) { left = false; setTimeout(() => playBtn.focus({ preventScroll: true }), 450); } // once the panel is back
+    sync();
+  }
+  const fail = (e) => { status.textContent = e && /WebGL/.test(e.message || "") ? "This game needs WebGL. Open the full game on a desktop browser." : "The game did not load. Open the full game instead."; };
+  function load() {
+    if (asked) return; asked = true;
+    const s = document.createElement("script"); s.src = "glyph-blade.js";
+    s.onload = () => window.GlyphBlade.mount(stage, { onMode, offset: () => (innerWidth >= 1024 ? [0.16, 0] : [0, 0.17]) }).then((g) => { game = g; sec.classList.add("is-ready"); if (!motion.on) g.still(); sync(); }, fail);
+    s.onerror = () => fail();
+    document.head.append(s);
+  }
+  new IntersectionObserver(([en]) => { if (en.isIntersecting) load(); }, { rootMargin: "120% 0px" }).observe(sec);
+  new IntersectionObserver(([en]) => { inView = en.isIntersecting; sync(); }, { threshold: 0.35 }).observe(sec); // scrolling away hands the keyboard back
+  document.addEventListener("visibilitychange", sync); motion.listeners.push(sync);
+  playBtn.addEventListener("click", () => { if (!game) return; game.play(); sync(); });
+  exitBtn.addEventListener("click", () => { left = true; game.exit(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && game && game.mode() === "playing") left = true; }, true);
+  if (matchMedia("(pointer: coarse)").matches) { dashBtn.hidden = false; dashBtn.addEventListener("click", () => game && game.dash()); }
+}
+
+/* ============ the Orbit Store chapter: the page takes orbitstore.cc's look, and an order can be walked through ============ */
+const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+{
+  zoneOf("orbit");
+  // sample products, never the live stock: the names come from the receipt the store's island prints in the 3D world
+  const PRODUCTS = [
+    { name: "Starter script pack", file: "STARTER-SCRIPT-PACK", price: 15000, tiers: [[5, 13500], [10, 12000]], stock: 42 },
+    { name: "Proxy pass, 7 days", file: "PROXY-PASS-7-DAYS", price: 25000, tiers: [[5, 22500], [10, 20000]], stock: 17 },
+    { name: "Dirt farm guide", file: "DIRT-FARM-GUIDE", price: 10000, tiers: [[5, 9000], [10, 8000]], stock: 8 },
+  ];
+  const rp = (n) => "Rp" + String(n).replace(/\B(?=(\d{3})+$)/g, ".");
+  const $ = (id) => document.getElementById(id), shop = $("ob-shop");
+  const items = [...shop.querySelectorAll(".ob-item")], radios = items.map((el) => el.querySelector("input"));
+  const stages = [...shop.querySelectorAll(".ob-stage")], steps = [...shop.querySelectorAll(".ob-steps li")], ORDER = ["pick", "pay", "dm"];
+  const less = $("ob-less"), more = $("ob-more"), live = $("ob-live"), wait = $("ob-wait"), paid = $("ob-paid");
+  let stock = PRODUCTS.map((p) => p.stock), pick = 0, qty = 1, orderNo = 2201, busy = false;
+  const unit = (p, n) => p.tiers.reduce((u, [min, price]) => (n >= min ? price : u), p.price);
+  function render() {
+    const p = PRODUCTS[pick]; qty = clamp(qty, 1, Math.max(1, stock[pick]));
+    items.forEach((el, i) => {
+      const pill = el.querySelector(".ob-stock"); pill.textContent = stock[i] ? stock[i] + " left" : "Sold out"; pill.classList.toggle("out", !stock[i]);
+      radios[i].disabled = !stock[i]; radios[i].checked = i === pick;
+    });
+    $("ob-n").textContent = qty; less.setAttribute("aria-disabled", String(qty <= 1)); more.setAttribute("aria-disabled", String(qty >= stock[pick]));
+    const u = unit(p, qty);
+    $("ob-tiers").innerHTML = p.tiers.map(([min, price]) => `<li${u === price ? ' class="on"' : ""}>${min}+ ${rp(price)}</li>`).join("");
+    $("ob-sum").textContent = rp(u * qty);
+  }
+  function show(name) {
+    const at = ORDER.indexOf(name);
+    stages.forEach((s) => (s.hidden = s.dataset.stage !== name));
+    steps.forEach((li, i) => { li.classList.toggle("on", i === at); li.classList.toggle("done", i < at); if (i === at) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+  }
+  /** A square of blocks that looks like a payment code and reads as nothing. */
+  function drawCode(no) {
+    const g = $("ob-qr").getContext("2d"), N = 25, s = 10;
+    g.fillStyle = "#fff"; g.fillRect(0, 0, 250, 250); g.fillStyle = "#121212";
+    const eye = (x, y) => x < 7 && y < 7 ? [x, y] : x >= N - 7 && y < 7 ? [x - (N - 7), y] : x < 7 && y >= N - 7 ? [x, y - (N - 7)] : null;
+    const gap = (x, y) => (x < 8 && y < 8) || (x >= N - 8 && y < 8) || (x < 8 && y >= N - 8);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const e = eye(x, y);
+      const on = e ? (e[0] === 0 || e[0] === 6 || e[1] === 0 || e[1] === 6 || (e[0] > 1 && e[0] < 5 && e[1] > 1 && e[1] < 5)) : !gap(x, y) && hash(x + no * 31, y + 7) > 0.52;
+      if (on) g.fillRect(x * s, y * s, s, s);
+    }
+  }
+  radios.forEach((r, i) => r.addEventListener("change", () => { pick = i; qty = 1; render(); }));
+  less.addEventListener("click", () => { if (qty > 1) { qty--; render(); } });
+  more.addEventListener("click", () => { if (qty < stock[pick]) { qty++; render(); } });
+  $("ob-pay").addEventListener("click", () => {
+    if (busy) return; busy = true;
+    const p = PRODUCTS[pick], n = qty, total = unit(p, n) * n, no = orderNo++, quick = !motion.on;
+    $("ob-order").textContent = "Order #" + no; $("ob-line").textContent = `${n}× ${p.name}`; $("ob-due").textContent = rp(total);
+    paid.hidden = true; wait.classList.remove("ok"); wait.textContent = "Waiting for the payment"; drawCode(no);
+    show("pay"); live.textContent = `Order #${no}, ${rp(total)}. Waiting for the payment.`;
+    setTimeout(() => {
+      paid.hidden = false; wait.classList.add("ok"); wait.textContent = "Payment received"; live.textContent = "Paid.";
+      setTimeout(() => {
+        stock[pick] -= n;
+        $("ob-time").textContent = todayAt(new Date()); $("ob-dm-text").textContent = `Order #${no} is paid. Here are your items.`; $("ob-file").textContent = `${p.file}-x${n}.txt`;
+        $("ob-left").textContent = stock[pick] ? `${p.name}: ${stock[pick]} left in stock.` : `${p.name} is now sold out.`;
+        show("dm"); live.textContent = "Sent to your DMs."; busy = false; $("ob-again").focus({ preventScroll: true });
+      }, quick ? 500 : 1200);
+    }, quick ? 400 : 1500);
+  });
+  $("ob-again").addEventListener("click", () => {
+    if (stock.every((s) => !s)) stock = PRODUCTS.map((p) => p.stock); // everything sold: the shelf is filled again
+    if (!stock[pick]) pick = stock.findIndex((s) => s > 0);
+    qty = 1; render(); show("pick"); radios[pick].focus({ preventScroll: true });
+  });
+  render();
+}
+
+/* ============ the Ezra Bot chapter: the bot's channels in a server; the posts follow the bot's own code (modCheckerService.js, dlPriceService.js) ============ */
+{
+  zoneOf("ezrabot");
+  const $ = (id) => document.getElementById(id);
+  const app = $("eb-app"), pane = $("eb-pane"), title = $("eb-chan-name"), toast = $("eb-toast"), live = $("eb-live");
+  const tabs = [...app.querySelectorAll(".eb-chans button")], noteTab = tabs.find((b) => b.dataset.ch === "mod-notification");
+  const state = { ch: "mod-checker", vote: "", picked: new Set(), open: "", reply: "", mistOn: false, due: 0 };
+  const at = (minsAgo) => todayAt(new Date(Date.now() - minsAgo * 60000));
+  const msg = (time, body, cls = "") => `<div class="eb-msg${cls}"><i class="eb-ava" aria-hidden="true"></i><div><p class="eb-who"><b>Ezra's</b><span class="eb-tag">APP</span><time>${time}</time></p>${body}</div></div>`;
+  const em = (name) => `<img class="eb-em" src="media/bot/${name}.png" alt="">`; // the bot's own emoji
+  const dot = (s) => em({ on: "online", idle: "idle", off: "offline" }[s]);
+  const fancy = (t) => `\u22C5\u2022\u22C5\u263E ${t} \u263D\u22C5\u2022\u22C5`;
+  const foot = (text) => `<p class="eb-foot"><img src="media/ezra-bot-avatar.png" alt="">${text}</p>`;
+  const EDGE = { on: "#2ecc71", idle: "#f1c40f", off: "#e74c3c" };
+
+  // #mod-checker: the display embed (who is online, by role) and a day of each moderator's time as bars (o online, i idle, u undercover; % of 24 h)
+  const GANTT = [
+    ["misthios", "18h", [[0, 2.5, "u"], [2.5, 5.5, "i"], [9, 73, "o"], [73, 79, "u"]]],
+    ["windyplay", "8.4h", [[0, 3.5, "u"], [41, 43, "o"], [43, 49, "u"], [66, 71, "o"], [85, 88, "u"], [88, 98.8, "o"]]],
+    ["sadilus", "6.2h", [[47, 58, "u"], [58, 72, "o"], [72, 73, "i"]]],
+    ["kailyx", "6.1h", [[0, 3.5, "u"], [8, 14, "u"], [28, 34, "u"], [81, 83, "o"], [83, 84, "i"], [88, 97, "u"]]],
+    ["ubiops", "5.8h", [[30, 47, "o"], [47, 48, "i"], [94, 100, "o"]]],
+    ["krypteos", "5.1h", [[5, 24, "o"], [24, 26, "i"]]],
+    ["jackbowe", "2.9h", [[3, 5, "o"], [5, 6, "i"], [40, 41.5, "i"], [72, 77, "o"], [78, 80.5, "i"]]],
+    ["oilla", "2.8h", [[0, 9, "o"], [9, 10.5, "i"], [98.4, 100, "i"]]],
+  ];
+  function modChecker() {
+    const rows = GANTT.map(([name, hours, segs]) => {
+      const all = name === "misthios" && state.mistOn ? [...segs, [98.6, 100, "o"]] : segs;
+      return `<div class="eb-row"><p><span>${name}</span><span>${hours}</span></p><div class="eb-track">${all.map(([a, b, k]) => `<i class="k-${k}" style="left:${a}%;width:${(b - a).toFixed(1)}%"></i>`).join("")}</div></div>`;
+    }).join("");
+    const axis = ["18:00", "21:00", "00:00", "03:00", "06:00", "09:00", "12:00"].map((t, i) => `<span style="left:${12.5 * (i + 1)}%">${t}</span>`).join("");
+    const group = (icon, name, list) => `<p><b>${name} ${em(icon)}:</b><br>${list}</p>`;
+    return msg(at(0), `<div class="eb-embed" style="--edge:#0099ff"><h3>${fancy("Moderator Checker")}</h3><p><b>Player Count:</b> 15,712</p>`
+      + group("dev", "Developer", `${dot("on")} ubiops (Online)`)
+      + (state.mistOn ? group("moderator", "Moderator", `${dot("on")} misthios (Online)`) : "")
+      + group("guardian", "Guardian", `${dot("idle")} oilla (Idle)`)
+      + `<p>Last Update: 5 seconds ago</p>`
+      + `<div class="eb-gantt" role="img" aria-label="A day of each moderator's time, as bars: online, idle or undercover"><p class="eb-legend"><span><i class="k-o"></i>Online</span><span><i class="k-i"></i>Idle</span><span><i class="k-u"></i>Undercover</span></p>${rows}<div class="eb-axis">${axis}</div></div>${foot("Mod Checker v2")}</div>`);
+  }
+
+  // #bgl-price: the DL Price dashboard, with the year-to-date chart drawn the way chart.py draws it
+  const PRICE = [[0, 300], [0.1, 300], [0.2, 285], [0.27, 210], [0.32, 150], [0.37, 175], [0.42, 260], [0.47, 330], [0.51, 300], [0.56, 345], [0.61, 400], [0.66, 480], [0.71, 620], [0.76, 800], [0.81, 900], [0.86, 960], [0.9, 1050], [0.93, 1250], [0.945, 1600], [0.96, 1300], [0.98, 1250], [1, 1200]];
+  function bglPrice() {
+    const now = new Date(), days = Math.ceil((now - new Date(now.getFullYear(), 0, 1)) / 86400000), from = now - days * 86400000;
+    const X = (t) => 62 + t * 404, Y = (v) => 170 - ((v + 125) / 1950) * 152;
+    const pts = (add) => PRICE.map(([t, v]) => `${X(t).toFixed(1)},${Y(v + add(v)).toFixed(1)}`).join(" ");
+    const series = (add, colour) => `<polygon points="${X(0)},${Y(0).toFixed(1)} ${pts(add)} ${X(1)},${Y(0).toFixed(1)}" fill="${colour}" opacity=".08"/><polyline points="${pts(add)}" fill="none" stroke="${colour}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    const grid = [[363, "Rp 363"], [850, "Rp 850"], [1338, "Rp 1.338"], [1825, "Rp 1.825"]].map(([v, l]) => `<path d="M62 ${Y(v).toFixed(1)}H466" stroke="#3f4147" stroke-width=".7"/><text x="56" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${l}</text>`).join("");
+    const ticks = [0, 1, 2, 3, 4, 5].map((i) => `<path d="M${X(i / 5).toFixed(1)} 18V170" stroke="#3f4147" stroke-width=".7"/><text x="${X(i / 5).toFixed(1)}" y="186" text-anchor="${i === 0 ? "start" : i === 5 ? "end" : "middle"}">${new Date(from + (i / 5) * (now - from)).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}</text>`).join("");
+    const plot = `<svg class="eb-plot" style="background:#2b2d31" viewBox="0 0 480 196" role="img" aria-label="The DL buy and sell price over ${days} days, rising from about Rp 300 to Rp 1.200">${grid}${ticks}${series((v) => 20 + v * 0.07, "#ed4245")}${series(() => 0, "#57f287")}`
+      + `<rect x="68" y="23" width="54" height="31" rx="3" fill="#2b2d31" stroke="#3f4147"/><path d="M74 33h13" stroke="#57f287" stroke-width="1.8"/><text x="92" y="36" style="fill:#57f287">BUY</text><path d="M74 46h13" stroke="#ed4245" stroke-width="1.8"/><text x="92" y="49" style="fill:#ed4245">SELL</text>`
+      + `<text x="466" y="12" text-anchor="end" style="fill:#fff;font-weight:700;font-size:11px">DL Price — ${days}d</text></svg>`;
+    return msg(at(1), `<div class="eb-embed" style="--edge:#5865f2"><h3>${em("dl")} DL Price</h3><hr>`
+      + `<p>${em("dl")} <b>BUY:</b> Rp 1.200<br>${em("dl")} <b>SELL:</b> Rp 1.300<br><b>Spread:</b> Rp 100</p><hr>`
+      + `<p>${em("bgl")} <b>BUY:</b> Rp 120.000<br>${em("bgl")} <b>SELL:</b> Rp 130.000<br><b>Spread:</b> Rp 10.000</p><hr>${plot}<hr>`
+      + `<p>📊 <b>Hari ini</b> (${now.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })})<br>244 postingan • 11 pengepul<br>Range BUY: Rp 1.200 - Rp 1.220<br>Range SELL: Rp 280 - Rp 1.300</p><hr>`
+      + `<p>Last Update: ${now.toLocaleTimeString("en-US")} • <span class="eb-link">Latest Source</span></p></div>`);
+  }
+
+  // #mod-notification: one post each time a moderator changes status, mentioning the mod's role and the status role
+  const ROLE = { oilla: "guardian", windyplay: "moderator", misthios: "moderator" };
+  const note = (who, kind, word, ago, mins, cls) => msg(at(mins), `<p><span class="eb-at eb-at--mod">@Mod: ${who}</span> <span class="eb-at eb-at--${kind}">@(${word})</span></p><div class="eb-embed" style="--edge:${EDGE[kind]}"><h3>Mod ${word}</h3><p>${dot(kind)} <b>${who}</b> ${em(ROLE[who])} - ${word} (${ago})</p>${foot("Mod Checker by Ezra Bot's • " + at(mins))}</div>`, cls);
+  const modNotification = () => note("oilla", "idle", "Idle", "20 minutes ago", 6, "") + note("windyplay", "off", "Offline", "16 minutes ago", 2, "")
+    + (state.mistOn ? note("misthios", "on", "Online", "a few seconds ago", 0, state.picked.has("Mod: misthios") ? " pinged" : "") : "");
+
+  // #banwave-log: the player count falls while the ban rate jumps, and the members say what it was
+  const VOTES = [["wave", "Ban wave", 1], ["down", "Server down", 0], ["none", "Not an event", 0]];
+  function banwave() {
+    const players = Array.from({ length: 31 }, (_, i) => (i === 23 ? 17300 : i === 24 ? 18050 : i >= 25 && i <= 28 ? 18391 : i === 29 ? 17100 : i === 30 ? 15675 : 18950 + Math.round(hash(i, 5) * 300)));
+    const X = (i) => 44 + (i / 31) * 424, Y = (v) => 142 - (v / 25000) * 128;
+    const grid = [[25000, "25k"], [19000, "19k"], [13000, "13k"], [6000, "6k"], [0, "0"]].map(([v, l]) => `<path d="M44 ${Y(v).toFixed(1)}H468" stroke="#2f3037"/><text x="38" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${l}</text>`).join("");
+    const bars = [[11, 0.3], [19, 0.25], [22, 0.3], [28, 0.35], [29, 3.28]].map(([i, r]) => `<rect x="${(X(i) - 4).toFixed(1)}" y="${(196 - (r / 3.5) * 24).toFixed(1)}" width="9" height="${((r / 3.5) * 24).toFixed(1)}" fill="#ed4245"/>`).join("");
+    const times = [[5, "14:10"], [15, "14:20"], [25, "14:30"]].map(([i, l]) => `<text x="${X(i).toFixed(1)}" y="212" text-anchor="middle">${l}</text>`).join("");
+    const plot = `<svg class="eb-plot" viewBox="0 0 480 220" role="img" aria-label="Players fall from 18,391 to 15,675 at 14:34 while the ban rate jumps to 3.28 percent">${grid}<rect x="${(X(29) - 6).toFixed(1)}" y="14" width="${(X(30) - X(29) + 12).toFixed(1)}" height="182" fill="rgba(237,66,69,.22)"/>`
+      + `<path d="M44 ${Y(18391).toFixed(1)}H468" stroke="#8a8f98" stroke-dasharray="4 4"/><path d="M44 ${Y(15675).toFixed(1)}H468" stroke="#ed4245" stroke-dasharray="4 4"/>`
+      + `<polyline points="${players.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="#f26522" stroke-width="2" stroke-linejoin="round"/>`
+      + `<text x="${(X(29) - 12).toFixed(1)}" y="${(Y(18391) - 5).toFixed(1)}" text-anchor="end" style="fill:#fff">before 18,391</text><text x="${(X(29) - 12).toFixed(1)}" y="${(Y(15675) + 13).toFixed(1)}" text-anchor="end" style="fill:#ed4245">lowest 15,675, −15%</text>`
+      + `<path d="M44 196H468" stroke="#2f3037"/>${bars}<text x="38" y="186" text-anchor="end">ban</text><text x="38" y="197" text-anchor="end">rate</text><text x="${(X(29) - 12).toFixed(1)}" y="170" text-anchor="end" style="fill:#fff">3.28% at 14:34</text>${times}</svg>`;
+    const votes = VOTES.map(([id, label, base]) => { const n = base + (state.vote === id ? 1 : 0); return `<button type="button" data-vote="${id}" aria-pressed="${state.vote === id}">${label}${n ? " · " + n : ""}</button>`; }).join("");
+    return msg(at(58), `<p><span class="eb-at">@BanWave</span></p><div class="eb-embed" style="--edge:#da373c"><h3>Ban wave</h3><p>Ban rate <b>3.28%</b> · Players <b>18,391 → 15,675</b> (−15%)</p>${plot}<p class="eb-foot">What was it?</p><div class="eb-votes">${votes}</div></div>`);
+  }
+
+  // #dl-price-log: one alert each time the price moves; both lines start with a movement emoji
+  const MOVES = [["Thu 12:54", ["up", "1.235", "1.250"], ["flat", "124.500"]], ["Thu 19:04", ["down", "1.250", "1.230"], ["down", "124.500", "123.000"]], ["Fri 08:14", ["down", "1.230", "1.200"], ["down", "123.000", "120.000"]], ["Sat 00:33", ["up", "1.200", "1.220"], ["flat", "120.500"]], ["Sat 08:08", ["down", "1.220", "1.205"], ["flat", "120.000"]]];
+  const ICON = { up: ["🔺", "up"], down: ["🔻", "down"], flat: ["➖", "no change"] };
+  const move = (name, [dir, a, b]) => `<span aria-hidden="true">${ICON[dir][0]}</span><span class="vh">${ICON[dir][1]}</span> ${em(name === "DL" ? "dl" : "bgl")} ${name} Rp ${a}${b ? ` → <b>Rp ${b}</b>` : ""}`;
+  const dlLog = () => MOVES.map(([time, dl, bgl]) => msg(time, `<p><span class="eb-at">@DL Price Alert</span></p><p class="eb-move">${move("DL", dl)}<br>${move("BGL", bgl)}</p>`)).join("");
+
+  // #take-role-mod: the role picker panel, then one select menu per kind of mod and one for the statuses; a pick is answered with "Added: <role>"
+  const MENUS = [
+    ["1", "moderator", "Mod: ", [["misthios", 489], ["windyplay", 361], ["miu", 271], ["kailyx", 260], ["caitriona", 252]]],
+    ["2", "guardian", "Guardian: ", [["oilla", 96]]],
+    ["0", "developer", "Dev: ", [["ubiops", 143]]],
+  ];
+  const STATUSES = [["Online", em("online")], ["Offline", em("offline")], ["Idle", em("idle")], ["Undercover", `<em class="eb-uni" aria-hidden="true">🕵️</em>`]];
+  const statusOf = (name) => (name === "ubiops" || (name === "misthios" && state.mistOn) ? "online" : name === "oilla" ? "idle" : "offline");
+  /** One select menu: `options` are [role name, short label, the row's html]. */
+  function menu(id, placeholder, options) {
+    const open = state.open === id, chosen = options.filter(([key]) => state.picked.has(key));
+    const head = chosen.length ? chosen.map(([, label]) => `<span class="eb-chip">${label}</span>`).join("") : placeholder;
+    const list = open ? `<div class="eb-sel-list" role="group" aria-label="${placeholder}">${options.map(([key, , html]) => `<button type="button" data-pick="${key}" aria-pressed="${state.picked.has(key)}">${html}<i aria-hidden="true"></i></button>`).join("")}</div>` : "";
+    return `<div class="eb-sel${open ? " open" : ""}"><button type="button" class="eb-sel-btn" data-menu="${id}" aria-expanded="${open}" aria-label="${placeholder}${chosen.length ? ": " + chosen.map(([, label]) => label).join(", ") : ""}">${head}</button>${list}</div>`;
+  }
+  function takeRole() {
+    const menus = MENUS.map(([id, kind, prefix, mods]) => menu(id, "Select " + kind, mods.map(([name, n]) => { const key = prefix + name; return [key, name, `${em(statusOf(name))}<b>${name}</b><span>👥 Total: ${n + (state.picked.has(key) ? 1 : 0)} User</span>`]; }))).join("")
+      + menu("status", "Select status", STATUSES.map(([word, icon]) => [`(${word})`, `(${word})`, `${icon}<b>(${word})</b><span>Get notified when a mod goes ${word}</span>`]));
+    const panel = `<div class="eb-embed" style="--edge:#3498db"><h3>${fancy("Mod Notification Roles")}</h3><hr><p>Pick a mod or status to get notified.<br>You will be mentioned when the mod changes status.</p><p><b>Total: ${4550 + state.picked.size} role picks</b></p><hr>`
+      + `<p><b>Moderator</b> ${em("moderator")}, <b>Guardian</b> ${em("guardian")}, <b>Developer</b> ${em("dev")}</p><hr>`
+      + `<p><b>Online</b> ${em("online")}, <b>Offline</b> ${em("offline")}, <b>Idle</b> ${em("idle")}, <b>Undercover</b> 🕵️</p></div><div class="eb-sels">${menus}</div>`;
+    return msg(at(3), panel) + (state.reply ? msg(at(0), `<p>${state.reply}</p><p class="eb-only">Only you can see this • <button type="button" data-dismiss>Dismiss message</button></p>`) : "");
+  }
+
+  const VIEWS = { "mod-checker": modChecker, "bgl-price": bglPrice, "mod-notification": modNotification, "banwave-log": banwave, "dl-price-log": dlLog, "take-role-mod": takeRole };
+  const NEWEST_LAST = new Set(["mod-notification", "dl-price-log"]);
+  function render(keep) {
+    const top = pane.scrollTop, f = document.activeElement, d = f && pane.contains(f) ? f.dataset : {}, was = pane.querySelector(".eb-sel-list");
+    const inner = was ? was.scrollTop : 0;
+    const key = d.vote ? `[data-vote="${d.vote}"]` : d.pick ? `[data-pick="${d.pick}"]` : d.menu ? `[data-menu="${d.menu}"]` : "";
+    pane.innerHTML = VIEWS[state.ch]();
+    pane.scrollTop = keep ? top : NEWEST_LAST.has(state.ch) ? pane.scrollHeight : 0;
+    // an open menu drops down, or opens upwards when the channel has no room left under it
+    const list = pane.querySelector(".eb-sel-list");
+    if (list) { const box = pane.getBoundingClientRect(), r = list.getBoundingClientRect(); if (r.bottom > box.bottom - 6 && r.top - list.parentElement.offsetHeight - r.height > box.top) list.parentElement.classList.add("up"); list.scrollTop = keep ? inner : 0; }
+    if (key) { const again = pane.querySelector(key); if (again) again.focus({ preventScroll: true }); }
+  }
+  /** Scrolls the channel just far enough to show a post. */
+  function reveal(sel) {
+    const el = pane.querySelector(sel); if (!el) return;
+    const over = el.getBoundingClientRect().bottom - pane.getBoundingClientRect().bottom + 14;
+    if (over > 0) pane.scrollTop += over;
+  }
+  function open(ch) {
+    state.ch = ch; state.open = ""; title.textContent = ch; pane.setAttribute("aria-label", "#" + ch);
+    tabs.forEach((b) => (b.dataset.ch === ch ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+    if (ch === "mod-notification") { toast.hidden = true; noteTab.classList.remove("unread"); const badge = noteTab.querySelector(".eb-badge"); if (badge) badge.remove(); }
+    render();
+  }
+  /** misthios comes online: a new post in #mod-notification, and a notification if another channel is open. */
+  function arrive() {
+    if (state.mistOn) return; state.mistOn = true; clearTimeout(state.due);
+    live.textContent = "New in mod-notification: Mod Online, misthios";
+    if (state.ch === "mod-notification") { render(); return; }
+    render(true);
+    noteTab.classList.add("unread"); noteTab.insertAdjacentHTML("beforeend", '<span class="eb-badge">1</span>'); toast.hidden = false;
+  }
+  const shut = (refocus) => { const id = state.open; if (!id) return; state.open = ""; render(true); reveal(".eb-msg:last-child"); if (refocus) { const b = pane.querySelector(`[data-menu="${id}"]`); if (b) b.focus({ preventScroll: true }); } };
+  tabs.forEach((b) => b.addEventListener("click", () => open(b.dataset.ch)));
+  toast.addEventListener("click", () => { open("mod-notification"); pane.focus({ preventScroll: true }); });
+  pane.addEventListener("click", (e) => {
+    const v = e.target.closest("[data-vote]"), p = e.target.closest("[data-pick]"), m = e.target.closest("[data-menu]");
+    if (v) { state.vote = state.vote === v.dataset.vote ? "" : v.dataset.vote; render(true); }
+    else if (m) { state.open = state.open === m.dataset.menu ? "" : m.dataset.menu; render(true); }
+    else if (p) {
+      const role = p.dataset.pick, add = !state.picked.has(role);
+      if (add) state.picked.add(role); else state.picked.delete(role);
+      state.reply = `<b>${add ? "Added" : "Removed"}:</b> ${role}`; live.textContent = `${add ? "Added" : "Removed"}: ${role}`;
+      render(true);
+      if (role === "Mod: misthios" && add && !state.mistOn) { clearTimeout(state.due); state.due = setTimeout(arrive, 2500); }
+    }
+    else if (e.target.closest("[data-dismiss]")) { state.reply = ""; render(true); pane.focus({ preventScroll: true }); }
+    else if (!e.target.closest(".eb-sel")) shut(false);
+  });
+  pane.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.open) { e.preventDefault(); shut(true); } });
+  document.addEventListener("click", (e) => { if (state.open && !e.composedPath().includes(pane)) shut(false); });
+  new IntersectionObserver(([en], io) => { if (en.isIntersecting) { io.disconnect(); if (!state.mistOn) state.due = setTimeout(arrive, 8000); } }, { threshold: 0.5 }).observe(app);
+  open("mod-checker");
+}
+
+/* ============ build notes: on a desktop the sheet holds still while the three chapters open in turn ============ */
+{
+  const sec = document.getElementById("notes"), chapters = [...sec.querySelectorAll(".chapter")], pics = [...sec.querySelectorAll(".chapter-frame img")];
+  const wide = matchMedia("(min-width: 1024px) and (min-height: 660px)");
+  let active = 0;
+  const show = (i) => { if (i === active) return; active = i; chapters.forEach((c, k) => c.classList.toggle("on", k === i)); pics.forEach((p, k) => p.classList.toggle("on", k === i)); };
+  const span = () => sec.offsetHeight - innerHeight;
+  const onScroll = () => { if (!sec.classList.contains("is-pinned")) return; show(clamp(Math.floor((-sec.getBoundingClientRect().top / span()) * 3), 0, 2)); };
+  const mode = () => {
+    const pin = wide.matches && !reduced;
+    sec.classList.toggle("is-pinned", pin);
+    if (pin) onScroll(); else { chapters.forEach((c) => c.classList.add("on")); active = -1; }
+  };
+  chapters.forEach((c, i) => c.querySelector(".chapter-title").addEventListener("click", () => {
+    if (!sec.classList.contains("is-pinned")) return;
+    scrollTo({ top: sec.offsetTop + span() * ((i + 0.5) / 3), behavior: "auto" }); show(i);
+  }));
+  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", mode); wide.addEventListener("change", mode); mode();
+}
+
+/* ============ the four figures roll once, like an odometer, when they come on screen ============ */
+{
+  const rolls = [...document.querySelectorAll("[data-roll]")];
+  rolls.forEach((el) => {
+    const text = el.textContent; el.setAttribute("aria-label", text); el.textContent = "";
+    let fromRight = [...text].filter((ch) => /\d/.test(ch)).length;
+    for (const ch of text) {
+      if (!/\d/.test(ch)) { const s = document.createElement("span"); s.textContent = ch; s.setAttribute("aria-hidden", "true"); el.append(s); continue; }
+      fromRight--;
+      const d = Number(ch), turns = [9, 6, 4, 3][Math.min(3, fromRight)]; // the right-most digit turns most
+      const colEl = document.createElement("span"); colEl.className = "col"; colEl.setAttribute("aria-hidden", "true");
+      const strip = document.createElement("span"); strip.className = "strip";
+      for (let k = 0; k < 20; k++) { const s = document.createElement("span"); s.textContent = String(k % 10); strip.append(s); }
+      strip.dataset.rest = String(10 + d); strip.dataset.from = String(10 + d - turns);
+      strip.style.transform = `translateY(-${10 + d}em)`; colEl.append(strip); el.append(colEl);
+    }
+  });
+  if (!reduced && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting || !motion.on) return;
+      io.unobserve(en.target);
+      en.target.querySelectorAll(".strip").forEach((s) => {
+        s.style.transition = "none"; s.style.transform = `translateY(-${s.dataset.from}em)`; void s.offsetHeight;
+        s.style.transition = ""; s.style.transform = `translateY(-${s.dataset.rest}em)`;
+      });
+    }), { threshold: 0.8 });
+    rolls.forEach((el) => io.observe(el));
+  }
+}
+</script>
+</body>
+</html>

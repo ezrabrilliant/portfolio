@@ -491,6 +491,40 @@ describe("worker: the terminal card at / (curl ezrabrilliant.com)", () => {
   });
 });
 
+describe("worker: old links to the world at /", () => {
+  const BROWSER = { headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36" } };
+  const at = (path) => new Request(`https://ezrabrilliant.com${path}`, BROWSER);
+
+  it("sends a deep link made before the move to /world/, with its query kept", async () => {
+    const handle = createHandler(createGtidProxy({ fetchImpl: upstream() }));
+    for (const q of ["?stop=4", "?window&place=900,50,800,700", "?play", "?build=lighthouse"]) {
+      const e = env();
+      const res = await handle(at("/" + q), e, ctx());
+      expect(res.status).toBe(302);
+      expect(res.headers.get("location")).toBe("https://ezrabrilliant.com/world/" + q);
+      expect(e.ASSETS.fetch).not.toHaveBeenCalled();
+    }
+  });
+
+  it("leaves the home page alone, with no query or with one the world does not read", async () => {
+    const handle = createHandler(createGtidProxy({ fetchImpl: upstream() }));
+    for (const path of ["/", "/?utm_source=x", "/?v=123"]) {
+      const e = env();
+      const res = await handle(at(path), e, ctx());
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe("asset /");
+    }
+  });
+
+  it("does not redirect the world's own address or the written pages", async () => {
+    const handle = createHandler(createGtidProxy({ fetchImpl: upstream() }));
+    for (const path of ["/world/?stop=4", "/work/gtid/?stop=4"]) {
+      const res = await handle(at(path), env(), ctx());
+      expect(res.status).toBe(200);
+    }
+  });
+});
+
 describe("worker: /plain (the card with no escape codes)", () => {
   it("answers every client with the plain card, browsers included", async () => {
     for (const headers of [CURL, CHROME, {}]) {

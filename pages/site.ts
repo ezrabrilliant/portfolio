@@ -215,7 +215,7 @@ function workPage(w: Work, all: Work[]): Built {
 </header>
 <figure class="pic pic--island"><img src="${escapeHtml(w.image)}" alt="${escapeHtml(p.title)}'s island in the voxel world" width="1280" height="720"><figcaption>Its island in the world. <a href="/?stop=${w.stop}">Go and stand on it</a>.</figcaption></figure>
 ${w.html}
-<p class="actions">${[...links, `<a class="btn btn--gold" href="/?stop=${w.stop}">See its island</a>`].join("")}</p>
+<p class="actions">${[...links, `<a class="btn btn--gold" href="/world/?stop=${w.stop}">See its island</a>`].join("")}</p>
 </article>
 <nav class="more" aria-label="More work"><h2>Next</h2><ul><li><a href="/work/${next.project.id}/">${escapeHtml(next.project.title)}</a><span>${escapeHtml(next.project.line)}</span></li></ul></nav>`;
   return { path: `work/${p.id}/index.html`, body: shell({ path: `/work/${p.id}/`, title: p.title, description: p.line, image: w.image, main, section: "work" }) };
@@ -256,7 +256,7 @@ export function buildSite(root: string, today = new Date().toISOString().slice(0
   const notes = readNotes(root);
   const work = readWork(root);
   const pages = [workIndex(work), ...work.map((w) => workPage(w, work)), notesIndex(notes), ...notes.map((n) => notePage(n, notes))];
-  const paths = ["/", ...pages.map((p) => "/" + p.path.replace(/index\.html$/, ""))];
+  const paths = ["/", "/world/", ...pages.map((p) => "/" + p.path.replace(/index\.html$/, ""))];
   return [
     ...pages,
     ...COPIED.map(([from, to]) => ({ path: to, body: readFileSync(join(root, from), "utf8") })),
