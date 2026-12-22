@@ -128,6 +128,12 @@ Where the pictures come from:
   into that project.
 - GTID, Glyph Blade, Orbit Store, Ezra Bot, POS Monosuko, PeduliPasal: a picture of their chapter on the home page
   (`media/timeline/`). Retake them when a chapter changes.
+- Bee Furniture CRM (Ezra, 22 Dec 2026: "CRM generate the thumbnail, improve it"): its admin dashboard, redrawn from its
+  own source (`MeTeen/Projek-Manpro`: `DashboardHome.tsx`, `Sidebar.tsx`, `Header.tsx`, `TaskSection.tsx`, the line
+  chart) on a honey ground. The page is `docs/previews/bee-crm-thumb.html`; a screenshot of it at 1280x720 is the picture.
+  The app was not run (it needs its database). The figures are samples (Rp 27.350.000, 24 customers, 41 transactions,
+  2 promotions, the chart); the three tasks are the ones in the project's seed data. Icons are Google's Material icons,
+  the set the app uses. It replaced the voxel island picture on both pages.
 - CineHub: a screenshot of its live home page (project-pdds.vercel.app). PawCare: `__assets__/HomePage.png` from its
   repo. Pay2Win: its own logo from its repo, because its live site answers 404.
 - oxmotion, cc-discord-presence, rea, the monthly compliance report and QuizForge have no public picture. The ones made
