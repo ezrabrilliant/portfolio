@@ -122,7 +122,7 @@ flowchart or the procedure; and Petak Umpet uses the picture from its Roblox pag
   the page, and "18" on the home page's button.
 - [x] The build knows side pages: a folder beside the home page with its own `index.html` is served at its address
   (`pages/home.ts`: `sidePageHtml`, `sidePages`), listed in the sitemap, answered by the dev server.
-- [x] The artifact has it (version `1797923719-a127`, with the SOP chapter).
+- [x] The artifact has it (version `1797927338-e1ae`, with the SOP chapter).
 - [x] Live since 22 Dec 2026 (Ezra: "go deploy, bagus banget!"), with section 6.
 
 Where the pictures come from:
@@ -160,6 +160,14 @@ Notes for later:
   That answers the blocker in job 3: `ezrabrilliant/crm` was the wrong source. The chapter can be drawn from this repo.
 - Once, right after the build files changed, every test failed to start ("Cannot read properties of undefined (reading
   'config')"). It passed on the next runs with the same files. If it shows again, run the tests a second time.
+
+## Petak Umpet is not Ezra's own game (22 Dec 2026)
+
+Ezra: "petak umpet isn't my own game, i just help develop and config the logic flow and the code of the game". The
+design, maps and art are the project lead's. So: no chapter for it (Ezra agreed), and the job-3 item "Petak Umpet
+chapter" is dropped. The hero now says "the code behind a Roblox game with 3.6M+ visits" and the More projects lede
+"A Roblox game I wrote the code for"; live since 22 Dec 2026 (Cloudflare version `78a28ee0`). Ezra chose to leave the
+card's own sentence as it is. Not looked at: how the 3D world and the `/work/petak-umpet/` page word it.
 
 ## 6. The SOP training videos chapter (asked 22 Dec 2026) — live
 
