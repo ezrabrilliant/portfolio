@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline | Ezra Brilliant</title>
+<meta name="description" content="Everything Ezra Brilliant has built since 2023, newest first: bots, games, web apps, tools built at work and open source.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#8ebbe9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffc531'/%3E%3Cpath d='M0 12h16v4H0z' fill='%23d9920f'/%3E%3Cpath d='M0 0h16v3H0z' fill='%23ffe38a'/%3E%3C/svg%3E">
+<style>
+/* The timeline: every project on one spine, newest first, grouped by the year it started. It shares the home page's
+   colours, type and blocks; a gold block on the spine marks a project that is still running. */
+@font-face { font-family: "Fredoka"; src: url("../fonts/fredoka-var.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Schibsted Grotesk"; src: url("../fonts/schibsted-grotesk-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --ink: #1d2145; --ink-hi: #343b82; --ink-lo: #12152f; --ink-soft: #4b5080;
+  --paper: #fff7e6; --paper-foot: #e4cfa2; --cream: #fff3dc; --rule: #ecdcb8;
+  --gold: #ffc531; --gold-hi: #ffe38a; --gold-lo: #d9920f; --gold-text: #9a6200;
+  --sky-top: #8ebbe9; --sky-mid: #c4dcf1; --horizon: #f3dcc0;
+  --display: "Fredoka", "Schibsted Grotesk", system-ui, sans-serif;
+  --text: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --block: 12px; --panel: 28px;
+  --nav: 72px; --gut: 80px;
+}
+@media (max-width: 1023px) { :root { --gut: 40px; } }
+@media (max-width: 639px) { :root { --gut: 20px; --nav: 60px; --panel: 22px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--nav) + 16px); }
+body {
+  margin: 0; color: var(--ink); font: 400 17px/1.6 var(--text); -webkit-font-smoothing: antialiased;
+  background: linear-gradient(var(--sky-top), var(--sky-mid) 55%, var(--horizon)) fixed; overflow-x: hidden;
+}
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, video { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(100% - 2 * var(--gut), 1280px); margin: 0 auto; }
+.skip { position: absolute; left: -999px; top: 10px; z-index: 30; background: var(--ink); color: var(--cream); padding: 8px 14px; border-radius: var(--block); }
+.skip:focus { left: 10px; }
+
+/* ---------- top bar, as on the home page ---------- */
+.nav { position: fixed; inset: 0 0 auto 0; height: var(--nav); z-index: 20; background: var(--paper); border-bottom: 2px solid var(--rule); }
+.nav .wrap { height: 100%; display: flex; align-items: center; gap: 12px; }
+.nav-home { display: inline-flex; align-items: flex-end; gap: 10px; margin-right: auto; font: 600 22px/1 var(--display); text-decoration: none; border-radius: 8px; }
+.nav-home span { padding-bottom: 5px; white-space: nowrap; }
+.ezra-mark { image-rendering: pixelated; flex: none; }
+.nav-links { display: flex; gap: 2px; font: 600 17px/1 var(--display); }
+.nav-links a { padding: 12px 14px; border-radius: var(--block); text-decoration: none; background-image: linear-gradient(var(--gold), var(--gold)); background-repeat: no-repeat; background-size: 0 3px; background-position: 14px calc(100% - 7px); transition: background-size .22s ease; }
+.nav-links a:hover, .nav-links a[aria-current] { background-size: calc(100% - 28px) 3px; }
+@media (max-width: 859px) { .nav-links { display: none; } }
+@media (max-width: 479px) { .nav .wrap { gap: 8px; } .nav-home { font-size: 18px; gap: 7px; } .nav .btn { min-height: 44px; padding: 0 12px 4px; font-size: 15px; } }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px 4px; border: 0; border-radius: var(--block); cursor: pointer;
+  font: 600 17px/1 var(--display); text-decoration: none; white-space: nowrap;
+  background: var(--ink); color: var(--cream); box-shadow: inset 0 -5px 0 var(--ink-lo), inset 0 3px 0 var(--ink-hi);
+  transition: transform .12s ease, background-color .12s ease;
+}
+.btn:hover { background: var(--ink-hi); transform: translateY(-2px); }
+.btn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 var(--ink-lo), inset 0 3px 0 var(--ink-hi); }
+.btn--gold { background: var(--gold); color: var(--ink); box-shadow: inset 0 -5px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi); }
+.btn--gold:hover { background: var(--gold-hi); }
+.btn--gold:active { box-shadow: inset 0 -2px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi); }
+.link { font-weight: 600; text-decoration: none; background-image: linear-gradient(var(--gold-lo), var(--gold-lo)); background-repeat: no-repeat; background-size: 100% 2px; background-position: 0 100%; padding-bottom: 3px; transition: background-size .2s ease; }
+.link:hover { background-image: linear-gradient(var(--ink), var(--ink)); background-size: 100% 3px; }
+
+/* ---------- the sheet and its heading ---------- */
+main { position: relative; z-index: 1; padding: calc(var(--nav) + 56px) 0 88px; }
+.sheet { position: relative; background: var(--paper); border-radius: var(--panel); padding: 52px 64px 64px; box-shadow: 0 10px 0 var(--paper-foot), 0 40px 70px -30px rgba(29, 33, 69, 0.45); }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: 600 16px/1 var(--display); text-decoration: none; border-radius: 8px; }
+.back svg { transition: transform .18s ease; }
+.back:hover svg { transform: translateX(-4px); }
+h1 { margin-top: 10px; font: 600 clamp(40px, 5vw, 68px)/1.02 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+.lede { margin-top: 14px; max-width: 56ch; font-size: 19px; line-height: 1.55; color: var(--ink-soft); }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+.filter {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 16px 2px; border: 0; border-radius: var(--block); cursor: pointer;
+  font: 600 16px/1 var(--display); color: var(--ink); background: var(--cream); box-shadow: inset 0 0 0 2px var(--rule), 0 3px 0 var(--rule);
+  transition: transform .12s ease, background-color .12s ease;
+}
+.filter:hover { transform: translateY(-2px); }
+.filter:active { transform: translateY(1px); }
+.filter b { font: 500 14px/1 var(--text); color: var(--gold-text); font-variant-numeric: tabular-nums; }
+.filter[aria-pressed="true"] { background: var(--ink); color: var(--cream); box-shadow: inset 0 -4px 0 var(--ink-lo), inset 0 3px 0 var(--ink-hi); }
+.filter[aria-pressed="true"] b { color: var(--gold-hi); }
+.cube { flex: none; width: 13px; height: 13px; border-radius: 4px; background: var(--gold); box-shadow: inset 0 -3px 0 var(--gold-lo), inset 0 2px 0 var(--gold-hi); }
+
+/* ---------- the spine ---------- */
+.years { display: grid; gap: 52px; margin-top: 52px; }
+.year { display: grid; grid-template-columns: 150px minmax(0, 1fr); }
+.year-n { position: sticky; top: calc(var(--nav) + 28px); align-self: start; font: 600 58px/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.items { position: relative; display: grid; gap: 18px; padding-left: 38px; border-left: 3px solid var(--rule); }
+.item { position: relative; }
+.item::before { content: ""; position: absolute; left: -49px; top: 28px; width: 19px; height: 19px; border-radius: 6px; background: var(--paper); box-shadow: inset 0 0 0 3px var(--paper-foot); }
+.item[data-k~="live"]::before { background: var(--gold); box-shadow: inset 0 -4px 0 var(--gold-lo), inset 0 3px 0 var(--gold-hi); }
+.item[hidden], .year[hidden] { display: none; }
+
+.entry { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: center; padding: 22px 22px 24px 28px; background: var(--cream); border-radius: 20px; box-shadow: 0 5px 0 var(--rule); }
+.entry--text { grid-template-columns: minmax(0, 1fr); padding-right: 28px; }
+.entry-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.entry h3 { font: 600 27px/1.1 var(--display); }
+.when { font: 500 16px/1 var(--display); color: var(--gold-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.entry-body > p { margin-top: 9px; max-width: 58ch; color: var(--ink-soft); font-size: 16px; line-height: 1.5; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
+.chips li { padding: 6px 10px 7px; border-radius: 8px; font: 500 13px/1 var(--text); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--rule); }
+.chips .stat { background: var(--ink); color: var(--cream); box-shadow: none; font-weight: 600; }
+.entry-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; font: 600 16px/1.3 var(--display); }
+.entry-pic { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--sky-mid); }
+.entry-pic img, .entry-pic video { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+a.entry-pic:hover img { transform: scale(1.03); }
+.entry-pic--logo { display: grid; place-items: center; background: #5b56b8; }
+.entry-pic--logo img { width: 62%; height: auto; object-fit: contain; }
+.play { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0 0 3px; border: 0; border-radius: var(--block); cursor: pointer; background: var(--ink); color: var(--cream); box-shadow: inset 0 -4px 0 var(--ink-lo), inset 0 3px 0 var(--ink-hi); }
+.play:hover { background: var(--ink-hi); }
+
+/* a milestone between projects: one line on the spine, no card */
+.mile { padding: 4px 0 4px 4px; font: 600 18px/1.35 var(--display); }
+.mile::before { top: 9px; left: -46px; width: 13px; height: 13px; border-radius: 3px; background: var(--ink); box-shadow: none; transform: rotate(45deg); }
+.mile span { color: var(--ink-soft); font: 400 16px/1.5 var(--text); }
+
+.none { margin-top: 40px; font-size: 17px; color: var(--ink-soft); }
+
+/* ---------- closing ---------- */
+.end { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 56px; padding-top: 32px; border-top: 3px solid var(--rule); }
+.end h2 { flex: 1 1 320px; font: 600 clamp(26px, 2.6vw, 34px)/1.1 var(--display); }
+
+@media (max-width: 1099px) { .year { grid-template-columns: 112px minmax(0, 1fr); } .year-n { font-size: 44px; } .entry { grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; } }
+@media (max-width: 1023px) { .sheet { padding: 40px 32px 44px; } }
+@media (max-width: 859px) {
+  .years { gap: 44px; }
+  .year { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .year-n { position: static; font-size: 44px; }
+  .items { padding-left: 24px; }
+  .item::before { left: -35px; }
+  .mile::before { left: -32px; }
+  .entry { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px 16px 22px; }
+  .entry--text { padding: 20px 18px 22px; }
+  .entry-pic { order: -1; }
+  .entry-body { padding: 0 4px; }
+  .entry--text .entry-body { padding: 0; }
+}
+@media (max-width: 639px) { main { padding: calc(var(--nav) + 28px) 0 56px; } .sheet { padding: 24px 18px 32px; } .items { padding-left: 18px; } .item::before { left: -29px; width: 17px; height: 17px; } .mile::before { left: -27px; } .entry h3 { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the timeline</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="nav-home" href="../index.html" aria-label="Ezra Brilliant, home"><span data-ezra="30"></span><span>Ezra Brilliant</span></a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="../index.html#gtid">Work</a>
+      <a href="index.html" aria-current="page">Timeline</a>
+      <a href="../index.html#notes">Notes</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <a class="btn btn--gold" href="https://linkedin.com/in/ezrabrilliant">Contact Ezra</a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <div class="sheet">
+      <a class="back" href="../index.html#work"><svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M8 2L4 6l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a>
+      <h1>Everything I've built</h1>
+      <p class="lede">18 projects since 2023, newest first. A gold block marks one that is still running.</p>
+
+      <div class="filters" role="group" aria-label="Show">
+        <button class="filter" type="button" data-f="all" aria-pressed="true">All <b>18</b></button>
+        <button class="filter" type="button" data-f="live" aria-pressed="false"><i class="cube" aria-hidden="true"></i>Still running <b>7</b></button>
+        <button class="filter" type="button" data-f="work" aria-pressed="false">At work <b>3</b></button>
+        <button class="filter" type="button" data-f="open" aria-pressed="false">Open source <b>3</b></button>
+      </div>
+
+      <ol class="years" id="years">
+        <li class="year">
+          <h2 class="year-n">2026</h2>
+          <ol class="items">
+            <li class="item" data-k="open">
+              <article class="entry entry--text">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>oxmotion</h3><span class="when">2026</span></div>
+                  <p>Video written in TSX and rendered by a Rust engine, with no browser.</p>
+                  <ul class="chips"><li>In design</li><li>Rust</li></ul>
+                  <p class="entry-links"><a class="link" href="https://github.com/ezrabrilliant/oxmotion">See oxmotion on GitHub</a></p>
+                </div>
+              </article>
+            </li>
+            <li class="item" data-k="live">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>Glyph Blade</h3><span class="when">2026 – now</span></div>
+                  <p>A browser action game drawn in letters: the swordsman, the grass and the cliffs are all text.</p>
+                  <p class="entry-links"><a class="link" href="../index.html#glyph">Play it on the home page</a><a class="link" href="https://glyph.ezrabrilliant.com">Open the full game</a></p>
+                </div>
+                <a class="entry-pic" href="../index.html#glyph" tabindex="-1" aria-hidden="true"><img src="../media/timeline/glyph.jpg" alt="" loading="lazy" decoding="async"></a>
+              </article>
+            </li>
+            <li class="item" data-k="open">
+              <article class="entry entry--text">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>cc-discord-presence</h3><span class="when">Oct 2026</span></div>
+                  <p>Windows support for a Claude Code plugin that shows your coding session as your Discord status.</p>
+                  <ul class="chips"><li class="stat">Merged</li><li>Go</li></ul>
+                  <p class="entry-links"><a class="link" href="https://github.com/tsanva/cc-discord-presence/pull/8">Read the pull request</a></p>
+                </div>
+              </article>
+            </li>
+            <li class="item" data-k="open">
+              <article class="entry entry--text">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>rea</h3><span class="when">Oct 2026</span></div>
+                  <p>Two pull requests: its docs, and a small fix to its command line.</p>
+                  <ul class="chips"><li class="stat">Merged</li></ul>
+                  <p class="entry-links"><a class="link" href="https://github.com/morluto/rea/pull/6464">Read the docs change</a><a class="link" href="https://github.com/morluto/rea/pull/6489">Read the fix</a></p>
+                </div>
+              </article>
+            </li>
+            <li class="item" data-k="work live">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>SOP training videos</h3><span class="when">Oct 2026 – now</span></div>
+                  <p>Written procedures become narrated training videos that walk a flowchart step by step, led by an animated guide.</p>
+                  <ul class="chips"><li class="stat">12 videos</li><li>90 planned</li></ul>
+                </div>
+                <div class="entry-pic">
+                  <video id="guide" src="../media/sop-guide.mp4" poster="../media/sop-guide.jpg" muted loop playsinline preload="metadata" aria-label="The videos' animated guide waving, giving a thumbs up and cheering"></video>
+                  <button class="play" id="guide-play" type="button" aria-pressed="false" aria-label="Pause the animation"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path id="guide-icon" d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg></button>
+                </div>
+              </article>
+            </li>
+            <li class="item" data-k="work">
+              <article class="entry entry--text">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>Monthly compliance report</h3><span class="when">Sep 2026</span></div>
+                  <p>One button builds a compliance team's monthly report from two ERP systems. It replaced manual steps and a 3,479-line Excel macro.</p>
+                  <ul class="chips"><li class="stat">15 sheets</li><li class="stat">2.6x faster</li><li>47,000+ rows match the old tool</li></ul>
+                </div>
+              </article>
+            </li>
+            <li class="item" data-k="work">
+              <article class="entry entry--text">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>QuizForge</h3><span class="when">Sep 2026</span></div>
+                  <p>The web app behind a company's compliance training tests. I reworked its interface and fixed its bugs.</p>
+                  <ul class="chips"><li class="stat">18 job roles</li><li class="stat">1,000 questions</li></ul>
+                </div>
+              </article>
+            </li>
+            <li class="item mile"><p>Graduated <span>in Business Information Systems, Petra Christian University</span></p></li>
+            <li class="item" data-k="live">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>Petak Umpet</h3><span class="when">2026 – now</span></div>
+                  <p>Indonesia's traditional hide-and-seek as a Roblox multiplayer game, set in villages. I wrote the game code.</p>
+                  <ul class="chips"><li class="stat">3.6M+ visits</li><li class="stat">2.6K peak players</li><li>82% likes</li></ul>
+                  <p class="entry-links"><a class="link" href="https://www.roblox.com/games/91179701802837/Petak-Umpet">Play it on Roblox</a><a class="link" href="https://ezrabrilliant.com/work/petak-umpet/">Read about Petak Umpet</a></p>
+                </div>
+                <a class="entry-pic" href="https://www.roblox.com/games/91179701802837/Petak-Umpet" tabindex="-1" aria-hidden="true"><img src="../media/petak-umpet.jpg" alt="" loading="lazy" decoding="async"></a>
+              </article>
+            </li>
+          </ol>
+        </li>
+
+        <li class="year">
+          <h2 class="year-n">2025</h2>
+          <ol class="items">
+            <li class="item">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>POS Monosuko</h3><span class="when">Sep 2025 – Jun 2026</span></div>
+                  <p>A grilled-chicken restaurant's point of sale: tables, orders, payments, stock and cash closing. My thesis.</p>
+                  <ul class="chips"><li class="stat">41% faster transactions</li><li class="stat">Usability score 75.8</li></ul>
+                  <p class="entry-links"><a class="link" href="../index.html#monosuko">Try the cashier screen</a><a class="link" href="https://github.com/ezrabrilliant/Skripsi-POS-Restaurant">See the code</a></p>
+                </div>
+                <a class="entry-pic" href="../index.html#monosuko" tabindex="-1" aria-hidden="true"><img src="../media/timeline/monosuko.jpg" alt="" loading="lazy" decoding="async"></a>
+              </article>
+            </li>
+            <li class="item">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>CineHub</h3><span class="when">Jun 2025</span></div>
+                  <p>Find a movie or TV show in a catalog of 30,000+ titles, with more-like-this picks.</p>
+                  <ul class="chips"><li class="stat">30,000+ titles</li><li>React</li><li>PostgreSQL</li></ul>
+                  <p class="entry-links"><a class="link" href="https://github.com/ezrabrilliant/cinehub">See the code</a></p>
+                </div>
+                <a class="entry-pic" href="https://github.com/ezrabrilliant/cinehub" tabindex="-1" aria-hidden="true"><img src="../media/cinehub.jpg" alt="" loading="lazy" decoding="async"></a>
+              </article>
+            </li>
+            <li class="item">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>Bee Furniture CRM</h3><span class="when">May – Jun 2025</span></div>
+                  <p>A CRM for a wooden-furniture maker: customers, products, sales, promos and support tickets. Built by a team of three.</p>
+                  <ul class="chips"><li>React</li><li>PostgreSQL</li></ul>
+                  <p class="entry-links"><a class="link" href="https://ezrabrilliant.com/work/bee-furniture-crm/">Read about Bee Furniture CRM</a><a class="link" href="https://github.com/MeTeen/Projek-Manpro">See the code</a></p>
+                </div>
+                <a class="entry-pic" href="https://ezrabrilliant.com/work/bee-furniture-crm/" tabindex="-1" aria-hidden="true"><img src="../media/bee-furniture-crm.jpg" alt="" loading="lazy" decoding="async"></a>
+              </article>
+            </li>
+            <li class="item" data-k="live">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>GTID</h3><span class="when">2025 – now</span></div>
+                  <p>Growtopia Indonesia's price site: today's Diamond Lock and Blue Gem Lock prices, and which moderators are online.</p>
+                  <ul class="chips"><li class="stat">2,600 visitors a day</li><li class="stat">51,900+ Discord members</li></ul>
+                  <p class="entry-links"><a class="link" href="../index.html#gtid">See it on the home page</a><a class="link" href="https://gtid.pro">Open gtid.pro</a></p>
+                </div>
+                <a class="entry-pic" href="../index.html#gtid" tabindex="-1" aria-hidden="true"><img src="../media/timeline/gtid.jpg" alt="" loading="lazy" decoding="async"></a>
+              </article>
+            </li>
+            <li class="item" data-k="live">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>ezrabrilliant.com</h3><span class="when">2025 – now</span></div>
+                  <p>This site: a chapter for each project, and a voxel world to walk around, where every island holds one.</p>
+                  <p class="entry-links"><a class="link" href="https://ezrabrilliant.com/world/">Walk the world</a></p>
+                </div>
+                <a class="entry-pic" href="https://ezrabrilliant.com/world/" tabindex="-1" aria-hidden="true"><img src="../media/window-world.jpg" alt="" loading="lazy" decoding="async"></a>
+              </article>
+            </li>
+          </ol>
+        </li>
+
+        <li class="year">
+          <h2 class="year-n">2024</h2>
+          <ol class="items">
+            <li class="item">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>PeduliPasal</h3><span class="when">Nov – Dec 2024</span></div>
+                  <p>An Android app that finds the law for a case: describe it in the chat and get the matching articles and penalties. A team of five; I built the app.</p>
+                  <p class="entry-links"><a class="link" href="../index.html#pedulipasal">Try the chat</a><a class="link" href="https://github.com/aliefauzan/Bangkit-Project-PeduliPasal">See the code</a></p>
+                </div>
+                <a class="entry-pic" href="../index.html#pedulipasal" tabindex="-1" aria-hidden="true"><img src="../media/timeline/pedulipasal.jpg" alt="" loading="lazy" decoding="async"></a>
+              </article>
+            </li>
+            <li class="item mile"><p>Bangkit Academy <span>Mobile Development, graduated with Distinction</span></p></li>
+            <li class="item">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>PawCare</h3><span class="when">Jun 2024</span></div>
+                  <p>Order grooming, day care or a pet pickup from a pet shop, priced by distance. Staff and drivers get their own dashboards.</p>
+                  <ul class="chips"><li>Laravel</li><li>Google Maps</li></ul>
+                  <p class="entry-links"><a class="link" href="https://github.com/ezrabrilliant/pawcare-laravel">See the code</a></p>
+                </div>
+                <a class="entry-pic" href="https://github.com/ezrabrilliant/pawcare-laravel" tabindex="-1" aria-hidden="true"><img src="../media/pawcare.jpg" alt="" loading="lazy" decoding="async"></a>
+              </article>
+            </li>
+            <li class="item" data-k="live">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>Orbit Store</h3><span class="when">2024 – now</span></div>
+                  <p>A Discord bot that runs a whole shop in a server: buyers order, pay by QRIS and get their goods on their own.</p>
+                  <ul class="chips"><li class="stat">2,200+ orders</li><li class="stat">890+ buyers</li><li class="stat">61,000+ items delivered</li></ul>
+                  <p class="entry-links"><a class="link" href="../index.html#orbit">Walk through an order</a><a class="link" href="https://orbitstore.cc/">Open orbitstore.cc</a></p>
+                </div>
+                <a class="entry-pic" href="../index.html#orbit" tabindex="-1" aria-hidden="true"><img src="../media/timeline/orbit.jpg" alt="" loading="lazy" decoding="async"></a>
+              </article>
+            </li>
+          </ol>
+        </li>
+
+        <li class="year">
+          <h2 class="year-n">2023</h2>
+          <ol class="items">
+            <li class="item" data-k="live">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>Ezra Bot</h3><span class="when">2023 – now</span></div>
+                  <p>A Discord bot that watches Growtopia for its players: moderators online, today's prices, and ban waves.</p>
+                  <ul class="chips"><li class="stat">200+ servers</li></ul>
+                  <p class="entry-links"><a class="link" href="../index.html#ezrabot">Click through its channels</a><a class="link" href="https://gtid.pro/bot">Add Ezra Bot</a></p>
+                </div>
+                <a class="entry-pic" href="../index.html#ezrabot" tabindex="-1" aria-hidden="true"><img src="../media/timeline/ezrabot.jpg" alt="" loading="lazy" decoding="async"></a>
+              </article>
+            </li>
+            <li class="item">
+              <article class="entry">
+                <div class="entry-body">
+                  <div class="entry-head"><h3>Pay2Win</h3><span class="when">2023</span></div>
+                  <p>A game top-up site: sign up, top up a balance, then buy game items and phone credit. Built by a team of five.</p>
+                  <ul class="chips"><li>PHP</li><li>MySQL</li></ul>
+                  <p class="entry-links"><a class="link" href="https://github.com/ezrabrilliant/project-tekweb">See the code</a></p>
+                </div>
+                <a class="entry-pic entry-pic--logo" href="https://github.com/ezrabrilliant/project-tekweb" tabindex="-1" aria-hidden="true"><img src="../media/pay2win-logo.png" alt="" loading="lazy" decoding="async"></a>
+              </article>
+            </li>
+          </ol>
+        </li>
+
+        <li class="year">
+          <h2 class="year-n">2022</h2>
+          <ol class="items">
+            <li class="item mile"><p>Started Business Information Systems <span>at Petra Christian University</span></p></li>
+          </ol>
+        </li>
+      </ol>
+      <p class="none" id="none" hidden>Nothing here yet.</p>
+
+      <div class="end">
+        <h2>Talk to Ezra about a build</h2>
+        <a class="btn btn--gold" href="https://linkedin.com/in/ezrabrilliant">Contact Ezra</a>
+        <a class="link" href="https://github.com/ezrabrilliant">See the code on GitHub</a>
+        <a class="link" href="../index.html">Back to the home page</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// the pixel figure beside the name, as on the home page
+const EZRA = [".HHHH..", "HHHHHHH", "HHHHHHH", "FSSSSSF", "SSHSHSS", ".SSSSS.", "TTTTTTT", "STTTTTS", "STTTTTS", ".JJJJJ.", ".JJ.JJ.", ".JJ.JJ.", ".WW.WW."];
+const TONE = { H: "#1c1c1c", F: "#444444", S: "#d7875f", T: "#303030", J: "#5f5f87", W: "#e4e4e4" };
+document.querySelectorAll("[data-ezra]").forEach((el) => {
+  const w = Number(el.dataset.ezra);
+  let body = "";
+  EZRA.forEach((row, y) => { for (let x = 0; x < row.length; x++) { if (row[x] === "." || (x === 0 && (y === 7 || y === 8))) continue; body += `<rect x="${x}" y="${y}" width="1" height="1" fill="${TONE[row[x]]}"/>`; } });
+  for (const [x, y] of [[-1, 5], [-1, 4], [-1, 3]]) body += `<rect x="${x}" y="${y}" width="1" height="1" fill="${TONE.S}"/>`;
+  el.innerHTML = `<svg class="ezra-mark" viewBox="-3 0 10 13" width="${w}" height="${w * 1.3}" aria-hidden="true" shape-rendering="crispEdges">${body}</svg>`;
+});
+
+// the filters: one kind at a time; a year with nothing left to show goes with its projects
+const years = document.getElementById("years");
+const filters = [...document.querySelectorAll(".filter")];
+function show(kind) {
+  let shown = 0;
+  for (const year of years.children) {
+    let any = false;
+    for (const item of year.querySelectorAll(".item")) {
+      const on = kind === "all" || (item.dataset.k || "").split(" ").includes(kind);
+      item.hidden = !on;
+      if (on) any = true;
+      if (on && !item.classList.contains("mile")) shown++;
+    }
+    year.hidden = !any;
+  }
+  document.getElementById("none").hidden = shown > 0;
+  for (const f of filters) f.setAttribute("aria-pressed", String(f.dataset.f === kind));
+}
+for (const f of filters) f.addEventListener("click", () => show(f.dataset.f));
+
+// the guide's animation plays while it is on screen, unless the visitor asked for less motion or paused it
+const guide = document.getElementById("guide"), play = document.getElementById("guide-play"), icon = document.getElementById("guide-icon");
+let wanted = !matchMedia("(prefers-reduced-motion: reduce)").matches, seen = false;
+function sync() {
+  if (wanted && seen) guide.play().catch(() => {}); else guide.pause();
+  play.setAttribute("aria-pressed", String(!wanted));
+  play.setAttribute("aria-label", wanted ? "Pause the animation" : "Play the animation");
+  icon.setAttribute("d", wanted ? "M4 2h3v12H4zM9 2h3v12H9z" : "M4 2l9 6-9 6z");
+}
+play.addEventListener("click", () => { wanted = !wanted; sync(); });
+new IntersectionObserver((all) => { seen = all[all.length - 1].isIntersecting; sync(); }, { threshold: 0.25 }).observe(guide);
+sync();
+</script>
+</body>
+</html>

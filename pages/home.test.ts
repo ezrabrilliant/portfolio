@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { HOME_DIR, homeFiles, homeHtml } from "./home";
+import { HOME_DIR, homeFiles, homeHtml, sidePageHtml, sidePages } from "./home";
 import { buildSite } from "./site";
 
 const ROOT = process.cwd();
@@ -56,11 +56,55 @@ describe("the home page's files", () => {
     ].filter((p) => !p.includes("${"));
     expect(asked.length).toBeGreaterThan(10);
     for (const p of asked) {
-      const path = p.replace(/^\//, "");
+      const path = p.replace(/^\//, "").replace(/\/$/, "/index.html");
       expect(served.has(path) || existsSync(join(ROOT, "public", path)), `${p} is not served`).toBe(true);
     }
     // the bot's emoji are named in a template, so they are checked by name
     for (const name of ["online", "offline", "idle", "moderator", "guardian", "dev", "dl", "bgl"]) expect(served.has(`media/bot/${name}.png`)).toBe(true);
+  });
+});
+
+describe("the timeline, a side page", () => {
+  const timeline = files.find((f) => f.path === "timeline/index.html")?.body as string;
+
+  it("is served at /timeline/ with its own title and the site's icons", () => {
+    expect(sidePages(ROOT)).toEqual(["/timeline/"]);
+    expect(timeline).toContain("<title>Timeline | Ezra Brilliant</title>");
+    expect(timeline).toContain('<link rel="canonical" href="https://ezrabrilliant.com/timeline/">');
+    expect(timeline).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg">');
+    expect(timeline).not.toContain('rel="icon" href="data:');
+    expect(timeline.match(/<title>/g)).toHaveLength(1);
+  });
+
+  it("is reached from the home page, and leads back to it", () => {
+    expect(page).toContain('href="/timeline/"');
+    expect(page).not.toContain("timeline/index.html");
+    expect(timeline).toContain('href="/#work"');
+    expect(timeline).not.toContain("../index.html");
+    // every chapter it points at is a section of the home page
+    const chapters = [...timeline.matchAll(/href="\/#([a-z]+)"/g)].map((m) => m[1]);
+    expect(chapters.length).toBeGreaterThan(6);
+    for (const id of chapters) expect(page, `#${id}`).toContain(`<section id="${id}"`);
+  });
+
+  it("asks only for files that are served", () => {
+    const served = new Set(files.map((f) => f.path));
+    const asked = [...timeline.matchAll(/(?:src|poster)="\.\.\/([^"]+)"/g), ...timeline.matchAll(/url\("\.\.\/([^"]+)"\)/g)].map((m) => m[1]);
+    expect(asked.length).toBeGreaterThan(10);
+    for (const p of asked) expect(served.has(p) || existsSync(join(ROOT, "public", p)), `${p} is not served`).toBe(true);
+  });
+
+  it("counts its projects as its heading and its filters say", () => {
+    const kinds = [...timeline.matchAll(/<li class="item"(?: data-k="([^"]*)")?>/g)].map((m) => (m[1] ?? "").split(" "));
+    const said = Object.fromEntries([...timeline.matchAll(/data-f="([a-z]+)"[^>]*>(?:<i[^>]*><\/i>)?[^<]*<b>(\d+)<\/b>/g)].map((m) => [m[1], Number(m[2])]));
+    expect(said.all).toBe(kinds.length);
+    for (const k of ["live", "work", "open"]) expect(said[k], k).toBe(kinds.filter((ks) => ks.includes(k)).length);
+    expect(timeline).toContain(`${kinds.length} projects since 2023`);
+    expect(page).toContain(`View all ${kinds.length} projects`);
+  });
+
+  it("refuses a page with no title", () => {
+    expect(() => sidePageHtml("<html><head></head></html>", "/x/")).toThrow(/home page/);
   });
 });
 
