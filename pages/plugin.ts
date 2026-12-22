@@ -5,11 +5,11 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
-import { HOME_DIR, homeFiles, homeHtml } from "./home";
+import { HOME_DIR, homeFiles, homeHtml, sidePageHtml, sidePages } from "./home";
 import { buildSite } from "./site";
 
 const TYPES: Record<string, string> = { html: "text/html", css: "text/css", js: "text/javascript", xml: "application/xml" };
-const HOME_TYPES: Record<string, string> = { js: "text/javascript", png: "image/png", jpg: "image/jpeg", woff: "font/woff", woff2: "font/woff2" };
+const HOME_TYPES: Record<string, string> = { js: "text/javascript", png: "image/png", jpg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml", mp4: "video/mp4", woff: "font/woff", woff2: "font/woff2" };
 
 /**
  * The home page (pages/home.ts). On build it adds the flat page and its files to dist/, with the page as index.html.
@@ -32,6 +32,12 @@ export function homePage(): Plugin {
           if (path === "/" || path === "/index.html") {
             res.setHeader("content-type", "text/html; charset=utf-8");
             return res.end(homeHtml(readFileSync(join(root, HOME_DIR, "index.html"), "utf8")));
+          }
+          // a side page (/timeline/), read on every request like the home page
+          const side = sidePages(root).find((address) => path === address || path === address + "index.html");
+          if (side) {
+            res.setHeader("content-type", "text/html; charset=utf-8");
+            return res.end(sidePageHtml(readFileSync(join(root, HOME_DIR, side, "index.html"), "utf8"), side));
           }
           const rel = path.slice(1);
           if (!rel || rel.split("/").some((part) => part.startsWith(".") || part === "")) return next();

@@ -127,6 +127,7 @@ describe("the built site", () => {
     const xml = file("sitemap.xml");
     expect(xml).toContain("<loc>https://ezrabrilliant.com/</loc>");
     expect(xml).toContain("<loc>https://ezrabrilliant.com/world/</loc>");
+    expect(xml).toContain("<loc>https://ezrabrilliant.com/timeline/</loc>");
     for (const page of htmlPages) expect(xml).toContain(`<loc>https://ezrabrilliant.com/${page.path.replace(/index\.html$/, "")}</loc>`);
   });
 

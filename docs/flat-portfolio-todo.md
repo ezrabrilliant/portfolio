@@ -54,11 +54,13 @@ Same kind of interactive chapter as GTID, Glyph Blade, Orbit Store and Ezra Bot,
       match what the site says about Bee Furniture CRM: it uses MongoDB (the site says PostgreSQL), has no sales page
       and no charts, shows prices in US dollars, and its buttons are stubs. Ezra must say which is true, or point to
       the right code or screenshots. Do not draw this chapter before that.
+      **Update 22 Dec 2026:** his `docs/linkedin-projects.md` names the repo: `MeTeen/Projek-Manpro`. No longer
+      blocked on the source; not started.
 - [ ] Petak Umpet. **Blocked, needs Ezra.** No source of the game is on this machine, and roblox.com does not answer
       from this network, so nothing of the real game (icon, screens, rules, texts) could be read. Needs the place file,
       screenshots or a recording from Ezra.
 
-Until those two have chapters, they stay as two cards under "Two more projects".
+Until those two have chapters, they stay as two cards under "More projects".
 
 The two finished chapters were merged to main as `f78092c` on 21 Dec 2026, deployed and checked on ezrabrilliant.com at
 1440x900 and 390x844 (no errors, no sideways scroll); the artifact has them too.
@@ -94,6 +96,90 @@ yang full 3d". Read as: each chapter gets its own background objects, and the he
 - [x] Ezra said "deploy": merged to `main` as `e722909`, deployed (Cloudflare version `9476fdca`), checked on
   ezrabrilliant.com: hero, 8 of 8 hero clicks, jumps land at +0px, one look at a time, ornaments whole, chapters pass.
 - The hero reading (it must not look like the 3D world) was mine; he saw it and said deploy.
+
+## 5. More projects, and the timeline page (asked 22 Dec 2026) — on the branch, not live
+
+Ezra asked for more of his projects under "Two more projects" and pointed at `docs/linkedin-projects.md` (his own
+summary, on `main` since `8dbe159`). Take project facts from that file from now on.
+
+The first try (`4337a0b`) put ten projects in the section. Ezra then said: show two, add a "view more" button to one
+page with a timeline of everything he has worked on; the SOP videos can be shown too, the animation only, without the
+flowchart or the procedure; and Petak Umpet uses the picture from its Roblox page.
+
+- [x] Built (`177a90b`). The home page's "More projects" shows Petak Umpet and Bee Furniture CRM, then a "View all 18
+  projects" button. The top bar has a Timeline link.
+- [x] 22 Dec 2026, Ezra: "kenapa gak di show di project saja, kenapa malah yang crm 2025, tahunnya saja tidak relevan".
+  The second card is now SOP training videos (the guide's animation, playing, with a pause button), not Bee Furniture
+  CRM, which is on the timeline only. In the hero's ring a clapperboard replaced the armchair. Before that he had called
+  the CRM card "jelek, nggak nyatu"; a 3D cover for it was started and dropped.
+- [x] 22 Dec 2026, Ezra then asked for SOP training videos to have its own page: the character design shown raw, as
+  if built from zero, then moving, with as little text as possible, placed right after GTID. It is now the chapter
+  `#sop` (class `sp`) between GTID and Glyph Blade, and the film card under "More projects" is gone (Petak Umpet alone
+  there, one card across). See section 6.
+- [x] The timeline is `prototypes/flat/timeline/index.html`, served at `/timeline/`: 18 projects, newest first, grouped
+  by the year they started, with three milestones from the About section. A gold block marks a project still running.
+  Filters: still running (7), at work (3), open source (3). A test in `pages/home.test.ts` checks those counts against
+  the page, and "18" on the home page's button.
+- [x] The build knows side pages: a folder beside the home page with its own `index.html` is served at its address
+  (`pages/home.ts`: `sidePageHtml`, `sidePages`), listed in the sitemap, answered by the dev server.
+- [x] The artifact has it (version `1797923163-7d61`, with the SOP chapter).
+- [ ] Not merged to `main` and not deployed. Wait for Ezra to say so.
+
+Where the pictures come from:
+
+- Petak Umpet: its cover on Roblox (768x432, corners cropped). roblox.com does not answer from this network; the
+  picture and the numbers came through the mirror roproxy.com (`thumbnails` and `games` APIs, universe 9888545696).
+- SOP training videos: `media/sop-guide.mp4`, 10 seconds, the guide waving, giving a thumbs up and cheering. Rendered
+  from the video project's own portfolio entry point (`Documents/Code/react/Video Procedure/src/portfolio`, clips
+  `Gerak-lambai`, `Gerak-jempol`, `Gerak-rayakan`, transparent frames) and laid on the page's sky blue with ffmpeg.
+  That entry point draws the guide alone: no flowchart, no procedure text, no logo on the shirt. Nothing was written
+  into that project.
+- GTID, Glyph Blade, Orbit Store, Ezra Bot, POS Monosuko, PeduliPasal: a picture of their chapter on the home page
+  (`media/timeline/`). Retake them when a chapter changes.
+- Bee Furniture CRM (Ezra, 22 Dec 2026: "CRM generate the thumbnail, improve it"): its admin dashboard, redrawn from its
+  own source (`MeTeen/Projek-Manpro`: `DashboardHome.tsx`, `Sidebar.tsx`, `Header.tsx`, `TaskSection.tsx`, the line
+  chart) on a honey ground. The page is `docs/previews/bee-crm-thumb.html`; a screenshot of it at 1280x720 is the picture.
+  The app was not run (it needs its database). The figures are samples (Rp 27.350.000, 24 customers, 41 transactions,
+  2 promotions, the chart); the three tasks are the ones in the project's seed data. Icons are Google's Material icons,
+  the set the app uses. It replaced the voxel island picture on both pages.
+- CineHub: a screenshot of its live home page (project-pdds.vercel.app). PawCare: `__assets__/HomePage.png` from its
+  repo. Pay2Win: its own logo from its repo, because its live site answers 404.
+- oxmotion, cc-discord-presence, rea, the monthly compliance report and QuizForge have no public picture. The ones made
+  at work must not get screenshots of company data.
+
+Notes for later:
+
+- CineHub's live site loads, but its catalog is empty ("No movies found"), so its entry links to the code.
+- QuizForge: Ezra improved its interface and fixed its bugs; he did not build it from nothing. The entry says so.
+- oxmotion's own readme says "design phase", so its entry says "In design".
+- Glyph Blade and oxmotion have no date in Ezra's file, only "new since November"; the timeline says "2026".
+- Petak Umpet's visits: 3,621,426 on 22 Dec 2026 (Roblox's games API), so both pages say 3.6M+. Ezra's file says 3.5M+,
+  and the 3D world still says 3.1M+ (`src/config/portfolio.ts` lines 137 and 516, and the test
+  `src/config/worldProjects.test.ts`). "82% likes" is from Ezra's file; the votes API was blocked.
+- Bee Furniture CRM: Ezra's file names the real repo, `MeTeen/Projek-Manpro` (React, Express, PostgreSQL, Supabase).
+  That answers the blocker in job 3: `ezrabrilliant/crm` was the wrong source. The chapter can be drawn from this repo.
+- Once, right after the build files changed, every test failed to start ("Cannot read properties of undefined (reading
+  'config')"). It passed on the next runs with the same files. If it shows again, run the tests a second time.
+
+## 6. The SOP training videos chapter (asked 22 Dec 2026) — on the branch, not live
+
+- [x] Chapter `#sop` after GTID: an animator's desk. One sheet of animation paper shows the guide with a line across
+  her: left of it her rig (blue pencil outlines, red bones, shoulder angles), right of it the finished drawing, both
+  moving in step. The line can be dragged (a range input, so arrow keys work). On first view the rig is drawn in from
+  nothing, then the line crosses to show the colour. Six buttons jump to a move (wave, point, thumbs up, think,
+  surprise, cheer). Three small loops: parts (she comes apart and goes back), faces (nine expressions), talk.
+- How it is made: the frames come from the video project's own rig (`src/character/artifact/maskot.generated.ts`,
+  read only), bundled into a scratch page and photographed frame by frame, then encoded with ffmpeg into
+  `prototypes/flat/media/sop/` (`rig.mp4` 1280x640, rig on the left half and finished on the right; `parts`, `faces`,
+  `talk` 400x400). The rig's source is NOT on the portfolio, only the rendered clips, and the shirt has no logo. My
+  call, not Ezra's: the rig is work done for the company and the portfolio repo is public. A live rig in the page
+  would be sharper and freer; ask Ezra before doing that.
+- The scratch renderer (`film.html`, `entry.js`) lives in the session scratchpad and is not in the repo;
+  `.shots/sop-film.mjs` photographs it. Facts on the page: 19 gestures (counted in the rig), 12 videos and 90 planned
+  (Ezra's file).
+- [ ] Not merged to `main` and not deployed. Wait for Ezra to say so.
+- [ ] Not checked: Firefox, Safari, a real phone. The film is sought when a move is pressed and at the end of each
+  round, which needs a host that answers byte ranges.
 
 ## Rules Ezra set while reviewing the first four chapters
 

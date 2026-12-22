@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { worldProjects } from "../src/config/portfolio";
 import type { WorldProject } from "../src/config/schema";
 import { cardFrames, plainCard } from "../worker/terminal.js";
+import { sidePages } from "./home";
 import { ORIGIN, shell } from "./layout";
 import { escapeHtml, parseDoc, renderMarkdown, type Embeds } from "./markdown";
 
@@ -256,7 +257,7 @@ export function buildSite(root: string, today = new Date().toISOString().slice(0
   const notes = readNotes(root);
   const work = readWork(root);
   const pages = [workIndex(work), ...work.map((w) => workPage(w, work)), notesIndex(notes), ...notes.map((n) => notePage(n, notes))];
-  const paths = ["/", "/world/", ...pages.map((p) => "/" + p.path.replace(/index\.html$/, ""))];
+  const paths = ["/", ...sidePages(root), "/world/", ...pages.map((p) => "/" + p.path.replace(/index\.html$/, ""))];
   return [
     ...pages,
     ...COPIED.map(([from, to]) => ({ path: to, body: readFileSync(join(root, from), "utf8") })),
