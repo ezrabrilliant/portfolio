@@ -122,7 +122,7 @@ flowchart or the procedure; and Petak Umpet uses the picture from its Roblox pag
   the page, and "18" on the home page's button.
 - [x] The build knows side pages: a folder beside the home page with its own `index.html` is served at its address
   (`pages/home.ts`: `sidePageHtml`, `sidePages`), listed in the sitemap, answered by the dev server.
-- [x] The artifact has it (version `1797921167-cd22`).
+- [x] The artifact has it (version `1797923163-7d61`, with the SOP chapter).
 - [ ] Not merged to `main` and not deployed. Wait for Ezra to say so.
 
 Where the pictures come from:
