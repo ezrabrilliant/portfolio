@@ -79,7 +79,7 @@ Things in the two new chapters that are samples or my wording, for Ezra to confi
 - PeduliPasal text: the chat title "Kasus pencurian" is a sample. "My part: the Android app" is read from the work
   page ("I was on the mobile development path"); correct it if Ezra's part was narrower.
 
-## 4. 3D objects (asked 21 Dec 2026) — built, NOT live yet
+## 4. 3D objects (asked 21 Dec 2026) — live
 
 Ezra asked: "background object 3dnya di ganti tiap project jadi beda beda, lalu 3d di landing page awalnya beda dengan
 yang full 3d". Read as: each chapter gets its own background objects, and the hero must not look like the 3D world.
@@ -90,9 +90,10 @@ yang full 3d". Read as: each chapter gets its own background objects, and the he
   per project. Pointing at one names the project, pressing it scrolls there.
 - [x] Two faults Ezra found while looking (`584de07`): jumps stopped 88px short of every section, and two chapter
   looks could be on at once (Ezra Bot's white text on POS Monosuko's light ground). One function now picks the look.
-- [ ] Waiting for Ezra to look. On `proto/flat-portfolio` and in the artifact only: not merged to `main`, not deployed.
-  When he says yes: merge, check the three `VITE_EMAILJS_*` values exist, `npm run deploy`, check live.
-- The hero reading is mine. If he meant the opposite (make the hero match the 3D world), revert `07760ab`.
+- [x] The card ornaments were cut off at the bottom (`4df9fa1`): the flat drawing measured half a block too high.
+- [x] Ezra said "deploy": merged to `main` as `e722909`, deployed (Cloudflare version `9476fdca`), checked on
+  ezrabrilliant.com: hero, 8 of 8 hero clicks, jumps land at +0px, one look at a time, ornaments whole, chapters pass.
+- The hero reading (it must not look like the 3D world) was mine; he saw it and said deploy.
 
 ## Rules Ezra set while reviewing the first four chapters
 
