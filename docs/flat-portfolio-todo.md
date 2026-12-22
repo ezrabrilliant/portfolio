@@ -108,6 +108,10 @@ flowchart or the procedure; and Petak Umpet uses the picture from its Roblox pag
 
 - [x] Built (`177a90b`). The home page's "More projects" shows Petak Umpet and Bee Furniture CRM, then a "View all 18
   projects" button. The top bar has a Timeline link.
+- [x] 22 Dec 2026, Ezra: "kenapa gak di show di project saja, kenapa malah yang crm 2025, tahunnya saja tidak relevan".
+  The second card is now SOP training videos (the guide's animation, playing, with a pause button), not Bee Furniture
+  CRM, which is on the timeline only. In the hero's ring a clapperboard replaced the armchair. Before that he had called
+  the CRM card "jelek, nggak nyatu"; a 3D cover for it was started and dropped.
 - [x] The timeline is `prototypes/flat/timeline/index.html`, served at `/timeline/`: 18 projects, newest first, grouped
   by the year they started, with three milestones from the About section. A gold block marks a project still running.
   Filters: still running (7), at work (3), open source (3). A test in `pages/home.test.ts` checks those counts against
