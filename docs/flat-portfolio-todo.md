@@ -97,30 +97,55 @@ yang full 3d". Read as: each chapter gets its own background objects, and the he
   ezrabrilliant.com: hero, 8 of 8 hero clicks, jumps land at +0px, one look at a time, ornaments whole, chapters pass.
 - The hero reading (it must not look like the 3D world) was mine; he saw it and said deploy.
 
-## 5. More projects in the cards section (asked 22 Dec 2026) — on the branch, not live
+## 5. More projects, and the timeline page (asked 22 Dec 2026) — on the branch, not live
 
 Ezra asked for more of his projects under "Two more projects" and pointed at `docs/linkedin-projects.md` (his own
 summary, on `main` since `8dbe159`). Take project facts from that file from now on.
 
-- [x] Built (`4337a0b`): the section is now "More projects" with ten. Petak Umpet and Bee Furniture CRM keep their wide
-  cards; CineHub, PawCare and Pay2Win are picture cards; "At work" has three text rows (monthly compliance report,
-  QuizForge, SOP training videos); "Open source" has two (oxmotion, cc-discord-presence).
-- [x] The artifact has it (version `1797908724-716f`).
+The first try (`4337a0b`) put ten projects in the section. Ezra then said: show two, add a "view more" button to one
+page with a timeline of everything he has worked on; the SOP videos can be shown too, the animation only, without the
+flowchart or the procedure; and Petak Umpet uses the picture from its Roblox page.
+
+- [x] Built (`177a90b`). The home page's "More projects" shows Petak Umpet and Bee Furniture CRM, then a "View all 18
+  projects" button. The top bar has a Timeline link.
+- [x] The timeline is `prototypes/flat/timeline/index.html`, served at `/timeline/`: 18 projects, newest first, grouped
+  by the year they started, with three milestones from the About section. A gold block marks a project still running.
+  Filters: still running (7), at work (3), open source (3). A test in `pages/home.test.ts` checks those counts against
+  the page, and "18" on the home page's button.
+- [x] The build knows side pages: a folder beside the home page with its own `index.html` is served at its address
+  (`pages/home.ts`: `sidePageHtml`, `sidePages`), listed in the sitemap, answered by the dev server.
+- [x] The artifact has it (version `1797909970-88b0`).
 - [ ] Not merged to `main` and not deployed. Wait for Ezra to say so.
 
-Where the pictures come from: CineHub's is a screenshot of its live home page (project-pdds.vercel.app); PawCare's is
-`__assets__/HomePage.png` from its repo; Pay2Win's is its own logo from its repo, because its live site answers 404.
-The five text rows have no public picture. The three made at work must not get screenshots of company data.
+Where the pictures come from:
+
+- Petak Umpet: its cover on Roblox (768x432, corners cropped). roblox.com does not answer from this network; the
+  picture and the numbers came through the mirror roproxy.com (`thumbnails` and `games` APIs, universe 9888545696).
+- SOP training videos: `media/sop-guide.mp4`, 10 seconds, the guide waving, giving a thumbs up and cheering. Rendered
+  from the video project's own portfolio entry point (`Documents/Code/react/Video Procedure/src/portfolio`, clips
+  `Gerak-lambai`, `Gerak-jempol`, `Gerak-rayakan`, transparent frames) and laid on the page's sky blue with ffmpeg.
+  That entry point draws the guide alone: no flowchart, no procedure text, no logo on the shirt. Nothing was written
+  into that project.
+- GTID, Glyph Blade, Orbit Store, Ezra Bot, POS Monosuko, PeduliPasal: a picture of their chapter on the home page
+  (`media/timeline/`). Retake them when a chapter changes.
+- CineHub: a screenshot of its live home page (project-pdds.vercel.app). PawCare: `__assets__/HomePage.png` from its
+  repo. Pay2Win: its own logo from its repo, because its live site answers 404.
+- oxmotion, cc-discord-presence, rea, the monthly compliance report and QuizForge have no public picture. The ones made
+  at work must not get screenshots of company data.
 
 Notes for later:
 
-- CineHub's live site loads, but its catalog is empty ("No movies found"), so the card links to the code, not the site.
-- QuizForge: Ezra improved its interface and fixed its bugs; he did not build it from nothing. The row says so.
-- oxmotion's own readme says "design phase", so its row says "In design".
-- Petak Umpet is 3.5M+ visits in Ezra's file. The flat page says 3.5M+ everywhere now. The 3D world still says 3.1M+
-  (`src/config/portfolio.ts` lines 137 and 516, and the test `src/config/worldProjects.test.ts`).
+- CineHub's live site loads, but its catalog is empty ("No movies found"), so its entry links to the code.
+- QuizForge: Ezra improved its interface and fixed its bugs; he did not build it from nothing. The entry says so.
+- oxmotion's own readme says "design phase", so its entry says "In design".
+- Glyph Blade and oxmotion have no date in Ezra's file, only "new since November"; the timeline says "2026".
+- Petak Umpet's visits: 3,621,426 on 22 Dec 2026 (Roblox's games API), so both pages say 3.6M+. Ezra's file says 3.5M+,
+  and the 3D world still says 3.1M+ (`src/config/portfolio.ts` lines 137 and 516, and the test
+  `src/config/worldProjects.test.ts`). "82% likes" is from Ezra's file; the votes API was blocked.
 - Bee Furniture CRM: Ezra's file names the real repo, `MeTeen/Projek-Manpro` (React, Express, PostgreSQL, Supabase).
   That answers the blocker in job 3: `ezrabrilliant/crm` was the wrong source. The chapter can be drawn from this repo.
+- Once, right after the build files changed, every test failed to start ("Cannot read properties of undefined (reading
+  'config')"). It passed on the next runs with the same files. If it shows again, run the tests a second time.
 
 ## Rules Ezra set while reviewing the first four chapters
 
