@@ -962,7 +962,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
         <div class="sp-pegs" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="sp-stage" id="sp-stage">
           <canvas id="sp-canvas" width="800" height="800" role="img" aria-label="The videos' animated guide. Left of the line she is her rig: blue pencil outlines and red bones with their angles. Right of it she is finished. She waves, points, gives a thumbs up, thinks, is surprised and cheers."></canvas>
-          <video id="sp-film" src="media/sop/rig.mp4" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+          <video id="sp-film" data-src="media/sop/rig.mp4" muted playsinline aria-hidden="true" tabindex="-1"></video>
           <span class="sp-side sp-side--l" aria-hidden="true">rig</span><span class="sp-side sp-side--r" aria-hidden="true">final</span>
           <input class="sp-range" id="sp-range" type="range" min="0" max="100" value="50" aria-label="How much of the guide is shown as her rig">
           <div class="sp-split" id="sp-split" style="left: 50%;" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M6 3L2 8l4 5M10 3l4 5-4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
@@ -2384,7 +2384,8 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
 /* ============ SOP training videos: the guide, her rig on one side of the line and the finished drawing on the other ============
    One film holds both, side by side and in step (left half the rig, right half finished); the canvas shows the finished
    half and lays the rig half over it up to the line. The film opens with the rig being drawn; after that it goes round
-   her six moves without that opening. */
+   her six moves without that opening. The film is fetched whole and played from memory: jumping to a move needs a film
+   that can be sought, and the site's host does not answer the byte ranges a browser would otherwise seek with. */
 {
   const stage = document.getElementById("sp-stage"), cv = document.getElementById("sp-canvas"), g = cv.getContext("2d"), film = document.getElementById("sp-film");
   const range = document.getElementById("sp-range"), split = document.getElementById("sp-split"), stop = document.getElementById("sp-pause"), mark = document.getElementById("sp-pause-icon");
@@ -2430,6 +2431,13 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
     wanted = true; film.currentTime = starts[i]; sync();
   }));
   new IntersectionObserver((all) => { seen = all[all.length - 1].isIntersecting; sync(); }, { threshold: 0.5 }).observe(stage);
+  const fetcher = new IntersectionObserver((all) => { // the film is fetched when the chapter comes near
+    if (!all.some((e) => e.isIntersecting)) return;
+    fetcher.disconnect();
+    const from = film.dataset.src, play = (src) => { film.src = src; sync(); };
+    fetch(from).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => play(URL.createObjectURL(b)), () => play(from));
+  }, { rootMargin: "1400px 0px" });
+  fetcher.observe(stage);
   new IntersectionObserver((all) => { near = all[all.length - 1].isIntersecting; sync(); }, { threshold: 0.2 }).observe(document.querySelector(".sp-tiles"));
   sync();
 }
