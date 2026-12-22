@@ -97,7 +97,7 @@ yang full 3d". Read as: each chapter gets its own background objects, and the he
   ezrabrilliant.com: hero, 8 of 8 hero clicks, jumps land at +0px, one look at a time, ornaments whole, chapters pass.
 - The hero reading (it must not look like the 3D world) was mine; he saw it and said deploy.
 
-## 5. More projects, and the timeline page (asked 22 Dec 2026) — on the branch, not live
+## 5. More projects, and the timeline page (asked 22 Dec 2026) — live
 
 Ezra asked for more of his projects under "Two more projects" and pointed at `docs/linkedin-projects.md` (his own
 summary, on `main` since `8dbe159`). Take project facts from that file from now on.
@@ -122,8 +122,8 @@ flowchart or the procedure; and Petak Umpet uses the picture from its Roblox pag
   the page, and "18" on the home page's button.
 - [x] The build knows side pages: a folder beside the home page with its own `index.html` is served at its address
   (`pages/home.ts`: `sidePageHtml`, `sidePages`), listed in the sitemap, answered by the dev server.
-- [x] The artifact has it (version `1797923163-7d61`, with the SOP chapter).
-- [ ] Not merged to `main` and not deployed. Wait for Ezra to say so.
+- [x] The artifact has it (version `1797923719-a127`, with the SOP chapter).
+- [x] Live since 22 Dec 2026 (Ezra: "go deploy, bagus banget!"), with section 6.
 
 Where the pictures come from:
 
@@ -161,7 +161,7 @@ Notes for later:
 - Once, right after the build files changed, every test failed to start ("Cannot read properties of undefined (reading
   'config')"). It passed on the next runs with the same files. If it shows again, run the tests a second time.
 
-## 6. The SOP training videos chapter (asked 22 Dec 2026) — on the branch, not live
+## 6. The SOP training videos chapter (asked 22 Dec 2026) — live
 
 - [x] Chapter `#sop` after GTID: an animator's desk. One sheet of animation paper shows the guide with a line across
   her: left of it her rig (blue pencil outlines, red bones, shoulder angles), right of it the finished drawing, both
@@ -177,9 +177,15 @@ Notes for later:
 - The scratch renderer (`film.html`, `entry.js`) lives in the session scratchpad and is not in the repo;
   `.shots/sop-film.mjs` photographs it. Facts on the page: 19 gestures (counted in the rig), 12 videos and 90 planned
   (Ezra's file).
-- [ ] Not merged to `main` and not deployed. Wait for Ezra to say so.
-- [ ] Not checked: Firefox, Safari, a real phone. The film is sought when a move is pressed and at the end of each
-  round, which needs a host that answers byte ranges.
+- [x] Live since 22 Dec 2026 (Ezra: "go deploy, bagus banget!"). Merged to `main`, Cloudflare version `2a763cae`. Checked on
+  ezrabrilliant.com in Chrome at 1440 and 390 wide: the chapter comes right after GTID, the film plays, Cheer jumps to
+  24.5 s, the round goes back to Wave, the three loops play, `/timeline/` has 18 projects and its link lands on `/#sop`.
+- The live host (Workers static assets) sends the whole file for a byte-range request, so a video there cannot be
+  sought. The page therefore fetches `rig.mp4` whole and plays it from memory (a blob URL). Do the same for any other
+  film that must jump. `.shots/serve.mjs <folder> <port> norange` behaves like the live host.
+- The one console error on the live page, "503 https://ezrabrilliant.com/", is Cloudflare refusing a speculative
+  prefetch of `/` (a request with `Sec-Purpose: prefetch` gets 503). It was there before and visitors do not see it.
+- [ ] Not checked: Firefox, Safari, a real phone.
 
 ## Rules Ezra set while reviewing the first four chapters
 
