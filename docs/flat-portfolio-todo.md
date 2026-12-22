@@ -54,11 +54,13 @@ Same kind of interactive chapter as GTID, Glyph Blade, Orbit Store and Ezra Bot,
       match what the site says about Bee Furniture CRM: it uses MongoDB (the site says PostgreSQL), has no sales page
       and no charts, shows prices in US dollars, and its buttons are stubs. Ezra must say which is true, or point to
       the right code or screenshots. Do not draw this chapter before that.
+      **Update 22 Dec 2026:** his `docs/linkedin-projects.md` names the repo: `MeTeen/Projek-Manpro`. No longer
+      blocked on the source; not started.
 - [ ] Petak Umpet. **Blocked, needs Ezra.** No source of the game is on this machine, and roblox.com does not answer
       from this network, so nothing of the real game (icon, screens, rules, texts) could be read. Needs the place file,
       screenshots or a recording from Ezra.
 
-Until those two have chapters, they stay as two cards under "Two more projects".
+Until those two have chapters, they stay as two cards under "More projects".
 
 The two finished chapters were merged to main as `f78092c` on 21 Dec 2026, deployed and checked on ezrabrilliant.com at
 1440x900 and 390x844 (no errors, no sideways scroll); the artifact has them too.
@@ -94,6 +96,31 @@ yang full 3d". Read as: each chapter gets its own background objects, and the he
 - [x] Ezra said "deploy": merged to `main` as `e722909`, deployed (Cloudflare version `9476fdca`), checked on
   ezrabrilliant.com: hero, 8 of 8 hero clicks, jumps land at +0px, one look at a time, ornaments whole, chapters pass.
 - The hero reading (it must not look like the 3D world) was mine; he saw it and said deploy.
+
+## 5. More projects in the cards section (asked 22 Dec 2026) — on the branch, not live
+
+Ezra asked for more of his projects under "Two more projects" and pointed at `docs/linkedin-projects.md` (his own
+summary, on `main` since `8dbe159`). Take project facts from that file from now on.
+
+- [x] Built (`4337a0b`): the section is now "More projects" with ten. Petak Umpet and Bee Furniture CRM keep their wide
+  cards; CineHub, PawCare and Pay2Win are picture cards; "At work" has three text rows (monthly compliance report,
+  QuizForge, SOP training videos); "Open source" has two (oxmotion, cc-discord-presence).
+- [x] The artifact has it (version `1797908724-716f`).
+- [ ] Not merged to `main` and not deployed. Wait for Ezra to say so.
+
+Where the pictures come from: CineHub's is a screenshot of its live home page (project-pdds.vercel.app); PawCare's is
+`__assets__/HomePage.png` from its repo; Pay2Win's is its own logo from its repo, because its live site answers 404.
+The five text rows have no public picture. The three made at work must not get screenshots of company data.
+
+Notes for later:
+
+- CineHub's live site loads, but its catalog is empty ("No movies found"), so the card links to the code, not the site.
+- QuizForge: Ezra improved its interface and fixed its bugs; he did not build it from nothing. The row says so.
+- oxmotion's own readme says "design phase", so its row says "In design".
+- Petak Umpet is 3.5M+ visits in Ezra's file. The flat page says 3.5M+ everywhere now. The 3D world still says 3.1M+
+  (`src/config/portfolio.ts` lines 137 and 516, and the test `src/config/worldProjects.test.ts`).
+- Bee Furniture CRM: Ezra's file names the real repo, `MeTeen/Projek-Manpro` (React, Express, PostgreSQL, Supabase).
+  That answers the blocker in job 3: `ezrabrilliant/crm` was the wrong source. The chapter can be drawn from this repo.
 
 ## Rules Ezra set while reviewing the first four chapters
 
