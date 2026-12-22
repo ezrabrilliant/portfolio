@@ -112,6 +112,10 @@ flowchart or the procedure; and Petak Umpet uses the picture from its Roblox pag
   The second card is now SOP training videos (the guide's animation, playing, with a pause button), not Bee Furniture
   CRM, which is on the timeline only. In the hero's ring a clapperboard replaced the armchair. Before that he had called
   the CRM card "jelek, nggak nyatu"; a 3D cover for it was started and dropped.
+- [x] 22 Dec 2026, Ezra then asked for SOP training videos to have its own page: the character design shown raw, as
+  if built from zero, then moving, with as little text as possible, placed right after GTID. It is now the chapter
+  `#sop` (class `sp`) between GTID and Glyph Blade, and the film card under "More projects" is gone (Petak Umpet alone
+  there, one card across). See section 6.
 - [x] The timeline is `prototypes/flat/timeline/index.html`, served at `/timeline/`: 18 projects, newest first, grouped
   by the year they started, with three milestones from the About section. A gold block marks a project still running.
   Filters: still running (7), at work (3), open source (3). A test in `pages/home.test.ts` checks those counts against
@@ -156,6 +160,26 @@ Notes for later:
   That answers the blocker in job 3: `ezrabrilliant/crm` was the wrong source. The chapter can be drawn from this repo.
 - Once, right after the build files changed, every test failed to start ("Cannot read properties of undefined (reading
   'config')"). It passed on the next runs with the same files. If it shows again, run the tests a second time.
+
+## 6. The SOP training videos chapter (asked 22 Dec 2026) — on the branch, not live
+
+- [x] Chapter `#sop` after GTID: an animator's desk. One sheet of animation paper shows the guide with a line across
+  her: left of it her rig (blue pencil outlines, red bones, shoulder angles), right of it the finished drawing, both
+  moving in step. The line can be dragged (a range input, so arrow keys work). On first view the rig is drawn in from
+  nothing, then the line crosses to show the colour. Six buttons jump to a move (wave, point, thumbs up, think,
+  surprise, cheer). Three small loops: parts (she comes apart and goes back), faces (nine expressions), talk.
+- How it is made: the frames come from the video project's own rig (`src/character/artifact/maskot.generated.ts`,
+  read only), bundled into a scratch page and photographed frame by frame, then encoded with ffmpeg into
+  `prototypes/flat/media/sop/` (`rig.mp4` 1280x640, rig on the left half and finished on the right; `parts`, `faces`,
+  `talk` 400x400). The rig's source is NOT on the portfolio, only the rendered clips, and the shirt has no logo. My
+  call, not Ezra's: the rig is work done for the company and the portfolio repo is public. A live rig in the page
+  would be sharper and freer; ask Ezra before doing that.
+- The scratch renderer (`film.html`, `entry.js`) lives in the session scratchpad and is not in the repo;
+  `.shots/sop-film.mjs` photographs it. Facts on the page: 19 gestures (counted in the rig), 12 videos and 90 planned
+  (Ezra's file).
+- [ ] Not merged to `main` and not deployed. Wait for Ezra to say so.
+- [ ] Not checked: Firefox, Safari, a real phone. The film is sought when a move is pressed and at the end of each
+  round, which needs a host that answers byte ranges.
 
 ## Rules Ezra set while reviewing the first four chapters
 
