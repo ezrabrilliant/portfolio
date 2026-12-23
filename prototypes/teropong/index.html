@@ -56,7 +56,7 @@
 
   @media (max-width: 640px) {
     .tools { left: 14px; right: 14px; bottom: 14px; justify-content: flex-start; }
-    .hud { left: 14px; bottom: 72px; }
+    .hud { left: 14px; bottom: 126px; }
     .mark { left: 14px; } .home { right: 14px; }
   }
   @media (prefers-reduced-motion: reduce) { .title, .say, .hud span { transition: none; } }
@@ -75,12 +75,13 @@
 
 <div class="hud">
   <strong id="count">0 of 48 lanterns</strong>
-  <span id="hint">Move the pointer to steer the kite, or use the arrow keys. Hold to fly faster.</span>
+  <span id="hint">Point where the kite should go, or use the arrow keys. Pointer in the middle flies straight. Hold to fly faster.</span>
 </div>
 
 <div class="tools">
   <button id="b-sound" type="button">Turn sound on</button>
   <button id="b-day" type="button">Make it night</button>
+  <button id="b-turn" type="button">Turn around</button>
   <button id="b-pause" type="button">Pause</button>
 </div>
 

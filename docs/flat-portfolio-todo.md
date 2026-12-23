@@ -297,3 +297,10 @@ portfolio". He left every creative choice to me. Nothing on the live site or in 
   a real phone, Firefox, Safari.
 - [ ] Open, for Ezra: whether this replaces the world at `/world/`, lives beside it, or stays a toy; and whether the
   projects should appear in it at all.
+
+### 23 Dec 2026, later: Ezra said it makes him dizzy
+
+- His words: "pusing brooo", then "it makes user dizzy, i don't expect you will build that kind of thing, any other wild idea?" He wants a different idea, not a repair of this one.
+- Still, the cause was fixed so the prototype is not left broken: the pointer now sets a heading instead of a turn speed (pointer in the middle flies straight along the valley), the autopilot follows the river instead of spiralling round the tube, speed and zoom-on-boost are lower, a "Turn around" button was added, and every lantern line can be flown in one pass.
+- Measured in headless Chrome (`.shots/teropong4.mjs`), nobody steering for 25 s: the view rolled 5.7 deg/s before and 2.6 after; heading turned 17.6 deg/s before and 5.6 after. Pointer left lying off-centre: heading 45.8 deg/s before, 3.8 after.
+- Next: a new world where the camera does not fly. Ideas were offered to Ezra; wait for his pick.

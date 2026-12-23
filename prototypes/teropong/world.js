@@ -538,13 +538,13 @@ const lanterns = []; let lanternMesh, halos, got = 0;
 function buildLanterns() {
   const add = (th, z, h, set) => lanterns.push({ p: tubeP(th, z, Math.max(h, groundAt(th * R, z) + 8), new THREE.Vector3()), set, taken: false, ph: rand() * 6.283 });
   for (let i = 0; i < 6; i++) { const z = -262 + i * 24; add(riverU(z) / R, z, 13 + i * 1.5, 0); }                         // up the river from where you start
-  for (let i = 0; i < 6; i++) add(i / 6 * Math.PI * 2, -70, R - 46, 1);                                                    // a hoop round the middle of the sky
-  for (let i = 0; i < 6; i++) add(.55 + i * .2, ZT, 22, 2);                                                                 // over the railway, climbing the wall
+  for (let i = 0; i < 6; i++) add(-.9 + i * .45, -110 + i * 30, R - 46, 1);                                                // a slow turn through the middle of the sky
+  for (let i = 0; i < 6; i++) add(.35 + i * .17, ZT - 60 + i * 24, 22, 2);                                                 // across the railway, climbing the wall
   for (let i = 0; i < 6; i++) add(Math.PI - .25 + i * .1, 150 + i * 28, 24, 3);                                             // along the land overhead
-  for (let i = 0; i < 6; i++) add(i * 1.05, 300 + i * 18, R - 30 - i * 5, 4);                                               // a spiral into the light
-  for (let i = 0; i < 6; i++) add(-1.2 + i * .62, -HL + 46, R - 26, 5);                                                     // close to the eye
-  for (let i = 0; i < 6; i++) add((MTN[0].u + Math.cos(i * 1.047) * 30) / R, MTN[0].z + Math.sin(i * 1.047) * 30, 62, 0);   // round the tall mountain
-  for (let i = 0; i < 6; i++) { const s = i / 5; add(lerp(-1.3, -1.3 + Math.PI, s > .5 ? 1 : 0), 20 + i * 6, lerp(26, R - 6, 1 - Math.abs(s * 2 - 1)), 1); } // straight across, through the middle
+  for (let i = 0; i < 6; i++) add(Math.PI + i * .3, 280 + i * 19, R - 62 + i * 4, 4);                                      // a slow turn into the light
+  for (let i = 0; i < 6; i++) add(-1.2 + i * .3, -290 - i * 17, R - 50 + i * 4, 5);                                        // rising towards the eye
+  for (let i = 0; i < 6; i++) add((MTN[0].u + Math.sin(i * 1.2) * 10) / R, MTN[0].z - 50 + i * 20, 62, 0);              // weaving over the tall mountain
+  for (let i = 0; i < 6; i++) add(-1.3, 20 + i * 22, 26 + i * 9, 1);                                                       // a long climb off the far bank
   lanternMesh = instanced(lanternGeo(), litMat({ inst: true, glow: [1.15, 1.5] }), LANTERNS * 2);
   for (let i = 0; i < LANTERNS * 2; i++) lanternMesh.setMatrixAt(i, _M.makeScale(0, 0, 0));
   halos = dots(LANTERNS, { glow: .55 });
@@ -610,7 +610,7 @@ function buildEnds() {
 }
 
 // ---------------------------------------------------------------- your kite
-const player = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(0, 0, 1), up: new THREE.Vector3(0, 1, 0), speed: 26, bank: 0, auto: true, tau: 0 };
+const player = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(0, 0, 1), up: new THREE.Vector3(0, 1, 0), speed: 26, bank: 0, auto: true, yaw: 0, pitch: 0, base: 0, dir: 1, pin: false };
 let kite, ribbons = [], chain = [], chainLine, chainPos;
 function ribbon(c0, c1, n) {
   const pos = new Float32Array(n * 2 * 3), cc = [], fx = new Float32Array(n * 4), idx = [], a = col(c0), b = col(c1), t = new THREE.Color();
@@ -630,36 +630,40 @@ function buildPlayer() {
 }
 const trail = () => { for (const r of ribbons) r.nodes.forEach((n, i) => n.copy(player.pos).addScaledVector(player.fwd, -2.3 - i * .5)); chain.forEach((n, i) => n.copy(player.pos).addScaledVector(player.fwd, -2.4 - i * 1.9)); };
 function resetPlayer() {
-  const z = -312; tubeP(riverU(z) / R, z, 15, player.pos); player.fwd.set(0, 0, 1); inward(player.pos, player.up);
+  const z = -312; tubeP(riverU(z) / R, z, 15, player.pos); player.fwd.set(0, 0, 1); player.yaw = player.pitch = player.base = 0; player.dir = 1; inward(player.pos, player.up);
   trail();
   camPos.copy(player.pos).addScaledVector(player.fwd, -12).addScaledVector(player.up, 4); camUp.copy(player.up);
 }
-const input = { mx: 0, my: 0, kx: 0, ky: 0, boost: false, touch: null, last: -99, keys: new Set() };
+const input = { mx: 0, my: 0, kx: 0, ky: 0, boost: false, touch: null, last: -99, over: false, keys: new Set() };
 const camPos = new THREE.Vector3(), camUp = new THREE.Vector3(0, 1, 0), right = new THREE.Vector3(), upV = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
-const autoTarget = (tau, out) => { const a = -.25 + .21 * tau, rho = 76 + 15 * Math.sin(.31 * tau); return out.set(Math.sin(a) * rho, -Math.cos(a) * rho, 300 * Math.sin(.045 * tau - .93)); };
+const turnAround = () => { player.dir = -player.dir; player.base += Math.PI; };
+const wrapPi = a => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
 function movePlayer(dt, t) {
-  const p = player, dead = v => Math.abs(v) < .07 ? 0 : (v - Math.sign(v) * .07) / .93;
-  let sx = clamp(dead(input.mx) + input.kx, -1, 1), sy = clamp(-dead(input.my) + input.ky, -1, 1);
-  p.auto = t - input.last > 9;
-  inward(p.pos, tmp); const rho = Math.hypot(p.pos.x, p.pos.y);
-  if (rho > 20) p.up.lerp(tmp, 1 - Math.exp(-dt * 2.6)).normalize();
-  right.crossVectors(p.fwd, p.up).normalize(); upV.crossVectors(right, p.fwd).normalize();
-  if (p.auto) {
-    if (t < 11) tubeP(riverU(p.pos.z + 45) / R, p.pos.z + 45, 16, tmp2);
-    else { for (let i = 0; i < 80 && autoTarget(p.tau, tmp2).distanceTo(p.pos) < 55; i++) p.tau += .04; }
-    tmp2.sub(p.pos).normalize(); sx = clamp(tmp2.dot(right) * 2.2, -1, 1) * .55; sy = clamp(tmp2.dot(upV) * 2.2, -1, 1) * .55;
-  }
+  // The pointer says where to head, not how fast to turn: in the middle the kite flies straight along the valley,
+  // and a pointer left lying anywhere gives a steady course, never a spin.
+  const p = player, curve = v => { const a = Math.abs(v); return a < .1 ? 0 : Math.sign(v) * Math.pow((a - .1) / .9, 1.4); };
+  const sx = clamp(curve(input.mx) + input.kx, -1, 1), sy = clamp(-curve(input.my) + input.ky, -1, 1);
+  p.auto = !input.over && t - input.last > 9;
+  inward(p.pos, tmp); const rho = Math.hypot(p.pos.x, p.pos.y), th = Math.atan2(p.pos.x, -p.pos.y);
+  if (rho > 12) p.up.lerp(tmp, 1 - Math.exp(-dt * 2.6)).normalize();
+  const edge = HL - 64; if ((p.pos.z > edge && p.dir > 0) || (p.pos.z < -edge && p.dir < 0)) turnAround();
+  let yawWant, pitchWant;
+  if (p.auto) {                  // left alone, it follows the river up and down the valley
+    const zA = clamp(p.pos.z + 45 * p.dir, -HL, HL), e = wrapPi(riverU(zA) / R - th), over = R - rho - groundAt(th * R, p.pos.z);
+    yawWant = p.base - p.dir * clamp(e * rho / 45, -.6, .6); pitchWant = clamp((18 + 5 * Math.sin(t * .23) - over) / 40, -.35, .35);
+  } else { yawWant = p.base + sx * .95 * clamp(rho / 45, .45, 1); pitchWant = sy * .6; }
+  if (pitchWant > 0) pitchWant *= smooth(14, 26, rho);   // no climbing through the axis: up would swap sides
   // look ahead for a hillside
   tmp2.copy(p.pos).addScaledVector(p.fwd, 26); const hA = R - Math.hypot(tmp2.x, tmp2.y), gA = groundAt(Math.atan2(tmp2.x, -tmp2.y) * R, clamp(tmp2.z, -HL, HL));
-  if (hA < gA + 7) sy = Math.max(sy, p.auto ? .9 : sy + .5);
-  p.fwd.addScaledVector(right, sx * 1.25 * dt).addScaledVector(upV, sy * 1.05 * dt);
-  const edge = HL - 64; if (p.pos.z > edge && p.fwd.z > -.3) p.fwd.z -= dt * 1.6 * smooth(edge, HL - 14, p.pos.z); if (p.pos.z < -edge && p.fwd.z < .3) p.fwd.z += dt * 1.6 * smooth(edge, HL - 14, -p.pos.z);
-  p.fwd.normalize(); const d = p.fwd.dot(p.up); if (Math.abs(d) > .86) p.fwd.addScaledVector(p.up, Math.sign(d) * .86 - d).normalize();
-  const want = input.boost && !p.auto ? 54 : p.auto ? 22 : 30; p.speed = lerp(p.speed, want, 1 - Math.exp(-dt * 2));
+  pitchWant = Math.max(pitchWant, clamp((gA + 7 - hA) / 14, 0, .55), clamp((6 - (R - rho - groundAt(th * R, p.pos.z))) / 10, -.6, .5));   // and never lower than a little above the ground
+  if (!p.pin) { p.yaw += clamp((yawWant - p.yaw) * 2.2, -1, 1) * dt; p.pitch += clamp((pitchWant - p.pitch) * 2.6, -.8, .8) * dt; }
+  const cy = Math.cos(p.yaw), sn = Math.sin(p.yaw), cp = Math.cos(p.pitch), sp = Math.sin(p.pitch);
+  p.fwd.set(-p.up.y * sn * cp + p.up.x * sp, p.up.x * sn * cp + p.up.y * sp, cy * cp).normalize();
+  const want = input.boost && !p.auto ? 44 : p.auto ? 20 : 26; p.speed = lerp(p.speed, want, 1 - Math.exp(-dt * 2));
   p.pos.addScaledVector(p.fwd, p.speed * dt); p.pos.z = clamp(p.pos.z, -HL + 9, HL - 9);
   const r2 = Math.hypot(p.pos.x, p.pos.y), g = groundAt(Math.atan2(p.pos.x, -p.pos.y) * R, p.pos.z), maxR = R - g - 2.6;
-  if (r2 > maxR) { p.pos.x *= maxR / r2; p.pos.y *= maxR / r2; inward(p.pos, tmp); const dn = p.fwd.dot(tmp); if (dn < .12) p.fwd.addScaledVector(tmp, .12 - dn).normalize(); }
-  p.bank = lerp(p.bank, sx * .7, 1 - Math.exp(-dt * 5));
+  if (r2 > maxR) { p.pos.x *= maxR / r2; p.pos.y *= maxR / r2; }
+  p.bank = lerp(p.bank, p.pin ? 0 : clamp((yawWant - p.yaw) * .9, -.6, .6), 1 - Math.exp(-dt * 5));
 
   // the kite itself
   right.crossVectors(p.fwd, p.up).normalize(); upV.crossVectors(right, p.fwd).normalize();
@@ -689,13 +693,13 @@ function movePlayer(dt, t) {
   lanternMesh.instanceMatrix.needsUpdate = true;
 
   // camera, a little behind and above
-  const boosted = smooth(30, 54, p.speed);
+  const boosted = smooth(26, 44, p.speed);
   const back = camera.aspect < 1 ? 1.75 : 1;
   tmp.copy(p.pos).addScaledVector(p.fwd, -(11.5 + boosted * 2) * back).addScaledVector(upV, 3.8 * back); camPos.lerp(tmp, 1 - Math.exp(-dt * 4.2));
   const cr = Math.hypot(camPos.x, camPos.y), cg = groundAt(Math.atan2(camPos.x, -camPos.y) * R, clamp(camPos.z, -HL, HL)), cm = R - cg - 1.6; if (cr > cm) { camPos.x *= cm / cr; camPos.y *= cm / cr; }
   camPos.z = clamp(camPos.z, -HL + 3, HL - 3);
   camUp.lerp(upV, 1 - Math.exp(-dt * 3)).normalize();
-  camera.fov = lerp(camera.fov, 62 + boosted * 13, 1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix();
+  camera.fov = lerp(camera.fov, 60 + boosted * 6, 1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix();
   tmp.copy(p.pos).addScaledVector(p.fwd, 9).addScaledVector(upV, 2.4);
   U.uCamW.value.copy(camPos);
   if (U.uCurl.value < .9995) { bendCPU(camPos, _a); bendCPU(tmp, _b); bendCPU(_c.copy(camPos).add(camUp), _d).sub(_a).normalize(); camera.position.copy(_a); camera.up.copy(_d); camera.lookAt(_b); }
@@ -775,25 +779,26 @@ function boom() {
 const $ = id => document.getElementById(id);
 let sayTimer = 0;
 function say(text) { const el = $('say'); el.textContent = text; el.classList.add('on'); clearTimeout(sayTimer); sayTimer = setTimeout(() => el.classList.remove('on'), 5200); }
-function touched(t) { input.last = t; if (!document.body.classList.contains('knows')) setTimeout(() => document.body.classList.add('knows'), 7000); }
+function touched(t) { input.last = t; player.pin = false; if (!document.body.classList.contains('knows')) setTimeout(() => document.body.classList.add('knows'), 7000); }
 let now = 0, paused = false, soundWanted = false;
 function wire() {
-  if (coarse) $('hint').textContent = 'Drag anywhere to steer the kite.';
-  canvas.addEventListener('touchstart', () => { $('hint').textContent = 'Drag anywhere to steer the kite.'; }, { once: true, passive: true });
+  const drag = 'Drag to steer the kite. Let go and it flies straight.'; if (coarse) $('hint').textContent = drag;
+  canvas.addEventListener('touchstart', () => { $('hint').textContent = drag; }, { once: true, passive: true });
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') { if (input.touch && input.touch.id === e.pointerId) { input.mx = clamp((e.clientX - input.touch.x) / 70, -1, 1); input.my = clamp((e.clientY - input.touch.y) / 70, -1, 1); touched(now); } return; }
-    input.mx = e.clientX / innerWidth * 2 - 1; input.my = e.clientY / innerHeight * 2 - 1; touched(now);
+    input.mx = e.clientX / innerWidth * 2 - 1; input.my = e.clientY / innerHeight * 2 - 1; input.over = true; touched(now);
   });
-  canvas.addEventListener('pointerdown', e => { canvas.focus({ preventScroll: true }); if (e.pointerType === 'touch') { input.touch = { id: e.pointerId, x: e.clientX, y: e.clientY }; input.mx = input.my = 0; } else input.boost = true; touched(now); });
-  const up = e => { if (e.pointerType === 'touch') { if (input.touch && input.touch.id === e.pointerId) { input.touch = null; input.mx = input.my = 0; } } else input.boost = false; };
+  canvas.addEventListener('pointerdown', e => { canvas.focus({ preventScroll: true }); if (e.pointerType === 'touch') { input.touch = { id: e.pointerId, x: e.clientX, y: e.clientY }; input.mx = input.my = 0; input.over = true; } else input.boost = true; touched(now); });
+  const up = e => { if (e.pointerType === 'touch') { if (input.touch && input.touch.id === e.pointerId) { input.touch = null; input.mx = input.my = 0; input.over = false; } } else input.boost = false; };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  canvas.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') { input.mx = input.my = 0; input.boost = false; } });
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') { input.mx = input.my = 0; input.boost = false; input.over = false; } });
   const keys = () => { const k = input.keys, on = (...n) => n.some(x => k.has(x)) ? 1 : 0; input.kx = on('ArrowRight', 'KeyD') - on('ArrowLeft', 'KeyA'); input.ky = on('ArrowUp', 'KeyW') - on('ArrowDown', 'KeyS'); };
   addEventListener('keydown', e => { if (e.target instanceof HTMLButtonElement && (e.code === 'Space' || e.code === 'Enter')) return; if (/^Arrow|^Key[WASD]$|^Space$/.test(e.code)) { input.keys.add(e.code); if (e.code === 'Space') input.boost = true; keys(); touched(now); e.preventDefault(); } });
   addEventListener('keyup', e => { input.keys.delete(e.code); if (e.code === 'Space') input.boost = false; keys(); });
   addEventListener('blur', () => { input.keys.clear(); keys(); input.boost = false; });
   $('b-sound').addEventListener('click', () => { soundWanted = !soundWanted; try { if (soundWanted) soundOn(); else if (AC) master.gain.setTargetAtTime(0, AC.currentTime, .1); } catch { soundWanted = false; } $('b-sound').textContent = soundWanted ? 'Turn sound off' : 'Turn sound on'; });
   $('b-day').addEventListener('click', () => { dayWant = dayWant > .5 ? 0 : 1; dayHeld = true; dayTimer = 0; labelDay(); });
+  $('b-turn').addEventListener('click', () => { turnAround(); touched(now); });
   $('b-pause').addEventListener('click', () => setPaused(!paused));
   addEventListener('resize', resize); resize();
 }
@@ -829,7 +834,7 @@ function frame(ms) {
   const near = moveEye(dt, now, cap);
   if (party > 0) { party -= dt; if (now > nextRocket) { nextRocket = now + .35 + rand() * .5; rocket(); } }
   else if (got === LANTERNS && day < .3 && now > nextRocket) { nextRocket = now + 2 + rand() * 3; rocket(); }
-  if (AC && windGain) { windGain.gain.setTargetAtTime(.012 + smooth(20, 54, player.speed) * .07, AC.currentTime, .3); purrGain.gain.setTargetAtTime(near * .13, AC.currentTime, .4); }
+  if (AC && windGain) { windGain.gain.setTargetAtTime(.012 + smooth(20, 44, player.speed) * .07, AC.currentTime, .3); purrGain.gain.setTargetAtTime(near * .13, AC.currentTime, .4); }
   composer.render();
 }
 function start(saved = {}) {
@@ -838,9 +843,10 @@ function start(saved = {}) {
   if (reduce) { curlT = 20; dayWant = day = 1; setPaused(true); $('b-pause').textContent = 'Start flying'; document.body.classList.remove('flying'); }
   window.claude?.hot?.snapshot?.(() => ({ got: lanterns.map((l, i) => l.taken ? i : -1).filter(i => i >= 0), night: dayWant < .5 }));
   // for looking at the world from a script: __w.at({ th, z, h, f: [x, y, z] })
-  window.__w = { U, player, lanterns, take, say, volley, slowBlink, whaleP, fish, koiPath, time: () => now,
+  window.__w = { U, player, input, lanterns, take, say, volley, slowBlink, whaleP, fish, koiPath, time: () => now,
     skip() { curlT = 20; }, night(v) { dayWant = v ? 0 : 1; day = dayWant; dayHeld = true; labelDay(); }, hold(v) { input.last = v ? 1e9 : -99; },
-    at({ th = 0, z = 0, h = 20, f = [0, 0, 1] }) { tubeP(th, z, h, player.pos); player.fwd.set(...f).normalize(); inward(player.pos, player.up); if (Math.abs(player.fwd.dot(player.up)) > .8) player.up.set(0, 0, 1); trail(); camPos.copy(player.pos).addScaledVector(player.fwd, -12).addScaledVector(player.up, 4); camUp.copy(player.up); } };
+    at({ th = 0, z = 0, h = 20, f = [0, 0, 1] }) { tubeP(th, z, h, player.pos); const v = player.fwd.set(...f).normalize(), u = inward(player.pos, player.up); player.yaw = Math.atan2(u.x * v.y - u.y * v.x, v.z); player.pitch = clamp(Math.asin(clamp(v.dot(u), -1, 1)), -1.03, 1.03);
+      player.dir = v.z < 0 ? -1 : 1; player.base = v.z < 0 ? Math.PI : 0; player.pin = true; trail(); camPos.copy(player.pos).addScaledVector(player.fwd, -12).addScaledVector(player.up, 4); camUp.copy(player.up); } };
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
