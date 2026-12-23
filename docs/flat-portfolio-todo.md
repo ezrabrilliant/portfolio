@@ -304,3 +304,13 @@ portfolio". He left every creative choice to me. Nothing on the live site or in 
 - Still, the cause was fixed so the prototype is not left broken: the pointer now sets a heading instead of a turn speed (pointer in the middle flies straight along the valley), the autopilot follows the river instead of spiralling round the tube, speed and zoom-on-boost are lower, a "Turn around" button was added, and every lantern line can be flown in one pass.
 - Measured in headless Chrome (`.shots/teropong4.mjs`), nobody steering for 25 s: the view rolled 5.7 deg/s before and 2.6 after; heading turned 17.6 deg/s before and 5.6 after. Pointer left lying off-centre: heading 45.8 deg/s before, 3.8 after.
 - Next: a new world where the camera does not fly. Ideas were offered to Ezra; wait for his pick.
+
+
+## 9. Lift: the world Ezra picked after Teropong (23 Dec 2026) — prototype, not live
+
+- Ezra chose idea 1 of three ("lets try 1"). Branch `proto/lift-world`, files in `prototypes/lift/` (index.html, lift.js, kit.js, floors-a.js, floors-b.js). No build step; three.js 0.186.1 from jsdelivr.
+- What it is: you stand inside a lift and the camera never travels; it only leans about 9 cm with the pointer (off under reduced motion). Eight buttons; the doors close, the sign counts, the doors open on another floor. Click the view to poke the floor.
+- Floors, bottom to top: −3 the sea (whale, fish, jellyfish) · B a desert with a second lift that lets fish out · ½ six lifts nested inside each other · 4 a floor nobody built (beams, clouds, a sofa on a crane, a pigeon) · 7 a vending machine in a rice field at night · 13 the moon parked outside · R a giant breakfast table with an ant · ∞ one enormous sleeping cat that opens an eye.
+- Checked in headless Chrome on this laptop (`.shots/lift.mjs`, `.shots/lift2.mjs`, `.shots/lift-fps.mjs`): no console errors; 58–60 fps at 1440×900; buttons, changing your mind mid-ride, keys 1–8, poke, pause, sound toggle, reduced motion and a 390×844 phone layout all work.
+- Not checked: the artifact inside claude.ai, the sound by ear, a real phone, Firefox, Safari.
+- Every floor and every line of copy was my choice. Open for Ezra: keep it, which floors to drop or add, and whether it replaces `/world/`.

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lift</title>
+<meta name="claude:search" content="Lift is a small 3D toy in the browser. You stand inside a lift and never move: you press one of eight floor buttons, the doors close, and they open again onto a floor that should not be there. Under the sea with a whale going past, a desert with a second lift standing in the sand, lifts nested inside lifts, a floor nobody built that is only sky and steel beams, a vending machine alone in a rice field at night, the moon parked outside, a giant breakfast table, and one enormous sleeping cat. Click the view to poke each floor. Also findable as elevator, strange floors, or fixed camera world.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+} }
+</script>
+<style>
+  :root { --ink: #fbf3e2; --brass: #d3a24a; --amber: #ffb03a; --green: #1d5247; --shade: rgba(10, 16, 14, .5); --edge: rgba(251, 243, 226, .28);
+    --sign: "Big Shoulders Display", "Arial Narrow", Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #0d1512; color: var(--ink);
+    font: 400 15px/1.45 Figtree, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; outline: none; }
+
+  .mark { position: fixed; left: 22px; top: 14px; margin: 0; font: 800 28px/1 var(--sign); letter-spacing: .02em; text-shadow: 0 1px 14px rgba(0, 0, 0, .6); pointer-events: none; }
+  .home { position: fixed; right: 22px; top: 18px; color: var(--ink); text-underline-offset: 3px; text-shadow: 0 1px 10px rgba(0, 0, 0, .7); }
+
+  .hud { position: fixed; left: 22px; bottom: 20px; max-width: min(34ch, calc(100vw - 44px)); pointer-events: none; text-shadow: 0 1px 14px rgba(0, 0, 0, .75); }
+  .hud .where { opacity: 0; transform: translateY(8px); transition: opacity .7s ease, transform .7s ease; }
+  body.named .hud .where { opacity: 1; transform: none; }
+  #floor { display: block; font: 800 clamp(64px, 9vw, 124px)/.86 var(--sign); color: var(--amber); }
+  #line { display: block; margin-top: 8px; font-size: 18px; font-weight: 600; }
+  #count { display: block; margin-top: 12px; opacity: .85; }
+  #hint { display: block; margin-top: 2px; opacity: .85; transition: opacity 1.2s ease; }
+  body.knows #hint { opacity: 0; }
+
+  .panel { position: fixed; right: 26px; top: 50%; transform: translateY(-50%); }
+  .plate { display: grid; grid-template-columns: repeat(2, 58px); gap: 13px; padding: 20px 17px; border-radius: 16px;
+    background: linear-gradient(160deg, #e6c272, #b78833 52%, #d6ab55); box-shadow: 0 14px 44px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(0, 0, 0, .28); }
+  .plate button { position: relative; width: 58px; height: 58px; border-radius: 50%; border: 2px solid #7a5a1f; padding: 0; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #fffaf0, #e4d9c1 72%); color: #23201a; font: 800 27px/1 var(--sign);
+    box-shadow: 0 3px 0 #6a4d18, 0 6px 12px rgba(0, 0, 0, .35); transition: transform .08s ease, box-shadow .2s ease, background .2s ease; }
+  .plate button:active { transform: translateY(2px); box-shadow: 0 1px 0 #6a4d18; }
+  .plate button.on { background: radial-gradient(circle at 35% 30%, #fff6d6, #ffb03a 78%); box-shadow: 0 3px 0 #6a4d18, 0 0 0 4px rgba(255, 176, 58, .32), 0 0 28px rgba(255, 160, 40, .85); }
+  .plate button.seen::after { content: ""; position: absolute; right: 7px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .plate button:focus-visible, .tools button:focus-visible, .home:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  .tools { position: fixed; right: 22px; bottom: 20px; display: flex; gap: 8px; }
+  .tools button { font: 600 14px/1 Figtree, system-ui, sans-serif; color: var(--ink); background: var(--shade); border: 1px solid var(--edge);
+    border-radius: 999px; padding: 11px 16px; min-height: 44px; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .tools button:hover { background: rgba(10, 16, 14, .7); }
+
+  .fail { position: fixed; inset: 0; display: none; place-content: center; text-align: center; padding: 24px; }
+  body.failed .fail { display: grid; }
+  body.failed .hud, body.failed .tools, body.failed .panel { display: none; }
+
+  @media (max-width: 700px), (max-aspect-ratio: 23/20) {
+    .panel { right: auto; left: 50%; top: auto; bottom: 14px; transform: translateX(-50%); }
+    .plate { grid-template-columns: repeat(4, 54px); gap: 11px; padding: 14px 15px; }
+    .plate button { width: 54px; height: 54px; font-size: 25px; }
+    .hud { left: 16px; bottom: 178px; }
+    #floor { font-size: 64px; }
+    .tools { left: 14px; right: 12px; top: 50px; bottom: auto; justify-content: space-between; }
+    body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 340px; pointer-events: none; background: linear-gradient(transparent, rgba(8, 14, 12, .78) 55%); }
+    .hud, .panel { z-index: 1; }
+    .tools button { padding: 9px 13px; min-height: 40px; }
+    .mark { left: 16px; } .home { right: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hud .where, #hint, .plate button { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="The inside of a lift. The doors open onto a different place at every floor."></canvas>
+
+<p class="mark">Lift</p>
+<a class="home" href="https://ezrabrilliant.com/">ezrabrilliant.com</a>
+
+<div class="hud">
+  <div class="where" aria-live="polite">
+    <strong id="floor"></strong>
+    <span id="line"></span>
+  </div>
+  <span id="count">0 of 8 floors seen</span>
+  <span id="hint">Press a floor. Click the view to poke it.</span>
+</div>
+
+<nav class="panel" aria-label="Floors"><div class="plate" id="plate"></div></nav>
+
+<div class="tools">
+  <button id="b-sound" type="button">Turn sound on</button>
+  <button id="b-pause" type="button">Pause</button>
+</div>
+
+<p class="fail">This lift needs WebGL 2, and this browser did not start it.</p>
+
+<script type="module" src="./lift.js"></script>
+</body>
+</html>
