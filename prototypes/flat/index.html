@@ -976,7 +976,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
           <p class="vh">Before, 61 minutes. Now, 16.5 minutes: 3.7 times faster.</p>
           <p class="sp-lane" data-min="61" aria-hidden="true"><span>before</span><span class="sp-track"><span class="sp-bar" style="width: 100%"></span></span><b>61 min</b></p>
           <p class="sp-lane sp-lane--now" data-min="16.5" aria-hidden="true"><span>now</span><span class="sp-track"><span class="sp-bar" style="width: 27.05%"></span></span><b>16.5 min</b></p>
-          <p class="sp-race-foot"><strong class="sp-gain">3.7x faster</strong><a class="link" href="https://ezrabrilliant.com/notes/faster-renders/">Read the render note</a></p>
+          <p class="sp-race-foot"><strong class="sp-gain" aria-hidden="true">3.7x faster</strong><a class="link" href="https://ezrabrilliant.com/notes/faster-renders/">Read the render note</a></p>
         </div>
         <ul class="sp-facts"><li>19 gestures</li><li>12 videos</li><li>90 planned</li></ul>
       </div>
@@ -2497,7 +2497,7 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   const race = document.getElementById("sp-race"), again = document.getElementById("sp-replay");
   const lanes = [...race.querySelectorAll(".sp-lane")].map((el) => ({ min: +el.dataset.min, bar: el.querySelector(".sp-bar"), time: el.querySelector("b") }));
   const FULL = Math.max(...lanes.map((l) => l.min)), FIRST = Math.min(...lanes.map((l) => l.min)), PACE = 100; // milliseconds for a minute
-  let run = 0;
+  let run = 0, seen = null; // seen: the watch that starts the race the first time it comes into view
   const set = (m) => {
     for (const l of lanes) {
       const at = Math.min(m, l.min);
@@ -2512,11 +2512,11 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
     set(0); requestAnimationFrame(step);
   };
   const finish = () => { run++; set(FULL); };
-  again.addEventListener("click", go);
+  again.addEventListener("click", () => { if (seen) { seen.disconnect(); seen = null; } go(); }); // replayed before it was ever in view: it does not start again when it is
   motion.listeners.push((on) => { if (!on) finish(); });
   if (motion.on) {
     set(0);
-    const seen = new IntersectionObserver((all) => { if (!all.some((e) => e.isIntersecting)) return; seen.disconnect(); if (motion.on) go(); else finish(); }, { threshold: 0.6 });
+    seen = new IntersectionObserver((all) => { if (!all.some((e) => e.isIntersecting)) return; seen.disconnect(); seen = null; if (motion.on) go(); else finish(); }, { threshold: 0.6 });
     seen.observe(race);
   }
 }

@@ -155,6 +155,8 @@ describe("Training Procedure Videos, the first chapter", () => {
     expect(race).toContain("3.7x faster");
     expect(race).toContain('href="https://ezrabrilliant.com/notes/faster-renders/"');
     expect(race).not.toMatch(/Remotion|Skia|HyperFrames|fps/i);
+    // a screen reader hears the result once, from the hidden sentence; the large line is for the eye
+    expect(race).toContain('<strong class="sp-gain" aria-hidden="true">3.7x faster</strong>');
   });
 
   it("is one of four build notes on the home page", () => {

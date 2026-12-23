@@ -90,6 +90,9 @@ describe("the built site", () => {
     for (const p of worldProjects) expect(file(`work/${p.id}/index.html`)).toContain(`<h1>${escapeHtml(p.title)}</h1>`);
     expect(file("work/index.html")).toContain("<h1>Work</h1>");
     expect(file("notes/index.html")).toContain("<h1>Build notes</h1>");
+    // the notes are no longer only about this site: one is about a project at work
+    expect(file("notes/index.html")).not.toMatch(/odd parts of (this site|ezrabrilliant\.com)/);
+    expect(file("notes/index.html")).toContain("How the hard parts were made, what was measured, and what did not work.");
   });
 
   it("has the render-speed note, with its numbers and without company detail", () => {
