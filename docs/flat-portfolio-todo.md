@@ -314,3 +314,4 @@ portfolio". He left every creative choice to me. Nothing on the live site or in 
 - Checked in headless Chrome on this laptop (`.shots/lift.mjs`, `.shots/lift2.mjs`, `.shots/lift-fps.mjs`): no console errors; 58–60 fps at 1440×900; buttons, changing your mind mid-ride, keys 1–8, poke, pause, sound toggle, reduced motion and a 390×844 phone layout all work.
 - Not checked: the artifact inside claude.ai, the sound by ear, a real phone, Firefox, Safari.
 - Every floor and every line of copy was my choice. Open for Ezra: keep it, which floors to drop or add, and whether it replaces `/world/`.
+- Artifact (private to Ezra): https://claude.ai/artifact/V96C6CZTSPNf6ztPMz8KGo, slug `e3e10826-109e-4565-baf4-5b39089e1c44`. After any change to `prototypes/lift/`, republish all five files to it.
