@@ -195,7 +195,7 @@ card's own sentence as it is. Not looked at: how the 3D world and the `/work/pet
   prefetch of `/` (a request with `Sec-Purpose: prefetch` gets 503). It was there before and visitors do not see it.
 - [ ] Not checked: Firefox, Safari, a real phone.
 
-## 7. Training Procedure Videos: first chapter, new name, the render race (asked 23 Dec 2026) — built, NOT deployed
+## 7. Training Procedure Videos: first chapter, new name, the render race (asked 23 Dec 2026) — live
 
 Design: `docs/superpowers/specs/2026-12-23-training-procedure-videos-design.md`. Plan:
 `docs/superpowers/plans/2026-12-23-training-procedure-videos.md`. On branch `proto/flat-portfolio`, pushed.
@@ -215,7 +215,18 @@ Design: `docs/superpowers/specs/2026-12-23-training-procedure-videos-design.md`.
   rebuilt on that skill's kit). Fixed: the drifting 3D objects no longer pass behind this chapter's text (on a phone
   nothing drifts in this chapter); the sheet now ends on the page's right line; the three facts are dark again; the
   note link is 44px tall on a phone.
-- [ ] Deploy. Ezra sees the screenshots first (`.shots/videos/`). After deploying: update the artifact, tick this.
+- [x] Live since 23 Dec 2026 (Ezra saw the screenshots and said "go deploy"). Merged to `main` as `8b05edc`, Cloudflare
+  version `274402af`. Checked on ezrabrilliant.com at 1440 and 390 (`node .shots/live-videos.mjs`): the chapter is
+  first, the race runs and ends at 61 and 16.5, the film plays, `/#sop` lands on the chapter, the note page, the
+  notes index and the sitemap have the note, the timeline names the project, four build notes on the home page.
+- [x] The artifact has it (version `1797995302-12b1`): `index.html`, `timeline/index.html`, `media/render-race.jpg`.
+  Its search description was out of date (it still spoke of a voxel island and four chapters) and now says what the
+  page is; the site's build leaves that tag out, so the live page did not change.
+- The `design-taste-frontend` gate was run on the whole home page and stayed open: 110 FAILs after its three rounds,
+  8 of them in this chapter (listed below), the rest in the other chapters and the page's own design (pinned notes,
+  scroll reveals, GTID's `[ LOGO ]` corner label, shader names in `glyph-blade.js`). The list is in
+  `.taste-skill/gate.json` (not in git). Bringing the whole page through that gate is a separate job Ezra has not
+  asked for.
 - [ ] Not checked: Firefox, Safari, a real phone.
 
 Where the numbers come from: the video project's own session on 22–23 Dec 2026 (Ezra pasted its result). One
