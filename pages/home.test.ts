@@ -123,3 +123,60 @@ describe("the home page's links", () => {
     for (const l of links) expect(written.has(l + "index.html"), `${l} is not a written page`).toBe(true);
   });
 });
+
+describe("Training Procedure Videos, the first chapter", () => {
+  const timeline = files.find((f) => f.path === "timeline/index.html")?.body as string;
+
+  it("comes before GTID under its new name and address", () => {
+    expect(page.indexOf('<section id="videos"')).toBeGreaterThan(-1);
+    expect(page.indexOf('<section id="videos"')).toBeLessThan(page.indexOf('<section id="gtid"'));
+    expect(page).toContain("Training Procedure Videos");
+    for (const old of ["SOP training videos", 'id="sop"', "in-sop", "zone-sop"]) expect(page, old).not.toContain(old);
+    expect(page).toMatch(/const chapters = \["videos", "gtid",/);
+    expect(page).toContain('<a href="#videos">Work</a>');
+    expect(page).toContain('location.hash === "#sop"'); // an old link still lands on the chapter
+  });
+
+  it("has scripts that parse, on the home page and the timeline", () => {
+    for (const html of [page, timeline]) {
+      const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+      expect(scripts.length).toBeGreaterThan(0);
+      for (const code of scripts) expect(() => new Function(code)).not.toThrow();
+    }
+  });
+
+  it("shows the render race in minutes, and links to its note", () => {
+    const race = /<div class="sp-race"[\s\S]*?<\/div>\s*<ul class="sp-facts">/.exec(page)?.[0] ?? "";
+    expect(race).toContain("Rendering a 31-minute video");
+    expect(race).toContain('data-min="61"');
+    expect(race).toContain('data-min="16.5"');
+    expect(race).toContain("61 min");
+    expect(race).toContain("16.5 min");
+    expect(race).toContain("3.7x faster");
+    expect(race).toContain('href="https://ezrabrilliant.com/notes/faster-renders/"');
+    expect(race).not.toMatch(/Remotion|Skia|HyperFrames|fps/i);
+  });
+
+  it("is one of four build notes on the home page", () => {
+    const notes = /<section id="notes"[\s\S]*?<\/section>/.exec(page)?.[0] ?? "";
+    expect(notes).toContain("Build notes on four hard parts");
+    expect(notes.match(/<li class="chapter/g)).toHaveLength(4);
+    expect(notes.match(/<img[^>]*>/g)?.length).toBe(8); // one in each note, one each in the frame
+    expect(notes).toContain('href="https://ezrabrilliant.com/notes/faster-renders/"');
+    expect(page).not.toMatch(/\* 3\), 0, 2\)/); // the script no longer assumes three notes
+  });
+
+  it("is named the same on the timeline, which links to it", () => {
+    expect(timeline).toContain("<h3>Training Procedure Videos</h3>");
+    expect(timeline).not.toContain("SOP training videos");
+    expect(timeline).toContain('href="/#videos"');
+    expect(timeline).toContain('href="/#videos">Work</a>'); // its Work link goes to the first chapter, as the home page's does
+  });
+
+  it("is in the hero's description as a clapperboard, first", () => {
+    const label = /<canvas id="island"[^>]*aria-label="([^"]*)"/.exec(page)?.[1] ?? "";
+    expect(label).toContain("a clapperboard");
+    expect(label).not.toContain("armchair");
+    expect(label.indexOf("clapperboard")).toBeLessThan(label.indexOf("a lock"));
+  });
+});

@@ -195,6 +195,46 @@ card's own sentence as it is. Not looked at: how the 3D world and the `/work/pet
   prefetch of `/` (a request with `Sec-Purpose: prefetch` gets 503). It was there before and visitors do not see it.
 - [ ] Not checked: Firefox, Safari, a real phone.
 
+## 7. Training Procedure Videos: first chapter, new name, the render race (asked 23 Dec 2026) — built, NOT deployed
+
+Design: `docs/superpowers/specs/2026-12-23-training-procedure-videos-design.md`. Plan:
+`docs/superpowers/plans/2026-12-23-training-procedure-videos.md`. On branch `proto/flat-portfolio`, pushed.
+
+- [x] Name: "Training Procedure Videos" (Ezra's words, 23 Dec 2026), on the chapter, the hero ring and the timeline.
+  `docs/linkedin-projects.md` still says "SOP training videos"; it is his own file and was not changed.
+- [x] Order: the chapter is first, before GTID. Its address is `/#videos`; an old `/#sop` link is sent on to it. The
+  nav's "Work" link and the hero's clapperboard (now first on the ring) go there. Inside the page the zone key is
+  `videos` (`body.in-videos`, `#zone-videos`); the `sp-*` classes and `media/sop/` kept their names.
+- [x] The race, under the three small loops: "Rendering a 31-minute video", before 61 min, now 16.5 min, 3.7x faster.
+  It runs when it comes into view and on replay; the page is written with it finished, so it reads with scripts off,
+  with reduced motion and with the page's motion paused.
+- [x] The note: `content/notes/faster-renders.md`, served at `/notes/faster-renders/`. The home page's notes section
+  is now "Build notes on four hard parts", the render note first. Its picture is `media/render-race.jpg`
+  (`node .shots/race-pic.mjs` retakes it from the built page).
+- [x] Frontend pass with the `design-taste-frontend` skill, used as a checker on this chapter only (the page was not
+  rebuilt on that skill's kit). Fixed: the drifting 3D objects no longer pass behind this chapter's text (on a phone
+  nothing drifts in this chapter); the sheet now ends on the page's right line; the three facts are dark again; the
+  note link is 44px tall on a phone.
+- [ ] Deploy. Ezra sees the screenshots first (`.shots/videos/`). After deploying: update the artifact, tick this.
+- [ ] Not checked: Firefox, Safari, a real phone.
+
+Where the numbers come from: the video project's own session on 22–23 Dec 2026 (Ezra pasted its result). One
+31-minute video, 55,536 frames, same laptop: 61 minutes before, 16.5 minutes now; every frame compared with the
+approved video, similarity 0.985 average, 0.963 lowest. The sound was copied from the approved video. Only one video
+has been rendered the new way. The video project decided on 23 Dec 2026 to render its next video the new way, with
+the old renderer kept as the fallback (its `docs/keputusan.md`); the note's last section says so. Update that section
+when more videos have been rendered.
+
+Checks: `npx vitest run pages` (43 tests, one of them parses every script on the page: a rename broke the hero ring's
+list once and no other test saw it). `node .shots/videos-check.mjs` runs 28 checks on the built page at 1440 and 390.
+
+What the checker flagged in this chapter and I left, because Ezra approved them on 22 Dec 2026:
+
+- The heading "A guide drawn from zero" names no product, and the lead says how the guide was made ("drawn in code,
+  put on a rig"). That is the chapter he asked for.
+- The rig/final slider is a range input with no label you can see; its focus ring is on the round knob.
+- On a phone the gap between this chapter and GTID (169px) is wider than the gaps between other chapters (128px).
+
 ## Rules Ezra set while reviewing the first four chapters
 
 - Read the product's own code before drawing its demo. Do not draw a product's UI from memory.

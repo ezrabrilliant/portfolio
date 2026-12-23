@@ -178,15 +178,15 @@ body.in-glyph .nav .btn--icon { background: #12121c; box-shadow: inset 0 -5px 0 
 body.in-glyph .nav-links a { background-image: linear-gradient(#6ff3ff, #6ff3ff); }
 body.in-glyph :focus-visible { outline-color: #6ff3ff; }
 main > section.gb { padding: 0; }
-/* SOP training videos: an animator's desk. Animation paper with a pale blue grid and peg holes, blue pencil for the
+/* Training Procedure Videos: an animator's desk. Animation paper with a pale blue grid and peg holes, blue pencil for the
    construction, red pencil for the bones, the guide's own ink and shirt blue. Montserrat is the videos' typeface. */
-#zone-sop { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .55s ease; background-color: #e4ecf3; background-image: radial-gradient(rgba(40, 60, 117, 0.17) 1.2px, transparent 1.4px); background-size: 26px 26px; }
-body.in-sop #zone-sop { opacity: 1; }
-body.in-sop .nav { background: #e4ecf3; border-color: #c3d2e0; color: #141a3a; }
-body.in-sop .nav .btn--gold { background: #283c75; color: #fff; box-shadow: inset 0 -5px 0 #1b2a59, inset 0 3px 0 #4a63a6; }
-body.in-sop .nav .btn--icon { background: #141a3a; box-shadow: inset 0 -5px 0 #0a0d22, inset 0 3px 0 #2c356b; }
-body.in-sop .nav-links a { background-image: linear-gradient(#e5533d, #e5533d); }
-body.in-sop :focus-visible { outline-color: #141a3a; }
+#zone-videos { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .55s ease; background-color: #e4ecf3; background-image: radial-gradient(rgba(40, 60, 117, 0.17) 1.2px, transparent 1.4px); background-size: 26px 26px; }
+body.in-videos #zone-videos { opacity: 1; }
+body.in-videos .nav { background: #e4ecf3; border-color: #c3d2e0; color: #141a3a; }
+body.in-videos .nav .btn--gold { background: #283c75; color: #fff; box-shadow: inset 0 -5px 0 #1b2a59, inset 0 3px 0 #4a63a6; }
+body.in-videos .nav .btn--icon { background: #141a3a; box-shadow: inset 0 -5px 0 #0a0d22, inset 0 3px 0 #2c356b; }
+body.in-videos .nav-links a { background-image: linear-gradient(#e5533d, #e5533d); }
+body.in-videos :focus-visible { outline-color: #141a3a; }
 .sp { --s-ink: #141a3a; --s-mute: #4d5878; --s-blue: #3b8fd0; --s-red: #d8452f; --s-navy: #283c75; --s-paper: #fbfaf5; --s-desk: #e4ecf3; --s-rule: #c3d2e0; color: var(--s-ink); font-family: "Montserrat", var(--text); background: var(--s-desk); }
 html.js .sp { background: none; }
 main > section.sp { display: flex; align-items: center; min-height: 100vh; padding-top: calc(var(--nav) + 40px); padding-bottom: 48px; }
@@ -206,10 +206,30 @@ main > section.sp { display: flex; align-items: center; min-height: 100vh; paddi
 .sp-tile video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sp-tile span, .sp-side { position: absolute; padding: 4px 6px; border-radius: 3px; background: var(--s-paper); font: 500 11px/1 var(--mono); letter-spacing: 0.06em; color: var(--s-red); pointer-events: none; }
 .sp-tile span { left: 7px; top: 7px; }
-.sp-facts { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 24px; font: 600 15px/1 "Montserrat", var(--text); }
+/* the render race: two lanes on a sheet of the same paper, one mark on the track for every ten minutes of rendering */
+.sp-race { max-width: 430px; margin-top: 16px; padding: 6px 8px 14px 16px; border-radius: 6px; background: var(--s-paper); box-shadow: 0 2px 0 var(--s-rule), 0 16px 24px -18px rgba(20, 26, 58, 0.55); }
+.sp-race-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sp-race-title { font: 700 16px/1.2 "Montserrat", var(--text); letter-spacing: -0.01em; }
+.sp-replay { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--s-navy); cursor: pointer; transition: background-color .15s ease, transform .12s ease; }
+.sp-replay:hover { background: var(--s-desk); } .sp-replay:hover svg { transform: rotate(-40deg); } .sp-replay svg { transition: transform .2s ease; }
+.sp-replay:active { transform: translateY(2px); }
+.sp-lane { display: grid; grid-template-columns: 50px 1fr 76px; align-items: center; gap: 10px; margin-top: 8px; padding-right: 8px; font: 500 11px/1 var(--mono); letter-spacing: 0.06em; color: var(--s-mute); }
+.vh + .sp-lane { margin-top: 2px; }
+.sp-lane b { font: 700 16px/1 "Montserrat", var(--text); letter-spacing: 0; font-variant-numeric: tabular-nums; text-align: right; color: var(--s-ink); }
+.sp-track { display: block; height: 20px; border-radius: 3px; background-color: #eef3f7; background-image: repeating-linear-gradient(90deg, #c3d2e0 0 1px, transparent 1px calc(100% / 6.1)); }
+.sp-bar { display: block; height: 100%; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--s-blue); background: repeating-linear-gradient(-45deg, var(--s-blue) 0 2px, rgba(59, 143, 208, 0.14) 2px 6px); } /* blue pencil: the rough way */
+.sp-lane--now { color: var(--s-navy); }
+.sp-lane--now .sp-bar { box-shadow: none; background: var(--s-navy); }
+.sp-race-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 14px; margin-top: 14px; padding-right: 8px; }
+.sp-gain, .sp-race .link { white-space: nowrap; }
+.sp-gain { font: 700 28px/1 "Montserrat", var(--text); letter-spacing: -0.03em; transition: opacity .25s ease, transform .25s ease; }
+.sp-race.is-running .sp-gain { opacity: 0; transform: translateY(5px); }
+.sp-race .link { font-size: 14px; background-image: linear-gradient(var(--s-red), var(--s-red)); }
+.sp-race .link:hover { background-image: linear-gradient(var(--s-ink), var(--s-ink)); }
+.sp-facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font: 600 13px/1 "Montserrat", var(--text); }
 .sp-facts li { display: inline-flex; align-items: center; gap: 8px; }
 .sp-facts li::before { content: ""; width: 9px; height: 9px; border: 2px solid var(--s-red); border-radius: 50%; background: var(--s-paper); } /* a joint of the rig */
-.sp-sheet { grid-column: 6 / span 7; grid-row: 1 / span 2; align-self: center; justify-self: center; width: min(100%, calc(100vh - var(--nav) - 150px)); min-width: min(100%, 420px); border-radius: 6px; background: var(--s-paper); box-shadow: 0 2px 0 var(--s-rule), 0 36px 56px -32px rgba(20, 26, 58, 0.6); }
+.sp-sheet { grid-column: 6 / span 7; grid-row: 1 / span 2; align-self: center; justify-self: end; width: min(100%, calc(100vh - var(--nav) - 172px)); min-width: min(100%, 420px); border-radius: 6px; background: var(--s-paper); box-shadow: 0 2px 0 var(--s-rule), 0 36px 56px -32px rgba(20, 26, 58, 0.6); }
 .sp-pegs { display: flex; justify-content: center; align-items: center; gap: 24%; height: 38px; border-bottom: 1px solid #cfe2f1; }
 .sp-pegs i { width: 34px; height: 9px; border-radius: 5px; background: var(--s-desk); box-shadow: inset 0 1.5px 2px rgba(20, 26, 58, 0.32); }
 .sp-pegs i:nth-child(2) { width: 13px; height: 13px; border-radius: 50%; }
@@ -223,7 +243,7 @@ main > section.sp { display: flex; align-items: center; min-height: 100vh; paddi
 .sp-range:focus-visible + .sp-split .sp-knob { outline: 3px solid var(--s-red); outline-offset: 3px; }
 .sp-pause { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0 0 3px; border: 0; border-radius: 10px; cursor: pointer; background: var(--s-ink); color: #fff; box-shadow: inset 0 -4px 0 #0a0d22, inset 0 3px 0 #2c356b; }
 .sp-pause:hover { background: var(--s-navy); }
-@media (max-width: 1023px) { .sp-text, .sp-more, .sp-sheet { grid-column: 1 / -1; grid-row: auto; } .sp-sheet { width: min(100%, 560px); margin-top: 26px; } .sp-more .sp-moves { margin-top: 22px; } .sp h2 { max-width: none; } }
+@media (max-width: 1023px) { .sp-text, .sp-more, .sp-sheet { grid-column: 1 / -1; grid-row: auto; } .sp-sheet { width: min(100%, 560px); margin-top: 26px; justify-self: center; } .sp-race .link { display: inline-flex; align-items: center; min-height: 44px; padding-bottom: 0; background-position: 0 calc(100% - 8px); } .sp-race-foot { align-items: center; margin-top: 6px; } .sp-race { padding-bottom: 6px; } .sp-more .sp-moves { margin-top: 22px; } .sp h2 { max-width: none; } }
 
 .gb { --b-ink: #dcd9f4; --b-mute: #7c78a6; --b-line: #34314f; --b-rune: #6ff3ff; --b-spirit: #c6ff4a; --b-hurt: #ff5a6a; --b-panel: rgba(3, 4, 10, 0.86);
   position: relative; display: flex; align-items: flex-end; height: 100svh; min-height: 640px; overflow: hidden; background: #000; color: var(--b-ink); font: 400 13px/1.5 "JetBrains Mono", var(--mono); }
@@ -803,7 +823,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
 .work-more { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 34px; }
 .work-more p { max-width: 42ch; color: var(--ink-soft); font-size: 16px; line-height: 1.5; }
 
-/* ---------- build notes: three chapters, one frame (pinned on a desktop) ---------- */
+/* ---------- build notes: four chapters, one frame (pinned on a desktop) ---------- */
 .notes { padding: 48px 0; }
 .sheet--ink { background: var(--ink); color: var(--cream); box-shadow: 0 10px 0 var(--ink-lo), 0 40px 70px -30px rgba(29, 33, 69, 0.6); }
 .sheet--ink .lede { color: #c9cdf5; }
@@ -822,7 +842,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
 .chapter-frame img.cover { object-fit: cover; }
 .chapter-frame img.on { opacity: 1; }
 @media (max-width: 1023px) { .chapter-list { grid-column: span 12; } }
-/* pinned: the section is two screens tall and its sheet holds still while the three chapters open in turn */
+/* pinned: the section is two screens tall and its sheet holds still while the four chapters open in turn */
 .is-pinned.notes { height: 200svh; padding: 0; }
 .is-pinned .pin { position: sticky; top: var(--nav); height: calc(100svh - var(--nav)); display: flex; align-items: center; }
 .is-pinned .chapter-frame { display: block; }
@@ -879,7 +899,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
 <body>
 <a class="skip" href="#top">Skip to content</a>
 <div id="zone-gtid" aria-hidden="true"></div>
-<div id="zone-sop" aria-hidden="true"></div>
+<div id="zone-videos" aria-hidden="true"></div>
 <div id="zone-orbit" aria-hidden="true"></div>
 <div id="zone-ezrabot" aria-hidden="true"></div>
 <div id="zone-monosuko" aria-hidden="true"></div>
@@ -891,7 +911,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
   <div class="wrap">
     <a class="nav-home" href="#top" aria-label="Ezra Brilliant, back to the top"><span data-ezra="30"></span><span>Ezra Brilliant</span></a>
     <nav class="nav-links" aria-label="Site">
-      <a href="#gtid">Work</a>
+      <a href="#videos">Work</a>
       <a href="timeline/index.html">Timeline</a>
       <a href="#notes">Notes</a>
       <a href="#about">About</a>
@@ -906,7 +926,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
 
 <main id="top">
   <section class="hero" aria-labelledby="hero-title">
-    <canvas id="island" role="img" aria-label="Ezra's figure waving from a round stand, with eight things circling him, one for each project: a lock, a sword, a ringed planet, a robot's head, a drumstick, a pair of scales, a hut and an armchair"></canvas>
+    <canvas id="island" role="img" aria-label="Ezra's figure waving from a round stand, with eight things circling him, one for each project: a clapperboard, a lock, a sword, a ringed planet, a robot's head, a drumstick, a pair of scales and a hut"></canvas>
     <span class="hero-tip" id="hero-tip" aria-hidden="true"></span>
     <div class="wrap">
       <p class="pill"><i aria-hidden="true"></i>Based in Surabaya, Indonesia</p>
@@ -915,6 +935,50 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
       <div class="btn-row">
         <a class="btn btn--gold" href="https://linkedin.com/in/ezrabrilliant">Contact Ezra <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <a class="btn" href="https://ezrabrilliant.com/world/">Walk the 3D world</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="videos" class="sp" aria-labelledby="videos-title">
+    <div class="wrap">
+      <div class="sp-text">
+        <p class="sp-tag">Training Procedure Videos</p>
+        <h2 id="videos-title">A guide drawn from zero</h2>
+        <p class="sp-lead">Written procedures become narrated training videos. This guide leads each one: drawn in code, put on a rig, then animated.</p>
+      </div>
+      <div class="sp-sheet">
+        <div class="sp-pegs" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="sp-stage" id="sp-stage">
+          <canvas id="sp-canvas" width="800" height="800" role="img" aria-label="The videos' animated guide. Left of the line she is her rig: blue pencil outlines and red bones with their angles. Right of it she is finished. She waves, points, gives a thumbs up, thinks, is surprised and cheers."></canvas>
+          <video id="sp-film" data-src="media/sop/rig.mp4" muted playsinline aria-hidden="true" tabindex="-1"></video>
+          <span class="sp-side sp-side--l" aria-hidden="true">rig</span><span class="sp-side sp-side--r" aria-hidden="true">final</span>
+          <input class="sp-range" id="sp-range" type="range" min="0" max="100" value="50" aria-label="How much of the guide is shown as her rig">
+          <div class="sp-split" id="sp-split" style="left: 50%;" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M6 3L2 8l4 5M10 3l4 5-4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <button class="sp-pause" id="sp-pause" type="button" aria-pressed="false" aria-label="Pause the animation"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path id="sp-pause-icon" d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg></button>
+        </div>
+      </div>
+      <div class="sp-more">
+        <div class="sp-moves" role="group" aria-label="Pick one of her moves">
+          <button class="sp-move" type="button" data-t="3.5" aria-pressed="false">Wave</button>
+          <button class="sp-move" type="button" data-t="6.7" aria-pressed="false">Point</button>
+          <button class="sp-move" type="button" data-t="11.1" aria-pressed="false">Thumbs up</button>
+          <button class="sp-move" type="button" data-t="14.7" aria-pressed="false">Think</button>
+          <button class="sp-move" type="button" data-t="19.5" aria-pressed="false">Surprise</button>
+          <button class="sp-move" type="button" data-t="22.7" aria-pressed="false">Cheer</button>
+        </div>
+        <div class="sp-tiles">
+          <div class="sp-tile"><video src="media/sop/parts.mp4" poster="media/sop/parts.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="The guide comes apart into hair, head, body, arms and legs, then goes back together"></video><span aria-hidden="true">parts</span></div>
+          <div class="sp-tile"><video src="media/sop/faces.mp4" poster="media/sop/faces.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="Her face goes through nine expressions"></video><span aria-hidden="true">faces</span></div>
+          <div class="sp-tile"><video src="media/sop/talk.mp4" poster="media/sop/talk.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="Her mouth and brows move as she talks"></video><span aria-hidden="true">talk</span></div>
+        </div>
+        <div class="sp-race" id="sp-race">
+          <p class="sp-race-head"><strong class="sp-race-title">Rendering a 31-minute video</strong><button class="sp-replay" id="sp-replay" type="button" aria-label="Replay the race"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></p>
+          <p class="vh">Before, 61 minutes. Now, 16.5 minutes: 3.7 times faster.</p>
+          <p class="sp-lane" data-min="61" aria-hidden="true"><span>before</span><span class="sp-track"><span class="sp-bar" style="width: 100%"></span></span><b>61 min</b></p>
+          <p class="sp-lane sp-lane--now" data-min="16.5" aria-hidden="true"><span>now</span><span class="sp-track"><span class="sp-bar" style="width: 27.05%"></span></span><b>16.5 min</b></p>
+          <p class="sp-race-foot"><strong class="sp-gain">3.7x faster</strong><a class="link" href="https://ezrabrilliant.com/notes/faster-renders/">Read the render note</a></p>
+        </div>
+        <ul class="sp-facts"><li>19 gestures</li><li>12 videos</li><li>90 planned</li></ul>
       </div>
     </div>
   </section>
@@ -947,43 +1011,6 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
         <span class="gt-corner" data-scene="world" style="left: 14px; bottom: 12px;" aria-hidden="true">[ world ]</span>
         <span class="gt-corner" data-scene="logo" style="right: 14px; bottom: 12px;" aria-hidden="true">[ logo ]</span>
         <span class="gt-caption" id="gt-caption" aria-hidden="true">fig.0 — diamond lock · fire field</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="sop" class="sp" aria-labelledby="sop-title">
-    <div class="wrap">
-      <div class="sp-text">
-        <p class="sp-tag">SOP training videos</p>
-        <h2 id="sop-title">A guide drawn from zero</h2>
-        <p class="sp-lead">Written procedures become narrated training videos. This guide leads each one: drawn in code, put on a rig, then animated.</p>
-      </div>
-      <div class="sp-sheet">
-        <div class="sp-pegs" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="sp-stage" id="sp-stage">
-          <canvas id="sp-canvas" width="800" height="800" role="img" aria-label="The videos' animated guide. Left of the line she is her rig: blue pencil outlines and red bones with their angles. Right of it she is finished. She waves, points, gives a thumbs up, thinks, is surprised and cheers."></canvas>
-          <video id="sp-film" data-src="media/sop/rig.mp4" muted playsinline aria-hidden="true" tabindex="-1"></video>
-          <span class="sp-side sp-side--l" aria-hidden="true">rig</span><span class="sp-side sp-side--r" aria-hidden="true">final</span>
-          <input class="sp-range" id="sp-range" type="range" min="0" max="100" value="50" aria-label="How much of the guide is shown as her rig">
-          <div class="sp-split" id="sp-split" style="left: 50%;" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M6 3L2 8l4 5M10 3l4 5-4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-          <button class="sp-pause" id="sp-pause" type="button" aria-pressed="false" aria-label="Pause the animation"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path id="sp-pause-icon" d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg></button>
-        </div>
-      </div>
-      <div class="sp-more">
-        <div class="sp-moves" role="group" aria-label="Pick one of her moves">
-          <button class="sp-move" type="button" data-t="3.5" aria-pressed="false">Wave</button>
-          <button class="sp-move" type="button" data-t="6.7" aria-pressed="false">Point</button>
-          <button class="sp-move" type="button" data-t="11.1" aria-pressed="false">Thumbs up</button>
-          <button class="sp-move" type="button" data-t="14.7" aria-pressed="false">Think</button>
-          <button class="sp-move" type="button" data-t="19.5" aria-pressed="false">Surprise</button>
-          <button class="sp-move" type="button" data-t="22.7" aria-pressed="false">Cheer</button>
-        </div>
-        <div class="sp-tiles">
-          <div class="sp-tile"><video src="media/sop/parts.mp4" poster="media/sop/parts.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="The guide comes apart into hair, head, body, arms and legs, then goes back together"></video><span aria-hidden="true">parts</span></div>
-          <div class="sp-tile"><video src="media/sop/faces.mp4" poster="media/sop/faces.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="Her face goes through nine expressions"></video><span aria-hidden="true">faces</span></div>
-          <div class="sp-tile"><video src="media/sop/talk.mp4" poster="media/sop/talk.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="Her mouth and brows move as she talks"></video><span aria-hidden="true">talk</span></div>
-        </div>
-        <ul class="sp-facts"><li>19 gestures</li><li>12 videos</li><li>90 planned</li></ul>
       </div>
     </div>
   </section>
@@ -1232,11 +1259,19 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
     <div class="pin">
       <div class="wrap">
         <div class="sheet sheet--ink">
-          <h2 id="notes-title">Build notes on three hard parts</h2>
+          <h2 id="notes-title">Build notes on four hard parts</h2>
           <p class="lede">How each one works, with the test numbers and the things that still fail.</p>
           <div class="chapters">
             <ol class="chapter-list">
               <li class="chapter on">
+                <button class="chapter-title" type="button"><i aria-hidden="true"></i>A 61-minute render, now 16.5</button>
+                <div class="chapter-body">
+                  <p>Training videos were drawn by photographing a browser, frame by frame. Drawing them directly is 3.7x faster, with the same picture.</p>
+                  <img class="chapter-pic" src="media/render-race.jpg" alt="Two bars for rendering a 31-minute video: before, 61 minutes; now, 16.5 minutes; 3.7x faster" loading="lazy">
+                  <a class="link" href="https://ezrabrilliant.com/notes/faster-renders/">Read the render note</a>
+                </div>
+              </li>
+              <li class="chapter">
                 <button class="chapter-title" type="button"><i aria-hidden="true"></i>curl ezrabrilliant.com prints an island</button>
                 <div class="chapter-body">
                   <p>Ask the site for its home page from a terminal and it draws a voxel island in text, sent in 86 pieces over about seven seconds.</p>
@@ -1262,7 +1297,8 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
               </li>
             </ol>
             <div class="chapter-frame" aria-hidden="true">
-              <img class="on" src="media/curl-card.png" alt="">
+              <img class="on cover" src="media/render-race.jpg" alt="">
+              <img src="media/curl-card.png" alt="">
               <img src="media/workshop.jpg" alt="">
               <img class="cover" src="media/window-world.jpg" alt="">
             </div>
@@ -1348,6 +1384,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
 <script>
 "use strict";
 document.documentElement.classList.add("js");
+if (location.hash === "#sop") location.replace("#videos"); // the chapter's address before it was renamed
 /* ============ shared: motion switch, pointer, small helpers ============ */
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const motion = { on: !reduced, listeners: [] };
@@ -1357,7 +1394,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 /** The page takes a chapter's look (body.in-<id>) while that chapter lies across the middle of the window. One place
     decides it, from where the chapters are right now, so two looks are never on together and none is left on. */
 {
-  const chapters = ["gtid", "sop", "glyph", "orbit", "ezrabot", "monosuko", "pedulipasal"].map((id) => document.getElementById(id));
+  const chapters = ["videos", "gtid", "glyph", "orbit", "ezrabot", "monosuko", "pedulipasal"].map((id) => document.getElementById(id));
   let now = "", asked = 0;
   const check = () => {
     asked = 0;
@@ -1558,7 +1595,7 @@ const THINGS = window.THREE ? (() => {
         put(box(0.34, 0.6, 0.06), "#6b4226", [0, 0.72, 0.61]), put(box(1.7, 0.1, 1.4), "#9a6a3e", [0, 0.37, 0]),
         [[-0.6, -0.5], [0.6, -0.5], [-0.6, 0.5], [0.6, 0.5]].map(([x, z]) => put(cyl(0.06, 0.06, 0.4, 8), "#6b4226", [x, 0.15, z]))),
     ],
-    sop: () => [ // a clapperboard with a play mark, a pencil, a bone of the rig
+    videos: () => [ // a clapperboard with a play mark, a pencil, a bone of the rig
       facing(put(slab(round(1.9, 1.25, 0.14), 0.16, 0.05), "#1d2145", [0, -0.3, 0]), put(slab(poly([[-0.24, -0.32], [0.36, 0], [-0.24, 0.32]]), 0.3, 0.04), "#ffc531", [0, -0.3, 0]),
         put(box(1.9, 0.26, 0.2), "#fff3dc", [0, 0.52, 0]), [-0.6, 0, 0.6].map((x) => put(box(0.3, 0.27, 0.22), "#1d2145", [x, 0.52, 0])),
         (() => { const top = new T.Group(); top.position.set(-0.95, 0.68, 0); top.rotation.z = 0.3; // the stick, lifted on its hinge
@@ -1577,7 +1614,7 @@ const THINGS = window.THREE ? (() => {
   const canvas = document.getElementById("drift"), g = canvas.getContext("2d");
   const COLOURS = ["#ffffff", "#ffffff", "#fff3dc", "#ffc531", "#7cc35e", "#bfe0f7", "#f2832b"];
   // Behind a chapter turn small 3D models of what that project is about, in place of the page's plain blocks.
-  const ZONES = { gtid: "#0d0d0d", sop: "#e4ecf3", orbit: "#eef1fa", ezrabot: "#15191d", monosuko: "#ddf3e5", pedulipasal: "#415f91" }; // each chapter's ground
+  const ZONES = { gtid: "#0d0d0d", videos: "#e4ecf3", orbit: "#eef1fa", ezrabot: "#15191d", monosuko: "#ddf3e5", pedulipasal: "#415f91" }; // each chapter's ground
   function things3d(el) {
     let renderer = null;
     try { if (THINGS) renderer = new THREE.WebGLRenderer({ canvas: el, alpha: true, antialias: true }); } catch (e) { renderer = null; }
@@ -1601,8 +1638,8 @@ const THINGS = window.THREE ? (() => {
         items = cubes.map((c) => { const o = set[c.k % set.length].clone(); scene.add(o); return o; });
       },
       // it turns about its own upright, leaning a little as it goes; it grows as it fades in
-      place(i, x, y, c, t, amt) {
-        const o = items[i]; o.position.set(x, -y, -(1 - c.z) * 160); o.scale.setScalar(c.size * (0.6 + 0.4 * amt));
+      place(i, x, y, c, t, amt, keep) {
+        const o = items[i]; o.visible = keep > 0.02; o.position.set(x, -y, -(1 - c.z) * 160); o.scale.setScalar(c.size * (0.6 + 0.4 * amt) * keep);
         const turn = o.userData.facing ? Math.sin(t * (0.45 + c.spin * 0.3) + c.spin * 12) * 0.8 : t * (0.3 + c.spin * 0.35) + c.spin * 12;
         o.rotation.set(0.32 + Math.sin(t * 0.4 + c.spin * 6) * 0.2, turn, Math.sin(t * 0.33 + c.spin * 9) * THINGS.LEAN);
       },
@@ -1630,8 +1667,16 @@ const THINGS = window.THREE ? (() => {
     }
     cubes.sort((a, b) => a.z - b.z);
   }
+  // Where a chapter's text lies on the bare ground with nothing behind it, the things keep out from behind the words:
+  // one passing there shrinks to nothing and grows back on the other side.
+  const BARE = { videos: ".sp-text" };
+  let clear = null;
+  function band() {
+    const el = BARE[cur] && document.querySelector(BARE[cur]), b = el && el.getBoundingClientRect();
+    clear = !b ? null : b.width < w * 0.6 ? { mid: (b.left + b.right) / 2, half: b.width / 2 + 34 } : { mid: w / 2, half: w }; // one column of two; on a phone the text is the whole width, and nothing drifts
+  }
   let w = 0, h = 0, dpr = 1, last = 0, t = 0, raf = 0, cur = "", amt = 1; // the chapter whose things are drawn, and how far they have faded in
-  function size() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; if (gl) gl.size(w, h, dpr); build(w); draw(); }
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; if (gl) gl.size(w, h, dpr); build(w); band(); draw(); }
   function draw() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
     if (gl) gl.show(cur, cubes);
@@ -1642,18 +1687,18 @@ const THINGS = window.THREE ? (() => {
       const top = y - pointer.y * 14 * c.z;
       // on the way into a chapter the blocks fade out and the chapter's things fade in; a thing is no wider than the block
       // it replaces, so the lanes still keep two things apart
-      if (cur) gl.place(i, x, top, c, t, amt); else cube(g, x, top, c.size, c.c, (0.3 + c.z * 0.45) * amt);
+      if (cur) gl.place(i, x, top, c, t, amt, clear ? clamp((Math.abs(x - clear.mid) - clear.half) / 40, 0, 1) : 1); else cube(g, x, top, c.size, c.c, (0.3 + c.z * 0.45) * amt);
     });
     if (gl) gl.render(amt);
   }
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t += dt;
-    if (zoneNow() !== cur) { amt -= dt * 4.4; if (amt <= 0) { amt = 0; cur = zoneNow(); } } else amt = Math.min(1, amt + dt * 4.4);
+    if (zoneNow() !== cur) { amt -= dt * 4.4; if (amt <= 0) { amt = 0; cur = zoneNow(); band(); } } else amt = Math.min(1, amt + dt * 4.4);
     draw(); raf = motion.on && !document.hidden ? requestAnimationFrame(frame) : 0;
   }
   const start = () => { if (!raf && motion.on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   // paused: no fade to run, so the things change at once
-  addEventListener("zonechange", () => { if (!motion.on) { cur = zoneNow(); amt = 1; draw(); } });
+  addEventListener("zonechange", () => { if (!motion.on) { cur = zoneNow(); band(); amt = 1; draw(); } });
   addEventListener("resize", size); document.addEventListener("visibilitychange", start); motion.listeners.push(start);
   size(); start();
 }
@@ -1682,8 +1727,8 @@ const THINGS = window.THREE ? (() => {
 
     // one thing for each project, on a ring round him; pressing one goes to that project
     const R = 12.5, LIFT = 1.9, SIZE = 1.45;
-    const STOPS = [["gtid", 0, "GTID", "gtid"], ["glyph", 0, "Glyph Blade", "glyph"], ["orbit", 0, "Orbit Store", "orbit"], ["ezrabot", 0, "Ezra Bot", "ezrabot"],
-      ["monosuko", 0, "POS Monosuko", "monosuko"], ["pedulipasal", 1, "PeduliPasal", "pedulipasal"], ["petak", 0, "Petak Umpet", "work"], ["sop", 0, "SOP training videos", "sop"]];
+    const STOPS = [["videos", 0, "Training Procedure Videos", "videos"], ["gtid", 0, "GTID", "gtid"], ["glyph", 0, "Glyph Blade", "glyph"], ["orbit", 0, "Orbit Store", "orbit"], ["ezrabot", 0, "Ezra Bot", "ezrabot"],
+      ["monosuko", 0, "POS Monosuko", "monosuko"], ["pedulipasal", 1, "PeduliPasal", "pedulipasal"], ["petak", 0, "Petak Umpet", "work"]];
     const things = STOPS.map(([set, n, name, to]) => { const o = THINGS.set(set)[n].clone(); Object.assign(o.userData, { name, to, grow: 1 }); scene.add(o); return o; });
     const path = new T.Mesh(new T.TorusGeometry(R, 0.035, 6, 160), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }));
     path.rotation.x = Math.PI / 2; path.position.y = LIFT; scene.add(path);
@@ -2331,24 +2376,27 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   add(SUGGEST[0], true, before, false); add(answer(SUGGEST[0]), false, before, false);
 }
 
-/* ============ build notes: on a desktop the sheet holds still while the three chapters open in turn ============ */
+/* ============ build notes: on a desktop the sheet holds still while the four chapters open in turn ============ */
 {
   const sec = document.getElementById("notes"), chapters = [...sec.querySelectorAll(".chapter")], pics = [...sec.querySelectorAll(".chapter-frame img")];
+  const sheet = sec.querySelector(".sheet"), hold = sec.querySelector(".pin");
   const wide = matchMedia("(min-width: 1024px) and (min-height: 660px)");
   let active = 0;
   const show = (i) => { if (i === active) return; active = i; chapters.forEach((c, k) => c.classList.toggle("on", k === i)); pics.forEach((p, k) => p.classList.toggle("on", k === i)); };
   const span = () => sec.offsetHeight - innerHeight;
-  const onScroll = () => { if (!sec.classList.contains("is-pinned")) return; show(clamp(Math.floor((-sec.getBoundingClientRect().top / span()) * 3), 0, 2)); };
+  const onScroll = () => { if (!sec.classList.contains("is-pinned")) return; show(clamp(Math.floor((-sec.getBoundingClientRect().top / span()) * chapters.length), 0, chapters.length - 1)); };
   const mode = () => {
-    const pin = wide.matches && !reduced;
+    let pin = wide.matches && !reduced;
     sec.classList.toggle("is-pinned", pin);
-    if (pin) onScroll(); else { chapters.forEach((c) => c.classList.add("on")); active = -1; }
+    if (pin) { onScroll(); if (sheet.offsetHeight + 28 > hold.clientHeight) { pin = false; sec.classList.remove("is-pinned"); } } // held only where the whole sheet fits under the top bar
+    if (!pin) { chapters.forEach((c) => c.classList.add("on")); active = -1; }
   };
   chapters.forEach((c, i) => c.querySelector(".chapter-title").addEventListener("click", () => {
     if (!sec.classList.contains("is-pinned")) return;
-    scrollTo({ top: sec.offsetTop + span() * ((i + 0.5) / 3), behavior: "auto" }); show(i);
+    scrollTo({ top: sec.offsetTop + span() * ((i + 0.5) / chapters.length), behavior: "auto" }); show(i);
   }));
   addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", mode); wide.addEventListener("change", mode); mode();
+  addEventListener("load", mode); if (document.fonts) document.fonts.ready.then(mode); // the sheet is measured again once its own letters are in
 }
 
 /* ============ the four figures roll once, like an odometer, when they come on screen ============ */
@@ -2381,7 +2429,7 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   }
 }
 
-/* ============ SOP training videos: the guide, her rig on one side of the line and the finished drawing on the other ============
+/* ============ Training Procedure Videos: the guide, her rig on one side of the line and the finished drawing on the other ============
    One film holds both, side by side and in step (left half the rig, right half finished); the canvas shows the finished
    half and lays the rig half over it up to the line. The film opens with the rig being drawn; after that it goes round
    her six moves without that opening. The film is fetched whole and played from memory: jumping to a move needs a film
@@ -2440,6 +2488,37 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   fetcher.observe(stage);
   new IntersectionObserver((all) => { near = all[all.length - 1].isIntersecting; sync(); }, { threshold: 0.2 }).observe(document.querySelector(".sp-tiles"));
   sync();
+}
+
+/* ============ the render race: how long one 31-minute video takes to render, before and now ============
+   Both bars grow at one pace, a tenth of a second for each minute of rendering, so the faster one stops early and the
+   slower one is still going. The page is written with the race finished; this only replays it. */
+{
+  const race = document.getElementById("sp-race"), again = document.getElementById("sp-replay");
+  const lanes = [...race.querySelectorAll(".sp-lane")].map((el) => ({ min: +el.dataset.min, bar: el.querySelector(".sp-bar"), time: el.querySelector("b") }));
+  const FULL = Math.max(...lanes.map((l) => l.min)), FIRST = Math.min(...lanes.map((l) => l.min)), PACE = 100; // milliseconds for a minute
+  let run = 0;
+  const set = (m) => {
+    for (const l of lanes) {
+      const at = Math.min(m, l.min);
+      l.bar.style.width = (at / FULL * 100).toFixed(2) + "%";
+      l.time.textContent = (at >= l.min ? l.min : l.min % 1 ? at.toFixed(1) : Math.floor(at)) + " min";
+    }
+    race.classList.toggle("is-running", m < FIRST);
+  };
+  const go = () => {
+    const id = ++run, from = performance.now();
+    const step = (now) => { if (id !== run) return; const m = Math.max(0, (now - from) / PACE); set(m); if (m < FULL) requestAnimationFrame(step); };
+    set(0); requestAnimationFrame(step);
+  };
+  const finish = () => { run++; set(FULL); };
+  again.addEventListener("click", go);
+  motion.listeners.push((on) => { if (!on) finish(); });
+  if (motion.on) {
+    set(0);
+    const seen = new IntersectionObserver((all) => { if (!all.some((e) => e.isIntersecting)) return; seen.disconnect(); if (motion.on) go(); else finish(); }, { threshold: 0.6 });
+    seen.observe(race);
+  }
 }
 </script>
 </body>
