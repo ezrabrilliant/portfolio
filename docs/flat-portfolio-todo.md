@@ -269,3 +269,31 @@ What the checker flagged in this chapter and I left, because Ezra approved them 
 - Orbit Store numbers in `src/config/portfolio.ts` disagree with the chapter (2,200+ orders, 890+ buyers, 61,000+
   items delivered).
 - Not checked yet: Firefox, Safari, a real phone.
+
+## 8. Teropong: a new 3D world, not built on the projects (asked 23 Dec 2026) — prototype, not live
+
+Ezra asked for the 3D world to be improved without the projects as its idea and without islands: "bikin se liar dan se
+random itu, bikin yang saya tidak pernah pikirkan", as an artifact, and then "focus on 3d world, not the flat
+portfolio". He left every creative choice to me. Nothing on the live site or in `src/world/` was changed.
+
+- [x] Built on branch `proto/teropong-world`: `prototypes/teropong/` (`index.html`, `world.js`, plain three.js from
+  jsdelivr, no build step). It is not part of the site's build.
+- [x] The artifact: slug `4f77a07a-9dc7-46be-a75c-98fb66e4baaf`, https://claude.ai/artifact/Ap9oGH2BcuU393fHYu1Zt2
+  (private to Ezra). After a change to the prototype, send both files to it again.
+- What it is: a valley of rice terraces rolled into a tube, so the land arcs over your head. It opens flat at dawn and
+  rolls shut in front of you. You fly a kite with a face (pointer, arrow keys or a drag on a phone; hold to go faster).
+  One end of the tube is a cat's eye that follows you, blinks, and glows at night; the other is a turning kaleidoscope
+  that lights the valley. In the air: a whale with a garden on its back, three schools of koi, clouds, village kites.
+  A railway runs a full ring up the wall and overhead. 48 lanterns to gather into a tail; each rings a note, every
+  twelfth sets off fireworks. Day and night, sound and pause are buttons. With "reduce motion" it starts paused, tube
+  already closed. If nobody steers for nine seconds the kite flies itself, and gathers nothing while it does.
+- Every one of these was my choice, not Ezra's: the name, the cat, the kite, the palette, the fonts (Caprasimo,
+  Figtree), the words on screen, and that no project appears in it.
+- Checked in Chrome on this laptop (Intel Iris Xe) at 1440x900 and 390x844: no console errors, 55 to 59 fps, steering
+  both ways, lanterns gathered by flying through them, pause, reduced motion. The page lowers its own resolution if
+  frames slow down. Check scripts: `.shots/teropong.mjs` (opening and set views), `teropong2.mjs` (whale, koi,
+  lantern string, fireworks), `teropong3.mjs` (steering, pause, reduced motion, phone), `teropong-fps.mjs`.
+- [ ] Not checked: the artifact inside claude.ai (Ezra is not logged in on this machine's browser), sound by ear,
+  a real phone, Firefox, Safari.
+- [ ] Open, for Ezra: whether this replaces the world at `/world/`, lives beside it, or stays a toy; and whether the
+  projects should appear in it at all.
