@@ -123,3 +123,30 @@ describe("the home page's links", () => {
     for (const l of links) expect(written.has(l + "index.html"), `${l} is not a written page`).toBe(true);
   });
 });
+
+describe("Training Procedure Videos, the first chapter", () => {
+  const timeline = files.find((f) => f.path === "timeline/index.html")?.body as string;
+
+  it("comes before GTID under its new name and address", () => {
+    expect(page.indexOf('<section id="videos"')).toBeGreaterThan(-1);
+    expect(page.indexOf('<section id="videos"')).toBeLessThan(page.indexOf('<section id="gtid"'));
+    expect(page).toContain("Training Procedure Videos");
+    for (const old of ["SOP training videos", 'id="sop"', "in-sop", "zone-sop"]) expect(page, old).not.toContain(old);
+    expect(page).toMatch(/const chapters = \["videos", "gtid",/);
+    expect(page).toContain('<a href="#videos">Work</a>');
+    expect(page).toContain('location.hash === "#sop"'); // an old link still lands on the chapter
+  });
+
+  it("is named the same on the timeline, which links to it", () => {
+    expect(timeline).toContain("<h3>Training Procedure Videos</h3>");
+    expect(timeline).not.toContain("SOP training videos");
+    expect(timeline).toContain('href="/#videos"');
+  });
+
+  it("is in the hero's description as a clapperboard, first", () => {
+    const label = /<canvas id="island"[^>]*aria-label="([^"]*)"/.exec(page)?.[1] ?? "";
+    expect(label).toContain("a clapperboard");
+    expect(label).not.toContain("armchair");
+    expect(label.indexOf("clapperboard")).toBeLessThan(label.indexOf("a lock"));
+  });
+});

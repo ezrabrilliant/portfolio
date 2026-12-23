@@ -178,15 +178,15 @@ body.in-glyph .nav .btn--icon { background: #12121c; box-shadow: inset 0 -5px 0 
 body.in-glyph .nav-links a { background-image: linear-gradient(#6ff3ff, #6ff3ff); }
 body.in-glyph :focus-visible { outline-color: #6ff3ff; }
 main > section.gb { padding: 0; }
-/* SOP training videos: an animator's desk. Animation paper with a pale blue grid and peg holes, blue pencil for the
+/* Training Procedure Videos: an animator's desk. Animation paper with a pale blue grid and peg holes, blue pencil for the
    construction, red pencil for the bones, the guide's own ink and shirt blue. Montserrat is the videos' typeface. */
-#zone-sop { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .55s ease; background-color: #e4ecf3; background-image: radial-gradient(rgba(40, 60, 117, 0.17) 1.2px, transparent 1.4px); background-size: 26px 26px; }
-body.in-sop #zone-sop { opacity: 1; }
-body.in-sop .nav { background: #e4ecf3; border-color: #c3d2e0; color: #141a3a; }
-body.in-sop .nav .btn--gold { background: #283c75; color: #fff; box-shadow: inset 0 -5px 0 #1b2a59, inset 0 3px 0 #4a63a6; }
-body.in-sop .nav .btn--icon { background: #141a3a; box-shadow: inset 0 -5px 0 #0a0d22, inset 0 3px 0 #2c356b; }
-body.in-sop .nav-links a { background-image: linear-gradient(#e5533d, #e5533d); }
-body.in-sop :focus-visible { outline-color: #141a3a; }
+#zone-videos { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .55s ease; background-color: #e4ecf3; background-image: radial-gradient(rgba(40, 60, 117, 0.17) 1.2px, transparent 1.4px); background-size: 26px 26px; }
+body.in-videos #zone-videos { opacity: 1; }
+body.in-videos .nav { background: #e4ecf3; border-color: #c3d2e0; color: #141a3a; }
+body.in-videos .nav .btn--gold { background: #283c75; color: #fff; box-shadow: inset 0 -5px 0 #1b2a59, inset 0 3px 0 #4a63a6; }
+body.in-videos .nav .btn--icon { background: #141a3a; box-shadow: inset 0 -5px 0 #0a0d22, inset 0 3px 0 #2c356b; }
+body.in-videos .nav-links a { background-image: linear-gradient(#e5533d, #e5533d); }
+body.in-videos :focus-visible { outline-color: #141a3a; }
 .sp { --s-ink: #141a3a; --s-mute: #4d5878; --s-blue: #3b8fd0; --s-red: #d8452f; --s-navy: #283c75; --s-paper: #fbfaf5; --s-desk: #e4ecf3; --s-rule: #c3d2e0; color: var(--s-ink); font-family: "Montserrat", var(--text); background: var(--s-desk); }
 html.js .sp { background: none; }
 main > section.sp { display: flex; align-items: center; min-height: 100vh; padding-top: calc(var(--nav) + 40px); padding-bottom: 48px; }
@@ -879,7 +879,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
 <body>
 <a class="skip" href="#top">Skip to content</a>
 <div id="zone-gtid" aria-hidden="true"></div>
-<div id="zone-sop" aria-hidden="true"></div>
+<div id="zone-videos" aria-hidden="true"></div>
 <div id="zone-orbit" aria-hidden="true"></div>
 <div id="zone-ezrabot" aria-hidden="true"></div>
 <div id="zone-monosuko" aria-hidden="true"></div>
@@ -891,7 +891,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
   <div class="wrap">
     <a class="nav-home" href="#top" aria-label="Ezra Brilliant, back to the top"><span data-ezra="30"></span><span>Ezra Brilliant</span></a>
     <nav class="nav-links" aria-label="Site">
-      <a href="#gtid">Work</a>
+      <a href="#videos">Work</a>
       <a href="timeline/index.html">Timeline</a>
       <a href="#notes">Notes</a>
       <a href="#about">About</a>
@@ -906,7 +906,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
 
 <main id="top">
   <section class="hero" aria-labelledby="hero-title">
-    <canvas id="island" role="img" aria-label="Ezra's figure waving from a round stand, with eight things circling him, one for each project: a lock, a sword, a ringed planet, a robot's head, a drumstick, a pair of scales, a hut and an armchair"></canvas>
+    <canvas id="island" role="img" aria-label="Ezra's figure waving from a round stand, with eight things circling him, one for each project: a clapperboard, a lock, a sword, a ringed planet, a robot's head, a drumstick, a pair of scales and a hut"></canvas>
     <span class="hero-tip" id="hero-tip" aria-hidden="true"></span>
     <div class="wrap">
       <p class="pill"><i aria-hidden="true"></i>Based in Surabaya, Indonesia</p>
@@ -915,6 +915,43 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
       <div class="btn-row">
         <a class="btn btn--gold" href="https://linkedin.com/in/ezrabrilliant">Contact Ezra <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <a class="btn" href="https://ezrabrilliant.com/world/">Walk the 3D world</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="videos" class="sp" aria-labelledby="videos-title">
+    <div class="wrap">
+      <div class="sp-text">
+        <p class="sp-tag">Training Procedure Videos</p>
+        <h2 id="videos-title">A guide drawn from zero</h2>
+        <p class="sp-lead">Written procedures become narrated training videos. This guide leads each one: drawn in code, put on a rig, then animated.</p>
+      </div>
+      <div class="sp-sheet">
+        <div class="sp-pegs" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="sp-stage" id="sp-stage">
+          <canvas id="sp-canvas" width="800" height="800" role="img" aria-label="The videos' animated guide. Left of the line she is her rig: blue pencil outlines and red bones with their angles. Right of it she is finished. She waves, points, gives a thumbs up, thinks, is surprised and cheers."></canvas>
+          <video id="sp-film" data-src="media/sop/rig.mp4" muted playsinline aria-hidden="true" tabindex="-1"></video>
+          <span class="sp-side sp-side--l" aria-hidden="true">rig</span><span class="sp-side sp-side--r" aria-hidden="true">final</span>
+          <input class="sp-range" id="sp-range" type="range" min="0" max="100" value="50" aria-label="How much of the guide is shown as her rig">
+          <div class="sp-split" id="sp-split" style="left: 50%;" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M6 3L2 8l4 5M10 3l4 5-4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <button class="sp-pause" id="sp-pause" type="button" aria-pressed="false" aria-label="Pause the animation"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path id="sp-pause-icon" d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg></button>
+        </div>
+      </div>
+      <div class="sp-more">
+        <div class="sp-moves" role="group" aria-label="Pick one of her moves">
+          <button class="sp-move" type="button" data-t="3.5" aria-pressed="false">Wave</button>
+          <button class="sp-move" type="button" data-t="6.7" aria-pressed="false">Point</button>
+          <button class="sp-move" type="button" data-t="11.1" aria-pressed="false">Thumbs up</button>
+          <button class="sp-move" type="button" data-t="14.7" aria-pressed="false">Think</button>
+          <button class="sp-move" type="button" data-t="19.5" aria-pressed="false">Surprise</button>
+          <button class="sp-move" type="button" data-t="22.7" aria-pressed="false">Cheer</button>
+        </div>
+        <div class="sp-tiles">
+          <div class="sp-tile"><video src="media/sop/parts.mp4" poster="media/sop/parts.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="The guide comes apart into hair, head, body, arms and legs, then goes back together"></video><span aria-hidden="true">parts</span></div>
+          <div class="sp-tile"><video src="media/sop/faces.mp4" poster="media/sop/faces.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="Her face goes through nine expressions"></video><span aria-hidden="true">faces</span></div>
+          <div class="sp-tile"><video src="media/sop/talk.mp4" poster="media/sop/talk.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="Her mouth and brows move as she talks"></video><span aria-hidden="true">talk</span></div>
+        </div>
+        <ul class="sp-facts"><li>19 gestures</li><li>12 videos</li><li>90 planned</li></ul>
       </div>
     </div>
   </section>
@@ -947,43 +984,6 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
         <span class="gt-corner" data-scene="world" style="left: 14px; bottom: 12px;" aria-hidden="true">[ world ]</span>
         <span class="gt-corner" data-scene="logo" style="right: 14px; bottom: 12px;" aria-hidden="true">[ logo ]</span>
         <span class="gt-caption" id="gt-caption" aria-hidden="true">fig.0 — diamond lock · fire field</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="sop" class="sp" aria-labelledby="sop-title">
-    <div class="wrap">
-      <div class="sp-text">
-        <p class="sp-tag">SOP training videos</p>
-        <h2 id="sop-title">A guide drawn from zero</h2>
-        <p class="sp-lead">Written procedures become narrated training videos. This guide leads each one: drawn in code, put on a rig, then animated.</p>
-      </div>
-      <div class="sp-sheet">
-        <div class="sp-pegs" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="sp-stage" id="sp-stage">
-          <canvas id="sp-canvas" width="800" height="800" role="img" aria-label="The videos' animated guide. Left of the line she is her rig: blue pencil outlines and red bones with their angles. Right of it she is finished. She waves, points, gives a thumbs up, thinks, is surprised and cheers."></canvas>
-          <video id="sp-film" data-src="media/sop/rig.mp4" muted playsinline aria-hidden="true" tabindex="-1"></video>
-          <span class="sp-side sp-side--l" aria-hidden="true">rig</span><span class="sp-side sp-side--r" aria-hidden="true">final</span>
-          <input class="sp-range" id="sp-range" type="range" min="0" max="100" value="50" aria-label="How much of the guide is shown as her rig">
-          <div class="sp-split" id="sp-split" style="left: 50%;" aria-hidden="true"><span class="sp-knob"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M6 3L2 8l4 5M10 3l4 5-4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-          <button class="sp-pause" id="sp-pause" type="button" aria-pressed="false" aria-label="Pause the animation"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path id="sp-pause-icon" d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg></button>
-        </div>
-      </div>
-      <div class="sp-more">
-        <div class="sp-moves" role="group" aria-label="Pick one of her moves">
-          <button class="sp-move" type="button" data-t="3.5" aria-pressed="false">Wave</button>
-          <button class="sp-move" type="button" data-t="6.7" aria-pressed="false">Point</button>
-          <button class="sp-move" type="button" data-t="11.1" aria-pressed="false">Thumbs up</button>
-          <button class="sp-move" type="button" data-t="14.7" aria-pressed="false">Think</button>
-          <button class="sp-move" type="button" data-t="19.5" aria-pressed="false">Surprise</button>
-          <button class="sp-move" type="button" data-t="22.7" aria-pressed="false">Cheer</button>
-        </div>
-        <div class="sp-tiles">
-          <div class="sp-tile"><video src="media/sop/parts.mp4" poster="media/sop/parts.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="The guide comes apart into hair, head, body, arms and legs, then goes back together"></video><span aria-hidden="true">parts</span></div>
-          <div class="sp-tile"><video src="media/sop/faces.mp4" poster="media/sop/faces.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="Her face goes through nine expressions"></video><span aria-hidden="true">faces</span></div>
-          <div class="sp-tile"><video src="media/sop/talk.mp4" poster="media/sop/talk.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="Her mouth and brows move as she talks"></video><span aria-hidden="true">talk</span></div>
-        </div>
-        <ul class="sp-facts"><li>19 gestures</li><li>12 videos</li><li>90 planned</li></ul>
       </div>
     </div>
   </section>
@@ -1348,6 +1348,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
 <script>
 "use strict";
 document.documentElement.classList.add("js");
+if (location.hash === "#sop") location.replace("#videos"); // the chapter's address before it was renamed
 /* ============ shared: motion switch, pointer, small helpers ============ */
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const motion = { on: !reduced, listeners: [] };
@@ -1357,7 +1358,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 /** The page takes a chapter's look (body.in-<id>) while that chapter lies across the middle of the window. One place
     decides it, from where the chapters are right now, so two looks are never on together and none is left on. */
 {
-  const chapters = ["gtid", "sop", "glyph", "orbit", "ezrabot", "monosuko", "pedulipasal"].map((id) => document.getElementById(id));
+  const chapters = ["videos", "gtid", "glyph", "orbit", "ezrabot", "monosuko", "pedulipasal"].map((id) => document.getElementById(id));
   let now = "", asked = 0;
   const check = () => {
     asked = 0;
@@ -1558,7 +1559,7 @@ const THINGS = window.THREE ? (() => {
         put(box(0.34, 0.6, 0.06), "#6b4226", [0, 0.72, 0.61]), put(box(1.7, 0.1, 1.4), "#9a6a3e", [0, 0.37, 0]),
         [[-0.6, -0.5], [0.6, -0.5], [-0.6, 0.5], [0.6, 0.5]].map(([x, z]) => put(cyl(0.06, 0.06, 0.4, 8), "#6b4226", [x, 0.15, z]))),
     ],
-    sop: () => [ // a clapperboard with a play mark, a pencil, a bone of the rig
+    videos: () => [ // a clapperboard with a play mark, a pencil, a bone of the rig
       facing(put(slab(round(1.9, 1.25, 0.14), 0.16, 0.05), "#1d2145", [0, -0.3, 0]), put(slab(poly([[-0.24, -0.32], [0.36, 0], [-0.24, 0.32]]), 0.3, 0.04), "#ffc531", [0, -0.3, 0]),
         put(box(1.9, 0.26, 0.2), "#fff3dc", [0, 0.52, 0]), [-0.6, 0, 0.6].map((x) => put(box(0.3, 0.27, 0.22), "#1d2145", [x, 0.52, 0])),
         (() => { const top = new T.Group(); top.position.set(-0.95, 0.68, 0); top.rotation.z = 0.3; // the stick, lifted on its hinge
@@ -1577,7 +1578,7 @@ const THINGS = window.THREE ? (() => {
   const canvas = document.getElementById("drift"), g = canvas.getContext("2d");
   const COLOURS = ["#ffffff", "#ffffff", "#fff3dc", "#ffc531", "#7cc35e", "#bfe0f7", "#f2832b"];
   // Behind a chapter turn small 3D models of what that project is about, in place of the page's plain blocks.
-  const ZONES = { gtid: "#0d0d0d", sop: "#e4ecf3", orbit: "#eef1fa", ezrabot: "#15191d", monosuko: "#ddf3e5", pedulipasal: "#415f91" }; // each chapter's ground
+  const ZONES = { gtid: "#0d0d0d", videos: "#e4ecf3", orbit: "#eef1fa", ezrabot: "#15191d", monosuko: "#ddf3e5", pedulipasal: "#415f91" }; // each chapter's ground
   function things3d(el) {
     let renderer = null;
     try { if (THINGS) renderer = new THREE.WebGLRenderer({ canvas: el, alpha: true, antialias: true }); } catch (e) { renderer = null; }
@@ -1682,8 +1683,8 @@ const THINGS = window.THREE ? (() => {
 
     // one thing for each project, on a ring round him; pressing one goes to that project
     const R = 12.5, LIFT = 1.9, SIZE = 1.45;
-    const STOPS = [["gtid", 0, "GTID", "gtid"], ["glyph", 0, "Glyph Blade", "glyph"], ["orbit", 0, "Orbit Store", "orbit"], ["ezrabot", 0, "Ezra Bot", "ezrabot"],
-      ["monosuko", 0, "POS Monosuko", "monosuko"], ["pedulipasal", 1, "PeduliPasal", "pedulipasal"], ["petak", 0, "Petak Umpet", "work"], ["sop", 0, "SOP training videos", "sop"]];
+    const STOPS = [["videos", 0, "Training Procedure Videos", "videos"], ["gtid", 0, "GTID", "gtid"], ["glyph", 0, "Glyph Blade", "glyph"], ["orbit", 0, "Orbit Store", "orbit"], ["ezrabot", 0, "Ezra Bot", "ezrabot"],
+      ["monosuko", 0, "POS Monosuko", "monosuko"], ["pedulipasal", 1, "PeduliPasal", "pedulipasal"], ["petak", 0, "Petak Umpet", "work"]]];
     const things = STOPS.map(([set, n, name, to]) => { const o = THINGS.set(set)[n].clone(); Object.assign(o.userData, { name, to, grow: 1 }); scene.add(o); return o; });
     const path = new T.Mesh(new T.TorusGeometry(R, 0.035, 6, 160), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }));
     path.rotation.x = Math.PI / 2; path.position.y = LIFT; scene.add(path);
@@ -2381,7 +2382,7 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   }
 }
 
-/* ============ SOP training videos: the guide, her rig on one side of the line and the finished drawing on the other ============
+/* ============ Training Procedure Videos: the guide, her rig on one side of the line and the finished drawing on the other ============
    One film holds both, side by side and in step (left half the rig, right half finished); the canvas shows the finished
    half and lays the rig half over it up to the line. The film opens with the rig being drawn; after that it goes round
    her six moves without that opening. The film is fetched whole and played from memory: jumping to a move needs a film
