@@ -92,6 +92,13 @@ describe("the built site", () => {
     expect(file("notes/index.html")).toContain("<h1>Build notes</h1>");
   });
 
+  it("has the render-speed note, with its numbers and without company detail", () => {
+    const html = file("notes/faster-renders/index.html");
+    expect(html).toContain("<h1>Rendering 3.7x faster by leaving the browser out</h1>");
+    for (const fact of ["61 minutes", "16.5 minutes", "55,536", "0.985", "0.963", "51.6"]) expect(html, fact).toContain(fact);
+    expect(html).not.toMatch(/PMS|Samator|2QP/i);
+  });
+
   it("shows a project's line and figures as the world does: one source for both", () => {
     for (const p of worldProjects) {
       const html = file(`work/${p.id}/index.html`);
