@@ -18,7 +18,8 @@ pictures of a browser window. At 61 minutes, the laptop was finishing about 15 f
 
 ## Three tools, measured
 
-Before changing anything I measured three tools on the same test scene, on the same laptop.
+Before changing anything I compared three tools on the same laptop. The one in use is measured on the whole video; the
+other two on one test scene taken from it.
 
 | Tool | Frames a second | How it draws |
 |---|---|---|
@@ -42,7 +43,7 @@ drawing calls. Only the camera was replaced. Nothing about how a video looks had
 finished videos need no changes.
 
 The first full minute rendered this way was slower than the browser: 9.7 frames a second. Of 230 milliseconds a
-frame, 200 went to painting. Three things were being redone on every frame that had not changed since the last one:
+frame in each process, 200 went to painting. Three things were being redone on every frame that had not changed since the last one:
 
 - **The background**, which never moves. It is now painted once and kept.
 - **The flowchart**, which only changes when the camera moves. It is kept for as long as it holds still: 149 frames of
@@ -90,4 +91,4 @@ That is about 3.7 times faster.
 - **The sound was copied** from the approved video. The new renderer draws pictures only; making the sound still goes
   the old way, and its time is not in the 16.5 minutes.
 - **One laptop.** The numbers would differ on another machine, though both renderers were measured on this one.
-- **The old renderer is still the one in use.** One matching video is a good sign, not a reason to switch everything.
+- **The old renderer stays as the fallback.** The next video is the first to be made the new way.

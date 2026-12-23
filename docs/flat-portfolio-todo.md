@@ -221,8 +221,9 @@ Design: `docs/superpowers/specs/2026-12-23-training-procedure-videos-design.md`.
 Where the numbers come from: the video project's own session on 22–23 Dec 2026 (Ezra pasted its result). One
 31-minute video, 55,536 frames, same laptop: 61 minutes before, 16.5 minutes now; every frame compared with the
 approved video, similarity 0.985 average, 0.963 lowest. The sound was copied from the approved video. Only one video
-has been rendered the new way, and the old renderer is still the one in use. If more videos are rendered, or the
-project switches, the note's last section needs updating.
+has been rendered the new way. The video project decided on 23 Dec 2026 to render its next video the new way, with
+the old renderer kept as the fallback (its `docs/keputusan.md`); the note's last section says so. Update that section
+when more videos have been rendered.
 
 Checks: `npx vitest run pages` (43 tests, one of them parses every script on the page: a rename broke the hero ring's
 list once and no other test saw it). `node .shots/videos-check.mjs` runs 28 checks on the built page at 1440 and 390.

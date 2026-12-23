@@ -170,6 +170,7 @@ describe("Training Procedure Videos, the first chapter", () => {
     expect(timeline).toContain("<h3>Training Procedure Videos</h3>");
     expect(timeline).not.toContain("SOP training videos");
     expect(timeline).toContain('href="/#videos"');
+    expect(timeline).toContain('href="/#videos">Work</a>'); // its Work link goes to the first chapter, as the home page's does
   });
 
   it("is in the hero's description as a clapperboard, first", () => {

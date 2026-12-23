@@ -97,6 +97,9 @@ describe("the built site", () => {
     expect(html).toContain("<h1>Rendering 3.7x faster by leaving the browser out</h1>");
     for (const fact of ["61 minutes", "16.5 minutes", "55,536", "0.985", "0.963", "51.6"]) expect(html, fact).toContain(fact);
     expect(html).not.toMatch(/PMS|Samator|2QP/i);
+    // the video project decided on 23 Dec 2026 to render the next video the new way, the old renderer kept as the fallback
+    expect(html).toContain("stays as the fallback");
+    expect(html).not.toContain("still the one in use");
   });
 
   it("shows a project's line and figures as the world does: one source for both", () => {
