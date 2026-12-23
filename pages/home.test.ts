@@ -157,6 +157,15 @@ describe("Training Procedure Videos, the first chapter", () => {
     expect(race).not.toMatch(/Remotion|Skia|HyperFrames|fps/i);
   });
 
+  it("is one of four build notes on the home page", () => {
+    const notes = /<section id="notes"[\s\S]*?<\/section>/.exec(page)?.[0] ?? "";
+    expect(notes).toContain("Build notes on four hard parts");
+    expect(notes.match(/<li class="chapter/g)).toHaveLength(4);
+    expect(notes.match(/<img[^>]*>/g)?.length).toBe(8); // one in each note, one each in the frame
+    expect(notes).toContain('href="https://ezrabrilliant.com/notes/faster-renders/"');
+    expect(page).not.toMatch(/\* 3\), 0, 2\)/); // the script no longer assumes three notes
+  });
+
   it("is named the same on the timeline, which links to it", () => {
     expect(timeline).toContain("<h3>Training Procedure Videos</h3>");
     expect(timeline).not.toContain("SOP training videos");

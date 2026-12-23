@@ -822,7 +822,7 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
 .work-more { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 34px; }
 .work-more p { max-width: 42ch; color: var(--ink-soft); font-size: 16px; line-height: 1.5; }
 
-/* ---------- build notes: three chapters, one frame (pinned on a desktop) ---------- */
+/* ---------- build notes: four chapters, one frame (pinned on a desktop) ---------- */
 .notes { padding: 48px 0; }
 .sheet--ink { background: var(--ink); color: var(--cream); box-shadow: 0 10px 0 var(--ink-lo), 0 40px 70px -30px rgba(29, 33, 69, 0.6); }
 .sheet--ink .lede { color: #c9cdf5; }
@@ -841,8 +841,8 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
 .chapter-frame img.cover { object-fit: cover; }
 .chapter-frame img.on { opacity: 1; }
 @media (max-width: 1023px) { .chapter-list { grid-column: span 12; } }
-/* pinned: the section is two screens tall and its sheet holds still while the three chapters open in turn */
-.is-pinned.notes { height: 200svh; padding: 0; }
+/* pinned: the section is two and a half screens tall and its sheet holds still while the four chapters open in turn */
+.is-pinned.notes { height: 250svh; padding: 0; }
 .is-pinned .pin { position: sticky; top: var(--nav); height: calc(100svh - var(--nav)); display: flex; align-items: center; }
 .is-pinned .chapter-frame { display: block; }
 .is-pinned .chapter-pic { display: none; }
@@ -1258,11 +1258,19 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
     <div class="pin">
       <div class="wrap">
         <div class="sheet sheet--ink">
-          <h2 id="notes-title">Build notes on three hard parts</h2>
+          <h2 id="notes-title">Build notes on four hard parts</h2>
           <p class="lede">How each one works, with the test numbers and the things that still fail.</p>
           <div class="chapters">
             <ol class="chapter-list">
               <li class="chapter on">
+                <button class="chapter-title" type="button"><i aria-hidden="true"></i>A 61-minute render, now 16.5</button>
+                <div class="chapter-body">
+                  <p>Training videos were drawn by photographing a browser, frame by frame. Drawing them directly is 3.7x faster, with the same picture.</p>
+                  <img class="chapter-pic" src="media/render-race.jpg" alt="Two bars for rendering a 31-minute video: before, 61 minutes; now, 16.5 minutes; 3.7x faster" loading="lazy">
+                  <a class="link" href="https://ezrabrilliant.com/notes/faster-renders/">Read the render note</a>
+                </div>
+              </li>
+              <li class="chapter">
                 <button class="chapter-title" type="button"><i aria-hidden="true"></i>curl ezrabrilliant.com prints an island</button>
                 <div class="chapter-body">
                   <p>Ask the site for its home page from a terminal and it draws a voxel island in text, sent in 86 pieces over about seven seconds.</p>
@@ -1288,7 +1296,8 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
               </li>
             </ol>
             <div class="chapter-frame" aria-hidden="true">
-              <img class="on" src="media/curl-card.png" alt="">
+              <img class="on cover" src="media/render-race.jpg" alt="">
+              <img src="media/curl-card.png" alt="">
               <img src="media/workshop.jpg" alt="">
               <img class="cover" src="media/window-world.jpg" alt="">
             </div>
@@ -2366,14 +2375,14 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   add(SUGGEST[0], true, before, false); add(answer(SUGGEST[0]), false, before, false);
 }
 
-/* ============ build notes: on a desktop the sheet holds still while the three chapters open in turn ============ */
+/* ============ build notes: on a desktop the sheet holds still while the four chapters open in turn ============ */
 {
   const sec = document.getElementById("notes"), chapters = [...sec.querySelectorAll(".chapter")], pics = [...sec.querySelectorAll(".chapter-frame img")];
   const wide = matchMedia("(min-width: 1024px) and (min-height: 660px)");
   let active = 0;
   const show = (i) => { if (i === active) return; active = i; chapters.forEach((c, k) => c.classList.toggle("on", k === i)); pics.forEach((p, k) => p.classList.toggle("on", k === i)); };
   const span = () => sec.offsetHeight - innerHeight;
-  const onScroll = () => { if (!sec.classList.contains("is-pinned")) return; show(clamp(Math.floor((-sec.getBoundingClientRect().top / span()) * 3), 0, 2)); };
+  const onScroll = () => { if (!sec.classList.contains("is-pinned")) return; show(clamp(Math.floor((-sec.getBoundingClientRect().top / span()) * chapters.length), 0, chapters.length - 1)); };
   const mode = () => {
     const pin = wide.matches && !reduced;
     sec.classList.toggle("is-pinned", pin);
@@ -2381,7 +2390,7 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   };
   chapters.forEach((c, i) => c.querySelector(".chapter-title").addEventListener("click", () => {
     if (!sec.classList.contains("is-pinned")) return;
-    scrollTo({ top: sec.offsetTop + span() * ((i + 0.5) / 3), behavior: "auto" }); show(i);
+    scrollTo({ top: sec.offsetTop + span() * ((i + 0.5) / chapters.length), behavior: "auto" }); show(i);
   }));
   addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", mode); wide.addEventListener("change", mode); mode();
 }
