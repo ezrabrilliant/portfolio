@@ -137,6 +137,26 @@ describe("Training Procedure Videos, the first chapter", () => {
     expect(page).toContain('location.hash === "#sop"'); // an old link still lands on the chapter
   });
 
+  it("has scripts that parse, on the home page and the timeline", () => {
+    for (const html of [page, timeline]) {
+      const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+      expect(scripts.length).toBeGreaterThan(0);
+      for (const code of scripts) expect(() => new Function(code)).not.toThrow();
+    }
+  });
+
+  it("shows the render race in minutes, and links to its note", () => {
+    const race = /<div class="sp-race"[\s\S]*?<\/div>\s*<ul class="sp-facts">/.exec(page)?.[0] ?? "";
+    expect(race).toContain("Rendering a 31-minute video");
+    expect(race).toContain('data-min="61"');
+    expect(race).toContain('data-min="16.5"');
+    expect(race).toContain("61 min");
+    expect(race).toContain("16.5 min");
+    expect(race).toContain("3.7x faster");
+    expect(race).toContain('href="https://ezrabrilliant.com/notes/faster-renders/"');
+    expect(race).not.toMatch(/Remotion|Skia|HyperFrames|fps/i);
+  });
+
   it("is named the same on the timeline, which links to it", () => {
     expect(timeline).toContain("<h3>Training Procedure Videos</h3>");
     expect(timeline).not.toContain("SOP training videos");

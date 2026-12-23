@@ -206,7 +206,26 @@ main > section.sp { display: flex; align-items: center; min-height: 100vh; paddi
 .sp-tile video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sp-tile span, .sp-side { position: absolute; padding: 4px 6px; border-radius: 3px; background: var(--s-paper); font: 500 11px/1 var(--mono); letter-spacing: 0.06em; color: var(--s-red); pointer-events: none; }
 .sp-tile span { left: 7px; top: 7px; }
-.sp-facts { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 24px; font: 600 15px/1 "Montserrat", var(--text); }
+/* the render race: two lanes on a sheet of the same paper, one mark on the track for every ten minutes of rendering */
+.sp-race { max-width: 430px; margin-top: 20px; padding: 6px 8px 14px 16px; border-radius: 6px; background: var(--s-paper); box-shadow: 0 2px 0 var(--s-rule), 0 16px 24px -18px rgba(20, 26, 58, 0.55); }
+.sp-race-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sp-race-title { font: 700 16px/1.2 "Montserrat", var(--text); letter-spacing: -0.01em; }
+.sp-replay { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--s-navy); cursor: pointer; transition: background-color .15s ease, transform .12s ease; }
+.sp-replay:hover { background: var(--s-desk); } .sp-replay:hover svg { transform: rotate(-40deg); } .sp-replay svg { transition: transform .2s ease; }
+.sp-replay:active { transform: translateY(2px); }
+.sp-lane { display: grid; grid-template-columns: 50px 1fr 76px; align-items: center; gap: 10px; margin-top: 8px; padding-right: 8px; font: 500 11px/1 var(--mono); letter-spacing: 0.06em; color: var(--s-mute); }
+.vh + .sp-lane { margin-top: 2px; }
+.sp-lane b { font: 700 16px/1 "Montserrat", var(--text); letter-spacing: 0; font-variant-numeric: tabular-nums; text-align: right; color: var(--s-ink); }
+.sp-track { display: block; height: 20px; border-radius: 3px; background-color: #eef3f7; background-image: repeating-linear-gradient(90deg, #c3d2e0 0 1px, transparent 1px calc(100% / 6.1)); }
+.sp-bar { display: block; height: 100%; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--s-blue); background: repeating-linear-gradient(-45deg, var(--s-blue) 0 2px, rgba(59, 143, 208, 0.14) 2px 6px); } /* blue pencil: the rough way */
+.sp-lane--now { color: var(--s-navy); }
+.sp-lane--now .sp-bar { box-shadow: none; background: var(--s-navy); }
+.sp-race-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-top: 14px; padding-right: 8px; }
+.sp-gain { font: 700 28px/1 "Montserrat", var(--text); letter-spacing: -0.03em; transition: opacity .25s ease, transform .25s ease; }
+.sp-race.is-running .sp-gain { opacity: 0; transform: translateY(5px); }
+.sp-race .link { font-size: 14px; background-image: linear-gradient(var(--s-red), var(--s-red)); }
+.sp-race .link:hover { background-image: linear-gradient(var(--s-ink), var(--s-ink)); }
+.sp-facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font: 600 13px/1 "Montserrat", var(--text); color: var(--s-mute); }
 .sp-facts li { display: inline-flex; align-items: center; gap: 8px; }
 .sp-facts li::before { content: ""; width: 9px; height: 9px; border: 2px solid var(--s-red); border-radius: 50%; background: var(--s-paper); } /* a joint of the rig */
 .sp-sheet { grid-column: 6 / span 7; grid-row: 1 / span 2; align-self: center; justify-self: center; width: min(100%, calc(100vh - var(--nav) - 150px)); min-width: min(100%, 420px); border-radius: 6px; background: var(--s-paper); box-shadow: 0 2px 0 var(--s-rule), 0 36px 56px -32px rgba(20, 26, 58, 0.6); }
@@ -951,6 +970,13 @@ html.js body:not(.in-pedulipasal) .pp-text { --t-ink: var(--ink); --t-mute: var(
           <div class="sp-tile"><video src="media/sop/faces.mp4" poster="media/sop/faces.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="Her face goes through nine expressions"></video><span aria-hidden="true">faces</span></div>
           <div class="sp-tile"><video src="media/sop/talk.mp4" poster="media/sop/talk.jpg" muted loop playsinline preload="none" width="400" height="400" aria-label="Her mouth and brows move as she talks"></video><span aria-hidden="true">talk</span></div>
         </div>
+        <div class="sp-race" id="sp-race">
+          <p class="sp-race-head"><strong class="sp-race-title">Rendering a 31-minute video</strong><button class="sp-replay" id="sp-replay" type="button" aria-label="Replay the race"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></p>
+          <p class="vh">Before, 61 minutes. Now, 16.5 minutes: 3.7 times faster.</p>
+          <p class="sp-lane" data-min="61" aria-hidden="true"><span>before</span><span class="sp-track"><span class="sp-bar" style="width: 100%"></span></span><b>61 min</b></p>
+          <p class="sp-lane sp-lane--now" data-min="16.5" aria-hidden="true"><span>now</span><span class="sp-track"><span class="sp-bar" style="width: 27.05%"></span></span><b>16.5 min</b></p>
+          <p class="sp-race-foot"><strong class="sp-gain">3.7x faster</strong><a class="link" href="https://ezrabrilliant.com/notes/faster-renders/">Read the render note</a></p>
+        </div>
         <ul class="sp-facts"><li>19 gestures</li><li>12 videos</li><li>90 planned</li></ul>
       </div>
     </div>
@@ -1602,8 +1628,8 @@ const THINGS = window.THREE ? (() => {
         items = cubes.map((c) => { const o = set[c.k % set.length].clone(); scene.add(o); return o; });
       },
       // it turns about its own upright, leaning a little as it goes; it grows as it fades in
-      place(i, x, y, c, t, amt) {
-        const o = items[i]; o.position.set(x, -y, -(1 - c.z) * 160); o.scale.setScalar(c.size * (0.6 + 0.4 * amt));
+      place(i, x, y, c, t, amt, keep) {
+        const o = items[i]; o.visible = keep > 0.02; o.position.set(x, -y, -(1 - c.z) * 160); o.scale.setScalar(c.size * (0.6 + 0.4 * amt) * keep);
         const turn = o.userData.facing ? Math.sin(t * (0.45 + c.spin * 0.3) + c.spin * 12) * 0.8 : t * (0.3 + c.spin * 0.35) + c.spin * 12;
         o.rotation.set(0.32 + Math.sin(t * 0.4 + c.spin * 6) * 0.2, turn, Math.sin(t * 0.33 + c.spin * 9) * THINGS.LEAN);
       },
@@ -1631,8 +1657,16 @@ const THINGS = window.THREE ? (() => {
     }
     cubes.sort((a, b) => a.z - b.z);
   }
+  // Where a chapter's text lies on the bare ground with nothing behind it, the things keep out from behind the words:
+  // one passing there shrinks to nothing and grows back on the other side.
+  const BARE = { videos: ".sp-text" };
+  let clear = null;
+  function band() {
+    const el = BARE[cur] && document.querySelector(BARE[cur]), b = el && el.getBoundingClientRect();
+    clear = b && b.width < w * 0.6 ? { mid: (b.left + b.right) / 2, half: b.width / 2 + 34 } : null; // one column of two; on a phone the text is the whole width
+  }
   let w = 0, h = 0, dpr = 1, last = 0, t = 0, raf = 0, cur = "", amt = 1; // the chapter whose things are drawn, and how far they have faded in
-  function size() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; if (gl) gl.size(w, h, dpr); build(w); draw(); }
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; if (gl) gl.size(w, h, dpr); build(w); band(); draw(); }
   function draw() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
     if (gl) gl.show(cur, cubes);
@@ -1643,18 +1677,18 @@ const THINGS = window.THREE ? (() => {
       const top = y - pointer.y * 14 * c.z;
       // on the way into a chapter the blocks fade out and the chapter's things fade in; a thing is no wider than the block
       // it replaces, so the lanes still keep two things apart
-      if (cur) gl.place(i, x, top, c, t, amt); else cube(g, x, top, c.size, c.c, (0.3 + c.z * 0.45) * amt);
+      if (cur) gl.place(i, x, top, c, t, amt, clear ? clamp((Math.abs(x - clear.mid) - clear.half) / 40, 0, 1) : 1); else cube(g, x, top, c.size, c.c, (0.3 + c.z * 0.45) * amt);
     });
     if (gl) gl.render(amt);
   }
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t += dt;
-    if (zoneNow() !== cur) { amt -= dt * 4.4; if (amt <= 0) { amt = 0; cur = zoneNow(); } } else amt = Math.min(1, amt + dt * 4.4);
+    if (zoneNow() !== cur) { amt -= dt * 4.4; if (amt <= 0) { amt = 0; cur = zoneNow(); band(); } } else amt = Math.min(1, amt + dt * 4.4);
     draw(); raf = motion.on && !document.hidden ? requestAnimationFrame(frame) : 0;
   }
   const start = () => { if (!raf && motion.on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   // paused: no fade to run, so the things change at once
-  addEventListener("zonechange", () => { if (!motion.on) { cur = zoneNow(); amt = 1; draw(); } });
+  addEventListener("zonechange", () => { if (!motion.on) { cur = zoneNow(); band(); amt = 1; draw(); } });
   addEventListener("resize", size); document.addEventListener("visibilitychange", start); motion.listeners.push(start);
   size(); start();
 }
@@ -1684,7 +1718,7 @@ const THINGS = window.THREE ? (() => {
     // one thing for each project, on a ring round him; pressing one goes to that project
     const R = 12.5, LIFT = 1.9, SIZE = 1.45;
     const STOPS = [["videos", 0, "Training Procedure Videos", "videos"], ["gtid", 0, "GTID", "gtid"], ["glyph", 0, "Glyph Blade", "glyph"], ["orbit", 0, "Orbit Store", "orbit"], ["ezrabot", 0, "Ezra Bot", "ezrabot"],
-      ["monosuko", 0, "POS Monosuko", "monosuko"], ["pedulipasal", 1, "PeduliPasal", "pedulipasal"], ["petak", 0, "Petak Umpet", "work"]]];
+      ["monosuko", 0, "POS Monosuko", "monosuko"], ["pedulipasal", 1, "PeduliPasal", "pedulipasal"], ["petak", 0, "Petak Umpet", "work"]];
     const things = STOPS.map(([set, n, name, to]) => { const o = THINGS.set(set)[n].clone(); Object.assign(o.userData, { name, to, grow: 1 }); scene.add(o); return o; });
     const path = new T.Mesh(new T.TorusGeometry(R, 0.035, 6, 160), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }));
     path.rotation.x = Math.PI / 2; path.position.y = LIFT; scene.add(path);
@@ -2441,6 +2475,37 @@ const todayAt = (d) => "Today at " + String(d.getHours()).padStart(2, "0") + ":"
   fetcher.observe(stage);
   new IntersectionObserver((all) => { near = all[all.length - 1].isIntersecting; sync(); }, { threshold: 0.2 }).observe(document.querySelector(".sp-tiles"));
   sync();
+}
+
+/* ============ the render race: how long one 31-minute video takes to render, before and now ============
+   Both bars grow at one pace, a tenth of a second for each minute of rendering, so the faster one stops early and the
+   slower one is still going. The page is written with the race finished; this only replays it. */
+{
+  const race = document.getElementById("sp-race"), again = document.getElementById("sp-replay");
+  const lanes = [...race.querySelectorAll(".sp-lane")].map((el) => ({ min: +el.dataset.min, bar: el.querySelector(".sp-bar"), time: el.querySelector("b") }));
+  const FULL = Math.max(...lanes.map((l) => l.min)), FIRST = Math.min(...lanes.map((l) => l.min)), PACE = 100; // milliseconds for a minute
+  let run = 0;
+  const set = (m) => {
+    for (const l of lanes) {
+      const at = Math.min(m, l.min);
+      l.bar.style.width = (at / FULL * 100).toFixed(2) + "%";
+      l.time.textContent = (at >= l.min ? l.min : l.min % 1 ? at.toFixed(1) : Math.floor(at)) + " min";
+    }
+    race.classList.toggle("is-running", m < FIRST);
+  };
+  const go = () => {
+    const id = ++run, from = performance.now();
+    const step = (now) => { if (id !== run) return; const m = (now - from) / PACE; set(m); if (m < FULL) requestAnimationFrame(step); };
+    set(0); requestAnimationFrame(step);
+  };
+  const finish = () => { run++; set(FULL); };
+  again.addEventListener("click", go);
+  motion.listeners.push((on) => { if (!on) finish(); });
+  if (motion.on) {
+    set(0);
+    const seen = new IntersectionObserver((all) => { if (!all.some((e) => e.isIntersecting)) return; seen.disconnect(); if (motion.on) go(); else finish(); }, { threshold: 0.6 });
+    seen.observe(race);
+  }
 }
 </script>
 </body>
