@@ -227,6 +227,11 @@ Design: `docs/superpowers/specs/2026-12-23-training-procedure-videos-design.md`.
   scroll reveals, GTID's `[ LOGO ]` corner label, shader names in `glyph-blade.js`). The list is in
   `.taste-skill/gate.json` (not in git). Bringing the whole page through that gate is a separate job Ezra has not
   asked for.
+- [x] Three small things from the review, fixed on 23 Dec 2026 (Ezra: "fix the three minor items from the review"): replay
+  pressed before the race had come into view made it run a second time; a screen reader heard "3.7 times faster" twice;
+  the `/notes/` index said "the odd parts of this site", and now says "the hard parts". The 3D world's link to the notes
+  still says "How the odd parts of this site were made" (`src/world/ui/SeoMirror.tsx`); not changed, the world was out of
+  this job.
 - [ ] Not checked: Firefox, Safari, a real phone.
 
 Where the numbers come from: the video project's own session on 22–23 Dec 2026 (Ezra pasted its result). One

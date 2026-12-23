@@ -155,12 +155,12 @@ ${others.length ? `<nav class="more" aria-label="More notes"><h2>More notes</h2>
 function notesIndex(notes: Note[]): Built {
   const main = `<header class="lead">
   <h1>Build notes</h1>
-  <p class="lede">How the odd parts of this site were made, what was measured, and what did not work.</p>
+  <p class="lede">How the hard parts were made, what was measured, and what did not work.</p>
 </header>
 <ul class="list">
 ${notes.map((n) => `<li><a href="/notes/${n.slug}/"><h2>${escapeHtml(n.title)}</h2><p>${escapeHtml(n.summary)}</p><time datetime="${n.date}">${longDate(n.date)}</time></a></li>`).join("\n")}
 </ul>`;
-  return { path: "notes/index.html", body: shell({ path: "/notes/", title: "Build notes", description: "How the odd parts of ezrabrilliant.com were made, what was measured, and what did not work.", main, section: "notes" }) };
+  return { path: "notes/index.html", body: shell({ path: "/notes/", title: "Build notes", description: "How the hard parts of Ezra Brilliant's projects were made, what was measured, and what did not work.", main, section: "notes" }) };
 }
 
 /* ---------- work ---------- */
