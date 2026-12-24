@@ -269,3 +269,16 @@ What the checker flagged in this chapter and I left, because Ezra approved them 
 - Orbit Store numbers in `src/config/portfolio.ts` disagree with the chapter (2,200+ orders, 890+ buyers, 61,000+
   items delivered).
 - Not checked yet: Firefox, Safari, a real phone.
+
+
+## 10. Puff: the whole portfolio as one inflatable (asked 23 Dec 2026) — prototype, not live
+
+- Ezra's brief: one interactive 3D world, one absurd physical thing that never leaves the screen and only transforms, 5 or 6 scenes with one flat colour and one headline each, projects once at the end, an ending that changes the world for good. He sent the earlier "Ezra, one noodle" page as a zip; noodles, islands, voxels, lifts, telescopes, infinite zoom and ink wash are banned as already used.
+- Branch `proto/puff-world` (from `main`), files in `prototypes/puff/` (`index.html`, `puff.js`). No build step; three.js 0.160 from jsdelivr, fonts from Google Fonts. Not part of the site's build.
+- What it is: one pink striped inflatable made of eight tubes. It is an air dancer (yellow), curls into a stack of four rings with a head looking out (blue), lies down as a crocodile pool float with teeth (turquoise), puffs up into a bouncy castle (green), and goes flat next to a warning label that lists the projects (black). The camera never moves.
+- The visitor can grab and pull any part, poke it, and tear it by pulling too far (it leaks, gets a plaster, fills again). The Pump button adds air nobody needs; six quick presses burst it and it flies round its side of the screen. After the ending it stays flat on every scene until the visitor pumps it five times. Plasters are kept in the browser's storage, so they are still there on the next visit.
+- Every choice here was mine, not Ezra's: the inflatable, the pink, the four shapes, the fonts (Bagel Fat One, Hanken Grotesk, Barlow Condensed) and every line of copy. Facts and links are the ones in the noodle page and `docs/linkedin-projects.md`.
+- Checked in headless Chrome on this laptop: `node .shots/puff.mjs <url> <prefix> <w> <h> scenes|trans` photographs 5 scenes and 16 transition stops and tests text against the inflatable's box (63 of 63 clear at 1440x900, 720x900 and 390x844, 60 fps); `.shots/puff3.mjs` watches each scene for 10 seconds (no text touched, lowest 60 fps); `.shots/puff2.mjs` runs grab, poke, tear, pump by keyboard, burst, the ending, the five pumps, reduced motion (nothing moves by itself) and no WebGL (the page falls back to a plain readable document).
+- On a phone the label drops the one-line descriptions when it would not fit, and the flat skin rides up on top of the label.
+- [ ] Not checked: the artifact inside claude.ai, the sounds by ear, a real phone, Firefox, Safari.
+- [ ] Open, for Ezra: keep it or not, and whether it replaces `/world/`.
