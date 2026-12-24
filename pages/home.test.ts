@@ -64,11 +64,20 @@ describe("the home page's files", () => {
   });
 });
 
+it("serves the radio and both of its scripts", () => {
+  expect(sidePages(ROOT)).toEqual(["/radio/", "/timeline/"]);
+  const radio = files.find((file) => file.path === "radio/index.html")?.body as string;
+  expect(radio).toContain('href="https://ezrabrilliant.com/radio/"');
+  for (const script of ["coast.js", "radio.js"]) {
+    expect(radio).toContain('src="./' + script + '"');
+    expect(files.some((file) => file.path === "radio/" + script)).toBe(true);
+  }
+});
+
 describe("the timeline, a side page", () => {
   const timeline = files.find((f) => f.path === "timeline/index.html")?.body as string;
 
   it("is served at /timeline/ with its own title and the site's icons", () => {
-    expect(sidePages(ROOT)).toEqual(["/timeline/"]);
     expect(timeline).toContain("<title>Timeline | Ezra Brilliant</title>");
     expect(timeline).toContain('<link rel="canonical" href="https://ezrabrilliant.com/timeline/">');
     expect(timeline).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg">');
