@@ -282,3 +282,4 @@ What the checker flagged in this chapter and I left, because Ezra approved them 
 - On a phone the label drops the one-line descriptions when it would not fit, and the flat skin rides up on top of the label.
 - [ ] Not checked: the artifact inside claude.ai, the sounds by ear, a real phone, Firefox, Safari.
 - [ ] Open, for Ezra: keep it or not, and whether it replaces `/world/`.
+- Artifact (private to Ezra): https://claude.ai/artifact/Q8rmkUmFCwWX3B3wqo4MgB, slug `bb5b1180-fc62-460c-a3bb-7a9742924988`. After any change to `prototypes/puff/`, send both files to it again.
