@@ -74,6 +74,21 @@ it("serves the radio and both of its scripts", () => {
   }
 });
 
+it("makes each radio station a scroll destination with a direct link to the project", () => {
+  const radio = files.find((file) => file.path === "radio/index.html")?.body as string;
+  const sections = [...radio.matchAll(/<section id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+  const presets = radio.match(/<nav class="presets"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+  const targets = [...presets.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+  expect(targets).toEqual(["intro", "gtid", "ezra-bot", "petak-umpet"]);
+  expect(sections.map((match) => match[1])).toEqual(targets);
+  expect(sections[0][2]).toContain('href="#gtid"');
+  const pages = new Set(buildSite(ROOT, "2026-01-01").map((file) => file.path));
+  for (const [, id, body] of sections.slice(1)) {
+    expect(body).toContain(`href="/work/${id}/"`);
+    expect(pages.has(`work/${id}/index.html`)).toBe(true);
+  }
+});
+
 describe("the timeline, a side page", () => {
   const timeline = files.find((f) => f.path === "timeline/index.html")?.body as string;
 
