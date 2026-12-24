@@ -64,14 +64,39 @@ describe("the home page's files", () => {
   });
 });
 
-it("serves the radio and both of its scripts", () => {
+it("serves the radio and its scripts", () => {
   expect(sidePages(ROOT)).toEqual(["/radio/", "/timeline/"]);
   const radio = files.find((file) => file.path === "radio/index.html")?.body as string;
   expect(radio).toContain('href="https://ezrabrilliant.com/radio/"');
-  for (const script of ["coast.js", "radio.js"]) {
+  for (const script of ["islands.js", "coast.js", "radio.js"]) {
     expect(radio).toContain('src="./' + script + '"');
     expect(files.some((file) => file.path === "radio/" + script)).toBe(true);
   }
+});
+
+it("reveals the far side of a radio island when the camera turns around", () => {
+  const script = readFileSync(join(ROOT, HOME_DIR, "radio/islands.js"), "utf8");
+  // Two cubes on the same sight line. Turning 180 degrees must reverse
+  // which cube occludes the other, independently of their drawing order.
+  const context = {
+    createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+    putImageData: (frame: { data: Uint8ClampedArray }) => { pixels = frame.data; },
+  };
+  let pixels: Uint8ClampedArray;
+  const canvas = { width: 0, getContext: () => context };
+  const renderer = new Function("document", script + "\nreturn islandRenderer;")({ createElement: () => canvas });
+  const render = renderer.bake((box: (...args: number[]) => void) => {
+    box(0, -5, 10, 10, 10, 10, 0xff0000);
+    box(0, -5, -10, 10, 10, 10, 0x0000ff);
+  });
+  const center = (angle: number) => {
+    render(angle, 0, 0);
+    const offset = (canvas.width * renderer.cy + renderer.cx) * 4;
+    return pixels.slice(offset, offset + 4);
+  };
+  expect(center(0)[0]).toBeGreaterThan(100);
+  expect(center(Math.PI / 2)[3]).toBe(0); // There is a gap in side view.
+  expect(center(Math.PI)[2]).toBeGreaterThan(100);
 });
 
 it("makes each radio station a scroll destination with a direct link to the project", () => {
