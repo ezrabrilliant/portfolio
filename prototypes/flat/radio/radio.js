@@ -280,3 +280,33 @@ play.onclick = ()=>{
   play.setAttribute('aria-label',timer?'Pause music':'Play music')
   select('.play path').setAttribute('d',timer?'M4 2h4v16H4zm8 0h4v16h-4z':'M4 1v18l15-9z')
 }
+
+// Keep the optional flight and its artwork out of the initial page load.
+const flightDialog = select('#flight')
+let flight
+for (const launch of document.querySelectorAll('.fly')) {
+  launch.onclick = async () => {
+    const fromMap = atlas.open
+    if (fromMap) atlas.close()
+    flightDialog.showModal()
+    try {
+      const { createFlight } = await import('./flight.js')
+      if (!flightDialog.open) return
+      flight ??= createFlight({
+        dialog: flightDialog, renderer: islandRenderer, models: dioramas,
+        stations, play, playing: () => Boolean(timer),
+        chime: streak => {
+          if (!timer) return
+          const note = key() + [12,16,19,21][(streak-1)%4]
+          tone(note,.06)
+          tone(note+7,.045,.08)
+        },
+        land: index => jump(index,true)
+      })
+      flight.start(fromMap ? stations[current].id : null)
+    } catch (error) {
+      console.error('Air Mail failed to load', error)
+      select('#flight-copy').textContent = 'The flight couldn’t load. Close this window to keep exploring the islands.'
+    }
+  }
+}

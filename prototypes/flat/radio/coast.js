@@ -125,6 +125,9 @@ const coast = (() => {
   }
   const skyline = sprite(310,200,city)
   const biplane = sprite(37,20,plane)
+  for (const icon of document.querySelectorAll('.fly canvas')) {
+    icon.getContext('2d').drawImage(biplane,0,0)
+  }
   const leaves = sprite(164,120,foliage)
   const clouds = sprite(164,92,()=>cloud(82,78,55))
 

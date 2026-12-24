@@ -331,6 +331,127 @@ dialog [role=status]{margin:18px 0 0}
   .map-header{padding-block:9px}
   #atlas .map-foot{margin-top:12px;padding-top:10px}
 }
+/* The optional Air Mail game occupies a native modal. The radio underneath
+   keeps its position and stops drawing until the pilot returns. */
+.fly{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-weight:800}
+.fly:hover{text-decoration:underline;text-underline-offset:5px}
+.fly canvas{width:37px;image-rendering:pixelated}
+@media(min-width:761px) and (min-height:621px){
+  #intro .fly{background:var(--paper);border:3px solid;border-radius:12px;box-shadow:0 5px var(--ink);padding:15px 17px}
+  #intro .fly:hover{background:#ffe8a5;text-decoration:none}
+  #intro .actions{gap:14px}
+}
+@media(min-width:761px) and (max-width:950px) and (min-height:621px){
+  #intro .fly,#intro .box{font-size:15px;gap:6px;padding:12px}
+  #intro .fly canvas{width:30px}
+  #intro .actions{gap:10px}
+}
+@media(max-width:760px){
+  .fly{gap:5px;font-size:14px}
+  .fly canvas{width:29px}
+}
+@media(max-width:365px),(max-height:620px){
+  .fly{font-size:13px}
+  .fly canvas{width:22px}
+  #intro .actions{gap:9px}
+  #intro .box{gap:4px;padding-inline:8px}
+}
+@media(max-height:620px) and (min-width:581px){
+  #intro .fly{flex-direction:column;gap:1px;background:var(--paper);border:2px solid;border-radius:9px;box-shadow:0 3px var(--ink);padding-inline:7px}
+}
+#flight{
+  width:100%;height:100dvh;max-width:none;max-height:none;border:0;box-shadow:none;
+  padding:0;border-radius:0;color:var(--ink);background:#64c6fa;overflow:hidden;
+  --edge:clamp(14px,3vw,40px)
+}
+#sky{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;outline:none}
+#flight[data-view="flying"] #sky{cursor:crosshair}
+#cockpit{
+  position:absolute;inset:max(env(safe-area-inset-top),var(--edge)) var(--edge) auto;
+  display:flex;justify-content:flex-end;gap:10px;align-items:start;pointer-events:none
+}
+#flight-stats,.flight-tools{display:flex;gap:10px;pointer-events:auto;align-items:start}
+#flight-stats{margin-right:auto}
+#flight .flight-tools button,#flight-stats>*{
+  background:var(--paper);border:3px solid var(--ink);border-radius:11px;box-shadow:0 4px var(--ink);
+  display:flex;align-items:center;justify-content:center;min-width:47px;height:47px;font:800 22px Sans,sans-serif
+}
+#flight .flight-tools .close{font-size:32px}
+#flight .flight-tools button:hover,#flight-stats #destination:hover,#flight #flight-sound[aria-pressed=true]{background:var(--gold)}
+#flight-stats #ring-count{padding:0 14px;font:24px Pixel;white-space:nowrap;gap:10px}
+#ring-count:before{content:"";width:13px;height:13px;border:5px solid #ffbc29;box-shadow:0 0 0 2px #b75526,inset 0 0 0 2px #b75526;border-radius:50%}
+#flight-stats #destination{font-size:15px;padding:0 16px;max-width:40vw}
+#flight-track{position:absolute;inset:0 0 auto;height:7px;background:#11213f66;pointer-events:none}
+#flight-track div{height:100%;background:var(--gold);transform-origin:left}
+#flight-hint{
+  position:absolute;bottom:max(5%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  color:var(--paper);background:#142644dd;padding:10px 18px;border-radius:9px;
+  pointer-events:none;text-align:center;font-weight:750;width:max-content;max-width:90vw
+}
+#flight-hint:empty,#flight:not([data-view="flying"]) :is(#flight-hint,#flight-track,#flight-stats,#pause),
+#flight[data-view="flying"] #ticket,#flight[data-view="loading"] :is(#itinerary,#flight-sound),
+#flight[data-view="ready"] #restart,#flight:not([data-view="ready"]) #route-picker{display:none}
+#ticket{
+  position:absolute;left:7vw;top:50%;transform:translateY(-50%);
+  width:min(420px,42vw);padding:clamp(20px,2.4vw,34px);max-height:90dvh;overflow:auto;
+  border:3px solid var(--ink);border-radius:15px;box-shadow:0 7px var(--ink),0 18px 40px #0c304d42;
+  background:repeating-linear-gradient(115deg,var(--red) 0 14px,transparent 14px 21px,var(--ink) 21px 35px,transparent 35px 42px) top / 100% 8px no-repeat,var(--paper)
+}
+.postmark{display:flex;gap:11px;align-items:center;font:13px Mono,monospace;text-transform:uppercase;letter-spacing:1px}
+.postmark svg{width:48px}
+#flight-title{font-size:clamp(42px,5.4vw,74px);margin:10px 0;line-height:.95}
+#flight-copy{margin:0;font-size:clamp(14px,1.25vw,17px);line-height:1.45}
+#route-picker{display:flex;align-items:center;justify-content:space-between;border-top:2px dashed #1524444d;margin-top:15px;padding-top:4px}
+#route-picker button{width:44px;height:44px;font-size:24px;font-weight:900;border-radius:8px}
+#route-picker button:hover,#stamps button:hover{background:#ffe49a}
+#route-name{font:13px Mono,monospace;text-transform:uppercase}
+#stamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:20px}
+#stamps button{
+  display:flex;flex-direction:column;align-items:center;position:relative;
+  font-size:12px;font-weight:800;border:2px dashed #14274355;overflow-wrap:anywhere;line-height:1.2;
+  border-radius:8px;padding:0 3px 7px;background:#fffdf1
+}
+#stamps canvas{width:min(100%,10dvh);image-rendering:pixelated}
+#stamps span{max-width:100%}
+#stamps b{margin-top:auto;padding-top:3px;color:#325e7d;font:12px Mono,monospace}
+#flight:not([data-view="ready"]) #stamps{margin-top:18px}
+.ticket-actions{display:flex;align-items:center;gap:20px}
+#takeoff{background:var(--gold);justify-content:center;flex:1;padding:13px 8px}
+#takeoff:hover{background:#ffdd82}
+#restart{font-weight:800;min-height:44px}
+#restart:hover{text-decoration:underline}
+@media(max-aspect-ratio:103/100){
+  #ticket{width:min(420px,92vw);max-height:61dvh;inset:auto auto max(4dvh,18px) 50%;transform:translateX(-50%);padding:22px 16px 16px}
+  #flight-title{font-size:44px;margin:6px 0}
+  #flight-copy{font-size:14px}
+  #route-picker{margin-top:10px;padding:0}
+  #stamps{margin-bottom:14px}
+  #stamps canvas{width:min(100%,9dvh)}
+  #flight-stats{flex-direction:column}
+  #flight-stats #destination{font-size:13px;padding:6px 10px;max-width:55vw;height:auto;min-height:44px;text-align:left}
+  #flight .flight-tools button,#flight-stats #ring-count{min-width:44px;height:44px}
+  .flight-tools,#flight-stats{gap:6px}
+  #flight-hint{font-size:13px}
+}
+@media(max-height:690px){
+  #ticket{padding:15px 14px 13px}
+  #flight-title{font-size:36px;margin:4px 0}
+  .postmark{display:none}
+  #flight-copy{font-size:13px;line-height:1.32}
+  #stamps,#flight:not([data-view="ready"]) #stamps{margin:5px 0 10px}
+  #stamps button{font-size:11px;padding-bottom:4px}
+  #stamps canvas{width:44px}
+  #takeoff{padding:9px 4px;font-size:14px}
+  #route-picker{margin-top:6px;padding:0}
+  #route-picker button{height:36px}
+  #flight-hint{font-size:13px;bottom:3%}
+}
+@media(max-height:460px) and (orientation:landscape){
+  #ticket{left:3vw;width:49vw;max-height:91dvh}
+  #flight-copy{font-size:12px}
+  #flight-title{font-size:31px}
+  #flight-stats #destination{font-size:12px;max-width:36vw}
+}
 </style>
 </head>
 <body>
@@ -349,6 +470,7 @@ dialog [role=status]{margin:18px 0 0}
       <p>I’m a developer building bots, games and web tools for online communities.</p>
       <div class="actions">
         <a class="box" href="#gtid">Scroll to explore <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M9 1h3v13l5-5 2 2-9 9-9-9 2-2 6 5z"/></svg></a>
+        <button class="fly" aria-haspopup="dialog"><canvas width="37" height="20" aria-hidden="true"></canvas>Fly the plane</button>
       </div>
     </div>
   </section>
@@ -593,7 +715,43 @@ dialog [role=status]{margin:18px 0 0}
     <button class="close" aria-label="Close">×</button>
   </div>
   <nav class="places" aria-label="All stations"></nav>
-  <div class="map-foot"><a href="/timeline/">Timeline ↗</a><a href="/world/">Walk the 3D world ↗</a><button id="motion" aria-pressed="true">Motion on</button></div>
+  <div class="map-foot"><a href="/timeline/">Timeline ↗</a><a href="/world/">Walk the 3D world ↗</a><button class="fly" aria-haspopup="dialog"><canvas width="37" height="20" aria-hidden="true"></canvas>Fly the plane</button><button id="motion" aria-pressed="true">Motion on</button></div>
+</dialog>
+<dialog id="flight" aria-label="Air Mail" data-view="loading">
+  <canvas id="sky" tabindex="0" aria-label="Fly through the rings. Use the arrow keys, move your pointer or drag. Press P to pause."></canvas>
+  <div id="cockpit">
+    <div id="flight-stats">
+      <div id="ring-count"></div>
+      <button id="destination" title="Land on this island"></button>
+    </div>
+    <div class="flight-tools">
+      <button id="flight-sound" aria-label="Music" aria-pressed="false">♫</button>
+      <button id="pause" aria-label="Pause flight">Ⅱ</button>
+      <button class="close" aria-label="Exit flight">×</button>
+    </div>
+  </div>
+  <div id="flight-track" aria-hidden="true"><div></div></div>
+  <div id="flight-hint" role="status"></div>
+  <div id="ticket">
+    <div class="postmark">
+      <svg aria-hidden="true" viewBox="0 0 48 20"><path fill="#ff6649" d="M0 3h13v4H4zm5 6h8v4h-4zm43-6H35v4h9zm-5 6h-8v4h4z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M14 3h20v14H14zM14 4l10 7 10-7"/></svg>
+      <span>Ezra FM · Surabaya</span>
+    </div>
+    <h2 id="flight-title">Air Mail</h2>
+    <p id="flight-copy">Preparing your plane…</p>
+    <div id="itinerary">
+      <div id="route-picker">
+        <button id="back-route" aria-label="Previous route">←</button>
+        <span id="route-name" aria-live="polite"></span>
+        <button id="forward-route" aria-label="Next route">→</button>
+      </div>
+      <div id="stamps"></div>
+      <div class="ticket-actions">
+        <button class="box" id="takeoff">Take off →</button>
+        <button id="restart">Restart</button>
+      </div>
+    </div>
+  </div>
 </dialog>
 <dialog id="preview" aria-labelledby="preview-name">
   <button class="close" aria-label="Close">×</button>

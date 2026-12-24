@@ -13,10 +13,14 @@ const islandRenderer = (() => {
   const empty = -1000
 
   // Orthonormal camera basis. Each axis is [screen X, screen Y, depth].
-  function camera(yaw, pitch) {
+  function camera(yaw, pitch, bank = 0) {
     const c = Math.cos(yaw), s = Math.sin(yaw)
     const up = Math.sin(pitch), forward = Math.cos(pitch)
-    return [[c, -s * up, -s * forward], [0, -forward, up], [s, c * up, c * forward]]
+    const x = [c, -s * up, -s * forward], y = [0, -forward, up], z = [s, c * up, c * forward]
+    if (!bank) return [x, y, z]
+    // Roll the aircraft about its longitudinal axis before projecting it.
+    const a = Math.cos(bank), b = Math.sin(bank)
+    return [x.map((v,i) => a*v - b*y[i]), y.map((v,i) => a*v + b*x[i]), z]
   }
   const sun = camera(.68, .97)
 
@@ -57,7 +61,7 @@ const islandRenderer = (() => {
   function project(boxes, axes, buffer) {
     const [X,Y,Z] = axes
     for (const {x,y,z,size,color} of boxes) {
-      const px = cx + X[0]*x + Z[0]*z
+      const px = cx + X[0]*x + Y[0]*y + Z[0]*z
       const py = cy + X[1]*x + Y[1]*y + Z[1]*z
       const pz = X[2]*x + Y[2]*y + Z[2]*z
       // Exactly one of each opposing pair faces an orthographic camera.
@@ -91,7 +95,7 @@ const islandRenderer = (() => {
       }
       const a = k%width - cx, b = Math.floor(k/width) - cy
       const x = a*X[0] + b*X[1] + d*X[2]
-      const y = b*Y[1] + d*Y[2]
+      const y = a*Y[0] + b*Y[1] + d*Y[2]
       const z = a*Z[0] + b*Z[1] + d*Z[2]
       const sx = Math.round(cx + x*sun[0][0] + z*sun[2][0])
       const sy = Math.round(cy + x*sun[0][1] + y*sun[1][1] + z*sun[2][1])
@@ -115,10 +119,10 @@ const islandRenderer = (() => {
     build(box)
     project(boxes, sun, shadow)
     const count = boxes.length
-    return (yaw, pitch, t, pulse = 0) => {
+    return (yaw, pitch, t, pulse = 0, bank = 0) => {
       boxes.length = count
       animate?.(box, t, pulse)
-      const axes = camera(yaw, pitch)
+      const axes = camera(yaw, pitch, bank)
       depth.fill(empty)
       project(boxes, axes, depth)
       finish(axes, shadow)
