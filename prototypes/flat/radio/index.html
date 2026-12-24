@@ -20,11 +20,11 @@
   scroll-padding-bottom:var(--dock);
 }
 body{margin:0;color:var(--ink);font:600 16px Sans,sans-serif;background:#80def6}
-canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#sea{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 .orbit{position:fixed;z-index:1;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;border-radius:20%}
 .orbit:active{cursor:grabbing}
 .orbit::after{
-  content:"↔ Drag to spin";position:absolute;right:1%;top:10%;
+  content:"↔ Drag · Tap ✦";position:absolute;right:1%;top:10%;
   transform:rotate(5deg);background:var(--paper);border:2px solid var(--ink);
   box-shadow:0 2px var(--ink);border-radius:8px;padding:6px 10px;
   font:800 clamp(11px,1vw,15px) Sans,sans-serif;
@@ -37,7 +37,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;p
 a,button{color:inherit;text-decoration:none;cursor:pointer}
 button{background:none;border:none;font:inherit;padding:0}
 :focus-visible{outline:3px solid #255ada;outline-offset:5px}
-header,nav,.brand,.box,.player,.controls,.tag,.actions,.presets{display:flex;align-items:center}
+header,nav,.brand,.box,.player,.controls,.tag,.actions{display:flex;align-items:center}
 header{position:absolute;top:clamp(22px,4svh,50px);left:7%;right:7%;justify-content:space-between;z-index:1}
 .brand{font:30px Pixel,monospace;gap:12px;letter-spacing:-1px}
 .brand svg{width:43px}
@@ -56,23 +56,24 @@ section{
   padding:64px 7vw calc(var(--dock) + 5svh);
 }
 section:not(.offstage)>div{position:relative;z-index:2;transform:translateY(var(--pan,0px));pointer-events:none}
-section:not(.offstage) :is(a,p){pointer-events:auto}
+section:not(.offstage) :is(a,p,button){pointer-events:auto}
 .offstage>div{opacity:0;pointer-events:none}
 #intro{padding-top:108px}
 .tag,small{font:14px Mono,monospace;letter-spacing:1px;text-transform:uppercase}
 .tag{gap:10px}
 .tag:before{content:"";width:10px;height:10px;background:#ff4938;box-shadow:0 0 0 3px #ff53402a;border-radius:50%}
 h1,h2{font:clamp(78px,min(10vw,15svh),184px)/.84 Pixel,monospace;margin:20px 0 24px;letter-spacing:-.065em;text-shadow:0 .04em var(--paper)}
-#ezra-bot h2{font-size:clamp(74px,min(8.8vw,14svh),160px)}
+section h2{font-size:clamp(74px,min(8.8vw,14svh),160px)}
 p{font-size:clamp(17px,1.42vw,24px);max-width:min(36ch,40vw);line-height:1.5;margin:0 0 26px}
 .actions{gap:24px}
 section .box{background:var(--gold);font-size:17px;padding:15px 24px}
 section .box:hover{background:#ffe07d}
 #intro .box svg{animation:down 1.7s infinite}
 @keyframes down{0%,55%,100%{transform:translateY(-2px)}75%{transform:translateY(4px)}}
-.more{display:inline-block;padding:15px 0;font-weight:800}
-#ezra-bot{color:var(--paper);text-shadow:0 2px 3px var(--ink)}
-#ezra-bot h2{text-shadow:0 .04em var(--ink)}
+.more{display:inline-block;padding:15px 0;font-weight:800;text-shadow:0 1px 4px var(--paper)}
+.night .more{text-shadow:0 1px 4px var(--ink)}
+.night{color:var(--paper);text-shadow:0 2px 3px var(--ink)}
+.night h2{text-shadow:0 .04em var(--ink)}
 .box{text-shadow:none}
 
 /* The radio scale doubles as a table of contents and a scroll indicator. */
@@ -82,7 +83,7 @@ section .box:hover{background:#ffe07d}
   bottom:max(4svh,env(safe-area-inset-bottom));
   left:50%;
   transform:translateX(-50%);
-  width:min(850px,92%);
+  width:min(900px,94%);
   padding:12px 22px 16px;
   gap:24px;
   border-radius:18px;
@@ -97,31 +98,20 @@ section .box:hover{background:#ffe07d}
 .controls button:hover{background:var(--gold)}
 .controls .play{background:var(--red);border:3px solid;width:58px;height:58px;border-radius:50%}
 .controls .play:hover{background:#ff8863}
-.track{min-width:142px;border-left:2px solid #16294730;padding-left:20px}
+.track{width:166px;border-left:2px solid #16294730;padding-left:20px}
+.track small{letter-spacing:.4px;white-space:nowrap}
 small{display:block;font-size:12px;color:#545566}
-strong{display:block;font:20px Pixel;margin-top:2px;white-space:nowrap}
-.tuner{flex:1}
-.dial{
-  position:relative;height:16px;margin:0 12.5%;
-  background:repeating-linear-gradient(to right,#16294770 0 2px,transparent 2px calc(100% / 42)) center bottom / 100% 8px no-repeat;
-  border-bottom:2px solid var(--ink)
-}
-.dial:before{content:"";position:absolute;inset:0 -1px -2px;background:repeating-linear-gradient(to right,var(--ink) 0 2px,transparent 2px calc((100% - 2px) / 3))}
-.dial:after{content:"";position:absolute;left:var(--needle,0%);bottom:-3px;width:6px;height:19px;transform:translateX(-50%);background:#e94029;box-shadow:0 0 0 1px var(--paper)}
-.presets a{position:relative;width:25%;padding-top:8px;text-align:center;font-size:15px;font-weight:800;white-space:nowrap}
-.presets a:before{content:"";position:absolute;inset:-18px 0 -8px}
-.presets a:hover,.presets [aria-current]{color:#b73221}
+strong{display:block;font:19px Pixel;margin-top:2px;white-space:nowrap}
 dialog{width:min(440px,92vw);padding:32px}
 dialog::backdrop{background:#0e203a90}
-dialog button{float:right;font-size:24px;width:40px;height:40px}
 dialog p{font-size:17px;max-width:none}
 dialog h2{font-size:46px;margin:0 0 24px}
 @media(max-width:900px){
-  .player{width:min(710px,94%);gap:14px;padding-inline:16px}
+  .player{width:min(790px,96%);gap:14px;padding-inline:16px}
   .controls{gap:7px}
   .controls button{width:48px;height:48px}
   .controls .play{width:52px;height:52px}
-  .track{display:none}
+  .track{width:150px;padding-left:12px}
 }
 @media(max-width:760px){
   :root{--dock:146px}
@@ -131,65 +121,45 @@ dialog h2{font-size:46px;margin:0 0 24px}
   header .box{padding:8px 10px;gap:4px}
   header .box svg{width:15px}
   section,#intro{align-items:start;padding:clamp(80px,11svh,135px) 5vw calc(var(--dock) + 166px)}
-  h1,h2,#ezra-bot h2{font-size:clamp(56px,min(17vw,8.6svh),92px);margin:13px 0 16px}
+  h1,h2,section h2{font-size:clamp(56px,min(17vw,8.6svh),92px);margin:13px 0 16px}
   p{font-size:16px;max-width:min(36ch,87vw);margin-bottom:16px}
   section .box{font-size:15px;padding:11px 16px;gap:10px}
   .tag{font-size:11px}
   .actions{gap:16px;font-size:14px}
   .player{width:min(94%,440px);bottom:max(14px,env(safe-area-inset-bottom));flex-wrap:wrap;padding:8px 12px 12px;gap:8px 16px;justify-content:space-around}
   .controls{gap:8px}
-  .track{display:block;min-width:0;padding-left:12px}
-  .track strong{font-size:18px}
   small{font-size:11px}
-  .tuner{flex-basis:100%}
-  .dial{height:12px}
-  .dial:after{height:14px}
-  .presets a{font-size:clamp(12px,3.35vw,14px);padding-top:5px}
-}
-@media(max-width:410px){header nav a:first-child{display:none}}
-@media(max-width:389px){
-  header nav{gap:8px}.brand{font-size:17px}header .box svg{display:none}
-  .track strong{font-size:16px}.track{padding-left:7px}
-  .player{padding-inline:6px;column-gap:4px}
-  .controls{gap:5px}.controls button,.controls .play{width:44px;height:44px}
 }
 @media(max-height:620px){
   :root{--dock:88px}
   .player{bottom:10px;gap:8px;padding:6px 10px 10px;width:min(94%,660px);flex-wrap:nowrap}
-  .track{display:none}
   .controls button,.controls .play{width:44px;height:44px}
   .controls{gap:6px}
-  .tuner{flex-basis:0}
-  .presets a{font-size:13px}
   header{top:12px}
   section,#intro{padding-top:76px;padding-bottom:104px}
-  h1,h2,#ezra-bot h2{font-size:52px;margin:10px 0}
+  h1,h2,section h2{font-size:52px;margin:10px 0}
   p{font-size:15px;margin-bottom:10px;max-width:40vw}
   section .box{font-size:14px;padding:9px 14px}
 }
 @media(max-height:820px) and (max-width:760px){
   section,#intro{padding-top:70px;padding-bottom:260px}
-  h1,h2,#ezra-bot h2{font-size:52px;margin:10px 0}
+  h1,h2,section h2{font-size:52px;margin:10px 0}
   p{font-size:15px;max-width:90vw;margin-bottom:10px}
   section .box{font-size:14px;padding:9px 14px}
 }
 @media(max-height:740px) and (max-width:580px){
   :root{--dock:132px}
   .player{flex-wrap:wrap;padding-inline:6px;column-gap:4px}
-  .tuner{flex-basis:100%}
-  .track{display:block}
 }
 @media(max-height:860px) and (max-width:760px){
   section:not(#intro){padding-top:32px}
 }
-@media(max-height:705px) and (max-width:760px){
-  h1 br,#petak-umpet h2 br{display:none}
-  #intro h1,#petak-umpet h2{font-size:min(11vw,50px)}
+@media(max-height:705px) and (max-width:760px) and (min-height:621px),(max-height:620px) and (max-width:580px){
+  h1 br,:is(#glyph,#orbit-store,#pos-monosuko,#petak-umpet) h2 br{display:none}
+  #intro h1,:is(#glyph,#orbit-store,#pos-monosuko,#petak-umpet) h2{font-size:min(10.5vw,48px)}
 }
 @media(max-width:344px){
-  .track strong{font-size:14px}
-  .track small{font-size:9px;letter-spacing:0}
-  .presets a,header nav{font-size:11px}
+  section:not(#intro){padding-top:20px}
   .brand svg{width:26px}
   h1{font-size:46px}
 }
@@ -199,8 +169,8 @@ dialog h2{font-size:46px;margin:0 0 24px}
   section,#intro{padding:68px 5vw 84px;align-items:center}
   section:not(#intro){padding-top:18px}
   p{max-width:42vw;line-height:1.35}
-  h1 br,#petak-umpet h2 br{display:none}
-  h1,h2,#ezra-bot h2,#petak-umpet h2{font-size:min(5.25vw,58px)}
+  h1 br,section h2 br{display:none}
+  h1,h2,section h2{font-size:min(5.25vw,58px)}
 }
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
@@ -208,80 +178,459 @@ dialog h2{font-size:46px;margin:0 0 24px}
   @keyframes arrive{from{opacity:0;translate:0 14px}}
 }
 @media(prefers-reduced-motion:reduce){#intro .box svg{animation:none}}
+
+/* Station lettering is sized for the longest line of each title. */
+section.short h2{font-size:min(7vw,13svh)}
+section.medium h2{font-size:min(5.55vw,11svh)}
+section.long h2{font-size:min(4.35vw,10svh);line-height:.98}
+section .more{font-weight:800}
+header{z-index:3}
+header nav button{min-height:40px}
+body:has(dialog[open]){overflow:hidden}
+header{white-space:nowrap}
+@media(max-width:500px){
+  header nav a[href="/notes/"]{display:none}
+  header nav,.brand{gap:8px}
+  header nav{font-size:13px}
+  header .box svg{display:none}
+  .brand{font-size:18px}
+  .brand svg{width:28px}
+}
+@media(max-width:365px){
+  header nav .open-map{display:none}
+}
+#sea{height:100dvh}
+.player{z-index:4}
+.map-button,.answer{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-weight:800;background:var(--gold);border:2px solid var(--ink);
+  border-radius:9px;box-shadow:0 3px var(--ink);min-height:48px;padding:8px 15px
+}
+.map-button:hover,.answer:hover{background:#ffdf84}
+.map-button:active,.answer:active{transform:translateY(2px)}
+.tuner{position:relative;display:grid;flex:1;align-content:center;height:48px}
+.tuner input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0}
+.tuner:focus-within{outline:3px solid #275ecc;outline-offset:3px;border-radius:4px}
+.dial{
+  position:relative;height:18px;border-bottom:2px solid;
+  background:repeating-linear-gradient(to right,#16294780 0 1px,transparent 1px calc(100%/72)) bottom/100% 7px no-repeat
+}
+.dial canvas{width:100%;height:100%;position:absolute;inset:0;image-rendering:pixelated}
+.dial:before{content:"";position:absolute;inset:2px 0 0;background:repeating-linear-gradient(to right,var(--ink) 0 2px,transparent 2px calc((100% - 2px)/18))}
+.dial:after{content:"";position:absolute;left:var(--needle,0%);bottom:-3px;width:6px;height:21px;transform:translateX(-50%);background:#e94029;box-shadow:0 0 0 1px var(--paper)}
+.band{display:flex;justify-content:space-between;font:11px Mono,monospace;margin-top:4px}
+dialog{max-height:90dvh;overscroll-behavior:contain}
+dialog button{float:none;width:auto;height:auto;font:inherit}
+dialog .close{float:right;font:30px/1 Sans,sans-serif;width:44px;height:44px;border:2px solid;border-radius:50%;background:var(--paper)}
+dialog h2{font-size:clamp(32px,5vw,46px);line-height:.96;margin:8px 0 20px;overflow-wrap:anywhere}
+dialog small{padding-top:6px}
+.map-foot,.map-header{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.map-foot{flex-wrap:wrap;margin-top:18px;font-size:14px;font-weight:750;border-top:2px solid #16294730;padding-top:16px}
+.map-foot a:hover,.map-foot button:hover,dialog .actions a:hover{text-decoration:underline}
+#atlas{
+  width:min(1160px,95vw);padding:0 clamp(14px,2vw,28px) 22px;
+  background:radial-gradient(#528fb04d 1px,transparent 1px) 0 0/16px 16px,linear-gradient(#91e0f4,#ceefe0);
+}
+.map-header{position:sticky;top:0;background:linear-gradient(#91e0f4 80%,transparent);z-index:1;padding:12px 4px}
+.map-header h2{margin:4px 0 8px}
+.places{
+  --columns:5;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:8px;
+  position:relative;isolation:isolate
+}
+.places a{scroll-margin-top:100px;position:relative;display:grid;justify-items:center;align-content:end;text-align:center;padding:4px 0 6px}
+.places canvas{width:min(100%,12vh);min-width:80px;aspect-ratio:240/224;image-rendering:pixelated;filter:drop-shadow(0 5px 0 #17507738)}
+.places span{
+  background:var(--paper);font-size:clamp(12px,1.05vw,15px);font-weight:800;
+  border:2px solid;border-radius:6px;padding:4px 8px;box-shadow:0 2px var(--ink);overflow-wrap:anywhere;max-width:100%
+}
+.places a[aria-current] span,.places a:hover span{background:var(--gold)}
+.places a.visited:after{
+  content:"✓";position:absolute;top:8%;right:12%;background:#aeef7b;color:var(--ink);border:2px solid;
+  border-radius:50%;width:20px;line-height:20px;font-weight:900
+}
+.places .route{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#preview{width:min(740px,94vw)}
+#media img,#media video{width:100%;max-height:50dvh;display:block;object-fit:contain;background:#162947;border-radius:10px}
+#preview .actions{margin-top:16px;flex-wrap:wrap;gap:12px 22px}
+.answer{margin:10px 0;width:100%}
+.answer+ .answer{background:white}
+dialog [role=status]{margin:18px 0 0}
+.exports{display:flex;gap:2rem;font:15px/1.5 Mono,monospace;margin:16px 0}
+#sheets{display:flex;flex-wrap:wrap;gap:4px;margin-top:16px}
+#sheets i{width:16px;height:21px;border:2px solid;border-radius:2px;background:repeating-linear-gradient(#a2e5ac 0 4px,#537477 4px 5px)}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) .places a:hover canvas{transform:translateY(-5px)}
+  html:not(.still) .places canvas{transition:transform .18s}
+}
+.still{scroll-behavior:auto}
+.still #intro .box svg,.still section>div{animation:none}
+@media(max-width:900px){
+  .places{--columns:4}
+}
+@media(max-width:760px){
+  section.short h2,section.medium h2{font-size:min(11vw,7svh)}
+  section.long h2{font-size:min(8.6vw,6.5svh)}
+  .player{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 10px}
+  .track{width:auto;min-width:0;padding:0;border:none;text-align:center}
+  .track strong{font-size:clamp(14px,3.65vw,17px);white-space:normal;line-height:1.05}
+  .track small{font-size:10px;letter-spacing:0;white-space:nowrap}
+  .tuner{grid-row:2;grid-column:1/-1;height:40px}
+  .dial{height:12px}
+  .dial:after{height:15px}
+  .band{font-size:10px}
+  .map-button{flex-direction:column;gap:1px;min-width:46px;padding:4px;font-size:12px}
+  dialog{padding:18px}
+  dialog .box{padding:11px 14px;font-size:15px}
+  .places{--columns:3}
+  .places canvas{width:min(110px,100%);min-width:0}
+  .places a.visited:after{right:0}
+  .map-foot{font-size:13px}
+  .places span{padding:4px}
+  header nav{gap:10px}
+}
+@media(max-width:580px){
+  .places{--columns:2}
+  .controls{gap:5px}
+  .controls button,.controls .play{width:44px;height:44px}
+  .actions{gap:12px;font-size:13px}
+  section .box{padding:10px 13px;gap:6px;font-size:14px}
+  .player{padding:7px 7px 9px;gap:4px}
+  .map-button{min-width:44px;min-height:44px}
+  .track small{white-space:normal}
+}
+@media(max-width:370px){
+  .track strong{font-size:11px;line-height:1}
+  .track small{font-size:0}
+  .track small::before{content:attr(data-count);font-size:10px}
+  .player{padding-inline:3px;column-gap:2px}
+  .tag{letter-spacing:.5px}
+  header nav{font-size:12px;gap:7px}
+  header .box{padding-inline:6px}
+  section .box{padding-inline:10px}
+}
+@media(max-height:620px) and (min-width:581px){
+  .player{display:flex}
+  .track{display:none}
+  section:is(.short,.medium,.long) h2{font-size:4.1vw}
+  .actions{gap:12px;font-size:13px}
+  section .box{padding:9px 11px;gap:6px;font-size:14px}
+}
+
+#postcard{padding:18px;width:min(440px,94vw)}
+#postcard canvas{display:block;width:auto;max-width:100%;max-height:60dvh;border:2px solid var(--ink);margin:24px auto 16px}
+#postcard a{margin:auto}
+#photo{padding:6px 11px;background:var(--paper)}
+#photo:hover{background:#ffe6a0}
+@media(max-width:760px){
+  .map-header small{font-size:10px}
+  #photo{padding-inline:5px}
+}
+@media(min-width:901px){
+  #atlas{padding-bottom:16px}
+  .places a{padding:0 0 5px}
+  .map-header{padding-block:9px}
+  #atlas .map-foot{margin-top:12px;padding-top:10px}
+}
 </style>
 </head>
 <body>
-<canvas aria-hidden="true"></canvas>
+<canvas id="sea" aria-hidden="true"></canvas>
 <header>
 <a class="brand" href="#intro" aria-label="Ezra FM home">
 <svg viewBox="0 0 24 20" aria-hidden="true"><path d="M3 6V5h3L16 0h4L10 5h11v1h2v13H1V6z"/><path fill="#ff6949" d="M3 7h18v10H3z"/><path d="M5 10h1V9h5v1h1v5h-1v1H6v-1H5zm9-1h5v2h-5zm0 4h2v2h-2zm3 0h2v2h-2z"/><path fill="#fff9de" d="M14 9h3v2h-3z"/></svg>EZRA FM</a>
-<nav><a href="#gtid">Work</a><button id="about">About</button><a href="/notes/">Notes</a>
+<nav><button class="open-map">Projects</button><button id="about">About</button><a href="/notes/">Notes</a>
 <a class="box" href="https://linkedin.com/in/ezrabrilliant">Let's talk <svg viewBox="0 0 16 16"><path d="M3 2h11v11h-2V5L3 14l-1-2 9-8H3z"/></svg></a></nav>
 </header>
 <main>
-  <section id="intro" data-fm="88.1" data-track="Coastal Intro">
+  <section id="intro" data-name="Ezra Brilliant" data-sky="coast" data-yaw="-.53" data-track="Coastal Intro" class="short">
     <div>
       <div class="tag">Surabaya, Indonesia</div>
       <h1>Ezra <br>Brilliant</h1>
       <p>I’m a developer building bots, games and web tools for online communities.</p>
-      <a class="box" href="#gtid">Scroll to explore <svg viewBox="0 0 20 20"><path d="M9 1h3v13l5-5 2 2-9 9-9-9 2-2 6 5z"/></svg></a>
+      <div class="actions">
+        <a class="box" href="#gtid">Scroll to explore <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M9 1h3v13l5-5 2 2-9 9-9-9 2-2 6 5z"/></svg></a>
+      </div>
     </div>
   </section>
-  <section id="gtid" data-fm="92.4" data-track="Market Tide">
+  <section id="gtid" data-name="GTID" data-sky="sunset" data-yaw=".42" data-track="Market Tide">
     <div>
       <div class="tag">Web · Solo developer</div>
       <h2>GTID</h2>
       <p>Is that trade worth it? I built a price tracker for 16,088 Growtopia items. About 2,600 people use it every day.</p>
-      <a class="box" href="/work/gtid/">View project <svg viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+      <div class="actions">
+        <a class="box" href="/work/gtid/">Case study <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="timeline/gtid.jpg">Preview ↗</button>
+        <a hidden href="/#gtid">Try the chart</a>
+      </div>
     </div>
   </section>
-  <section id="ezra-bot" data-fm="98.6" data-track="Midnight Bot">
+  <section id="glyph" data-name="Glyph Blade" data-sky="midnight" data-yaw="-.42" data-track="Blade Dance" class="night">
+    <div>
+      <div class="tag">Browser game · ASCII art</div>
+      <h2>Glyph <br>Blade</h2>
+      <p>The grass is punctuation. Even the swordsman is made of letters. Take over the fight in my playable ASCII world.</p>
+      <div class="actions">
+        <a class="box" href="/#glyph">Play game <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="timeline/glyph.jpg">Preview ↗</button>
+        <a hidden href="https://glyph.ezrabrilliant.com">Full screen game</a>
+      </div>
+    </div>
+  </section>
+  <section id="videos" data-name="Training Procedure Videos" data-sky="dawn" data-yaw=".49" data-track="Studio Light" class="long">
+    <div>
+      <div class="tag">Animation · 12 videos</div>
+      <h2>Training <br>Procedure Videos</h2>
+      <p>I built a guide with 19 gestures to teach procedures. A 31-minute video now renders in 16½ minutes, down from 61.</p>
+      <div class="actions">
+        <a class="box" href="/#videos">Meet the guide <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="sop-guide.mp4">Preview ↗</button>
+        <a hidden href="/notes/faster-renders/">Build note</a>
+      </div>
+    </div>
+  </section>
+  <section id="orbit-store" data-name="Orbit Store" data-sky="space" data-yaw="-.45" data-track="Express Orbit" class="night">
+    <div>
+      <div class="tag">Discord · Commerce</div>
+      <h2>Orbit <br>Store</h2>
+      <p>From a QRIS payment to a private delivery in Discord. My store bot has handled 2,200+ orders for 890+ buyers.</p>
+      <div class="actions">
+        <a class="box" href="/work/orbit-store/">Case study <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="timeline/orbit.jpg">Preview ↗</button>
+        <a hidden href="/#orbit">Try an order</a>
+      </div>
+    </div>
+  </section>
+  <section id="ezra-bot" data-name="Ezra Bot" data-sky="midnight" data-yaw="-.3" data-track="Midnight Bot" class="night">
     <div>
       <div class="tag">Discord · Developer</div>
       <h2>Ezra Bot</h2>
       <p>My bot keeps watch over Growtopia for 200+ Discord servers. It sends alerts when prices move or moderators come online.</p>
-      <a class="box" href="/work/ezra-bot/">View project <svg viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+      <div class="actions">
+        <a class="box" href="/work/ezra-bot/">Case study <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="timeline/ezrabot.jpg">Preview ↗</button>
+        <a hidden href="/#ezrabot">Explore channels</a>
+      </div>
     </div>
   </section>
-  <section id="petak-umpet" data-fm="104.2" data-track="Village Echo">
+  <section id="petak-umpet" data-name="Petak Umpet" data-sky="lagoon" data-yaw=".58" data-track="Village Echo">
     <div>
       <div class="tag">Roblox · Sole programmer</div>
       <h2>Petak <br>Umpet</h2>
-      <p>I turned an Indonesian village into a multiplayer hide-and-seek game. It’s had over 3.1 million visits on Roblox.</p>
+      <p>I turned an Indonesian village into a multiplayer hide-and-seek game. It’s had over 3.6 million visits on Roblox.</p>
       <div class="actions">
-        <a class="box" href="/work/petak-umpet/">View project <svg viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
-        <a class="more" href="/work/">All work ↗</a>
+        <a class="box" href="/work/petak-umpet/">Case study <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="petak-umpet.jpg">Preview ↗</button>
+        <a hidden href="https://www.roblox.com/games/91179701802837/Petak-Umpet">Play on Roblox</a>
+      </div>
+    </div>
+  </section>
+  <section id="pos-monosuko" data-name="POS Monosuko" data-sky="peach" data-yaw="-.43" data-track="Lunch Rush">
+    <div>
+      <div class="tag">Restaurant · Solo thesis</div>
+      <h2>POS <br>Monosuko</h2>
+      <p>I built a restaurant till that tracks every portion sold. It cut transaction time by 41% and lets guests split bills.</p>
+      <div class="actions">
+        <a class="box" href="/work/pos-monosuko/">Case study <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="timeline/monosuko.jpg">Preview ↗</button>
+        <a hidden href="/#monosuko">Try the till</a>
+      </div>
+    </div>
+  </section>
+  <section id="pedulipasal" data-name="PeduliPasal" data-sky="mist" data-yaw=".48" data-track="Quiet Court" class="medium">
+    <div>
+      <div class="tag">Android · Bangkit Academy</div>
+      <h2>PeduliPasal</h2>
+      <p>Our team built a chatbot for Indonesian law students and lawyers. I made the Android app that turns a case description into a conversation.</p>
+      <div class="actions">
+        <a class="box" href="/work/pedulipasal/">Case study <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="timeline/pedulipasal.jpg">Preview ↗</button>
+        <a hidden href="/#pedulipasal">Try the chat</a>
+      </div>
+    </div>
+  </section>
+  <section id="oxmotion" data-name="oxmotion" data-sky="sunset" data-yaw="-.55" data-track="Frame Forge">
+    <div>
+      <div class="tag">Rust · In design</div>
+      <h2>oxmotion</h2>
+      <p>What if you could write video in TSX and render it without a browser? I’m designing a Rust engine to do just that.</p>
+      <div class="actions">
+        <a class="box" href="https://github.com/ezrabrilliant/oxmotion">Open GitHub <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <a class="more" href="/notes/faster-renders/">Render notes ↗</a>
+      </div>
+    </div>
+  </section>
+  <section id="cinehub" data-name="CineHub" data-sky="space" data-yaw=".26" data-track="Silver Screen" class="night">
+    <div>
+      <div class="tag">React · PostgreSQL</div>
+      <h2>CineHub</h2>
+      <p>I built a catalog for 30,000+ films and TV shows. Pick a title and it suggests what to watch next.</p>
+      <div class="actions">
+        <a class="box" href="https://github.com/ezrabrilliant/cinehub">View code <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="cinehub.jpg">Preview ↗</button>
+      </div>
+    </div>
+  </section>
+  <section id="bee-furniture-crm" data-name="Bee Furniture CRM" data-sky="peach" data-yaw="-.57" data-track="Honey Wood" class="medium">
+    <div>
+      <div class="tag">React · Team of three</div>
+      <h2>Bee Furniture <br>CRM</h2>
+      <p>We gave a furniture maker one place to follow a customer from their first purchase to their latest support ticket.</p>
+      <div class="actions">
+        <a class="box" href="/work/bee-furniture-crm/">Case study <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="bee-furniture-crm.jpg">Preview ↗</button>
+        <a hidden href="https://github.com/MeTeen/Projek-Manpro">Source code</a>
+      </div>
+    </div>
+  </section>
+  <section id="pawcare" data-name="PawCare" data-sky="dawn" data-yaw=".35" data-track="Paw Prints">
+    <div>
+      <div class="tag">Laravel · Google Maps</div>
+      <h2>PawCare</h2>
+      <p>Pet owners can book grooming, day care or pickup. I used the trip distance to set the fare and gave drivers a dashboard.</p>
+      <div class="actions">
+        <a class="box" href="https://github.com/ezrabrilliant/pawcare-laravel">View code <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="pawcare.jpg">Preview ↗</button>
+      </div>
+    </div>
+  </section>
+  <section id="quizforge" data-name="QuizForge" data-sky="lagoon" data-yaw="-.35" data-track="Pop Quiz" class="short">
+    <div>
+      <div class="tag">Work · Training</div>
+      <h2>QuizForge</h2>
+      <p>I redesigned the interface and fixed bugs in a compliance testing app with 1,000 questions across 18 job roles.</p>
+      <div class="actions">
+        <button class="box" data-sample="sample-quiz">Try a question <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></button>
+        <a class="more" href="/timeline/">Timeline ↗</a>
+      </div>
+    </div>
+  </section>
+  <section id="report" data-name="Monthly compliance report" data-sky="mist" data-yaw=".54" data-track="Paper Trail" class="long">
+    <div>
+      <div class="tag">Work · Automation</div>
+      <h2>Monthly <br>compliance report</h2>
+      <p>I replaced manual steps and a 3,479-line Excel macro. Now one click combines two ERP exports into 15 sheets, 2.6× faster.</p>
+      <div class="actions">
+        <button class="box" data-sample="sample-report">See the flow <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></button>
+        <a class="more" href="/timeline/">Timeline ↗</a>
+      </div>
+    </div>
+  </section>
+  <section id="presence" data-name="cc-discord-presence" data-sky="midnight" data-yaw="-.51" data-track="On Air" class="night long">
+    <div>
+      <div class="tag">Go · Open source</div>
+      <h2>cc-discord-presence</h2>
+      <p>I added Windows support to a plugin that shares coding activity on Discord. The maintainer merged my change.</p>
+      <div class="actions">
+        <a class="box" href="https://github.com/tsanva/cc-discord-presence/pull/8">Read pull request <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+      </div>
+    </div>
+  </section>
+  <section id="rea" data-name="rea" data-sky="coast" data-yaw=".44" data-track="Command Line">
+    <div>
+      <div class="tag">Open source · Two merged PRs</div>
+      <h2>rea</h2>
+      <p>Two contributions to the same tool. I improved the documentation, then fixed a problem in the command line.</p>
+      <div class="actions">
+        <a class="box" href="https://github.com/morluto/rea/pull/6489">See the fix <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <a class="more" href="https://github.com/morluto/rea/pull/6464">Docs change ↗</a>
+      </div>
+    </div>
+  </section>
+  <section id="pay2win" data-name="Pay2Win" data-sky="sunset" data-yaw="-.38" data-track="Insert Coin">
+    <div>
+      <div class="tag">PHP · Team of five</div>
+      <h2>Pay2Win</h2>
+      <p>One of my earliest team projects. We built a storefront where players could add credit, buy game items and top up their phones.</p>
+      <div class="actions">
+        <a class="box" href="https://github.com/ezrabrilliant/project-tekweb">View code <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="pay2win-logo.png">Preview ↗</button>
+      </div>
+    </div>
+  </section>
+  <section id="world" data-name="ezrabrilliant.com" data-sky="aurora" data-yaw=".48" data-track="Home Signal" class="night long">
+    <div>
+      <div class="tag">Portfolio · 3D world</div>
+      <h2>ezrabrilliant.com</h2>
+      <p>You’ve reached my last island. Step into the walkable version, build something at the Workshop, or see how I made it.</p>
+      <div class="actions">
+        <a class="box" href="/world/">Enter world <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9h12L9 4l2-2 8 8-8 8-2-2 5-5H2z"/></svg></a>
+        <button class="more preview" data-file="window-world.jpg">Preview ↗</button>
+        <a hidden href="/notes/">Build notes</a>
       </div>
     </div>
   </section>
 </main>
-<div class="orbit" role="slider" tabindex="0" aria-label="Rotate island" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" title="Drag to rotate the island"></div>
+<div class="orbit" role="slider" tabindex="0" aria-label="Rotate island" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-description="Drag or use the arrow keys to rotate. Press Enter for the island effect."></div>
 <div class="player" role="group" aria-label="Project radio">
 <div class="controls">
 <button aria-label="Previous station"><svg viewBox="0 0 20 20"><path d="M2 3h3v14H2zm3 7L17 2v16z"/></svg></button>
 <button class="play" aria-label="Play music"><svg viewBox="0 0 20 20"><path d="M4 1v18l15-9z"/></svg></button>
 <button aria-label="Next station"><svg viewBox="0 0 20 20"><path d="M18 3h-3v14h3zm-3 7L3 2v16z"/></svg></button>
 </div>
-  <div class="track" aria-live="polite"><small>FM 88.1 · 01 / 04</small><strong>Coastal Intro</strong></div>
-  <div class="tuner">
-    <div class="dial" aria-hidden="true"></div>
-    <nav class="presets" aria-label="Jump to station">
-      <a href="#intro" aria-current="location">Intro</a>
-      <a href="#gtid">GTID</a>
-      <a href="#ezra-bot">Ezra Bot</a>
-      <a href="#petak-umpet">Petak Umpet</a>
-    </nav>
-  </div>
+  <div class="track" aria-live="polite"><small>FM 88.1 · 01 / 19</small><strong>Coastal Intro</strong></div>
+  <label class="tuner">
+    <span class="dial"><canvas width="216" height="16" aria-hidden="true"></canvas></span>
+    <input id="frequency" type="range" aria-label="Tune to a project" min="0" max="18" value="0">
+    <span class="band" aria-hidden="true"><span>88</span><span>93</span><span>98</span><span>103</span><span>108</span></span>
+  </label>
+  <button class="map-button" id="photo" title="Make a postcard" aria-label="Make a postcard">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle fill="none" stroke="currentColor" stroke-width="2.4" cx="12" cy="13" r="4"/></svg>
+  </button>
+  <button class="open-map map-button">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17" fill="none"/></svg>
+    Map
+  </button>
 </div>
+<dialog id="postcard" aria-label="Island postcard">
+  <button class="close" aria-label="Close">×</button>
+  <small>EZRA FM · Post office</small>
+  <canvas width="1080" height="1350"></canvas>
+  <a class="box" download>Save postcard ↓</a>
+</dialog>
+<dialog id="atlas" aria-labelledby="atlas-title">
+  <div class="map-header">
+    <div><small>EZRA FM &nbsp; / &nbsp; <span id="progress"></span></small><h2 id="atlas-title">Island map</h2></div>
+    <button class="close" aria-label="Close">×</button>
+  </div>
+  <nav class="places" aria-label="All stations"></nav>
+  <div class="map-foot"><a href="/timeline/">Timeline ↗</a><a href="/world/">Walk the 3D world ↗</a><button id="motion" aria-pressed="true">Motion on</button></div>
+</dialog>
+<dialog id="preview" aria-labelledby="preview-name">
+  <button class="close" aria-label="Close">×</button>
+  <small>Project preview</small>
+  <h2 id="preview-name"></h2>
+  <div id="media"></div>
+  <div class="actions"></div>
+</dialog>
+<dialog id="sample-quiz" aria-labelledby="quiz-title">
+  <button class="close" aria-label="Close">×</button>
+  <small>QuizForge · Illustration</small>
+  <h2 id="quiz-title">Pop quiz</h2>
+  <p>A new team member needs training. What should determine which questions they see?</p>
+  <button class="answer">Their job role</button><button class="answer">The day they joined</button>
+  <p role="status"></p>
+</dialog>
+<dialog id="sample-report" aria-labelledby="report-title">
+  <button class="close" aria-label="Close">×</button>
+  <small>Monthly report · Simulation</small>
+  <h2 id="report-title">Two exports,<br>one report</h2>
+  <p>Try a small example with fictional data. Match the orders to deliveries by ID and flag any missing items.</p>
+  <div class="exports"><div id="ordered">Ordered</div><div id="delivered">Delivered</div></div>
+  <button class="box">Combine exports ▶</button>
+  <div id="sheets" aria-hidden="true"></div><p role="status"></p>
+</dialog>
 <dialog id="bio" aria-labelledby="bio-title">
-  <button aria-label="Close">×</button>
+  <button class="close" aria-label="Close">×</button>
   <h2 id="bio-title">Hi, I’m Ezra.</h2>
   <p>I’m a developer in Surabaya, Indonesia. I build software for gaming communities, from price trackers to multiplayer games.</p>
-  <p>Scroll through the stations to see my work. Drag an island sideways to turn it, or use the arrow keys when it’s focused. Press play for music.</p>
-  <a class="box" href="/timeline/">Project timeline →</a>
+  <p>I studied Business Information Systems at Petra Christian University and graduated with distinction from Bangkit Academy’s mobile development program.</p>
+  <div class="actions"><a class="box" href="https://linkedin.com/in/ezrabrilliant">Let’s talk ↗</a><a href="/resume.pdf">Résumé ↓</a></div>
+  <div class="map-foot"><a href="https://github.com/ezrabrilliant">GitHub ↗</a><a href="/notes/">Notes ↗</a><a href="/timeline/">Timeline ↗</a></div>
 </dialog>
 <script src="./islands.js"></script>
+<script src="./scenes.js"></script>
 <script src="./coast.js"></script>
+<script src="./postcard.js"></script>
 <script src="./radio.js"></script>
 </body>
 </html>

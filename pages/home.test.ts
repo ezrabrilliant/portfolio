@@ -68,8 +68,11 @@ it("serves the radio and its scripts", () => {
   expect(sidePages(ROOT)).toEqual(["/radio/", "/timeline/"]);
   const radio = files.find((file) => file.path === "radio/index.html")?.body as string;
   expect(radio).toContain('href="https://ezrabrilliant.com/radio/"');
-  for (const script of ["islands.js", "coast.js", "radio.js"]) {
-    expect(radio).toContain('src="./' + script + '"');
+  expect(page).toContain('href="/radio/"');
+  expect(page).not.toContain("radio/index.html");
+  const scripts = ["islands.js", "scenes.js", "coast.js", "postcard.js", "radio.js"];
+  expect([...radio.matchAll(/<script src="\.\/([^"]+)"/g)].map((match) => match[1])).toEqual(scripts);
+  for (const script of scripts) {
     expect(files.some((file) => file.path === "radio/" + script)).toBe(true);
   }
 });
@@ -99,19 +102,46 @@ it("reveals the far side of a radio island when the camera turns around", () => 
   expect(center(Math.PI)[2]).toBeGreaterThan(100);
 });
 
-it("makes each radio station a scroll destination with a direct link to the project", () => {
+it("gives every timeline project a radio station with a working destination or sample", () => {
   const radio = files.find((file) => file.path === "radio/index.html")?.body as string;
-  const sections = [...radio.matchAll(/<section id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
-  const presets = radio.match(/<nav class="presets"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
-  const targets = [...presets.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
-  expect(targets).toEqual(["intro", "gtid", "ezra-bot", "petak-umpet"]);
-  expect(sections.map((match) => match[1])).toEqual(targets);
-  expect(sections[0][2]).toContain('href="#gtid"');
-  const pages = new Set(buildSite(ROOT, "2026-01-01").map((file) => file.path));
-  for (const [, id, body] of sections.slice(1)) {
-    expect(body).toContain(`href="/work/${id}/"`);
-    expect(pages.has(`work/${id}/index.html`)).toBe(true);
+  const timeline = files.find((file) => file.path === "timeline/index.html")?.body as string;
+  const sections = [...radio.matchAll(/<section id="([^"]+)" data-name="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+  const titles = [...timeline.matchAll(/<h3>([^<]+)<\/h3>/g)].map((match) => match[1]);
+  expect(sections.slice(1).map((match) => match[2]).sort()).toEqual(titles.sort());
+  expect(new Set(sections.map((match) => match[1])).size).toBe(sections.length);
+  expect(sections[0][3]).toContain('href="#gtid"');
+  const paths = new Set(files.map((file) => file.path));
+  const articles = buildSite(ROOT, "2026-01-01").map((file) => file.path).filter((path) => /^work\/[^/]+\/index.html$/.test(path));
+  for (const path of articles) expect(radio).toContain('href="/' + path.replace("index.html", "") + '"');
+  for (const [, id, , body] of sections.slice(1)) {
+    expect(body, id).toMatch(/class="box" (href|data-sample)="/);
+    for (const [, file] of body.matchAll(/data-file="([^"]+)"/g)) expect(paths.has("media/" + file), file).toBe(true);
+    for (const [, sample] of body.matchAll(/data-sample="([^"]+)"/g)) expect(radio).toContain('<dialog id="' + sample + '"');
+    for (const [, hash] of body.matchAll(/href="\/#([^"]+)"/g)) expect(page).toContain('id="' + hash + '"');
+    for (const [, path] of body.matchAll(/href="\/(work\/[^/]+\/)"/g)) expect(articles).toContain(path + "index.html");
   }
+});
+
+it("renders a distinct 3D scene for each radio destination", () => {
+  const read = (name: string) => readFileSync(join(ROOT, HOME_DIR, "radio", name), "utf8");
+  const context = {
+    createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+    putImageData: (frame: { data: Uint8ClampedArray }) => { pixels = frame.data; },
+  };
+  let pixels: Uint8ClampedArray = new Uint8ClampedArray(0);
+  const models = new Function("document", [read("islands.js"), read("scenes.js"), "return dioramas;"].join("\n"))({
+    createElement: () => ({ getContext: () => context }),
+  });
+  const ids = [...read("index.html").matchAll(/<section id="([^"]+)"/g)].map((match) => match[1]);
+  expect(Object.keys(models).sort()).toEqual(ids.sort());
+  const images = new Set<string>();
+  for (const id of ids) {
+    models[id](0.45, 0.38, 1, 0.5);
+    const frame = Buffer.from(pixels);
+    expect(frame.some((value) => value > 0), id).toBe(true);
+    images.add(frame.toString("base64"));
+  }
+  expect(images.size).toBe(ids.length);
 });
 
 describe("the timeline, a side page", () => {

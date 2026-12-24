@@ -115,9 +115,9 @@ const islandRenderer = (() => {
     build(box)
     project(boxes, sun, shadow)
     const count = boxes.length
-    return (yaw, pitch, t) => {
+    return (yaw, pitch, t, pulse = 0) => {
       boxes.length = count
-      animate?.(box, t)
+      animate?.(box, t, pulse)
       const axes = camera(yaw, pitch)
       depth.fill(empty)
       project(boxes, axes, depth)
@@ -128,9 +128,9 @@ const islandRenderer = (() => {
   return { bake, cx, cy }
 })()
 
-// All four miniatures use the same waterline (y = 0). A box is positioned
+// The miniatures use the same waterline (y = 0). A box is positioned
 // by its bottom centre, with width, height and depth in island units.
-const islands = (() => {
+const islandKit = (() => {
   const { bake } = islandRenderer
   const { sin, cos, round, floor, PI } = Math
   const white = 0xfff7db, blue = 0x273957, red = 0xff4930, gold = 0xffb42e
@@ -297,8 +297,8 @@ const islands = (() => {
       }
     }
   }
-  function gem(box,t) {
-    const y=85+3*sin(t*2)
+  function gem(box,t,pulse) {
+    const y=85+3*sin(t*2)+20*pulse
     for (let i=0;i<15;i++) {
       const r=i<11 ? 2+i*1.8 : 20-(i-10)*2
       drum(box,0,y+i*3,4,r,3,i<10 ? 0x039fff : i===10 ? white : 0x51eeff)
@@ -346,7 +346,7 @@ const islands = (() => {
     }
   }
 
-  function bot(box,t) {
+  function bot(box,t,pulse) {
     const y=53+4*sin(t*2)
     for (let i=-2;i<=2;i++) box(i*6,y-12-3*sin(i+t*9),5,4,15,7,neon)
     box(0,y,5,32,26,26,0xbfcfff)
@@ -364,7 +364,7 @@ const islands = (() => {
       box(s*21,y+43,29,6,2,2,0xff8194)
       box(s*36,y+40,5,6,21,17,violet)
       box(s*40,y+43,5,2,15,11,neon)
-      const a=y+5+sin(s+t*2)*5
+      const a=y+5+sin(s+t*2)*5+45*pulse
       box(s*35,a,10,13,18,14,0xbacedf)
       box(s*35,a+3,10,16,13,17,white)
       box(s*35,a+6,19,8,6,2,neon)
@@ -429,13 +429,28 @@ const islands = (() => {
       for (let i=-5;i<=5;i++) box(i*5,24,-31-j*7,3,4,3,0xf8da39)
     }
   }
-  function seeker(box,t) {
-    const y=44+3*sin(t*2)
+  function seeker(box,t,pulse) {
+    const y=44+3*sin(t*2)+12*pulse
     box(0,44,25,10,Math.max(1,y-36),6,red)
     box(0,y+8,26,11,10,9,0xffbc78)
     box(0,y+17,26,12,3,10,wood)
     for (const x of [-3,3]) box(x,y+12,31,2,2,1,blue)
   }
 
-  return [bake(lighthouse), bake(market,gem), bake(controlRoom,bot), bake(village,seeker)]
+  // Build once, on first approach. Stable seeds keep the terrain the same
+  // whether a visitor scrolls from the start or jumps from the map.
+  function scene(build, animate) {
+    let render
+    return (...args) => {
+      if (!render) {
+        seed = 538
+        render = bake(build, animate)
+      }
+      return render(...args)
+    }
+  }
+  return { scene, drum, land, pine, palm, roof, lighthouse, market, gem,
+    controlRoom, bot, village, seeker, white, blue, red, gold, wood, timber,
+    grass, violet, neon, steel }
+
 })()
